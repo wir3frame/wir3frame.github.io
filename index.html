@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #f39c12;
+            text-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 50px;
+            color: #aaa;
+            text-align: center;
+        }
+
+        .button-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .game-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 260px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #f39c12;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(243, 156, 18, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .game-button:hover::before {
+            left: 100%;
+        }
+
+        .game-button:hover {
+            background: rgba(243, 156, 18, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.4);
+        }
+
+        .game-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        .game-name {
+            font-size: 1.6rem;
+            color: #f39c12;
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-top: 8px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            margin-top: 60px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>GAME HUB</h1>
+    <p class="subtitle">Choose your adventure</p>
+
+    <div class="button-container">
+        <a href="rogue.html" class="game-button">
+            <div class="game-icon">⚔️</div>
+            <div class="game-name">ROGUE</div>
+            <div class="game-desc">Dungeon Crawler</div>
+        </a>
+
+        <a href="daleks.html" class="game-button">
+            <div class="game-icon">🤖</div>
+            <div class="game-name">DALEKS</div>
+            <div class="game-desc">Escape the Robots</div>
+        </a>
+    </div>
+
+    <footer>
+        <p>Click a game to play</p>
+    </footer>
+</body>
+</html>
