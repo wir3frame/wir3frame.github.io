@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASCII Daleks</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #111;
+    color: #ddd;
+    font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    height: 100%;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  #hud, #help, #message {
+    font-size: 13px;
+    line-height: 1.3;
+    margin: 4px 0;
+    white-space: pre;
+  }
+  #hud { color: #9ec5ff; }
+  #help { color: #888; }
+  #message {
+    color: #ffcc66;
+    min-height: 1.3em;
+  }
+  #screen {
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 1px;
+    white-space: pre;
+    background: #000;
+    color: #d8d8d8;
+    padding: 10px 12px;
+    border: 1px solid #333;
+    margin: 6px 0;
+    user-select: none;
+  }
+  /* Color the player a little so it's findable */
+  #screen .player { color: #6cf; }
+  #screen .dalek  { color: #f66; }
+  #screen .scrap  { color: #888; }
+</style>
+</head>
+<body>
+  <div id="hud">Loading...</div>
+  <div id="message"></div>
+  <pre id="screen"></pre>
+  <div id="help">Arrows: move &nbsp; QEZC: diagonals &nbsp; .: wait &nbsp; T: teleport &nbsp; S: screwdriver &nbsp; N: new game</div>
+
+<script>
+"use strict";
+
+// ---------- Constants ----------
+const GRID_W = 50;
+const GRID_H = 33;
+
+const STATE_MENU     = 0;
+const STATE_PLAYING  = 1;
+const STATE_GAMEOVER = 2;
+const STATE_WIN      = 3;
+
+const MAX_LEVEL = 10;
+
+// ---------- Game state ----------
+const game = {
+  state: STATE_MENU,
+  level: 1,
+  score: 0,
+  teleports: 10,
+  screwdrivers: 2,
+  player: { x: 0, y: 0 },
+  daleks: [],   // [{x, y}]
+  scraps: [],   // [{x, y}]
+  message: "",
+};
+
+// ---------- Helpers ----------
+function chebyshev(a, b) {
+  // Chebyshev distance — number of king-moves between two squares.
+  // This is the right metric here because Daleks move diagonally too.
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
+function inBounds(p) {
+  return p.x >= 0 && p.x < GRID_W && p.y >= 0 && p.y < GRID_H;
+}
+
+function samePos(a, b) {
+  return a.x === b.x && a.y === b.y;
+}
+
+function isOccupied(pos) {
+  for (const d of game.daleks) if (samePos(d, pos)) return true;
+  for (const s of game.scraps) if (samePos(s, pos)) return true;
+  return false;
+}
+
+function isScrapAt(pos) {
+  for (const s of game.scraps) if (samePos(s, pos)) return true;
+  return false;
+}
+
+function randInt(n) { return Math.floor(Math.random() * n); }
+
+// ---------- Level setup ----------
+function resetGame() {
+  game.level = 1;
+  game.score = 0;
+  game.teleports = 10;
+  game.screwdrivers = 2;
+  game.message = "";
+  startLevel();
+}
+
+function startLevel() {
+  game.scraps = [];
+  game.daleks = [];
+
+  // Place player randomly
+  game.player = { x: randInt(GRID_W), y: randInt(GRID_H) };
+
+  // Spawn 5 + level Daleks, each at chebyshev distance > 3 from player
+  // and not on top of an existing entity.
+  const dalekCount = 5 + game.level;
+  let attempts = 0;
+  while (game.daleks.length < dalekCount && attempts < 5000) {
+    attempts++;
+    const pos = { x: randInt(GRID_W), y: randInt(GRID_H) };
+    if (chebyshev(pos, game.player) > 3 && !isOccupied(pos)) {
+      game.daleks.push(pos);
+    }
+  }
+
+  game.state = STATE_PLAYING;
+  game.message = `Level ${game.level} — ${game.daleks.length} Daleks`;
+}
+
+// ---------- Player actions ----------
+function movePlayer(dx, dy) {
+  if (game.state !== STATE_PLAYING) return;
+
+  const newPos = { x: game.player.x + dx, y: game.player.y + dy };
+
+  if (!inBounds(newPos)) return;
+  if (isScrapAt(newPos)) return;  // can't walk into scrap
+
+  game.player = newPos;
+  game.message = "";
+  endTurn();
+}
+
+function wait() {
+  if (game.state !== STATE_PLAYING) return;
+  game.message = "";
+  endTurn();
+}
+
+function teleport() {
+  if (game.state !== STATE_PLAYING) return;
+  if (game.teleports <= 0) {
+    game.message = "No teleports left!";
+    render();
+    return;
+  }
+
+  // Find a random unoccupied cell. After 100 tries, give up and accept
+  // wherever we land — same fallback as the original.
+  let newPos = null;
+  for (let i = 0; i < 100; i++) {
+    const p = { x: randInt(GRID_W), y: randInt(GRID_H) };
+    if (!isOccupied(p) && !samePos(p, game.player)) {
+      newPos = p;
+      break;
+    }
+  }
+  if (!newPos) newPos = { x: randInt(GRID_W), y: randInt(GRID_H) };
+
+  game.teleports--;
+  game.player = newPos;
+  game.message = "Teleported!";
+  endTurn();
+}
+
+function useScrewdriver() {
+  if (game.state !== STATE_PLAYING) return;
+  if (game.screwdrivers <= 0) {
+    game.message = "No screwdrivers left!";
+    render();
+    return;
+  }
+
+  // Destroy every Dalek in the 8 cells adjacent to the player.
+  // Screwdriver kills don't create scrap (matches the original).
+  const survivors = [];
+  let killed = 0;
+  for (const d of game.daleks) {
+    const dx = Math.abs(d.x - game.player.x);
+    const dy = Math.abs(d.y - game.player.y);
+    if (dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)) {
+      killed++;
+      game.score += 5;
+    } else {
+      survivors.push(d);
+    }
+  }
+  game.daleks = survivors;
+  game.screwdrivers--;
+
+  if (killed === 0) {
+    game.message = "Screwdriver fired — no Daleks adjacent.";
+  } else {
+    game.message = `Screwdriver destroyed ${killed} Dalek${killed === 1 ? "" : "s"}.`;
+  }
+
+  // Screwdriver use still ends the turn — Daleks step after.
+  endTurn();
+}
+
+// ---------- Turn resolution ----------
+function endTurn() {
+  // 1. Did the player just step onto a Dalek?
+  for (const d of game.daleks) {
+    if (samePos(d, game.player)) {
+      gameOver("Game Over — you walked into a Dalek!");
+      return;
+    }
+  }
+
+  // 2. Move every Dalek one step toward the player (king-move).
+  for (const d of game.daleks) {
+    if (d.x < game.player.x) d.x++;
+    else if (d.x > game.player.x) d.x--;
+    if (d.y < game.player.y) d.y++;
+    else if (d.y > game.player.y) d.y--;
+  }
+
+  // 3. Resolve collisions:
+  //    - Dalek on scrap: dies (+2)
+  //    - Multiple Daleks on same cell: all die, scrap created (+2 each)
+  //    - Dalek on player: game over (checked below)
+  resolveCollisions();
+
+  // 4. Did any Dalek land on the player?
+  for (const d of game.daleks) {
+    if (samePos(d, game.player)) {
+      gameOver("Game Over — a Dalek caught you!");
+      return;
+    }
+  }
+
+  // 5. Level cleared?
+  if (game.daleks.length === 0) {
+    game.score += game.level * 10;
+    if (game.level >= MAX_LEVEL) {
+      game.state = STATE_WIN;
+      game.message = "You survived all 10 levels!";
+    } else {
+      game.level++;
+      game.teleports += 2;
+      game.screwdrivers += 2;
+      startLevel();
+    }
+  }
+
+  render();
+}
+
+function resolveCollisions() {
+  // Group Daleks by cell so we can detect pile-ups.
+  // Also kill any Dalek that landed on existing scrap.
+  const cellMap = new Map();
+  for (let i = 0; i < game.daleks.length; i++) {
+    const d = game.daleks[i];
+    const key = d.x + "," + d.y;
+    if (!cellMap.has(key)) cellMap.set(key, []);
+    cellMap.get(key).push(i);
+  }
+
+  const dead = new Set();
+  const newScraps = [];
+
+  // Daleks that landed on existing scrap die (no new scrap, scrap is already there).
+  for (let i = 0; i < game.daleks.length; i++) {
+    if (isScrapAt(game.daleks[i])) {
+      dead.add(i);
+      game.score += 2;
+    }
+  }
+
+  // Daleks sharing a cell all die, and that cell becomes scrap.
+  for (const [key, indices] of cellMap) {
+    if (indices.length > 1) {
+      for (const i of indices) {
+        if (!dead.has(i)) {
+          dead.add(i);
+          game.score += 2;
+        }
+      }
+      const [xs, ys] = key.split(",").map(Number);
+      // Don't add scrap on top of existing scrap.
+      if (!isScrapAt({ x: xs, y: ys })) {
+        newScraps.push({ x: xs, y: ys });
+      }
+    }
+  }
+
+  game.scraps = game.scraps.concat(newScraps);
+  game.daleks = game.daleks.filter((_, i) => !dead.has(i));
+}
+
+function gameOver(msg) {
+  game.state = STATE_GAMEOVER;
+  game.message = msg;
+  render();
+}
+
+// ---------- Rendering ----------
+const screenEl  = document.getElementById("screen");
+const hudEl     = document.getElementById("hud");
+const messageEl = document.getElementById("message");
+
+function render() {
+  if (game.state === STATE_MENU) {
+    hudEl.textContent = "ASCII Daleks";
+    messageEl.textContent = "Press N to start a new game.";
+    screenEl.innerHTML = renderTitleScreen();
+    return;
+  }
+
+  hudEl.textContent =
+    `Level ${game.level}   Score ${game.score}   ` +
+    `Teleports ${game.teleports}   Screwdrivers ${game.screwdrivers}   ` +
+    `Daleks ${game.daleks.length}`;
+
+  messageEl.textContent = game.message || "\u00A0"; // nbsp keeps the line height
+
+  // Build a 2D char grid, then convert to HTML with spans for color.
+  const grid = [];
+  for (let y = 0; y < GRID_H; y++) {
+    grid.push(new Array(GRID_W).fill(" "));
+  }
+  for (const s of game.scraps) {
+    if (inBounds(s)) grid[s.y][s.x] = "S"; // placeholder; replaced below
+  }
+  for (const d of game.daleks) {
+    if (inBounds(d)) grid[d.y][d.x] = "D";
+  }
+  if (inBounds(game.player)) grid[game.player.y][game.player.x] = "P";
+
+  // Build HTML — wrap colored glyphs in spans, leave spaces alone.
+  let html = "";
+  for (let y = 0; y < GRID_H; y++) {
+    for (let x = 0; x < GRID_W; x++) {
+      const c = grid[y][x];
+      if      (c === "P") html += '<span class="player">@</span>';
+      else if (c === "D") html += '<span class="dalek">#</span>';
+      else if (c === "S") html += '<span class="scrap">*</span>';
+      else                html += " ";
+    }
+    html += "\n";
+  }
+  screenEl.innerHTML = html;
+}
+
+function renderTitleScreen() {
+  // Simple centered title, drawn into the 50x33 grid.
+  const lines = [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "         #####################################",
+    "         #                                   #",
+    "         #         A S C I I   D A L E K S   #",
+    "         #                                   #",
+    "         #####################################",
+    "",
+    "                  Survive 10 levels.",
+    "       Make Daleks crash into each other.",
+    "",
+    "",
+    "      Move:        Arrow keys (and Q E Z C)",
+    "      Wait:        . or Space",
+    "      Teleport:    T   (random)",
+    "      Screwdriver: S   (kill adjacent Daleks)",
+    "      New game:    N",
+    "",
+    "",
+    "                Press N to begin.",
+    "",
+  ];
+  // Pad to GRID_H lines so the box stays the same size.
+  while (lines.length < GRID_H) lines.push("");
+  return lines.map(l => {
+    // Ensure each line is exactly GRID_W chars wide so the screen doesn't reflow.
+    if (l.length >= GRID_W) return l.slice(0, GRID_W);
+    return l + " ".repeat(GRID_W - l.length);
+  }).join("\n");
+}
+
+// ---------- Input ----------
+window.addEventListener("keydown", (e) => {
+  // N starts/restarts from any state.
+  if (e.key === "n" || e.key === "N") {
+    resetGame();
+    render();
+    e.preventDefault();
+    return;
+  }
+
+  // From the title or end screens, only N does anything.
+  if (game.state !== STATE_PLAYING) return;
+
+  switch (e.key) {
+    case "ArrowUp":    movePlayer( 0, -1); e.preventDefault(); break;
+    case "ArrowDown":  movePlayer( 0,  1); e.preventDefault(); break;
+    case "ArrowLeft":  movePlayer(-1,  0); e.preventDefault(); break;
+    case "ArrowRight": movePlayer( 1,  0); e.preventDefault(); break;
+
+    case "q": case "Q": movePlayer(-1, -1); break;
+    case "e": case "E": movePlayer( 1, -1); break;
+    case "z": case "Z": movePlayer(-1,  1); break;
+    case "c": case "C": movePlayer( 1,  1); break;
+
+    case ".": case " ": wait(); e.preventDefault(); break;
+
+    case "t": case "T": teleport(); break;
+    case "s": case "S": useScrewdriver(); break;
+  }
+});
+
+// ---------- Boot ----------
+render();
+</script>
+</body>
+</html>
