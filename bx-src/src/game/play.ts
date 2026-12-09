@@ -1,0 +1,658 @@
+// The UA-style play screen: viewport, party roster, text window and menu bar. Every action is a
+// bxapi command sent through the Game store; buttons the rules would refuse are greyed out with
+// osrlib's reason where the view supplies one.
+import type { AnyCommand, Direction, MemberView, PlayerView } from "../engine/api";
+import type { Dir } from "../view3d/map";
+import { turned } from "../view3d/camera";
+import { battleDeclarations } from "../debug/barrow-script";
+import { areaMap } from "./areamap";
+import { $, act, h } from "./dom";
+import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./map";
+import type { Change, Game } from "./store";
+import { Viewport, lightKind } from "./viewport";
+import { DIR_WORD, firstReason, timeOfDay } from "./words";
+
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "town";
+const DIRS: Dir[] = ["north", "east", "south", "west"];
+const COMPASS: Record<string, string> = { north: "N", east: "E", south: "S", west: "W" };
+
+export class PlayScreen {
+  private viewport: Viewport;
+  private menu: Menu | null = null;
+  private selected: string | null = null;
+  private shown = 0;
+  private dungeonNames = new Map<string, string>();
+  private adventureDungeons: { id: string; name: string }[] = [];
+
+  constructor(
+    private game: Game,
+    private onQuit: () => void,
+  ) {
+    this.viewport = new Viewport($("viewport"));
+    game.onChange((c) => this.update(c));
+    document.addEventListener("keydown", (e) => this.key(e));
+  }
+
+  /** Called when a session opens: learn the adventure's dungeons for the town screen. */
+  async opened() {
+    const s = this.game.session;
+    this.adventureDungeons = [];
+    if (s?.adventure_id) {
+      try {
+        const adv = await this.game.api.call("get_adventure", { path: { adventure_id: s.adventure_id } });
+        this.adventureDungeons = adv.dungeons.map((d) => ({ id: d.id, name: d.name }));
+      } catch {
+        // A restored game's adventure may be gone; fall back to the dungeons the party has entered.
+      }
+    }
+    this.menu = null;
+    this.shown = 0;
+    $("text").replaceChildren();
+    this.render(null);
+  }
+
+  private get view(): PlayerView {
+    return this.game.view!;
+  }
+
+  private get member(): MemberView | null {
+    const party = this.view.party;
+    return party.find((m) => m.id === this.selected) ?? party.find((m) => m.current_hp > 0) ?? party[0] ?? null;
+  }
+
+  private update(c: Change) {
+    if (!this.game.view) return;
+    this.render(c);
+  }
+
+  // Drawing -------------------------------------------------------------------------------------
+
+  private render(c: Change | null) {
+    const v = this.view;
+    for (const d of v.dungeons) this.dungeonNames.set(d.id, d.name);
+    for (const d of this.adventureDungeons) this.dungeonNames.set(d.id, d.name);
+    this.drawViewport(c);
+    this.drawRoster();
+    this.drawStatus();
+    this.drawText();
+    this.drawScene();
+    if (this.menu && !this.menusFor().includes(this.menu)) this.menu = null;
+    this.drawMenubar();
+    this.drawSheet();
+  }
+
+  private drawViewport(c: Change | null) {
+    const v = this.view;
+    const h0 = here(v);
+    const ex = currentLevel(v);
+    this.viewport.setMonsters(v.encounter?.groups ?? []);
+    if (!h0 || !ex) {
+      this.viewport.showTown(v.town_name);
+      $("where").textContent = v.town_name;
+      $("compass").textContent = "";
+      return;
+    }
+    const level = levelFromView(ex, this.game.lore);
+    // Opening a game jumps to the party; commands animate.
+    const place = `${this.game.session?.id}:${h0.dungeon}:${h0.level}`;
+    this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd);
+    if (c?.cmd?.command_type === "move_party" && c.outcome && !c.outcome.accepted) this.viewport.bump(c.cmd.direction as Dir);
+    const area = this.game.areaHere();
+    const dungeon = this.dungeonNames.get(h0.dungeon) ?? h0.dungeon;
+    $("where").textContent = [dungeon, ex.name || `Level ${h0.level}`, area?.name].filter(Boolean).join(" · ");
+    $("compass").textContent = `${COMPASS[h0.facing]} · ${h0.x},${h0.y}`;
+  }
+
+  private drawRoster() {
+    const sel = this.member?.id;
+    $("roster").replaceChildren(
+      ...this.view.party.map((m) => {
+        const hp = Math.max(0, m.current_hp);
+        const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
+        const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
+        const conds = m.conditions.filter((x) => x !== "alive");
+        return h(
+          "tr",
+          {
+            class: m.id === sel ? "selected" : "",
+            title: "Select: the member who acts in menus",
+            onclick: () => {
+              this.selected = m.id;
+              this.render(null);
+            },
+          },
+          h("td", { class: "who" }, m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
+          h("td", { textContent: String(m.armour_class) }),
+          h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
+        );
+      }),
+    );
+  }
+
+  private drawStatus() {
+    const v = this.view;
+    const s = v.supplies;
+    const ex = currentLevel(v);
+    const light = lightKind(v, ex);
+    const burning = v.effects.find((e) => e.kind === "light");
+    const lightText = !ex
+      ? v.daytime === false
+        ? "Night"
+        : "Daylight"
+      : light === "day"
+        ? "Daylight"
+        : light === "dark"
+          ? "None: it's dark"
+          : `${burning ? (this.game.names.get(burning.character_id) ?? "") + "'s " : ""}${burning?.light_source ?? "light"}${s?.light_burning_rounds ? `, ${Math.ceil(s.light_burning_rounds / 60)} turns left` : ""}`;
+    const rows: [string, string][] = [
+      ["Time", timeOfDay(v.hour, v.daytime)],
+      ["Light", lightText],
+      ["Torches", String(s?.torches ?? 0)],
+      ["Food", s ? `${s.food_days} days` : "–"],
+    ];
+    if (v.fatigued) rows.push(["Party", v.exhausted ? "exhausted" : "fatigued"]);
+    $("status").replaceChildren(...rows.flatMap(([k, val]) => [h("dt", { textContent: k }), h("dd", { textContent: val })]));
+  }
+
+  private drawText() {
+    const box = $("text");
+    const lines = this.game.lines;
+    if (this.shown > lines.length) {
+      box.replaceChildren();
+      this.shown = 0;
+    }
+    for (const line of lines.slice(this.shown)) box.append(h("p", { class: `${line.kind} new`, textContent: line.text }));
+    this.shown = lines.length;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /** The overlay on the viewport for modes that aren't exploring. */
+  private drawScene() {
+    const v = this.view;
+    const el = $("scene");
+    el.className = "scene";
+    el.hidden = false;
+    const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
+    const names = this.game.names;
+    switch (v.mode) {
+      case "town": {
+        const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
+        el.replaceChildren(
+          h("h2", { textContent: v.town_name }),
+          h("p", { textContent: v.town_description }),
+          h(
+            "div",
+            { class: "actions" },
+            ...dungeons.map((d) => act(`Go to ${d.name}`, this.game.can("enter_dungeon") ? null : "Not now", send({ command_type: "enter_dungeon", dungeon_id: d.id }), "primary")),
+          ),
+          h("p", { class: "hint", textContent: "Shops, the temple and training open in a later phase." }),
+        );
+        return;
+      }
+      case "encounter": {
+        el.className = "scene top";
+        const enc = v.encounter!;
+        const groups = enc.groups.filter((g) => !g.fled);
+        const who = groups.map((g) => `${g.count} ${g.count === 1 ? g.label : g.label_plural}`).join(" and ");
+        const near = Math.min(...groups.map((g) => g.distance_feet));
+        const lines = [h("h2", { textContent: "Encounter!" }), h("p", { textContent: `${capital(who)}, ${near} feet away.` })];
+        const sur = this.game.surprise;
+        if (sur?.party) lines.push(h("p", { textContent: "The party is caught off guard." }));
+        if (sur?.monsters) lines.push(h("p", { textContent: "They haven't noticed the party yet." }));
+        if (enc.stance) lines.push(h("p", { textContent: STANCE[enc.stance] ?? `They seem ${enc.stance}.` }));
+        const m = this.member;
+        const acts: HTMLElement[] = [
+          act("Fight", firstReason(enc.engage_rejections, names), send({ command_type: "engage_battle" }), "primary"),
+        ];
+        if (this.game.can("parley") && m) acts.push(act(`Parley (${m.name})`, null, send({ command_type: "parley", character_id: m.id })));
+        acts.push(act("Evade", firstReason(enc.evade_rejections.none, names), send({ command_type: "evade", drop: "none" })));
+        if (!enc.evade_rejections.treasure?.length) acts.push(act("Evade, dropping treasure", null, send({ command_type: "evade", drop: "treasure" })));
+        if (!enc.evade_rejections.food?.length) acts.push(act("Evade, dropping food", null, send({ command_type: "evade", drop: "food" })));
+        if (this.game.can("wait")) acts.push(act("Wait", null, send({ command_type: "wait" })));
+        for (const [id, rs] of Object.entries(enc.turn_undead_rejections)) {
+          if (!rs?.length) acts.push(act(`Turn undead (${names.get(id) ?? id})`, null, send({ command_type: "turn_undead", character_id: id })));
+        }
+        el.replaceChildren(...lines, h("div", { class: "actions" }, ...acts));
+        return;
+      }
+      case "battle": {
+        el.className = "scene top";
+        const enc = v.encounter!;
+        const groups = enc.groups.filter((g) => !g.fled);
+        el.replaceChildren(
+          h("h2", { textContent: `Battle · round ${enc.battle_round ?? 1}` }),
+          ...groups.map((g) => h("p", { textContent: `${capital(`${g.count} ${g.count === 1 ? g.label : g.label_plural}`)} at ${g.distance_feet}'${g.fleeing ? ", fleeing" : ""}.` })),
+          h("div", { class: "actions" }, act("Fight this round", null, () => this.fightRound(), "primary")),
+          h("p", { class: "hint", textContent: "The front rank attacks the nearest foes and the rest hold. The full combat screen comes in Phase 4." }),
+        );
+        return;
+      }
+      case "victory":
+      case "game_over": {
+        el.className = "scene center";
+        // Quote the line that closed the adventure, not the bookkeeping after it.
+        const msgs = this.game.lines.filter((l) => l.kind === "msg");
+        const closing = msgs.findLast((l) => /^The adventure is over/.test(l.text)) ?? msgs.at(-1);
+        const last = (closing?.text ?? "").replace(/^The adventure is over: /, "");
+        el.replaceChildren(
+          h("h2", { textContent: v.mode === "victory" ? "Victory!" : "The adventure is over" }),
+          h("p", { textContent: last }),
+          h("div", { class: "actions" }, act("Back to the title", null, () => this.onQuit(), "primary")),
+        );
+        return;
+      }
+      default:
+        el.hidden = true;
+    }
+  }
+
+  /** One battle round with the simplest orders: the front rank attacks, the rest hold. */
+  private async fightRound() {
+    const declarations = battleDeclarations(this.view);
+    if (declarations.length) await this.game.send({ command_type: "resolve_battle_round", declarations });
+  }
+
+  private menusFor(): Menu[] {
+    switch (this.view.mode) {
+      case "exploring":
+        return ["move", "area", "cast", "view", "encamp", "search", "look"];
+      case "town":
+        return ["cast", "view", "encamp"];
+      case "encounter":
+      case "battle":
+        return ["area", "view"];
+      default:
+        return ["view"];
+    }
+  }
+
+  private drawMenubar() {
+    const labels: Record<Menu, [string, string]> = {
+      move: ["Move", "↑"],
+      area: ["Area", "M"],
+      cast: ["Cast", "C"],
+      view: ["View", "V"],
+      encamp: ["Encamp", "E"],
+      search: ["Search", "F"],
+      look: ["Look", "L"],
+      town: ["Town", ""],
+    };
+    const items: HTMLElement[] = this.menusFor().map((m) =>
+      h(
+        "button",
+        { type: "button", "aria-pressed": String(this.menu === m), onclick: () => this.toggle(m) },
+        labels[m][0],
+        labels[m][1] ? h("kbd", { textContent: labels[m][1] }) : null,
+      ),
+    );
+    if (this.view.mode === "exploring") {
+      items.unshift(
+        h(
+          "span",
+          { class: "pad", role: "group", "aria-label": "Movement" },
+          h("button", { type: "button", title: "Turn left (A or ←)", "aria-label": "Turn left", textContent: "↶", onclick: () => void this.turn(-1) }),
+          h("button", { type: "button", title: "Forward (W or ↑)", "aria-label": "Forward", textContent: "↑", onclick: () => void this.forward() }),
+          h("button", { type: "button", title: "Turn right (D or →)", "aria-label": "Turn right", textContent: "↷", onclick: () => void this.turn(1) }),
+          h("button", { type: "button", title: "Turn around (S or ↓)", "aria-label": "Turn around", textContent: "⟲", onclick: () => void this.turn(2) }),
+        ),
+      );
+    }
+    items.push(h("span", { class: "spacer" }), h("button", { type: "button", class: "quiet", textContent: "Quit", onclick: () => this.onQuit() }));
+    $("menubar").replaceChildren(...items);
+  }
+
+  private toggle(m: Menu) {
+    this.menu = this.menu === m || m === "move" ? null : m;
+    this.drawMenubar();
+    this.drawSheet();
+  }
+
+  // Movement ------------------------------------------------------------------------------------
+
+  private async turn(by: number) {
+    const h0 = here(this.view);
+    if (!h0 || !this.game.can("turn_party")) return;
+    await this.game.send({ command_type: "turn_party", facing: turned(h0.facing, by) as Direction });
+  }
+
+  /** Step forward. Walking into a closed door tries to open it, as in UA. */
+  private async forward() {
+    const v = this.view;
+    const h0 = here(v);
+    const ex = currentLevel(v);
+    if (!h0 || !ex || !this.game.can("move_party")) return;
+    const side = sideOf(ex, h0.x, h0.y, h0.facing);
+    if (side?.kind === "door" && !side.door_open && this.game.can("open_door")) {
+      const out = await this.game.send({ command_type: "open_door", direction: h0.facing as Direction });
+      if (out && !out.accepted) {
+        this.menu = "look";
+        this.render(null);
+      }
+      return;
+    }
+    await this.game.send({ command_type: "move_party", direction: h0.facing as Direction });
+  }
+
+  private key(e: KeyboardEvent) {
+    if (!this.game.view || $("play").hidden) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "escape" && this.menu) {
+      this.toggle(this.menu);
+      e.preventDefault();
+      return;
+    }
+    const exploring = this.view.mode === "exploring";
+    const moves: Record<string, () => Promise<void>> = {
+      arrowup: () => this.forward(),
+      w: () => this.forward(),
+      arrowleft: () => this.turn(-1),
+      a: () => this.turn(-1),
+      arrowright: () => this.turn(1),
+      d: () => this.turn(1),
+      arrowdown: () => this.turn(2),
+      s: () => this.turn(2),
+    };
+    if (exploring && moves[k]) {
+      e.preventDefault();
+      if (this.menu === "area" || this.menu === "look") {
+        // Keep the map or the surroundings open while walking.
+      } else this.menu = null;
+      void moves[k]!();
+      return;
+    }
+    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look" };
+    const m = hot[k];
+    if (m && this.menusFor().includes(m)) {
+      e.preventDefault();
+      this.toggle(m);
+    }
+  }
+
+  // Menu panels ----------------------------------------------------------------------------------
+
+  private drawSheet() {
+    const sheet = $("sheet");
+    const mapview = $("mapview");
+    mapview.hidden = this.menu !== "area";
+    if (this.menu === "area") mapview.replaceChildren(...this.areaSheet());
+    if (!this.menu || this.menu === "move" || this.menu === "area") {
+      sheet.hidden = true;
+      return;
+    }
+    sheet.hidden = false;
+    const title = (text: string, ...extra: (HTMLElement | null)[]) =>
+      h("h2", {}, h("span", { textContent: text }), ...extra, h("button", { type: "button", class: "quiet close", textContent: "Close", onclick: () => this.toggle(this.menu!) }));
+    const body = { area: () => this.areaSheet(), look: () => this.lookSheet(), search: () => this.searchSheet(), encamp: () => this.encampSheet(), view: () => this.viewSheet(), cast: () => this.castSheet(), town: () => [] }[this.menu]();
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "View", cast: "Cast", move: "", town: "" };
+    sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
+  }
+
+  private areaSheet(): HTMLElement[] {
+    const v = this.view;
+    const ex = currentLevel(v);
+    if (!ex) return [];
+    return [areaMap(ex, here(v), this.game.lore) as unknown as HTMLElement];
+  }
+
+  private lookSheet(): HTMLElement[] {
+    const v = this.view;
+    const h0 = here(v)!;
+    const ex = currentLevel(v)!;
+    const m = this.member;
+    const names = this.game.names;
+    const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
+    const out: HTMLElement[] = [];
+    const area = this.game.areaHere();
+    out.push(h("p", { class: "read", textContent: area ? `${area.name}. ${area.description}` : "A passage of bare stone." }));
+
+    // Doors on the sides of the cell.
+    const doors = DIRS.map((d) => ({ d, e: sideOf(ex, h0.x, h0.y, d) })).filter((x) => x.e?.kind === "door");
+    if (doors.length) {
+      out.push(h("h3", { textContent: "Doors" }));
+      const grid = h("div", { class: "grid" });
+      for (const { d, e } of doors) {
+        const look = doorLook(e!, this.game.lore[doorRef(h0.dungeon, h0.level, h0.x, h0.y, d)]);
+        const tags = [look.open ? "open" : "closed", look.stuck && "stuck", look.locked && "locked", look.held && "held", look.wedged && "wedged"].filter(Boolean) as string[];
+        const dir = d as Direction;
+        const acts: HTMLElement[] = [];
+        if (look.open) acts.push(act("Close", this.game.can("close_door") ? null : "Not now", send({ command_type: "close_door", direction: dir })));
+        else {
+          acts.push(act("Open", this.game.can("open_door") ? null : "Not now", send({ command_type: "open_door", direction: dir })));
+          if (m) {
+            acts.push(act("Force", look.stuck ? null : look.locked ? "It's locked." : "Try opening it first.", send({ command_type: "force_door", direction: dir, character_id: m.id })));
+            acts.push(act("Pick lock", firstReason(e!.pick_lock_rejections[m.id], names), send({ command_type: "pick_lock", direction: dir, character_id: m.id })));
+            acts.push(act("Listen", firstReason(e!.listen_rejections[m.id], names), send({ command_type: "listen_at_door", direction: dir, character_id: m.id })));
+          }
+          acts.push(act("Wedge shut", this.game.can("wedge_door") ? null : "Not now", send({ command_type: "wedge_door", direction: dir })));
+        }
+        grid.append(
+          h(
+            "div",
+            { class: "item" },
+            h("strong", { textContent: `${capital(DIR_WORD[d]!)} door` }),
+            ...tags.map((t) => h("span", { class: `tag ${t}`, textContent: t })),
+            h("div", { class: "acts" }, ...acts),
+          ),
+        );
+      }
+      out.push(grid);
+    }
+
+    // Features on the cell.
+    const feats = ex.features.filter((f) => v.features_here.includes(f.id));
+    if (feats.length) {
+      out.push(h("h3", { textContent: "Here" }));
+      const grid = h("div", { class: "grid" });
+      for (const f of feats) {
+        const acts: HTMLElement[] = [];
+        if (f.kind === "treasure_cache" || f.kind === "generated_cache") {
+          if (m) {
+            acts.push(act("Inspect for traps", firstReason(f.inspect_rejections[m.id], names), send({ command_type: "inspect_treasure", character_id: m.id, feature_id: f.id })));
+            if (f.trap_state === "found") acts.push(act("Remove trap", firstReason(f.remove_trap_rejections[m.id], names), send({ command_type: "remove_treasure_trap", character_id: m.id, feature_id: f.id })));
+          }
+          acts.push(act("Take", f.emptied ? "It's empty." : f.guarded ? "Monsters guard it." : null, send({ command_type: "take_treasure", feature_id: f.id })));
+        }
+        grid.append(
+          h(
+            "div",
+            { class: "item" },
+            h("span", { class: "read", textContent: f.description || "Something of interest." }),
+            f.emptied ? h("span", { class: "tag", textContent: "emptied" }) : null,
+            f.trap_state ? h("span", { class: "tag locked", textContent: `trap ${f.trap_state}` }) : null,
+            h("div", { class: "acts" }, ...acts),
+          ),
+        );
+      }
+      out.push(grid);
+    }
+
+    // Ways on and out.
+    const ways: HTMLElement[] = [];
+    for (const t of ex.transitions) {
+      if (t.position[0] !== h0.x || t.position[1] !== h0.y || t.side) continue;
+      const word = { stairs_up: "Climb the stairs up", stairs_down: "Take the stairs down", trapdoor: "Drop through the trapdoor", chute: "Slide down the chute", passage: "Take the passage" }[t.kind];
+      ways.push(act(word, this.game.can("use_stairs") ? null : "Not now", send({ command_type: "use_stairs" })));
+    }
+    if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, send({ command_type: "travel_to_town" })));
+    if (ways.length) out.push(h("h3", { textContent: "Ways out" }), h("div", { class: "acts" }, ...ways));
+    if (!doors.length && !feats.length && !ways.length) out.push(h("p", { class: "hint", textContent: "Nothing else here. Search to look for what's hidden." }));
+    return out;
+  }
+
+  private searchSheet(): HTMLElement[] {
+    const v = this.view;
+    const names = this.game.names;
+    const kinds: [string, string, string][] = [
+      ["secret_doors", "Secret doors", "Elves find them most often."],
+      ["room_traps", "Traps", "Dwarves are best at this."],
+      ["construction", "Construction", "Sloping passages, shifting walls: dwarves notice."],
+    ];
+    const grid = h("div", { class: "grid" });
+    for (const [kind, label, hint] of kinds) {
+      const acts = v.party
+        .filter((m) => m.current_hp > 0)
+        .map((m) => act(m.name, firstReason(v.search_rejections[m.id]?.[kind], names), () => void this.game.send({ command_type: "search", character_id: m.id, kind: kind as "secret_doors" })));
+      grid.append(h("div", { class: "item" }, h("strong", { textContent: label }), h("span", { class: "why", textContent: hint }), h("div", { class: "acts" }, ...acts)));
+    }
+    return [h("p", { class: "hint", textContent: "A search takes a turn. Each member can search for each kind once per place." }), grid];
+  }
+
+  private encampSheet(): HTMLElement[] {
+    const v = this.view;
+    const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
+    const out: HTMLElement[] = [];
+    if (this.game.can("rest")) {
+      out.push(
+        h("h3", { textContent: "Rest" }),
+        h(
+          "div",
+          { class: "acts" },
+          act("A turn", null, send({ command_type: "rest", kind: "turn" })),
+          act("The night", null, send({ command_type: "rest", kind: "night" })),
+          act("A full day", null, send({ command_type: "rest", kind: "day" })),
+        ),
+      );
+    }
+    if (this.game.can("light_source") || this.game.can("extinguish_source")) {
+      out.push(h("h3", { textContent: "Light" }));
+      const grid = h("div", { class: "grid" });
+      const burning = new Set(v.effects.filter((e) => e.kind === "light").map((e) => e.character_id));
+      for (const m of v.party.filter((x) => x.current_hp > 0)) {
+        const items = carried(m);
+        // A light needs a tinder box, or a flame already burning in the party.
+        const why = items.includes("tinder_box") || burning.size ? null : "Needs a tinder box.";
+        const acts: HTMLElement[] = [];
+        if (burning.has(m.id)) acts.push(act("Put out", null, send({ command_type: "extinguish_source", character_id: m.id })));
+        else {
+          if (items.includes("torch")) acts.push(act("Light a torch", why, send({ command_type: "light_source", character_id: m.id, item_id: "torch", until_lit: true })));
+          if (items.includes("lantern")) acts.push(act("Light the lantern", why, send({ command_type: "light_source", character_id: m.id, item_id: "lantern", until_lit: true })));
+        }
+        if (acts.length) grid.append(h("div", { class: "item" }, h("strong", { textContent: m.name }), burning.has(m.id) ? h("span", { class: "tag open", textContent: "carrying a light" }) : null, h("div", { class: "acts" }, ...acts)));
+      }
+      out.push(grid.childElementCount ? grid : h("p", { class: "hint", textContent: "Nobody carries a torch or a lantern." }));
+    }
+    const label = h("input", { type: "text", placeholder: "Save name", value: `${v.adventure_name}, ${timeOfDay(v.hour, v.daytime)}` });
+    out.push(
+      h("h3", { textContent: "Game" }),
+      h(
+        "div",
+        { class: "acts" },
+        label,
+        act("Save", null, async () => {
+          await this.game.api.call("save_session", { path: { session_id: this.game.session!.id }, body: { label: label.value || "Saved game" } });
+          this.game.say(`Saved: ${label.value || "Saved game"}.`, "info");
+          this.render(null);
+        }),
+        act("Quit to the title", null, () => this.onQuit()),
+      ),
+    );
+    return out;
+  }
+
+  private viewSheet(): HTMLElement[] {
+    const v = this.view;
+    const m = this.member;
+    if (!m) return [];
+    const items = ((m.inventory as { items?: { template?: { id?: string; display_name?: string; display_name_plural?: string }; quantity?: number }[] }).items ?? []).map((i) => {
+      const q = i.quantity ?? 1;
+      const id = i.template?.id ?? "";
+      const one = v.item_names[id] ?? i.template?.display_name ?? id;
+      return q > 1 ? `${q} ${v.item_names_plural[id] ?? i.template?.display_name_plural ?? one}` : one;
+    });
+    const scores = Object.entries(m.scores as Record<string, number>).map(([k, n]) => `${k.slice(0, 3).toUpperCase()} ${n}`);
+    const spells = (m.memorized_spells as { spell_id?: string }[]).map((s) => v.spell_names[s.spell_id ?? ""] ?? s.spell_id);
+    const party = h("div", { class: "acts" }, ...v.party.map((p) => act(p.name, null, () => ((this.selected = p.id), this.render(null)), p.id === m.id ? "small primary" : "small")));
+    return [
+      party,
+      h("p", { class: "read", textContent: `${m.name}, ${m.race ? `${m.race} ` : ""}${m.class_name} level ${m.level} (${m.title}), ${m.alignment}.` }),
+      h(
+        "div",
+        { class: "grid" },
+        h("div", { class: "item" }, h("strong", { textContent: "Scores" }), h("p", { textContent: scores.join(" · ") })),
+        h("div", { class: "item" }, h("strong", { textContent: "Fighting" }), h("p", { textContent: `HP ${m.current_hp}/${m.max_hp} · AC ${m.armour_class} · THAC0 ${m.thac0}` }), h("p", { textContent: `XP ${m.xp}${m.xp_next_level ? ` of ${m.xp_next_level}` : ""}` })),
+        h("div", { class: "item" }, h("strong", { textContent: "Carrying" }), h("p", { textContent: items.join(", ") || "Nothing." })),
+        spells.length ? h("div", { class: "item" }, h("strong", { textContent: "Memorized" }), h("p", { textContent: spells.join(", ") })) : null,
+      ),
+      h("p", { class: "hint", textContent: "The full character sheet comes with Phase 3." }),
+    ];
+  }
+
+  private castSheet(): HTMLElement[] {
+    const v = this.view;
+    const h0 = here(v);
+    const names = this.game.names;
+    const out: HTMLElement[] = [];
+    const casters = v.party.filter((m) => m.spell_slots.some((n) => n > 0));
+    if (!casters.length) return [h("p", { textContent: "Nobody in the party casts spells." })];
+    for (const m of casters) {
+      const copies = (m.memorized_spells as { spell_id: string; reversed?: boolean }[]) ?? [];
+      const card = h("div", { class: "item" }, h("strong", { textContent: m.name }));
+      if (!copies.length) {
+        card.append(h("span", { class: "why", textContent: m.can_prepare_now ? "No spells memorized yet." : m.needs_sleep_to_prepare ? "Needs a night's sleep to prepare spells." : "No spells memorized." }));
+        if (m.can_prepare_now && m.preparable_spells.length) card.append(this.prepareForm(m));
+      }
+      const seen = new Set<string>();
+      for (const c of copies) {
+        const key = `${c.spell_id}:${c.reversed ? 1 : 0}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const count = copies.filter((x) => x.spell_id === c.spell_id && !!x.reversed === !!c.reversed).length;
+        const name = (c.reversed ? v.reversed_spell_names : v.spell_names)[c.spell_id] ?? c.spell_id;
+        const modes = (c.reversed ? v.reversed_spell_modes : v.spell_modes)[c.spell_id] ?? [];
+        const acts: HTMLElement[] = [];
+        for (const mode of modes) {
+          const label = modes.length > 1 ? mode.display_name : "Cast";
+          const base = { command_type: "cast_spell" as const, character_id: m.id, spell_id: c.spell_id, mode: mode.key, reversed: !!c.reversed };
+          const cast = (targets?: string[]) => () => void this.game.send({ ...base, ...(targets ? { targets } : {}) } as AnyCommand);
+          if (mode.target_group === "required") {
+            acts.push(act(label, "Cast it in battle.", () => {}));
+          } else if (mode.accepts_doors) {
+            if (!v.door_targets.length) acts.push(act(label, "No door beside the party.", () => {}));
+            for (const d of v.door_targets) acts.push(act(`${label}: ${d.direction} door`, null, cast([d.ref])));
+          } else if (mode.max_targets === 0 || mode.min_targets === 0) {
+            acts.push(act(label, null, cast(mode.accepts_cells && h0 ? [`cell:${h0.dungeon}:${h0.level}:${h0.x},${h0.y}`] : undefined)));
+          } else {
+            for (const t of v.party) acts.push(act(`${label}: ${t.name}`, null, cast([t.id])));
+          }
+        }
+        card.append(h("p", {}, h("span", { textContent: `${name}${count > 1 ? ` ×${count}` : ""}` }), h("div", { class: "acts" }, ...acts)));
+      }
+      out.push(card);
+    }
+    void names;
+    return [h("div", { class: "grid" }, ...out)];
+  }
+
+  /** Fill the caster's slots from the spells they may prepare: a simple first-come form. */
+  private prepareForm(m: MemberView): HTMLElement {
+    const v = this.view;
+    const pick = h("select", { "aria-label": "Spell to prepare" }, ...m.preparable_spells.filter((id) => (v.spell_levels[id] ?? 1) === 1).map((id) => h("option", { value: id, textContent: v.spell_names[id] ?? id })));
+    const slots = m.spell_slots[0] ?? 0;
+    return h(
+      "div",
+      { class: "acts" },
+      pick,
+      act(`Prepare (${slots} at level 1)`, null, () =>
+        void this.game.send({ command_type: "prepare_spells", character_id: m.id, selections: Array.from({ length: slots }, () => ({ spell_id: pick.value })) } as AnyCommand),
+      ),
+    );
+  }
+}
+
+const STANCE: Record<string, string> = {
+  attacks: "They attack!",
+  hostile: "They look hostile.",
+  uncertain: "They seem uncertain.",
+  indifferent: "They seem indifferent.",
+  friendly: "They seem friendly.",
+};
+
+/** The catalog ids of what a member carries. */
+function carried(m: MemberView): string[] {
+  return ((m.inventory as { items?: { template?: { id?: string } }[] }).items ?? []).map((i) => i.template?.id ?? "");
+}
+
+function capital(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

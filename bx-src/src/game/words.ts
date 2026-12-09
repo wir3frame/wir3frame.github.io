@@ -1,0 +1,116 @@
+// Words for the player. osrlib's messages name party members and monsters by session id
+// ("character-0001"), and its refusals are codes with parameters, so BX puts names in and writes
+// the refusals out.
+import type { PlayerView, Rejection } from "../engine/api";
+
+/** Display names for the ids in a view: party members by name, monsters by their group's label. */
+export function namesOf(view: PlayerView | null): Map<string, string> {
+  const names = new Map<string, string>();
+  if (!view) return names;
+  for (const m of view.party) names.set(m.id, m.name);
+  for (const g of view.encounter?.groups ?? []) {
+    names.set(g.id, `the ${g.count === 1 ? g.label : g.label_plural}`);
+    const many = g.members.length > 1;
+    g.members.forEach((m, i) => names.set(m.id, many ? `${g.label} ${i + 1}` : g.label));
+  }
+  return names;
+}
+
+const ID = /\b(?:character|monster|group)-\d{4}\b/g;
+const SEARCH_WORDS: Record<string, string> = { secret_doors: "secret doors", room_traps: "traps", construction: "unusual construction" };
+
+/** Replace the session ids in `text` with names, and capitalize the sentence. */
+export function named(text: string, names: Map<string, string>): string {
+  // osrlib tags a group with its id in brackets, "3 goblins (group-0001)": the name is already there.
+  const out = text
+    .replace(/ \((?:group|monster)-\d{4}\)/g, "")
+    .replace(/\b(monster-\d{4}) \([a-z_]+\)/g, "$1")
+    .replace(/ searches \((secret_doors|room_traps|construction)\)/g, (_, k: string) => ` searches for ${SEARCH_WORDS[k]}`)
+    .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)
+    .replace(ID, (id) => names.get(id) ?? id);
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
+/** One thing a search turned up, as osrlib writes it ("secret_door:east"), in words. */
+function found(token: string): string {
+  const [kind = token, where] = token.split(":");
+  const thing = kind === "secret_door" ? "a secret door" : `a ${kind.replace(/_/g, " ")}`;
+  return where && where in DIR_WORD ? `${thing} to the ${where}` : where ? `${thing} (${where.replace(/_/g, " ")})` : thing;
+}
+
+type Params = Record<string, unknown>;
+const REASONS: Record<string, string | ((p: Params) => string)> = {
+  // Moving and doors
+  "exploration.move.blocked": "Something blocks the way.",
+  "exploration.move.cannot_move": "The party can't move.",
+  "exploration.door.no_door": "There's no door there.",
+  "exploration.door.stuck": "The door is stuck. Try to force it open.",
+  "exploration.door.locked": "The door is locked.",
+  "exploration.door.already_open": "The door is already open.",
+  "exploration.door.already_closed": "The door is already closed.",
+  "exploration.door.not_stuck": "The door isn't stuck.",
+  "exploration.door.wedged": "The door is wedged shut with a spike.",
+  "exploration.door.held": "Magic holds the door shut.",
+  "exploration.door.wizard_locked": "A wizard lock seals the door.",
+  "exploration.door.gate_refused": "The door won't open for the party.",
+  "exploration.door.no_spike": "Nobody carries an iron spike.",
+  "exploration.lock.not_a_thief": "Only a thief can pick a lock.",
+  "exploration.lock.no_tools": "Picking a lock needs thieves' tools.",
+  "exploration.lock.not_locked": "The door isn't locked.",
+  "exploration.lock.locked_out": "Already failed this lock: try again after gaining a level.",
+  "exploration.lock.wizard_locked": "A wizard lock can't be picked.",
+  "exploration.listen.already_tried": "Already listened at this door.",
+  // Searching and treasure
+  "exploration.search.already_tried": "Already searched here for that.",
+  "exploration.action.requires_light": "It's too dark: the party needs a light.",
+  "exploration.trap.not_a_thief": "Only a thief can do that.",
+  "exploration.trap.already_resolved": "That trap is already dealt with.",
+  "exploration.feature.guarded": "Monsters guard it.",
+  "exploration.feature.emptied": "It's empty.",
+  "exploration.feature.unknown": "There's nothing like that here.",
+  "exploration.stairs.none": "There are no stairs here.",
+  "exploration.travel.not_at_entrance": "The way out is at the entrance.",
+  // Light
+  "exploration.light.already_burning": "A light is already burning.",
+  "exploration.light.no_flame": "Lighting it needs a tinder box or a flame.",
+  "exploration.light.not_a_source": "That doesn't give light.",
+  "exploration.light.not_burning": "Nothing is burning.",
+  "exploration.item.not_carried": "Not carried.",
+  // Encounters
+  "encounter.evade.nothing_to_drop": (p) => `The party has no ${String(p.drop ?? "goods")} to drop.`,
+  "encounter.evade.cannot_move": "The party can't move.",
+  "encounter.evade.already_evading": "The party is already running.",
+  "encounter.evade.nobody_able_to_act": "Nobody can act.",
+  "encounter.engage.nobody_able_to_act": "Nobody can act.",
+  "magic.turning.not_a_turner": "Only a cleric can turn undead.",
+  // The member
+  "session.command.member_incapacitated": (p) => `${String(p.character ?? "That member")} can't act.`,
+  "session.command.member_afraid": (p) => `${String(p.character ?? "That member")} is too afraid.`,
+  "session.command.member_confused": (p) => `${String(p.character ?? "That member")} is confused.`,
+  "session.command.no_living_members": "Nobody in the party is alive.",
+  "session.command.wrong_mode": "Not now.",
+};
+
+/** A refusal as a sentence for the player. Unknown codes fall back to their last part, spelled out. */
+export function reason(r: Rejection, names: Map<string, string> = new Map()): string {
+  const params = Object.fromEntries(Object.entries(r.params ?? {}).map(([k, v]) => [k, typeof v === "string" ? named(v, names) : v]));
+  const known = REASONS[r.code];
+  if (known) return named(typeof known === "string" ? known : known(params), names);
+  const tail = r.code.split(".").pop() ?? r.code;
+  return named(`${tail.replace(/_/g, " ")}.`, names);
+}
+
+/** The first reason in a list, or null when the list is empty (the command would be accepted). */
+export function firstReason(rs: readonly Rejection[] | undefined, names?: Map<string, string>): string | null {
+  return rs && rs.length ? reason(rs[0]!, names) : null;
+}
+
+export const DIR_WORD: Record<string, string> = { north: "north", east: "east", south: "south", west: "west" };
+
+/** "8:00 in the morning", from the view's hour. */
+export function timeOfDay(hour: number | null, daytime: boolean | null): string {
+  if (hour == null) return "";
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  const part = hour < 5 ? "at night" : hour < 12 ? "in the morning" : hour < 17 ? "in the afternoon" : hour < 21 ? "in the evening" : "at night";
+  return `${h12} o'clock ${part}${daytime === false && hour >= 5 && hour < 21 ? " (dark)" : ""}`;
+}

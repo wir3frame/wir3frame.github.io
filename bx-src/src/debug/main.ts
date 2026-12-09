@@ -12,15 +12,16 @@ import {
   type SessionInfo,
   parseJson,
   stringifyJson,
-} from "./engine/api";
-import { EngineInUseError, LocalTransport } from "./engine/local-engine";
-import { createQuickParty, nextBarrowCommand } from "./debug/barrow-script";
-import { jsonTree } from "./debug/json-view";
-import { type Schema, type Suggestion, buildForm, h } from "./debug/schema-form";
+} from "../engine/api";
+import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { createQuickParty, nextBarrowCommand } from "./barrow-script";
+import { jsonTree } from "./json-view";
+import { type Schema, type Suggestion, buildForm, h } from "./schema-form";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-const transport = new LocalTransport();
+// The engine files sit beside the game at /bx/engine/, one folder up from this page.
+const transport = new LocalTransport(new URL("../engine/", document.baseURI).href);
 const api = new BxApi(transport, (localStorage.getItem("bx.role") as Role | null) ?? "player");
 $<HTMLSelectElement>("role").value = api.role;
 

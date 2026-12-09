@@ -2,10 +2,10 @@
 
 BX is a B/X fantasy RPG engine and module editor for the browser. See [PLAN.md](PLAN.md) for the phased plan.
 
-- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/debug/` is the debug console.
+- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/game/` is the game at `/bx/` (title screen, UA-style play screen, area map, the bundled test adventure), and `src/debug/` is the debug console at `/bx/debug/`. `src/view3d/` is the SVG 3D view.
 - `engine/bxhost.py`: starts bxapi in Pyodide and passes requests into it in-process.
 - `public/`: static files copied into the build. `npm run vendor` fills `public/engine/` with Pyodide, osrlib, bxapi and their dependencies, checksum-verified. That folder is not committed.
-- `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, and the Barrow played to victory.
+- `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, the Barrow played to victory, and the game's map, door-lore and wording helpers.
 - `tools/`: the vendor and type-generation scripts, and a static server.
 
 The build writes to `../bx/`, which GitHub Pages serves at `/bx/`.

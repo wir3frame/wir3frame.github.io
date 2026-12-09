@@ -14,9 +14,20 @@ export const VEC: Record<Dir, readonly [number, number]> = {
   west: [-1, 0],
 };
 
+/** What the party knows about a door, for drawing it. Every flag defaults to false. */
+export interface DoorLook {
+  open?: boolean;
+  locked?: boolean;
+  stuck?: boolean;
+  /** Held shut by *hold portal*, or locked by *wizard lock*: drawn with a magical glow. */
+  held?: boolean;
+  wedged?: boolean;
+}
+
 export interface Edge {
   kind: EdgeKind;
   door?: Record<string, unknown> | null;
+  look?: DoorLook;
 }
 
 export interface Level {
@@ -24,6 +35,12 @@ export interface Level {
   height: number;
   edges: Record<string, Edge>;
   entrance?: [number, number];
+  /**
+   * The cells the party knows, as "x,y", for a level built from the party's map. When set, only
+   * these cells get a floor, and only edges listed in `edges` are drawn: a missing edge is unknown,
+   * not a wall.
+   */
+  known?: Set<string>;
 }
 
 export function edgeKey(x: number, y: number, dir: Dir): string {
@@ -53,6 +70,7 @@ export function edgeKind(level: Level, x: number, y: number, dir: Dir): EdgeKind
 export interface Face {
   key: string;
   kind: "wall" | "door";
+  look?: DoorLook;
   x0: number;
   y0: number;
   x1: number;
@@ -63,6 +81,7 @@ export interface Face {
 
 /** Every wall and door of the level, each edge once. */
 export function levelFaces(level: Level): Face[] {
+  if (level.known) return knownFaces(level);
   const faces: Face[] = [];
   const add = (x: number, y: number, dir: "north" | "west", kind: EdgeKind) => {
     if (kind === "open") return;
@@ -82,6 +101,22 @@ export function levelFaces(level: Level): Face[] {
         add(x, y, "west", kind);
       }
     }
+  }
+  return faces;
+}
+
+/** The walls and doors of a level built from the party's map: exactly the edges it lists. */
+function knownFaces(level: Level): Face[] {
+  const faces: Face[] = [];
+  for (const [key, edge] of Object.entries(level.edges)) {
+    if (edge.kind === "open") continue;
+    const m = /^(-?\d+),(-?\d+):(north|west)$/.exec(key);
+    if (!m) continue;
+    const x = Number(m[1]);
+    const y = Number(m[2]);
+    const kind = edge.kind === "door" ? "door" : "wall";
+    if (m[3] === "north") faces.push({ key, kind, look: edge.look, x0: x, y0: y, x1: x + 1, y1: y, ew: true });
+    else faces.push({ key, kind, look: edge.look, x0: x, y0: y, x1: x, y1: y + 1, ew: false });
   }
   return faces;
 }
