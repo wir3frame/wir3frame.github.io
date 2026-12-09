@@ -260,6 +260,67 @@ select, input[type="text"] {
 .sheet .inv li .acts { flex-wrap: wrap; justify-content: flex-end; }
 .roomy .view { aspect-ratio: auto; height: 36vh; }
 
+/* The combat board */
+.boardwrap { position: absolute; inset: 0; z-index: 2; background: #14121f; }
+.boardwrap svg.board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.board .bd-border { fill: none; stroke: #4a4368; stroke-width: 3; }
+.board .bd-line { stroke: rgba(244, 162, 97, .35); stroke-width: 2; stroke-dasharray: 6 8; }
+.board .bd-line-label { fill: rgba(244, 162, 97, .55); font: 600 11px var(--ui); letter-spacing: .08em; text-transform: uppercase; }
+.board .bd-glabel { fill: var(--fg); font: 600 14px var(--ui); text-anchor: middle; paint-order: stroke; stroke: #14121f; stroke-width: 4px; }
+.board .bd-glabel.targeted { fill: var(--accent); }
+.board .tok { transition: transform .38s ease; cursor: default; }
+.board .tok.monster { cursor: pointer; }
+.board .tok .ring { fill: none; stroke: transparent; stroke-width: 3; }
+.board .tok.front .ring { stroke: rgba(233, 196, 106, .75); }
+.board .tok.active .ring { stroke: var(--accent); stroke-width: 4; }
+.board .tok.monster.targeted .ring { stroke: var(--bad); stroke-dasharray: 5 4; animation: bd-spin 4s linear infinite; }
+.board .tok.monster:hover .ring { stroke: rgba(239, 138, 122, .6); }
+.board .tok .init { fill: #1b1826; font: 700 14px var(--ui); }
+.board .tok .name { fill: var(--fg); font: 600 12px var(--ui); paint-order: stroke; stroke: #14121f; stroke-width: 3px; }
+.board .tok .hp rect { fill: #2f2a4a; }
+.board .tok .hp rect.fill { fill: var(--good); transition: width .3s; }
+.board .tok .hp rect.fill.low { fill: var(--bad); }
+.board .tok .x { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; display: none; }
+.board .tok.dead .body > circle:not(.ring) { fill: #4a4658 !important; }
+.board .tok.dead .x { display: inline; }
+.board .tok.dead .name { fill: var(--dim); }
+.board .tok .zz { fill: var(--info); font: 700 13px var(--ui); display: none; }
+.board .tok.helpless .zz { display: inline; }
+.board .tok.helpless .body { opacity: .6; }
+.board .fx-text { font: 800 18px var(--ui); paint-order: stroke; stroke: #14121f; stroke-width: 4px; pointer-events: none; }
+.board .fx-text.dmg { fill: #ff8a7a; }
+.board .fx-text.heal { fill: var(--good); }
+.board .fx-text.miss { fill: var(--dim); font-size: 14px; }
+.board .fx-text.cond { fill: var(--magic); font-size: 13px; }
+.board .fx-burst { fill: none; stroke-width: 4; pointer-events: none; }
+.board .fx-burst.spell { stroke: var(--magic); }
+.board .fx-burst.heal { stroke: var(--good); }
+.board .fx-burst.holy { stroke: #fff3c4; }
+.board .fx-burst.death { stroke: var(--bad); }
+.board .fx-shot { fill: #f6e7c1; pointer-events: none; }
+.board .fx-shot.spell { fill: var(--magic); filter: url(#bd-glow); }
+@keyframes bd-spin { to { stroke-dashoffset: -36; } }
+.bd-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; background: rgb(20 18 31 / .85); border: 1px solid var(--line); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.bd-summary { z-index: 3; }
+.scene.wiped { border-color: var(--bad); }
+.scene.wiped h2 { color: var(--bad); }
+.bd-skip { position: absolute; right: 14px; bottom: 10px; font-size: 12px; color: var(--dim); pointer-events: none; }
+.fighting .view { aspect-ratio: auto; height: 54vh; max-height: none; }
+
+/* Battle orders */
+.orders-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.orders-head .hint { flex: 1; }
+.order-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.order-tab { display: grid; text-align: left; border-radius: var(--radius-sm); padding: 5px 10px; max-width: 240px; }
+.order-tab small { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order-tab.on { border-color: var(--accent); background: #3a2f3c; }
+.order-tab.bad small { color: var(--bad); }
+.sheet .orders .order-now { margin: 0; font-weight: 600; }
+.sheet .orders .order-now.bad { color: var(--bad); }
+.order-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.order-line .what { min-width: 9em; color: var(--dim); font-size: 13px; }
+.check { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 13px; }
+
 @media (max-width: 820px) {
   .ua { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(160px, 1fr) auto; grid-template-areas: "view" "side" "text" "menu"; height: auto; min-height: 100%; }
   .view { max-height: none; }
