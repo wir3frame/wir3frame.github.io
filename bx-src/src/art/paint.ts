@@ -1,0 +1,82 @@
+// Shared helpers for BX's SVG art: colour maths, gradients and small shape builders. Every piece of
+// art is drawn from code, so it stays crisp at any size and can be recoloured.
+
+export type Hex = string;
+
+function toRgb(hex: Hex): [number, number, number] {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? [...h].map((c) => c + c).join("") : h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function toHex(r: number, g: number, b: number): Hex {
+  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+  return `#${c(r)}${c(g)}${c(b)}`;
+}
+
+/** Lighten (k > 0) or darken (k < 0) a colour by mixing it with white or black. */
+export function shade(hex: Hex, k: number): Hex {
+  const [r, g, b] = toRgb(hex);
+  const t = k > 0 ? 255 : 0;
+  const a = Math.abs(k);
+  return toHex(r + (t - r) * a, g + (t - g) * a, b + (t - b) * a);
+}
+
+/** Mix two colours: t = 0 gives a, 1 gives b. */
+export function mix(a: Hex, b: Hex, t: number): Hex {
+  const x = toRgb(a);
+  const y = toRgb(b);
+  return toHex(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t);
+}
+
+export function hsl(h: number, s: number, l: number): Hex {
+  s /= 100;
+  l /= 100;
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return toHex(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+
+/** FNV-1a: a stable number from a string, for picking variations. */
+export function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** A light-from-the-top-left gradient for a body colour. */
+export function bodyGrad(id: string, c: Hex): string {
+  return `<linearGradient id="${id}" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shade(c, 0.28)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.38)}"/></linearGradient>`;
+}
+
+export function radial(id: string, inner: Hex, outer: Hex, innerOpacity = 1, outerOpacity = 0): string {
+  return `<radialGradient id="${id}"><stop offset="0" stop-color="${inner}" stop-opacity="${innerOpacity}"/><stop offset="1" stop-color="${outer}" stop-opacity="${outerOpacity}"/></radialGradient>`;
+}
+
+export const f1 = (n: number) => (Math.round(n * 10) / 10).toString();
+
+/** A capsule (rounded line) from one point to another. */
+export function capsule(x1: number, y1: number, x2: number, y2: number, w: number, fill: string, stroke: string, sw = 1.2): string {
+  return `<path d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}" stroke="${stroke}" stroke-width="${f1(w + sw * 2)}" stroke-linecap="round"/><path d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}" stroke="${fill}" stroke-width="${f1(w)}" stroke-linecap="round"/>`;
+}
+
+export function esc(s: string): string {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+
+/** Wrap art in an <svg> element string. */
+export function svg(viewBox: string, body: string, size?: number, extra = ""): string {
+  const dim = size ? ` width="${size}" height="${size}"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${dim}${extra}>${body}</svg>`;
+}
+
+let serial = 0;
+/**
+ * A gradient or clip id no other drawing on the page shares. Chrome resolves url(#id) to the first
+ * element with that id, so a copy inside a hidden screen would blank out every visible one.
+ */
+export function uid(base: string): string {
+  serial = (serial + 1) % 1e9;
+  return `${base.replace(/[^a-z0-9_-]/gi, "")}-${serial.toString(36)}`;
+}

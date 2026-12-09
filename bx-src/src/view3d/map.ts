@@ -41,6 +41,10 @@ export interface Level {
    * not a wall.
    */
   known?: Set<string>;
+  /** Open edges drawn as an arch: where a passage meets a room, or two rooms meet. */
+  arches?: Set<string>;
+  /** Stairs, trapdoors and chutes, drawn in their cells. */
+  stairs?: { x: number; y: number; kind: "up" | "down" }[];
 }
 
 export function edgeKey(x: number, y: number, dir: Dir): string {

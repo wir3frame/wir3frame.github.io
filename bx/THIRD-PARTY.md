@@ -20,5 +20,17 @@ carries its full license text in its `*.dist-info/` folder.
 | pydantic-settings | 2.16.3 | MIT | https://github.com/pydantic/pydantic-settings |
 | python-dotenv | 1.2.4 | BSD-3-Clause | https://github.com/theskumar/python-dotenv |
 
+## Fonts
+
+The game's type ships as web fonts, bundled from Fontsource packages. Both are under the SIL Open
+Font License 1.1.
+
+| Font | Use | Version | License | Source |
+|---|---|---|---|---|
+| Cinzel (700) | Titles and headings | @fontsource/cinzel 5.3.1 | OFL-1.1 | https://github.com/NDISCOVER/Cinzel |
+| Nunito (400, 700) | Interface and reading text | @fontsource/nunito 5.3.1 | OFL-1.1 | https://github.com/googlefonts/nunito |
+
+All of BX's art is its own, drawn as SVG by code in `src/art/`; `art/manifest.json` lists every asset.
+
 The rules content (classes, monsters, spells, items and tables) is Open Game Content: see
 [LICENSE-OGL.md](LICENSE-OGL.md).

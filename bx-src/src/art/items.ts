@@ -1,0 +1,167 @@
+// Item icons: the equipment catalog's weapons, armour, gear and ammunition, a generic set for magic
+// items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
+import { type Hex, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
+
+const WOOD = "#9a6a3e";
+const DARKWOOD = "#6b4527";
+const STEEL = "#c9d1de";
+const IRON = "#8a93a6";
+const GOLD = "#e0b84e";
+const LEATHER = "#8a5a34";
+const CLOTH = "#c8b88e";
+const ROPE = "#c8a46a";
+
+const o = (c: Hex) => shade(c, -0.5);
+
+/** A blade from the hilt at (x, y) up to its tip, `len` long, `w` wide, tilted 45° up-right. */
+function blade(len: number, w: number, hiltX = 12, hiltY = 36): string {
+  const k = Math.SQRT1_2;
+  const tx = hiltX + len * k;
+  const ty = hiltY - len * k;
+  const n = w * k;
+  const sx = tx - 3 * k;
+  const sy = ty + 3 * k;
+  return `<path d="M${hiltX + n} ${hiltY + n} L${sx + n} ${sy + n} L${tx} ${ty} L${sx - n} ${sy - n} L${hiltX - n} ${hiltY - n} Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/><path d="M${hiltX} ${hiltY} L${sx} ${sy}" stroke="#ffffff" stroke-width="0.8" opacity="0.6"/>`;
+}
+
+function hilt(x = 12, y = 36, guard = 7, grip = 7, pommel = GOLD): string {
+  const k = Math.SQRT1_2;
+  return `<path d="M${x - guard * k} ${y - guard * k} L${x + guard * k} ${y + guard * k}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M${x} ${y} L${x - grip * k} ${y + grip * k}" stroke="${LEATHER}" stroke-width="3.4" stroke-linecap="round"/><circle cx="${x - (grip + 1.5) * k}" cy="${y + (grip + 1.5) * k}" r="2.4" fill="${pommel}" stroke="${o(pommel)}" stroke-width="0.8"/>`;
+}
+
+function haft(x1: number, y1: number, x2: number, y2: number, w = 3, c = WOOD): string {
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${o(c)}" stroke-width="${w + 1.6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+}
+
+const ART: Record<string, () => string> = {
+  // Weapons.
+  sword: () => blade(26, 2.6) + hilt(),
+  short_sword: () => blade(19, 2.6, 15, 33) + hilt(15, 33),
+  two_handed_sword: () => blade(32, 3, 10, 38) + hilt(10, 38, 9, 10),
+  dagger: () => blade(13, 2.4, 19, 30) + hilt(19, 30, 5, 6),
+  silver_dagger: () => blade(13, 2.4, 19, 30).replace(new RegExp(STEEL, "g"), "#eef2fa") + hilt(19, 30, 5, 6, "#d8dde8") + `<circle cx="32" cy="16" r="1.4" fill="#fff"/>`,
+  battle_axe: () => haft(12, 42, 34, 8) + `<path d="M30 10 Q42 8 42 22 Q36 18 31 21 Q30 30 22 28 Q26 22 24 16 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/>`,
+  hand_axe: () => haft(14, 40, 30, 14) + `<path d="M27 12 Q38 12 37 23 Q32 20 28 22 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/>`,
+  mace: () => haft(13, 40, 29, 17) + `<circle cx="31" cy="15" r="7" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1"/>${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${31 + Math.cos(i) * 7}" cy="${15 + Math.sin(i) * 7}" r="1.8" fill="${IRON}" stroke="${o(IRON)}" stroke-width="0.6"/>`).join("")}<circle cx="29" cy="13" r="2" fill="#fff" opacity="0.5"/>`,
+  war_hammer: () => haft(13, 41, 30, 14) + `<rect x="22" y="7" width="18" height="10" rx="2" transform="rotate(45 31 12)" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1"/>`,
+  club: () => `<path d="M11 40 L29 12 Q34 8 37 12 Q38 16 33 18 L15 42 Z" fill="${WOOD}" stroke="${o(WOOD)}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="31" cy="15" r="1.2" fill="${DARKWOOD}"/><circle cx="27" cy="22" r="1" fill="${DARKWOOD}"/>`,
+  staff: () => haft(10, 42, 38, 6, 3.4) + `<circle cx="38" cy="6" r="3" fill="${DARKWOOD}"/>`,
+  spear: () => haft(10, 42, 34, 12, 2.6) + `<path d="M40 6 L36 16 L30 12 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/>`,
+  javelin: () => haft(12, 40, 34, 14, 2) + `<path d="M39 8 L35 15 L31 12 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1"/>`,
+  lance: () => haft(8, 44, 32, 14, 3) + `<path d="M40 6 L34 18 L28 12 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1"/><path d="M10 34 Q18 34 16 42" fill="none" stroke="${GOLD}" stroke-width="3"/>`,
+  pole_arm: () => haft(10, 42, 34, 10, 2.6) + `<path d="M30 8 Q42 6 42 18 Q36 14 33 16 Z M36 6 L40 2 L38 8 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/>`,
+  short_bow: () => `<path d="M14 8 Q36 12 36 34" fill="none" stroke="${WOOD}" stroke-width="3.4" stroke-linecap="round"/><path d="M14 8 L36 34" stroke="#eee6d0" stroke-width="0.9"/>`,
+  long_bow: () => `<path d="M8 6 Q40 8 42 40" fill="none" stroke="${WOOD}" stroke-width="3.4" stroke-linecap="round"/><path d="M8 6 L42 40" stroke="#eee6d0" stroke-width="0.9"/><path d="M22 14 l3 3" stroke="${LEATHER}" stroke-width="4"/>`,
+  crossbow: () => `${haft(12, 38, 32, 18, 4, DARKWOOD)}<path d="M20 10 Q30 18 38 28" fill="none" stroke="${IRON}" stroke-width="3" stroke-linecap="round"/><path d="M20 10 L26 24 L38 28" fill="none" stroke="#eee6d0" stroke-width="0.9"/>`,
+  sling: () => `<path d="M10 10 Q18 26 22 30 M38 10 Q30 26 26 30" fill="none" stroke="${LEATHER}" stroke-width="1.8"/><ellipse cx="24" cy="32" rx="6" ry="4" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1"/><circle cx="24" cy="30" r="2.6" fill="#a8a4a0"/>`,
+  // Ammunition.
+  arrows: () => [0, 1, 2].map((i) => `${haft(10 + i * 5, 40, 30 + i * 5, 12, 1.4, "#c8a46a")}<path d="M${33 + i * 5} 8 L${28 + i * 5} 12 L${31 + i * 5} 15 Z" fill="${STEEL}"/><path d="M${10 + i * 5} 40 l-2 -5 M${10 + i * 5} 40 l5 -1" stroke="#c84a4a" stroke-width="2"/>`).join(""),
+  silver_tipped_arrow: () => `${haft(12, 40, 34, 12, 1.6, "#c8a46a")}<path d="M38 7 L32 11 L36 15 Z" fill="#f4f6fc" stroke="#9aa3b5" stroke-width="0.8"/><path d="M12 40 l-2 -6 M12 40 l6 -1" stroke="#4a8ac8" stroke-width="2.2"/>`,
+  crossbow_bolts: () => [0, 1].map((i) => `${haft(14 + i * 7, 38, 30 + i * 7, 16, 2, DARKWOOD)}<path d="M${34 + i * 7} 12 L${28 + i * 7} 16 L${32 + i * 7} 19 Z" fill="${STEEL}"/>`).join(""),
+  sling_stones: () => [[18, 28, 6], [30, 30, 5.4], [24, 20, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a8a4a0" stroke="#5e5a56" stroke-width="1"/><circle cx="${x! - 1.5}" cy="${y! - 1.5}" r="1.4" fill="#fff" opacity="0.5"/>`).join(""),
+  // Armour.
+  leather: () => `<path d="M14 10 L20 8 Q24 12 28 8 L34 10 L38 20 L33 22 L33 40 L15 40 L15 22 L10 20 Z" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1.1" stroke-linejoin="round"/><path d="M15 30 L33 30" stroke="${DARKWOOD}" stroke-width="2"/><circle cx="24" cy="30" r="1.6" fill="${GOLD}"/>`,
+  chainmail: () => `<path d="M14 10 L20 8 Q24 12 28 8 L34 10 L38 22 L33 23 L34 41 L14 41 L15 23 L10 22 Z" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1.1" stroke-linejoin="round"/>${Array.from({ length: 6 }, (_, i) => `<path d="M16 ${15 + i * 4.5} L32 ${15 + i * 4.5}" stroke="${shade(IRON, -0.3)}" stroke-width="1.2" stroke-dasharray="1.6 1.4"/>`).join("")}`,
+  plate_mail: () => `<path d="M14 11 Q24 6 34 11 L35 26 Q24 32 13 26 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1.1"/><path d="M15 28 Q24 33 33 28 L32 40 L16 40 Z" fill="${shade(STEEL, -0.1)}" stroke="${o(STEEL)}" stroke-width="1.1"/><ellipse cx="11" cy="14" rx="5" ry="4" fill="${STEEL}" stroke="${o(STEEL)}"/><ellipse cx="37" cy="14" rx="5" ry="4" fill="${STEEL}" stroke="${o(STEEL)}"/><path d="M20 13 Q22 20 20 25" stroke="#fff" stroke-width="1.4" opacity="0.6" fill="none"/>`,
+  shield: () => `<path d="M24 6 Q34 8 40 10 Q40 30 24 42 Q8 30 8 10 Q14 8 24 6 Z" fill="#9a3a3a" stroke="${o("#9a3a3a")}" stroke-width="1.2"/><path d="M24 9 L24 39 M11 16 L37 16" stroke="${GOLD}" stroke-width="2.4"/><path d="M24 6 Q34 8 40 10 Q40 30 24 42 Q8 30 8 10 Q14 8 24 6 Z" fill="none" stroke="${GOLD}" stroke-width="1.4" opacity="0.7"/>`,
+  // Gear.
+  backpack: () => `<path d="M14 16 Q14 10 24 10 Q34 10 34 16 L36 40 Q24 43 12 40 Z" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1.1"/><path d="M15 18 Q24 22 33 18 L33 24 Q24 28 15 24 Z" fill="${shade(LEATHER, -0.2)}"/><rect x="22" y="22" width="4" height="5" rx="1" fill="${GOLD}"/><path d="M18 10 Q24 4 30 10" fill="none" stroke="${DARKWOOD}" stroke-width="2"/>`,
+  crowbar: () => `<path d="M12 40 L32 12 Q35 8 38 11" fill="none" stroke="${o(IRON)}" stroke-width="4.6" stroke-linecap="round"/><path d="M12 40 L32 12 Q35 8 38 11" fill="none" stroke="${IRON}" stroke-width="3" stroke-linecap="round"/>`,
+  garlic: () => `<path d="M24 12 Q36 18 34 30 Q32 40 24 40 Q16 40 14 30 Q12 18 24 12 Z" fill="#f2ecdc" stroke="#b8ad92" stroke-width="1.1"/><path d="M24 14 Q22 26 24 40 M20 16 Q16 28 19 39 M28 16 Q32 28 29 39" stroke="#d6cbb0" stroke-width="1" fill="none"/><path d="M24 12 L24 6" stroke="#9ab070" stroke-width="2" stroke-linecap="round"/>`,
+  grappling_hook: () => `<path d="M24 8 L24 32" stroke="${IRON}" stroke-width="3" stroke-linecap="round"/><path d="M24 32 Q14 34 12 24 M24 32 Q34 34 36 24 M24 32 Q24 40 24 40" fill="none" stroke="${IRON}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="7" r="3" fill="none" stroke="${IRON}" stroke-width="2"/><path d="M24 4 Q34 -2 40 8" fill="none" stroke="${ROPE}" stroke-width="2"/>`,
+  hammer: () => haft(14, 40, 28, 18) + `<rect x="20" y="10" width="16" height="8" rx="1.5" transform="rotate(35 28 14)" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1"/>`,
+  holy_symbol: () => `<path d="M24 6 L24 42 M12 17 L36 17" stroke="${o(GOLD)}" stroke-width="7" stroke-linecap="round"/><path d="M24 6 L24 42 M12 17 L36 17" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="17" r="3" fill="#fff8d8"/>`,
+  holy_water: () => `<path d="M20 8 L28 8 L28 15 Q36 20 35 32 Q34 42 24 42 Q14 42 13 32 Q12 20 20 15 Z" fill="#cfe8ff" fill-opacity="0.75" stroke="#7aa6d0" stroke-width="1.1"/><path d="M16 30 Q24 26 32 30 L32 34 Q24 40 16 34 Z" fill="#7ac0ff" opacity="0.6"/><path d="M24 22 L24 30 M20.5 25 L27.5 25" stroke="${GOLD}" stroke-width="1.8" stroke-linecap="round"/><rect x="19" y="5" width="10" height="4" rx="1.5" fill="${DARKWOOD}"/>`,
+  iron_spikes: () => [0, 1, 2].map((i) => `<path d="M${14 + i * 8} 10 L${18 + i * 8} 10 L${16 + i * 8} 40 Z" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1" stroke-linejoin="round"/>`).join(""),
+  lantern: () => `<path d="M17 14 L31 14 L33 36 L15 36 Z" fill="#ffd77a" fill-opacity="0.85" stroke="${IRON}" stroke-width="2"/><circle cx="24" cy="26" r="9" fill="#ffd77a" opacity="0.35"/><path d="M24 22 Q27 26 24 30 Q21 26 24 22 Z" fill="#ff9a3a"/><path d="M15 14 L33 14 L30 10 L18 10 Z M15 36 L33 36 L31 40 L17 40 Z" fill="${IRON}"/><path d="M18 10 Q24 2 30 10" fill="none" stroke="${IRON}" stroke-width="2"/>`,
+  mirror: () => `<ellipse cx="24" cy="20" rx="12" ry="14" fill="#cfe2f0" stroke="${GOLD}" stroke-width="3"/><path d="M18 14 Q20 10 24 10" stroke="#fff" stroke-width="2" fill="none"/>${haft(24, 34, 24, 44, 4, GOLD)}`,
+  oil_flask: () => `<path d="M20 8 L28 8 L28 15 Q36 20 35 32 Q34 42 24 42 Q14 42 13 32 Q12 20 20 15 Z" fill="#7a5a2a" stroke="${o("#7a5a2a")}" stroke-width="1.1"/><path d="M16 30 Q24 26 32 30 L32 34 Q24 40 16 34 Z" fill="#d89a3a" opacity="0.7"/><rect x="19" y="5" width="10" height="4" rx="1.5" fill="${CLOTH}"/><ellipse cx="18" cy="24" rx="2" ry="5" fill="#fff" opacity="0.3"/>`,
+  pole: () => haft(6, 44, 42, 4, 3),
+  rations_iron: () => `<rect x="10" y="16" width="28" height="20" rx="3" fill="#7a7466" stroke="${o("#7a7466")}" stroke-width="1.1"/><path d="M10 22 L38 22" stroke="${shade("#7a7466", -0.3)}" stroke-width="1"/><rect x="18" y="26" width="12" height="6" rx="1" fill="${CLOTH}"/>`,
+  rations_standard: () => `<path d="M10 24 Q24 14 38 24 L36 36 Q24 40 12 36 Z" fill="#c89a5e" stroke="${o("#c89a5e")}" stroke-width="1.1"/><path d="M16 24 L16 34 M24 20 L24 37 M32 24 L32 34" stroke="${shade("#c89a5e", -0.25)}" stroke-width="1"/><circle cx="34" cy="16" r="5" fill="#e8d26a" stroke="#a89040"/>`,
+  rope: () => `<ellipse cx="24" cy="26" rx="15" ry="13" fill="none" stroke="${o(ROPE)}" stroke-width="6"/><ellipse cx="24" cy="26" rx="15" ry="13" fill="none" stroke="${ROPE}" stroke-width="4.4" stroke-dasharray="3 1.4"/><ellipse cx="24" cy="26" rx="8" ry="7" fill="none" stroke="${ROPE}" stroke-width="3.6" stroke-dasharray="3 1.4"/>`,
+  sack_large: () => `<path d="M16 14 Q12 30 14 40 Q24 44 34 40 Q36 30 32 14 Z" fill="${CLOTH}" stroke="${o(CLOTH)}" stroke-width="1.1"/><path d="M16 14 Q24 10 32 14 L30 8 Q24 12 18 8 Z" fill="${shade(CLOTH, -0.1)}" stroke="${o(CLOTH)}" stroke-width="1"/><path d="M17 14 Q24 17 31 14" stroke="${ROPE}" stroke-width="2" fill="none"/>`,
+  sack_small: () => `<path d="M18 20 Q14 32 16 40 Q24 43 32 40 Q34 32 30 20 Z" fill="${CLOTH}" stroke="${o(CLOTH)}" stroke-width="1.1"/><path d="M18 20 Q24 17 30 20 L28 14 Q24 17 20 14 Z" fill="${shade(CLOTH, -0.1)}" stroke="${o(CLOTH)}"/><path d="M19 20 Q24 22 29 20" stroke="${ROPE}" stroke-width="2" fill="none"/>`,
+  stakes_and_mallet: () => `${haft(30, 42, 30, 20, 3)}<rect x="22" y="10" width="16" height="10" rx="2" fill="${WOOD}" stroke="${o(WOOD)}"/><path d="M10 12 L16 12 L13 40 Z M17 14 L22 14 L19.5 38 Z" fill="${WOOD}" stroke="${o(WOOD)}" stroke-linejoin="round"/>`,
+  thieves_tools: () => `<rect x="8" y="16" width="32" height="20" rx="4" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1.1"/>${[14, 20, 26, 32].map((x, i) => `<path d="M${x} 12 L${x} 30" stroke="${STEEL}" stroke-width="1.8" stroke-linecap="round"/>${i % 2 ? `<path d="M${x} 12 l2 0" stroke="${STEEL}" stroke-width="1.6"/>` : `<circle cx="${x}" cy="12" r="1.6" fill="none" stroke="${STEEL}"/>`}`).join("")}`,
+  tinder_box: () => `<rect x="10" y="18" width="28" height="18" rx="3" fill="${DARKWOOD}" stroke="${o(DARKWOOD)}" stroke-width="1.1"/><rect x="10" y="14" width="28" height="6" rx="2" fill="${WOOD}" stroke="${o(WOOD)}"/><path d="M30 10 l3 -4 l1 4 l4 -1 l-3 4" fill="#ffb04a"/>`,
+  torch: () => `${haft(14, 42, 28, 18, 4, WOOD)}<path d="M26 20 L34 12" stroke="${CLOTH}" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="10" r="9" fill="#ffb04a" opacity="0.25"/><path d="M33 16 Q26 10 32 2 Q34 8 38 6 Q40 12 33 16 Z" fill="#ff9a3a"/><path d="M33 14 Q30 10 33 6 Q35 10 33 14 Z" fill="#ffe28a"/>`,
+  waterskin: () => `<path d="M14 14 Q8 30 16 40 Q24 44 32 40 Q40 30 30 14 Q24 10 14 14 Z" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1.1"/><rect x="19" y="6" width="7" height="8" rx="2" fill="${DARKWOOD}"/><ellipse cx="20" cy="26" rx="3" ry="7" fill="#fff" opacity="0.18"/>`,
+  wine: () => `<path d="M20 4 L28 4 L28 14 Q36 18 36 28 L36 40 Q24 44 12 40 L12 28 Q12 18 20 14 Z" fill="#5a1e3a" stroke="${o("#5a1e3a")}" stroke-width="1.1"/><rect x="14" y="24" width="20" height="10" rx="1.5" fill="${CLOTH}"/><rect x="19" y="2" width="10" height="4" rx="1" fill="${DARKWOOD}"/>`,
+  wolfsbane: () => `<path d="M24 42 L24 18" stroke="#5a8a3a" stroke-width="2"/><path d="M24 30 Q14 28 12 20 Q20 22 24 28 M24 34 Q34 32 36 24 Q28 26 24 32" fill="#5a8a3a"/>${[[24, 12], [19, 16], [29, 16]].map(([x, y]) => `<path d="M${x} ${y! - 5} Q${x! + 4} ${y! - 4} ${x! + 3} ${y! + 2} Q${x} ${y! + 4} ${x! - 3} ${y! + 2} Q${x! - 4} ${y! - 4} ${x} ${y! - 5} Z" fill="#7a5ac8" stroke="#4a3488" stroke-width="0.8"/>`).join("")}`,
+  // Treasure.
+  coins: () => [[16, 32], [28, 34], [22, 26], [32, 24]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="${GOLD}" stroke="${o(GOLD)}" stroke-width="1"/><ellipse cx="${x}" cy="${y! - 1}" rx="5" ry="2.6" fill="none" stroke="#fff2b8" stroke-width="0.8"/>`).join(""),
+  gem: () => `<path d="M14 18 L20 10 L28 10 L34 18 L24 40 Z" fill="#4ac0e0" stroke="#1e6a8a" stroke-width="1.1" stroke-linejoin="round"/><path d="M14 18 L34 18 M20 10 L24 18 L28 10 M24 18 L24 40" stroke="#bff0ff" stroke-width="0.8" fill="none"/>`,
+  jewellery: () => `<ellipse cx="24" cy="22" rx="12" ry="10" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="M24 32 L20 38 L24 44 L28 38 Z" fill="#e04a6a" stroke="#8a1e3a" stroke-width="1"/><circle cx="14" cy="26" r="1.6" fill="#fff"/><circle cx="34" cy="26" r="1.6" fill="#fff"/>`,
+  idol: () => `<path d="M18 42 L30 42 L32 38 L16 38 Z" fill="#2e7a5a" stroke="#14422e" stroke-width="1"/><path d="M18 38 Q14 28 18 22 Q16 14 24 8 Q32 14 30 22 Q34 28 30 38 Z" fill="#3aa07a" stroke="#14422e" stroke-width="1.1"/><circle cx="21" cy="18" r="1.6" fill="#e0f0a0"/><circle cx="27" cy="18" r="1.6" fill="#e0f0a0"/><path d="M20 28 Q24 32 28 28" stroke="#14422e" stroke-width="1.2" fill="none"/><path d="M20 12 Q22 24 20 34" stroke="#bff0d8" stroke-width="1" fill="none" opacity="0.6"/>`,
+  // Magic items by kind.
+  potion: () => `<path d="M20 6 L28 6 L28 14 Q38 20 37 31 Q36 42 24 42 Q12 42 11 31 Q10 20 20 14 Z" fill="#e8f0ff" fill-opacity="0.35" stroke="#a8b8d8" stroke-width="1.1"/><path d="M12 28 Q24 24 36 28 Q36 41 24 41 Q12 41 12 28 Z" fill="__C__"/><circle cx="20" cy="33" r="1.6" fill="#fff" opacity="0.7"/><circle cx="27" cy="30" r="1" fill="#fff" opacity="0.6"/><rect x="19" y="3" width="10" height="5" rx="1.5" fill="${DARKWOOD}"/><ellipse cx="17" cy="22" rx="2" ry="5" fill="#fff" opacity="0.35"/>`,
+  scroll: () => `<rect x="12" y="10" width="24" height="28" fill="#f2e6c4" stroke="#a8946a" stroke-width="1"/><path d="M16 16 L32 16 M16 21 L30 21 M16 26 L32 26 M16 31 L27 31" stroke="__C__" stroke-width="1.6" stroke-linecap="round"/><rect x="9" y="6" width="30" height="6" rx="3" fill="#d8c8a0" stroke="#a8946a"/><rect x="9" y="36" width="30" height="6" rx="3" fill="#d8c8a0" stroke="#a8946a"/><circle cx="24" cy="39" r="3" fill="#b03a3a"/>`,
+  ring: () => `<ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${o(GOLD)}" stroke-width="5.6"/><ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${GOLD}" stroke-width="4"/><path d="M18 14 L24 8 L30 14 L24 20 Z" fill="__C__" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.8"/>`,
+  wand: () => `${haft(10, 40, 34, 14, 3, "#4a3a5a")}<circle cx="36" cy="12" r="3.4" fill="__C__"/><path d="M36 4 L36 8 M36 16 L36 20 M28 12 L32 12 M40 12 L44 12" stroke="__C__" stroke-width="1.2" stroke-linecap="round"/>`,
+  rod: () => `${haft(10, 42, 34, 14, 4.2, GOLD)}<circle cx="35" cy="13" r="5" fill="__C__" stroke="${o(GOLD)}" stroke-width="1"/><circle cx="33.5" cy="11.5" r="1.6" fill="#fff" opacity="0.7"/>`,
+  magic_staff: () => `${haft(10, 42, 34, 10, 3.4)}<circle cx="35" cy="9" r="5" fill="__C__"/><circle cx="35" cy="9" r="9" fill="__C__" opacity="0.3"/>`,
+  amulet: () => `<path d="M12 6 Q24 26 36 6" fill="none" stroke="${GOLD}" stroke-width="1.6"/><circle cx="24" cy="30" r="10" fill="${GOLD}" stroke="${o(GOLD)}" stroke-width="1"/><circle cx="24" cy="30" r="6" fill="__C__"/><circle cx="22" cy="28" r="1.6" fill="#fff" opacity="0.7"/>`,
+  misc_magic: () => `<path d="M24 6 L28 18 L40 18 L30 26 L34 38 L24 30 L14 38 L18 26 L8 18 L20 18 Z" fill="__C__" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>`,
+  unknown: () => `<rect x="12" y="12" width="24" height="24" rx="6" fill="#6a6480" stroke="#3e3a50" stroke-width="1.2"/><path d="M20 21 Q20 16 24 16 Q28 16 28 20 Q28 23 24 25 L24 28" stroke="#ece8da" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="32" r="1.6" fill="#ece8da"/>`,
+};
+
+/** Every drawn item id, for the manifest. */
+export const ITEM_IDS = Object.keys(ART);
+
+/** Which drawing stands for an item: its template id, or a guess from its name or kind. */
+export function itemArtId(idOrName: string, kind = ""): string {
+  const id = idOrName.toLowerCase();
+  if (ART[id]) return id;
+  const words = `${id} ${kind.toLowerCase()}`;
+  const rules: [RegExp, string][] = [
+    [/potion|philter|elixir/, "potion"],
+    [/scroll/, "scroll"],
+    [/\bring\b|ring_of/, "ring"],
+    [/wand/, "wand"],
+    [/\brod\b|rod_of/, "rod"],
+    [/staff/, "magic_staff"],
+    [/amulet|medallion|necklace|scarab|talisman/, "amulet"],
+    [/idol|statuette/, "idol"],
+    [/gem|ruby|emerald|diamond|sapphire|pearl|opal|jade|onyx|jet|agate|amber/, "gem"],
+    [/jewel|bracelet|brooch|crown|circlet|chain|earring|goblet|chalice/, "jewellery"],
+    [/coin|gold|silver|copper|electrum|platinum|\bgp\b/, "coins"],
+    [/two_handed|two-handed/, "two_handed_sword"],
+    [/sword/, "sword"],
+    [/dagger|knife/, "dagger"],
+    [/axe/, "battle_axe"],
+    [/mace/, "mace"],
+    [/hammer/, "war_hammer"],
+    [/spear|lance|javelin/, "spear"],
+    [/bow/, "long_bow"],
+    [/arrow/, "arrows"],
+    [/bolt/, "crossbow_bolts"],
+    [/shield/, "shield"],
+    [/plate/, "plate_mail"],
+    [/chain|mail/, "chainmail"],
+    [/armour|armor|leather/, "leather"],
+    [/cloak|boots|gauntlet|girdle|helm|bag|carpet|broom|drum|bottle|ball|device/, "misc_magic"],
+  ];
+  for (const [re, art] of rules) if (re.test(words)) return art;
+  return "unknown";
+}
+
+/** The glow colour of a magic item, stable per item. */
+function magicColour(seed: string): Hex {
+  return hsl(hash(seed) % 360, 70, 62);
+}
+
+/**
+ * An item's icon. `magic` adds a glow behind ordinary gear (a sword +1) and colours the generic
+ * magic shapes; `seed` picks that colour, so each potion keeps its own.
+ */
+export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolean; seed?: string; kind?: string; title?: string } = {}): string {
+  const art = itemArtId(idOrName, opts.kind);
+  const colour = magicColour(opts.seed ?? idOrName);
+  const magicShape = ["potion", "scroll", "ring", "wand", "rod", "magic_staff", "amulet", "misc_magic"].includes(art);
+  const body = ART[art]!().replace(/__C__/g, colour);
+  const gid = uniq(`ig-${art}`);
+  const glow = opts.magic || magicShape ? `<circle cx="24" cy="24" r="20" fill="url(#${gid})" />` : "";
+  const defs = glow ? `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
+  return svg("0 0 48 48", `${defs}<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${glow}${body}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
+}

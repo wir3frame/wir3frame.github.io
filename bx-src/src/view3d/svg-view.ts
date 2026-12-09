@@ -1,24 +1,59 @@
 // Renderer A: pure SVG. Every frame, project each visible stone, flagstone and door plank as a
-// polygon, lit per piece by distance from the party's torch, and draw far to near.
+// polygon, lit per piece by distance from the party's light (and any torches on the walls), and
+// draw far to near. The wallset decides how walls and floors are laid out: stone, brick, planks,
+// rough rock, or, outdoors, trees and house fronts under the sky.
 import type { Cam } from "./camera";
 import { type DoorLook, type Face, type Level, levelFaces } from "./map";
 import { type P3, type Viewport, clipNear, projectPath, toCamera, viewport } from "./project";
-import { type Block, DOOR, type RGB, type Wallset, flagstones, hash, lit, stoneLayout, tone, torchLight } from "./wallset";
+import { type Block, DOOR, type RGB, type Wallset, floorLayout, hash, lit, matColour, tone, torchLight, wallLayout } from "./wallset";
 
 const RADIUS = 7.5;
 const BRASS: RGB = [196, 156, 70];
 const FOV = 72;
+const NS = "http://www.w3.org/2000/svg";
 
 interface Prim {
   depth: number;
   svg: string;
 }
 
+interface Arch {
+  key: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  ew: boolean;
+}
+
+interface Decor {
+  face: Face;
+  kind: "torch" | "niche";
+  /** Which side of the face it is on: +1 is south of an east-west wall, or east of a north-south one. */
+  side: 1 | -1;
+  /** For a torch: where its flame is, in world space. */
+  X: number;
+  Y: number;
+}
+
+export interface Sky {
+  top: string;
+  horizon: string;
+  /** Sun or moon: position across the view (0..1), height (0..1), colour and radius. */
+  orb?: { u: number; v: number; colour: string; r: number };
+  stars?: boolean;
+}
+
+type Light = (X: number, Y: number, V?: number) => number;
+
 export class SvgView {
   readonly el: SVGSVGElement;
   private scene: SVGGElement;
+  private bg: SVGGElement;
   private vp: Viewport;
   private faces: Face[];
+  private arches: Arch[] = [];
+  private decor: Decor[] = [];
   private stones = new Map<string, Block[]>();
   private tiles = new Map<string, Block[]>();
   stats = { prims: 0 };
@@ -34,7 +69,6 @@ export class SvgView {
   ) {
     this.vp = viewport(w, h, FOV);
     this.faces = levelFaces(level);
-    const NS = "http://www.w3.org/2000/svg";
     this.el = document.createElementNS(NS, "svg");
     this.el.setAttribute("viewBox", `0 0 ${w} ${h}`);
     this.el.setAttribute("class", "view3d-svg");
@@ -48,12 +82,20 @@ export class SvgView {
           <stop offset="0%" stop-color="#ffb35c" stop-opacity="0.10"/>
           <stop offset="100%" stop-color="#ffb35c" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="svgv-flame">
+          <stop offset="0%" stop-color="#ffcf7a" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#ff8a3a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="svgv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/></linearGradient>
       </defs>
-      <rect width="${w}" height="${h}" fill="rgb(${ws.fog.join(",")})"/>
-      <g></g>
-      <rect width="${w}" height="${h}" fill="url(#svgv-glow)"/>
+      <g class="v3-bg"></g>
+      <g class="v3-scene"></g>
+      <rect class="glow" width="${w}" height="${h}" fill="url(#svgv-glow)"/>
       <rect width="${w}" height="${h}" fill="url(#svgv-vignette)"/>`;
-    this.scene = this.el.querySelector("g")!;
+    this.bg = this.el.querySelector("g.v3-bg")!;
+    this.scene = this.el.querySelector("g.v3-scene")!;
+    this.setLevel(level);
+    this.setWallset(ws);
     host.appendChild(this.el);
   }
 
@@ -61,6 +103,62 @@ export class SvgView {
   setLevel(level: Level) {
     this.level = level;
     this.faces = levelFaces(level);
+    this.arches = [];
+    for (const key of level.arches ?? []) {
+      const m = /^(-?\d+),(-?\d+):(north|west)$/.exec(key);
+      if (!m) continue;
+      const x = Number(m[1]);
+      const y = Number(m[2]);
+      this.arches.push(m[3] === "north" ? { key, x0: x, y0: y, x1: x + 1, y1: y, ew: true } : { key, x0: x, y0: y, x1: x, y1: y + 1, ew: false });
+    }
+    this.placeDecor();
+  }
+
+  get wallset(): Wallset {
+    return this.ws;
+  }
+
+  /** Change the wallset: its materials, its decor, and whether there's a sky. */
+  setWallset(ws: Wallset, sky?: Sky) {
+    if (ws.id !== this.ws.id) {
+      this.stones.clear();
+      this.tiles.clear();
+    }
+    this.ws = ws;
+    this.placeDecor();
+    this.setSky(sky ?? null);
+    this.el.querySelector<SVGRectElement>("rect.glow")?.setAttribute("opacity", ws.outdoor ? "0" : "1");
+  }
+
+  /** Paint the background: the sky outdoors, or the colour of unlit space below ground. */
+  setSky(sky: Sky | null) {
+    const { w, h } = this.vp;
+    if (!this.ws.outdoor || !sky) {
+      this.bg.innerHTML = `<rect width="${w}" height="${h}" fill="rgb(${this.ws.fog.join(",")})"/>`;
+      return;
+    }
+    const stops = this.el.querySelectorAll("#svgv-sky stop");
+    stops[0]?.setAttribute("stop-color", sky.top);
+    stops[1]?.setAttribute("stop-color", sky.horizon);
+    let out = `<rect width="${w}" height="${h}" fill="url(#svgv-sky)"/>`;
+    if (sky.stars) {
+      let n = 99991;
+      for (let i = 0; i < 60; i++) {
+        n = (n * 16807) % 2147483647;
+        const x = n % w;
+        n = (n * 16807) % 2147483647;
+        const y = n % Math.round(h * 0.45);
+        out += `<circle cx="${x}" cy="${y}" r="${i % 7 ? 0.8 : 1.4}" fill="#fff" opacity="${0.4 + (i % 5) / 10}"/>`;
+      }
+    }
+    if (sky.orb) {
+      const ox = sky.orb.u * w;
+      const oy = (1 - sky.orb.v) * h * 0.5;
+      out += `<circle cx="${ox}" cy="${oy}" r="${sky.orb.r * 2.2}" fill="${sky.orb.colour}" opacity="0.18"/><circle cx="${ox}" cy="${oy}" r="${sky.orb.r}" fill="${sky.orb.colour}"/>`;
+    }
+    // Distant hills on the horizon.
+    out += `<path d="M0 ${h / 2} Q${w * 0.15} ${h / 2 - 22} ${w * 0.3} ${h / 2 - 8} Q${w * 0.5} ${h / 2 - 30} ${w * 0.7} ${h / 2 - 10} Q${w * 0.85} ${h / 2 - 24} ${w} ${h / 2 - 6} L${w} ${h / 2 + 2} L0 ${h / 2 + 2} Z" fill="#000" opacity="0.22"/>`;
+    this.bg.innerHTML = out;
   }
 
   /** The projection, for drawing things in the same space (monsters, markers). */
@@ -68,7 +166,32 @@ export class SvgView {
     return this.vp;
   }
 
-  private quad(cam: Cam, pts: Array<[number, number, number]>): { d: string; depth: number } | null {
+  /** Pick the walls that carry a torch or a niche, on a side the party can stand on. */
+  private placeDecor() {
+    this.decor = [];
+    if (!this.ws?.decor) return;
+    const known = this.level.known;
+    for (const f of this.faces) {
+      if (f.kind !== "wall") continue;
+      const h = hash(f.key + "decor");
+      const kind = h % 7 === 0 ? "torch" : h % 11 === 3 ? "niche" : null;
+      if (!kind) continue;
+      // The cells on either side: +1 is south (or east) of the edge.
+      const plus = `${f.x0},${f.y0}`;
+      const minus = f.ew ? `${f.x0},${f.y0 - 1}` : `${f.x0 - 1},${f.y0}`;
+      const okPlus = !known || known.has(plus);
+      const okMinus = !known || known.has(minus);
+      let side: 1 | -1 = h & 1 ? 1 : -1;
+      if (side === 1 && !okPlus) side = -1;
+      if (side === -1 && !okMinus) side = 1;
+      if ((side === 1 && !okPlus) || (side === -1 && !okMinus)) continue;
+      const mx = (f.x0 + f.x1) / 2;
+      const my = (f.y0 + f.y1) / 2;
+      this.decor.push({ face: f, kind, side, X: f.ew ? mx : mx + side * 0.12, Y: f.ew ? my + side * 0.12 : my });
+    }
+  }
+
+  private quadPts(cam: Cam, pts: Array<[number, number, number]>): { d: string; depth: number } | null {
     const poly = clipNear(pts.map(([X, Y, V]) => toCamera(cam, X, Y, V)) as P3[]);
     if (poly.length < 3) return null;
     // Reject polygons entirely outside the left or right edge of the view.
@@ -79,54 +202,78 @@ export class SvgView {
     return { d: projectPath(this.vp, poly), depth: depth / poly.length };
   }
 
+  /** A world point on screen, with its depth, or null behind the eye. */
+  private point(cam: Cam, X: number, Y: number, V: number): { x: number; y: number; z: number } | null {
+    const [x, v, z] = toCamera(cam, X, Y, V);
+    if (z < 0.08) return null;
+    return { x: this.vp.w / 2 + (x / z) * this.vp.f, y: this.vp.h / 2 - ((v - this.vp.eye) / z) * this.vp.f, z };
+  }
+
+  /** Light at a world point: the party's light, or a wall torch if that's brighter. */
+  private lightFn(cam: Cam, now: number): Light {
+    const near = this.decor.filter((d) => d.kind === "torch" && Math.hypot(d.X - cam.x, d.Y - cam.y) < RADIUS + 3);
+    return (X, Y, V = 0.5) => {
+      let L = this.lightAt(Math.hypot(X - cam.x, Y - cam.y, (V - 0.5) * 0.6), now);
+      for (const t of near) {
+        const d = Math.hypot(X - t.X, Y - t.Y, (V - 0.66) * 0.8);
+        L = Math.max(L, 0.82 * torchLight(d * 1.25, now + (hash(t.face.key) % 997)));
+      }
+      return L;
+    };
+  }
+
   render(cam: Cam, now: number) {
     const ws = this.ws;
     const floorPrims: Prim[] = [];
     const wallGroups: Array<{ depth: number; prims: string[] }> = [];
-    const dist = (X: number, Y: number, V = 0.5) => Math.hypot(X - cam.x, Y - cam.y, (V - 0.5) * 0.6);
+    const light = this.lightFn(cam, now);
 
-    // Floor and ceiling flagstones of every cell in range.
+    // Floor and ceiling of every cell in range, and stairs.
     const cx = Math.floor(cam.x);
     const cy = Math.floor(cam.y);
     const R = Math.ceil(RADIUS);
+    const stairsAt = new Map((this.level.stairs ?? []).map((s) => [`${s.x},${s.y}`, s.kind]));
     for (let y = Math.max(0, cy - R); y <= Math.min(this.level.height - 1, cy + R); y++) {
       for (let x = Math.max(0, cx - R); x <= Math.min(this.level.width - 1, cx + R); x++) {
-        if (dist(x + 0.5, y + 0.5) > RADIUS) continue;
+        if (Math.hypot(x + 0.5 - cam.x, y + 0.5 - cam.y) > RADIUS) continue;
         const key = `${x},${y}`;
         if (this.level.known && !this.level.known.has(key)) continue;
         let stones = this.tiles.get(key);
-        if (!stones) this.tiles.set(key, (stones = flagstones(hash(key))));
-        // Gap colour under the stones.
+        if (!stones) this.tiles.set(key, (stones = floorLayout(ws.style, hash(key))));
         for (const [V, base, gap] of [
           [0, ws.floor, ws.floorGap],
           [1, ws.ceiling, ws.ceiling],
         ] as const) {
-          const cell = this.quad(cam, [
+          if (V === 1 && ws.outdoor) continue;
+          const cell = this.quadPts(cam, [
             [x, y, V],
             [x + 1, y, V],
             [x + 1, y + 1, V],
             [x, y + 1, V],
           ]);
           if (!cell) continue;
-          const L = this.lightAt(dist(x + 0.5, y + 0.5, V), now);
+          const L = light(x + 0.5, y + 0.5, V);
           floorPrims.push({ depth: cell.depth + 0.001, svg: `<path d="${cell.d}" fill="${lit(ws, gap, L)}"/>` });
           if (V === 1) continue; // A plain ceiling reads better than flagstones overhead.
           for (const b of stones) {
-            const q = this.quad(cam, [
-              [x + b.u0, y + b.v0, V],
-              [x + b.u1, y + b.v0, V],
-              [x + b.u1, y + b.v1, V],
-              [x + b.u0, y + b.v1, V],
-            ]);
+            const pts: Array<[number, number, number]> = b.poly
+              ? b.poly.map(([u, v]) => [x + u, y + v, V])
+              : [
+                  [x + b.u0, y + b.v0, V],
+                  [x + b.u1, y + b.v0, V],
+                  [x + b.u1, y + b.v1, V],
+                  [x + b.u0, y + b.v1, V],
+                ];
+            const q = this.quadPts(cam, pts);
             if (!q) continue;
-            const Lb = this.lightAt(dist(x + (b.u0 + b.u1) / 2, y + (b.v0 + b.v1) / 2, V), now);
+            const Lb = light(x + (b.u0 + b.u1) / 2, y + (b.v0 + b.v1) / 2, V);
+            const c = lit(ws, tone(base, b.tone, ws.style === "forest" ? 0.18 : 0.1), Lb);
             const r = (0.012 * this.vp.f) / Math.max(q.depth, 0.3);
-            floorPrims.push({
-              depth: q.depth,
-              svg: `<path d="${q.d}" fill="${lit(ws, tone(base, b.tone, 0.1), Lb)}" stroke="${lit(ws, tone(base, b.tone, 0.1), Lb)}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>`,
-            });
+            floorPrims.push({ depth: q.depth, svg: `<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>` });
           }
         }
+        const st = stairsAt.get(key);
+        if (st) wallGroups.push(this.stairs(cam, x, y, st, light));
       }
     }
 
@@ -136,34 +283,54 @@ export class SvgView {
       const my = (f.y0 + f.y1) / 2;
       if (Math.hypot(mx - cam.x, my - cam.y) > RADIUS) continue;
       const P = (u: number, v: number): [number, number, number] => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u, v];
-      const rect = (u0: number, u1: number, v0: number, v1: number) => this.quad(cam, [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)]);
+      const rect = (u0: number, u1: number, v0: number, v1: number) => this.quadPts(cam, [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)]);
       const whole = rect(0, 1, 0, 1);
       if (!whole) continue;
       const shade = f.ew ? 1 : 0.84;
       const Lat = (u: number, v: number) => {
         const [X, Y] = P(u, v);
-        return this.lightAt(dist(X, Y, v), now);
+        return light(X, Y, v);
       };
       const prims: string[] = [];
-      // An open door is a hole in the wall: draw the stone around the frame, not across it.
+      // An open door is a hole in the wall: draw the wall around the frame, not across it.
       const open = f.kind === "door" && !!f.look?.open;
       const { frame } = DOOR;
-      const backs = open
-        ? [rect(0, frame.u0, 0, 1), rect(frame.u1, 1, 0, 1), rect(frame.u0, frame.u1, frame.v1, 1)]
-        : [whole];
-      for (const b of backs) if (b) prims.push(`<path d="${b.d}" fill="${lit(this.ws, ws.mortar, Lat(0.5, 0.5), shade)}"/>`);
+      const backs = open ? [rect(0, frame.u0, 0, 1), rect(frame.u1, 1, 0, 1), rect(frame.u0, frame.u1, frame.v1, 1)] : [whole];
+      for (const b of backs) if (b) prims.push(`<path d="${b.d}" fill="${lit(ws, ws.mortar, Lat(0.5, 0.5), shade)}"/>`);
       let stones = this.stones.get(f.key);
-      if (!stones) this.stones.set(f.key, (stones = stoneLayout(hash(f.key))));
+      if (!stones) this.stones.set(f.key, (stones = wallLayout(ws.style, hash(f.key))));
       for (const b of stones) {
         if (open && b.u1 > frame.u0 && b.u0 < frame.u1 && b.v0 < frame.v1) continue;
-        const q = rect(b.u0, b.u1, b.v0, b.v1);
+        const q = b.poly ? this.quadPts(cam, b.poly.map(([u, v]) => P(u, v))) : rect(b.u0, b.u1, b.v0, b.v1);
         if (!q) continue;
-        const c = lit(ws, tone(ws.stone, b.tone, ws.stoneVariance), Lat((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2), shade);
+        const base = matColour(ws, b.mat);
+        const variance = b.mat === "dark" || b.mat === "iron" ? 0.04 : ws.stoneVariance;
+        let L = Lat((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2);
+        // A town window glows.
+        if (b.mat === "iron" && ws.style === "town") L = Math.max(L, 0.5);
+        const c = lit(ws, tone(base, b.tone, variance), L, shade);
         const r = (0.014 * this.vp.f) / Math.max(q.depth, 0.3);
         prims.push(`<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>`);
       }
       if (f.kind === "door") this.door(prims, rect, Lat, shade, f.look ?? {});
       wallGroups.push({ depth: Math.hypot(mx - cam.x, my - cam.y), prims });
+    }
+
+    // Arches over open edges between areas.
+    for (const a of this.arches) {
+      const d = Math.hypot((a.x0 + a.x1) / 2 - cam.x, (a.y0 + a.y1) / 2 - cam.y);
+      if (d > RADIUS) continue;
+      wallGroups.push({ depth: d - 0.01, prims: this.arch(cam, a, light) });
+    }
+
+    // Torches and niches, seen only from their own side.
+    for (const d of this.decor) {
+      const f = d.face;
+      const dist = Math.hypot((f.x0 + f.x1) / 2 - cam.x, (f.y0 + f.y1) / 2 - cam.y);
+      if (dist > RADIUS) continue;
+      const onSide = f.ew ? Math.sign(cam.y - f.y0) === d.side : Math.sign(cam.x - f.x0) === d.side;
+      if (!onSide) continue;
+      wallGroups.push({ depth: dist - 0.02, prims: this.decorPrims(cam, d, light, now) });
     }
 
     floorPrims.sort((a, b) => b.depth - a.depth);
@@ -173,6 +340,135 @@ export class SvgView {
     for (const g of wallGroups) out += g.prims.join("");
     this.scene.innerHTML = out;
     this.stats.prims = floorPrims.length + wallGroups.reduce((n, g) => n + g.prims.length, 0);
+  }
+
+  /** An arch: two jambs and a rounded lintel, with a keystone. */
+  private arch(cam: Cam, a: Arch, light: Light): string[] {
+    const ws = this.ws;
+    const P = (u: number, v: number): [number, number, number] => [a.x0 + (a.x1 - a.x0) * u, a.y0 + (a.y1 - a.y0) * u, v];
+    const out: string[] = [];
+    const shade = a.ew ? 1 : 0.84;
+    const stone = ws.style === "forest" ? ws.wood : ws.style === "town" ? ws.woodDark : ws.stone;
+    const j = 0.09;
+    const curve: [number, number][] = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = Math.PI - (i / 10) * Math.PI;
+      curve.push([0.5 + Math.cos(t) * (0.5 - j), 0.72 + Math.sin(t) * 0.2]);
+    }
+    const pieces: [number, number][][] = [
+      [[0, 0], [j, 0], [j, 0.72], [0, 0.72]],
+      [[1 - j, 0], [1, 0], [1, 0.72], [1 - j, 0.72]],
+      [[0, 1], [0, 0.72], ...curve, [1, 0.72], [1, 1]],
+    ];
+    const [X, Y] = P(0.5, 0.8);
+    const L = light(X, Y, 0.8);
+    for (const pts of pieces) {
+      const q = this.quadPts(cam, pts.map(([u, v]) => P(u, v)));
+      if (!q) continue;
+      const w = ((0.01 * this.vp.f) / Math.max(q.depth, 0.3)).toFixed(1);
+      out.push(`<path d="${q.d}" fill="${lit(ws, tone(stone, 0.15, 0.1), L, shade)}" stroke="${lit(ws, ws.mortar, L, shade)}" stroke-width="${w}" stroke-linejoin="round"/>`);
+    }
+    const k = this.quadPts(cam, [P(0.45, 0.9), P(0.55, 0.9), P(0.57, 1), P(0.43, 1)]);
+    if (k) out.push(`<path d="${k.d}" fill="${lit(ws, tone(stone, 0.4, 0.15), L, shade)}"/>`);
+    return out;
+  }
+
+  /** Stairs: a stairwell going down through the floor, or steps rising across the cell. */
+  private stairs(cam: Cam, x: number, y: number, kind: "up" | "down", light: Light): { depth: number; prims: string[] } {
+    const ws = this.ws;
+    const out: string[] = [];
+    const steps = 4;
+    const u0 = x + 0.18;
+    const u1 = x + 0.82;
+    if (kind === "down") {
+      const hole = this.quadPts(cam, [[u0, y + 0.15, 0.001], [u1, y + 0.15, 0.001], [u1, y + 0.85, 0.001], [u0, y + 0.85, 0.001]]);
+      if (hole) out.push(`<path d="${hole.d}" fill="rgb(${ws.fog.join(",")})"/>`);
+      for (let i = 0; i < steps; i++) {
+        const v = 0.002;
+        const y0 = y + 0.15 + (i * 0.7) / steps;
+        const y1 = y0 + 0.7 / steps - 0.03;
+        const tread = this.quadPts(cam, [[u0 + 0.02, y0, v], [u1 - 0.02, y0, v], [u1 - 0.02, y1, v], [u0 + 0.02, y1, v]]);
+        const L = light(x + 0.5, (y0 + y1) / 2, 0) * (1 - i * 0.2);
+        if (tread) out.push(`<path d="${tread.d}" fill="${lit(ws, tone(ws.floor, 0.2, 0.1), L)}"/>`);
+      }
+      for (const yy of [y + 0.15, y + 0.85]) {
+        const q = this.quadPts(cam, [[u0, yy - 0.03, 0.003], [u1, yy - 0.03, 0.003], [u1, yy + 0.03, 0.003], [u0, yy + 0.03, 0.003]]);
+        if (q) out.push(`<path d="${q.d}" fill="${lit(ws, tone(ws.stone, 0.3, 0.1), light(x + 0.5, yy))}"/>`);
+      }
+    } else {
+      for (let i = 0; i < steps; i++) {
+        const v0 = 0.1 * i;
+        const v1 = 0.1 * (i + 1);
+        const y1 = y + 0.85 - (i * 0.7) / steps;
+        const y0 = y1 - 0.7 / steps;
+        const L = light(x + 0.5, (y0 + y1) / 2, v1);
+        const riser = this.quadPts(cam, [[u0, y1, v0], [u1, y1, v0], [u1, y1, v1], [u0, y1, v1]]);
+        if (riser) out.push(`<path d="${riser.d}" fill="${lit(ws, tone(ws.stone, -0.2, 0.1), L, 0.8)}"/>`);
+        const tread = this.quadPts(cam, [[u0, y0, v1], [u1, y0, v1], [u1, y1, v1], [u0, y1, v1]]);
+        if (tread) out.push(`<path d="${tread.d}" fill="${lit(ws, tone(ws.floor, 0.3, 0.1), L)}"/>`);
+      }
+    }
+    return { depth: Math.hypot(x + 0.5 - cam.x, y + 0.5 - cam.y) + 0.3, prims: out };
+  }
+
+  /** A niche, or a torch in its sconce with a flickering flame. */
+  private decorPrims(cam: Cam, d: Decor, light: Light, now: number): string[] {
+    const ws = this.ws;
+    const f = d.face;
+    const off = d.side * 0.005;
+    const P = (u: number, v: number, out = 0): [number, number, number] => {
+      const X = f.x0 + (f.x1 - f.x0) * u;
+      const Y = f.y0 + (f.y1 - f.y0) * u;
+      return f.ew ? [X, Y + off + d.side * out, v] : [X + off + d.side * out, Y, v];
+    };
+    const shade = f.ew ? 1 : 0.84;
+    const res: string[] = [];
+    const [cx, cy] = P(0.5, 0.5);
+    const L = light(cx, cy, 0.5);
+    if (d.kind === "niche") {
+      const pts: [number, number][] = [[0.38, 0.34], [0.62, 0.34], [0.62, 0.6]];
+      for (let i = 1; i < 8; i++) {
+        const t = (i / 8) * Math.PI;
+        pts.push([0.5 + Math.cos(t) * 0.12, 0.6 + Math.sin(t) * 0.1]);
+      }
+      pts.push([0.38, 0.6]);
+      const q = this.quadPts(cam, pts.map(([u, v]) => P(u, v)));
+      if (q) res.push(`<path d="${q.d}" fill="${lit(ws, ws.mortar, L * 0.55, shade)}"/>`);
+      const sill = this.quadPts(cam, [P(0.36, 0.31), P(0.64, 0.31), P(0.64, 0.35), P(0.36, 0.35)]);
+      if (sill) res.push(`<path d="${sill.d}" fill="${lit(ws, tone(ws.stone, 0.4, 0.1), L, shade)}"/>`);
+      // Something on the sill: a skull or a candle stub.
+      const thing = this.point(cam, ...P(0.5, 0.4, 0.02));
+      if (thing) {
+        const s = (0.035 * this.vp.f) / thing.z;
+        const x = thing.x;
+        const y = thing.y;
+        res.push(
+          hash(f.key) % 2
+            ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${s.toFixed(1)}" ry="${(s * 0.9).toFixed(1)}" fill="${lit(ws, [220, 210, 190], L)}"/><circle cx="${(x - s * 0.35).toFixed(1)}" cy="${y.toFixed(1)}" r="${(s * 0.22).toFixed(1)}" fill="#120e1c"/><circle cx="${(x + s * 0.35).toFixed(1)}" cy="${y.toFixed(1)}" r="${(s * 0.22).toFixed(1)}" fill="#120e1c"/>`
+            : `<rect x="${(x - s * 0.3).toFixed(1)}" y="${(y - s).toFixed(1)}" width="${(s * 0.6).toFixed(1)}" height="${(s * 1.4).toFixed(1)}" rx="${(s * 0.2).toFixed(1)}" fill="${lit(ws, [230, 220, 190], L)}"/>`,
+        );
+      }
+      return res;
+    }
+    // A torch: an iron bracket, the stick, and a flame.
+    const bracket = this.quadPts(cam, [P(0.47, 0.5), P(0.53, 0.5), P(0.53, 0.56), P(0.47, 0.56)]);
+    if (bracket) res.push(`<path d="${bracket.d}" fill="${lit(ws, ws.iron, L, shade)}"/>`);
+    const stick = this.quadPts(cam, [P(0.485, 0.52, 0.01), P(0.515, 0.52, 0.01), P(0.52, 0.66, 0.06), P(0.49, 0.66, 0.06)]);
+    if (stick) res.push(`<path d="${stick.d}" fill="${lit(ws, ws.woodDark, Math.max(L, 0.6), shade)}"/>`);
+    const p = this.point(cam, ...P(0.505, 0.68, 0.065));
+    if (p) {
+      const s = (0.09 * this.vp.f) / p.z;
+      const t = now + (hash(f.key) % 997);
+      const k = 1 + 0.12 * Math.sin(t * 0.021) + 0.07 * Math.sin(t * 0.047 + 1);
+      const sway = Math.sin(t * 0.013) * s * 0.12;
+      const X = (n: number) => n.toFixed(1);
+      res.push(`<circle cx="${X(p.x)}" cy="${X(p.y)}" r="${X(s * 3.4 * k)}" fill="url(#svgv-flame)"/>`);
+      res.push(
+        `<path d="M${X(p.x - s * 0.42)} ${X(p.y)} Q${X(p.x - s * 0.5 + sway)} ${X(p.y - s * 0.9 * k)} ${X(p.x + sway * 2)} ${X(p.y - s * 1.6 * k)} Q${X(p.x + s * 0.5 + sway)} ${X(p.y - s * 0.9 * k)} ${X(p.x + s * 0.42)} ${X(p.y)} Q${X(p.x)} ${X(p.y + s * 0.3)} ${X(p.x - s * 0.42)} ${X(p.y)} Z" fill="#ff9a3a"/>`,
+      );
+      res.push(`<path d="M${X(p.x - s * 0.2)} ${X(p.y)} Q${X(p.x + sway)} ${X(p.y - s * k)} ${X(p.x + s * 0.2)} ${X(p.y)} Z" fill="#ffe28a"/>`);
+    }
+    return res;
   }
 
   private door(
@@ -199,7 +495,7 @@ export class SvgView {
       return;
     }
     const fr = rect(frame.u0, frame.u1, frame.v0, frame.v1);
-    if (fr) prims.push(`<path d="${fr.d}" fill="${lit(ws, ws.fog, 1)}"/>`);
+    if (fr) prims.push(`<path d="${fr.d}" fill="${lit(ws, ws.woodDark, Lat(0.5, 0.5), shade)}"/>`);
     const pw = (leaf.u1 - leaf.u0) / planks;
     for (let i = 0; i < planks; i++) {
       const u0 = leaf.u0 + i * pw + 0.006;
@@ -220,7 +516,7 @@ export class SvgView {
       const plate = rect(ring.u - 0.05, ring.u + 0.05, 0.24, 0.36);
       if (plate) prims.push(`<path d="${plate.d}" fill="${lit(ws, BRASS, Lat(ring.u, 0.3) * 1.15, shade)}"/>`);
       const hole = rect(ring.u - 0.012, ring.u + 0.012, 0.26, 0.31);
-      if (hole) prims.push(`<path d="${hole.d}" fill="${lit(ws, ws.fog, 1)}"/>`);
+      if (hole) prims.push(`<path d="${hole.d}" fill="rgb(${ws.fog.join(",")})"/>`);
     }
     if (look.wedged) {
       const spike = rect(leaf.u1 - 0.12, leaf.u1 - 0.04, 0, 0.04);

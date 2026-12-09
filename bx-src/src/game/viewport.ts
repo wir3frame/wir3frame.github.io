@@ -1,11 +1,13 @@
 // The first-person viewport: the pure-SVG 3D view of the party's map, a camera that animates to
-// wherever the engine puts the party, light from what the party carries (or the sky), and
-// placeholder figures for the monsters of an encounter.
+// wherever the engine puts the party, light from what the party carries (or the sky), the
+// wallset and sky for where it is, and the monsters of an encounter.
 import type { EncounterGroupView, ExploredLevelView, PlayerView } from "../engine/api";
 import { CameraRig, type Pose } from "../view3d/camera";
 import type { Dir, Level } from "../view3d/map";
+import { monsterSprite } from "../art/monsters";
+import { rgbOf, skyAt, townScene } from "../art/backdrops";
 import { SvgView } from "../view3d/svg-view";
-import { GREY_STONE, hash, torchLight } from "../view3d/wallset";
+import { CAVE, FOREST, GREY_STONE, RED_DUNGEON, TOWN, WOOD, type Wallset, torchLight } from "../view3d/wallset";
 
 const W = 640;
 const H = 400;
@@ -31,6 +33,22 @@ export function lightKind(view: PlayerView, level: ExploredLevelView | null): Li
   return "dark";
 }
 
+/** Where the party is, for picking the wallset and the sky. */
+export interface Setting {
+  light: "dark" | "daylight" | "open_sky";
+  levelNumber: number;
+  hour: number | null;
+}
+
+const UNDERGROUND = [GREY_STONE, RED_DUNGEON, CAVE, WOOD];
+
+/** The wallset for a level, until the adventure can name one: outdoors by its light, else by depth. */
+export function wallsetFor(setting: Setting): Wallset {
+  if (setting.light === "open_sky") return FOREST;
+  if (setting.light === "daylight") return TOWN;
+  return UNDERGROUND[(Math.max(1, setting.levelNumber) - 1) % UNDERGROUND.length]!;
+}
+
 export class Viewport {
   readonly el: HTMLElement;
   private view: SvgView;
@@ -39,6 +57,7 @@ export class Viewport {
   private placeKey = "";
   private groups: EncounterGroupView[] = [];
   private raf = 0;
+  private skyKey = "";
 
   constructor(host: HTMLElement) {
     this.el = host;
@@ -64,7 +83,8 @@ export class Viewport {
    * Show the party on `level` at `pose`. Moves within one level animate; anything else (another
    * level or dungeon, or `jump`, as when a game opens) cuts straight there.
    */
-  show(placeKey: string, level: Level, pose: Pose, light: LightKind, jump = false) {
+  show(placeKey: string, level: Level, pose: Pose, light: LightKind, jump = false, setting?: Setting) {
+    this.setSetting(setting ?? { light: "dark", levelNumber: 1, hour: null });
     this.view.setLevel(level);
     this.view.lightAt = LIGHTS[light];
     const now = performance.now();
@@ -74,6 +94,21 @@ export class Viewport {
     } else {
       this.rig.goTo(pose, now);
     }
+  }
+
+  private setSetting(setting: Setting) {
+    const ws = wallsetFor(setting);
+    const hour = Math.floor(setting.hour ?? 12);
+    const key = ws.outdoor ? `${ws.id}@${hour}` : ws.id;
+    if (key === this.skyKey) return;
+    this.skyKey = key;
+    if (!ws.outdoor) {
+      this.view.setWallset(ws);
+      return;
+    }
+    const sky = skyAt(hour);
+    // Distance fades into the horizon's colour.
+    this.view.setWallset({ ...ws, fog: rgbOf(sky.horizon) }, sky);
   }
 
   /** The party tried to go `dir` and couldn't. */
@@ -102,59 +137,29 @@ export class Viewport {
       const n = Math.min(g.count, 5);
       const spread = 0.34;
       const groupX = (slot - (visible.length - 1) / 2) * 0.9;
+      const family = g.family_id ?? g.label;
+      const sprite = monsterSprite(family, g.fleeing);
+      // Sprites are drawn in a 100-unit box, feet at 96; big monsters stand taller.
+      const size = scale * 0.82 * Math.min(1.8, Math.max(0.5, sprite.scale));
       for (let i = 0; i < n; i++) {
         const x = groupX + (i - (n - 1) / 2) * spread;
         const sx = vp.w / 2 + (x / z) * vp.f;
-        out += figure(g.family_id ?? g.label, sx, floor, scale * 0.5, g.fleeing);
+        out += `<g class="monster" transform="translate(${(sx - size / 2).toFixed(1)} ${(floor - size * 0.96).toFixed(1)}) scale(${(size / 100).toFixed(3)})"><ellipse cx="50" cy="96" rx="26" ry="4" fill="#000" opacity="0.35"/>${sprite.markup}</g>`;
       }
     });
     this.monsters.innerHTML = out;
   }
 
-  /** A town has no 3D view yet: a quiet placeholder backdrop. */
-  showTown(name: string) {
+  /** In town: the town scene under the sky of the hour. */
+  showTown(name: string, hour: number | null = null) {
     this.rig = null;
     this.placeKey = "";
     this.view.setLevel({ width: 1, height: 1, edges: {}, known: new Set() });
     this.view.render({ x: 0.5, y: 0.8, yaw: 0 }, 0);
-    this.monsters.innerHTML = townBackdrop(name);
+    this.monsters.innerHTML = townScene(name, hour ?? 12, W, H);
   }
 
   destroy() {
     cancelAnimationFrame(this.raf);
   }
-}
-
-function escapeXml(s: string) {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-}
-
-/**
- * Placeholder monster art: a rounded silhouette with glowing eyes, its colour picked from the
- * monster family. Phase 5's parametric builder replaces it.
- */
-function figure(family: string, x: number, floor: number, size: number, fleeing: boolean): string {
-  const hue = hash(family) % 360;
-  const body = `hsl(${hue} 32% 34%)`;
-  const edge = `hsl(${hue} 40% 52%)`;
-  const s = size;
-  const w = s * 0.55;
-  const top = floor - s;
-  const flip = fleeing ? ` transform="translate(${(x * 2).toFixed(1)} 0) scale(-1 1)"` : "";
-  return `<g class="monster"${flip}>
-    <ellipse cx="${x.toFixed(1)}" cy="${floor.toFixed(1)}" rx="${(w * 0.7).toFixed(1)}" ry="${(s * 0.05).toFixed(1)}" fill="#000" opacity="0.35"/>
-    <path d="M${(x - w / 2).toFixed(1)} ${floor.toFixed(1)} Q${(x - w / 2).toFixed(1)} ${(top + s * 0.3).toFixed(1)} ${x.toFixed(1)} ${(top + s * 0.28).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(top + s * 0.3).toFixed(1)} ${(x + w / 2).toFixed(1)} ${floor.toFixed(1)} Z" fill="${body}" stroke="${edge}" stroke-width="${Math.max(1, s * 0.015).toFixed(1)}"/>
-    <circle cx="${x.toFixed(1)}" cy="${(top + s * 0.2).toFixed(1)}" r="${(s * 0.16).toFixed(1)}" fill="${body}" stroke="${edge}" stroke-width="${Math.max(1, s * 0.015).toFixed(1)}"/>
-    <circle cx="${(x - s * 0.06).toFixed(1)}" cy="${(top + s * 0.19).toFixed(1)}" r="${(s * 0.025).toFixed(1)}" fill="#ffd166"/>
-    <circle cx="${(x + s * 0.06).toFixed(1)}" cy="${(top + s * 0.19).toFixed(1)}" r="${(s * 0.025).toFixed(1)}" fill="#ffd166"/>
-  </g>`;
-}
-
-function townBackdrop(name: string): string {
-  return `<defs><linearGradient id="town-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a67"/><stop offset="1" stop-color="#f4a261"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#town-sky)"/>
-    <circle cx="500" cy="120" r="34" fill="#ffe8a3" opacity="0.9"/>
-    <path d="M0 300 L60 300 L60 240 L90 215 L120 240 L120 300 L170 300 L170 220 L200 190 L230 220 L230 300 L300 300 L300 250 L330 228 L360 250 L360 300 L420 300 L420 200 L440 160 L460 200 L460 300 L520 300 L520 245 L560 220 L600 245 L600 300 L640 300 L640 400 L0 400 Z" fill="#1e1b2e"/>
-    <rect x="${W / 2 - 150}" y="330" width="300" height="44" rx="22" fill="#0b0a14" opacity="0.72"/>
-    <text x="${W / 2}" y="359" class="town-label">${escapeXml(name)}</text>`;
 }

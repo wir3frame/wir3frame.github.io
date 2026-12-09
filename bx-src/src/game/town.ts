@@ -2,6 +2,7 @@
 // town's prices), the treasure buyers, the Tavern (the party's journal and quests, for show), the Inn
 // (rest), and the marching order and ranks. Temple refusals come straight from the view; the shop's
 // are checked against the member's purse first and the engine's word is final.
+import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
 import { act, h } from "./dom";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
@@ -63,6 +64,11 @@ export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null
               return h(
                 "li",
                 { class: why ? "dear" : "" },
+                (() => {
+                  const el = h("span", { class: "item-pic" });
+                  el.innerHTML = itemIcon(i.id, { size: 32, title: i.name });
+                  return el;
+                })(),
                 h("div", { class: "grow" }, i.name, h("small", { textContent: `${i.cost_gp} gp${why && can ? " · can't afford" : ""}` })),
                 h("div", { class: "acts" }, button("Buy", false), wearable ? button("Buy & equip", true) : null),
               );

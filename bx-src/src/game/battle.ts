@@ -3,6 +3,8 @@
 // the party's ranks at the bottom, each monster group further up by its distance from the party line.
 // Each member declares an action; every choice is checked with bxapi's round preview, whose candidate
 // judgements mark which targets each action reaches. A resolved round plays back event by event.
+import { battleBackdrop } from "../art/backdrops";
+import { castFlare, fxFor, impact, projectile } from "../art/fx";
 import type {
   AnyCommand,
   BattleCandidateInput,
@@ -15,7 +17,9 @@ import type {
   Rejection,
 } from "../engine/api";
 import { act, h } from "./dom";
-import { ICON_COLOURS, lookFor } from "./looks";
+import { monsterIcon } from "../art/monsters";
+import { iconSvg, lookFor } from "./looks";
+import { currentLevel } from "./map";
 import { carriedBy } from "./sheet";
 import type { Change, Game } from "./store";
 import { firstReason, named } from "./words";
@@ -236,12 +240,6 @@ function layout(s: BoardState): Map<string, { x: number; y: number }> {
   return at;
 }
 
-function hash(s: string) {
-  let n = 2166136261;
-  for (const c of s) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0;
-  return n;
-}
-
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // The screen --------------------------------------------------------------------------------------
@@ -258,6 +256,7 @@ export class Battle {
   private playing = false;
   private skip = false;
   private svg: SVGSVGElement | null = null;
+  private groundShown = "";
   private tokens = new Map<string, SVGGElement>();
   private state: BoardState = stateFrom(null);
   private names = new Map<string, string>();
@@ -647,7 +646,7 @@ export class Battle {
       <radialGradient id="bd-floor" cx="50%" cy="85%" r="80%"><stop offset="0" stop-color="#3a3350"/><stop offset="1" stop-color="#14121f"/></radialGradient>
       <filter id="bd-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#bd-floor)"/>
+    <g class="bd-ground"></g>
     <g class="bd-grid" stroke="rgba(255,255,255,.05)">${Array.from({ length: 9 }, (_, i) => `<line x1="${W / 2 + (i - 4) * 60}" y1="40" x2="${W / 2 + (i - 4) * 180}" y2="${H}"/>`).join("")}${Array.from({ length: 6 }, (_, i) => `<line x1="0" y1="${82 + i * 59}" x2="${W}" y2="${82 + i * 59}"/>`).join("")}</g>
     <line class="bd-line" x1="40" y1="346" x2="${W - 40}" y2="346"/>
     <text class="bd-line-label" x="48" y="340">party line</text>
@@ -658,8 +657,16 @@ export class Battle {
       if (this.playing) this.skip = true;
     });
     this.svg = svg;
+    this.groundShown = "";
     this.tokens.clear();
     return svg;
+  }
+
+  /** The board's background: open ground under the sky, or a dungeon floor. */
+  private ground(): string {
+    const v = this.game.view;
+    const outdoors = v ? currentLevel(v)?.light === "open_sky" : false;
+    return battleBackdrop(outdoors ? "wilderness" : "dungeon", W, H, v?.hour ?? 12);
   }
 
   private banner(text: string | null) {
@@ -685,6 +692,11 @@ export class Battle {
 
   private render() {
     const svg = this.ensureSvg();
+    const ground = this.ground();
+    if (ground !== this.groundShown) {
+      svg.querySelector(".bd-ground")!.innerHTML = ground;
+      this.groundShown = ground;
+    }
     const v = this.game.view!;
     const s = this.state;
     const at = layout(s);
@@ -767,31 +779,26 @@ export class Battle {
   }
 
   private memberToken(m: MemberView): SVGGElement {
-    const look = lookFor(m.name);
+    const icon = iconSvg(lookFor(m.name), m.class_id, 44).replace("<svg ", '<svg x="-22" y="-22" ');
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", "tok member");
-    const colour = ICON_COLOURS[look.icon % ICON_COLOURS.length];
     g.innerHTML = `<g class="body">
-      <circle class="ring" r="23" />
-      <circle r="18" fill="${colour}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
-      <circle r="13.5" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>
-      <text class="init" y="5.5" text-anchor="middle">${escapeXml(m.class_name.slice(0, 1))}</text>
+      <circle class="ring" r="25" />
+      ${icon}
       <path class="x" d="M-12 -12 L12 12 M12 -12 L-12 12"/>
     </g>
-    <text class="name" x="26" y="1">${escapeXml(m.name)}</text>
-    <g class="hp" transform="translate(26 6)"><rect width="44" height="4" rx="2"/><rect class="fill" data-role="fill" width="44" height="4" rx="2"/></g>`;
+    <text class="name" x="28" y="1">${escapeXml(m.name)}</text>
+    <g class="hp" transform="translate(28 6)"><rect width="44" height="4" rx="2"/><rect class="fill" data-role="fill" width="44" height="4" rx="2"/></g>`;
     return g;
   }
 
   private monsterToken(family: string, name: string): SVGGElement {
-    const hue = hash(family) % 360;
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", "tok monster");
     g.innerHTML = `<g class="body">
-      <circle class="ring" r="22"/>
-      <path d="M-15 12 Q-17 -12 0 -16 Q17 -12 15 12 Q8 16 0 14 Q-8 16 -15 12 Z" fill="hsl(${hue} 32% 36%)" stroke="hsl(${hue} 42% 56%)" stroke-width="2"/>
-      <circle cx="-5.5" cy="-3" r="2.4" fill="#ffd27a"/><circle cx="5.5" cy="-3" r="2.4" fill="#ffd27a"/>
-      <text class="zz" x="12" y="-12">z</text>
+      <circle class="ring" r="23"/>
+      ${monsterIcon(family, 40).replace("<svg ", '<svg x="-20" y="-20" ')}
+      <text class="zz" x="14" y="-14">z</text>
     </g><title>${escapeXml(name)}</title>`;
     return g;
   }
@@ -841,6 +848,36 @@ export class Battle {
     c.setAttribute("class", `fx-shot ${cls}`);
     this.svg!.querySelector(".bd-fx")!.append(c);
     c.animate([{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${b.x}px, ${b.y}px)` }], { duration: 320, easing: "ease-in" }).onfinish = () => c.remove();
+  }
+
+  /** A spell's art at a token: it swells in and fades. */
+  private spellAt(id: string, markup: string, duration = 700) {
+    const p = this.pos(id);
+    if (!p || this.skip) return;
+    const g = document.createElementNS(SVG, "g");
+    g.setAttribute("class", "fx-spell");
+    g.innerHTML = markup;
+    this.svg!.querySelector(".bd-fx")!.append(g);
+    g.animate(
+      [
+        { transform: `translate(${p.x}px, ${p.y}px) scale(.3)`, opacity: 0.2 },
+        { transform: `translate(${p.x}px, ${p.y}px) scale(1.05)`, opacity: 1, offset: 0.35 },
+        { transform: `translate(${p.x}px, ${p.y}px) scale(1.25)`, opacity: 0 },
+      ],
+      { duration, easing: "ease-out" },
+    ).onfinish = () => g.remove();
+  }
+
+  /** A spell's projectile flying from the caster to a target. */
+  private spellShot(from: string, to: string, markup: string) {
+    const a = this.pos(from);
+    const b = this.pos(to);
+    if (!a || !b || this.skip) return;
+    const g = document.createElementNS(SVG, "g");
+    g.setAttribute("class", "fx-spell");
+    g.innerHTML = markup;
+    this.svg!.querySelector(".bd-fx")!.append(g);
+    g.animate([{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${b.x}px, ${b.y}px)` }], { duration: 340, easing: "ease-in" }).onfinish = () => g.remove();
   }
 
   private lunge(from: string, to: string) {
@@ -933,11 +970,14 @@ export class Battle {
         this.burst(String(e.caster_id), "spell");
         return 300;
       case "spell_cast": {
-        this.burst(String(e.caster_id), "spell");
+        const fx = fxFor(String(e.spell_id));
+        this.spellAt(String(e.caster_id), castFlare(fx), 520);
         const targets = (e.target_ids as string[]) ?? [];
-        for (const t of targets) this.shot(String(e.caster_id), t, "spell");
-        await wait(this.skip ? 0 : 320);
-        for (const t of targets) this.burst(t, "spell");
+        if (fx.travels) {
+          for (const t of targets) this.spellShot(String(e.caster_id), t, projectile(fx));
+          await wait(this.skip ? 0 : 340);
+        }
+        for (const t of targets.length ? targets : [String(e.caster_id)]) this.spellAt(t, impact(fx), 760);
         this.banner(`${n(e.caster_id)} casts ${this.game.view?.spell_names[String(e.spell_id)] ?? String(e.spell_id).replace(/_/g, " ")}`);
         return 650;
       }

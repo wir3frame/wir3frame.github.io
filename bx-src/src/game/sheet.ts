@@ -1,10 +1,19 @@
 // The character sheet: scores, fighting values, saves, thief skills, encumbrance, the inventory with
 // equip, unequip, give and drop, coins, and the spell book. Item names come from the view, which
 // masks unidentified magic items ("a potion"), so BX never shows what the party hasn't learned.
+import { itemIcon } from "../art/items";
 import type { AnyCommand, MemberView, PlayerView } from "../engine/api";
 import { act, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import type { Game } from "./store";
+
+/** A carried thing's icon, as an element for a list row. */
+export function itemPic(t: Carried): HTMLElement {
+  const el = h("span", { class: "item-pic" });
+  const id = t.kind === "item" ? t.ref : t.name;
+  el.innerHTML = itemIcon(id, { size: 32, magic: t.kind === "magic_item", seed: t.ref, kind: t.kind === "valuable" ? "gem" : t.type, title: t.name });
+  return el;
+}
 
 export interface Carried {
   /** What commands call it: the catalog id for ordinary gear, the instance id for magic items and valuables. */
@@ -106,7 +115,7 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
   const header = h(
     "div",
     { class: "sheethead" },
-    svgEl(portraitSvg(lookFor(m.name), 88)),
+    svgEl(portraitSvg(lookFor(m.name), 88, m.class_id)),
     h(
       "div",
       {},
@@ -175,7 +184,7 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
     acts.push(giveTo(t));
     if (can("drop_items")) acts.push(act("Drop", null, send({ command_type: "drop_items", character_id: m.id, item_ids: [t.ref] } as AnyCommand)));
     const note = [WHERE[t.where], t.kind === "valuable" && t.value_gp ? `worth ${t.value_gp} gp` : ""].filter(Boolean).join(", ");
-    return h("li", {}, h("div", { class: "grow" }, cap(t.name), note ? h("small", { textContent: note }) : null), h("div", { class: "acts" }, ...acts));
+    return h("li", {}, itemPic(t), h("div", { class: "grow" }, cap(t.name), note ? h("small", { textContent: note }) : null), h("div", { class: "acts" }, ...acts));
   });
   const coinGive =
     others.length && can("give_items") && (purse.gp ?? 0) > 0

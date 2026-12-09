@@ -238,7 +238,7 @@ export class CreateScreen {
   private whoCard() {
     const s = this.s;
     const look = s.look;
-    const cycle = (k: keyof Look, n: number) => () => {
+    const cycle = (k: "skin" | "hair" | "hairColour" | "garb" | "icon", n: number) => () => {
       look[k] = (look[k] + 1) % n;
       this.draw();
     };
@@ -256,7 +256,6 @@ export class CreateScreen {
     });
     const capacity = s.classId ? this.bookCapacity(s.classId) : 0;
     const spells = capacity ? (this.spells.get(s.classId!) ?? []) : [];
-    const letter = this.classes.find((c) => c.id === s.classId)?.name ?? s.name ?? "?";
     return h(
       "section",
       { class: "card" },
@@ -281,16 +280,20 @@ export class CreateScreen {
       h(
         "div",
         { class: "lookpick" },
-        svgEl(portraitSvg(look, 112)),
+        svgEl(portraitSvg(look, 112, s.classId ?? "fighter")),
         h(
           "div",
           { class: "acts col" },
+          act(look.female ? "Face: woman" : "Face: man", null, () => {
+            look.female = !look.female;
+            this.draw();
+          }),
           act("Skin", null, cycle("skin", SKINS.length)),
           act("Hair", null, cycle("hair", HAIRS.length)),
           act("Hair colour", null, cycle("hairColour", HAIR_COLOURS.length)),
           act("Clothes", null, cycle("garb", GARBS.length)),
         ),
-        h("div", { class: "acts col" }, svgEl(iconSvg(look, letter, 44)), act("Icon colour", null, cycle("icon", ICON_COLOURS.length))),
+        h("div", { class: "acts col" }, svgEl(iconSvg(look, s.classId ?? "fighter", 44)), act("Icon colour", null, cycle("icon", ICON_COLOURS.length))),
       ),
       capacity
         ? h(
