@@ -6,7 +6,9 @@
 - **Look and play:** modelled on SSI's *Forgotten Realms: Unlimited Adventures* (UA).
 - **Editor:** modelled on Dungeon Craft.
 - **Content:** characters, items and monsters from the Old-School Essentials SRD. osrlib already compiles this data under the OGL.
-- **Art:** every asset is SVG.
+- **Art:** every asset is SVG, in a modern style (open palette, rounded shapes, lighting and effects). BX copies UA's screen layout, not its VGA look.
+- **Party:** at most 20 members, the engine's own limit.
+- **Outdoors:** levels with `light: "open_sky"`.
 
 ---
 
@@ -27,8 +29,10 @@
 - **What a static site can't do:** GitHub Pages can't run a Python server. Also, a *player* key can't send referee commands, and BX's scripted UA-style events will need referee commands (see §2.2).
 - **Not in bxapi v1:** wilderness or overland travel (outdoors is a level with `light: "open_sky"`), WebSockets, and moving characters between adventures.
 
-### Dungeon Craft / UA (grannypron/uaf, manikus defaults)
-- **Source layout:** `UAFWin` is the game engine, `UAFWinEd` is the editor, `GPDL` is the scripting language, and `Shared` is code both use. A `WebGLBuild` exists.
+### Dungeon Craft / UA (GaidamakUA/DungeonCraft, grannypron/uaf, manikus defaults)
+- **Primary reference: [GaidamakUA/DungeonCraft](https://github.com/GaidamakUA/DungeonCraft),** the updated source, last changed in 2019. It also has `ConvertFRUA` and `FRUAExport` tools, `help/` (the GPDL scripting reference, and appendices of default items, monsters and spells) and default data in `Data/`.
+- **Licence:** the code is **GPL-2.0**. BX uses it as a reference for design and behaviour only. BX copies none of its code, data files or art.
+- **Source layout:** `UAFWin` is the game engine, `UAFWinEd` is the editor, `GPDL` is the scripting language, and `Shared` is code both use. grannypron/uaf also has a `WebGLBuild`.
 - **The default resources give a ready-made list of asset types to match:**
   - **Wallsets:** wall, arch, door, stairs up/down, niche/chest, and overlays such as torch, window and bulletin board. Each has a thumbnail.
   - **Backdrops:** indoor and outdoor, day and night.
@@ -37,7 +41,24 @@
   - **Spell graphics:** cast, missile, hit, linger and coverage.
   - **Interface:** cursors, area-view art, the title screen and the credits screen.
 - **Editor features to match:** a module manager, global settings, a grid level editor (edges painted with a chosen wallset), an event editor (events placed on cells and chained together), databases (monsters, items, spells, classes, races), an art browser, and test play.
-- **UA event types to map onto osrlib:** Text, Combat, NPC Says, Question (Yes/No, List, Button), Who Tries, Give Treasure, Gain XP, Teleport, Stairs, Shop, Temple, Tavern, Camp, Pass Time, Quest Stage, Chain, Random Event, Logic Block, Special Item, Damage, Heal Party.
+- **Event types to map onto osrlib.** This is the full list from `src/Shared/GameEvent.h`, `enum eventType`, without the obsolete ones:
+  - Add NPC, Remove NPC
+  - Camp, Pass Time
+  - Chain, Logic Block, Random Event, Utilities
+  - Combat, Encounter
+  - Combat Treasure / Give Treasure, Gain Experience, Special Item, Take Party Items
+  - Damage, Heal Party
+  - Enter Password
+  - Guided Tour
+  - Journal, Quest Stage
+  - NPC Says, Text Statement, Play Movie, Sounds
+  - Question (Button, List, Yes/No)
+  - Shop, Small Town, Tavern, Temple, Training Hall, Vault
+  - Stairs / Teleporter / Transfer Module (one type in Dungeon Craft)
+  - Who Pays, Who Tries
+  - GPDL script
+
+  §2.3 maps every one.
 
 ### OSE SRD
 - osrlib's data comes from the OSE SRD under the OGL, so the **rules data comes from bxapi's catalogs**. BX won't scrape or transcribe the OSE website.
@@ -63,7 +84,7 @@ UI ──► Engine (TS interface, bxapi JSON contract)
   - The game works offline.
   - It can act as the **referee**, which BX's scripted events need.
 - **RemoteEngine.** It is kept so a hosted bxapi can be used later, and so BX can be **conformance-tested** against the real bxapi: the same seed and the same commands must produce the same events.
-- **Decided (2026-12-09): the engine runs in the browser.** The spike in `bx/spike/` confirmed it works:
+- **Decided (2026-12-09): the engine runs in the browser.** The spike confirmed it works, and the engine check page at `/bx/` now runs on github.io:
   - Pyodide **314.0.8** ships Python 3.14.2 and pydantic 2.12.5, which meets osrlib 2.22's requirements.
   - The runtime and wheels are **vendored** (about 16 MB), so the game works offline. Pyodide 314 only runs in **module** workers.
   - Cold boot takes about 2.7 s: Pyodide 1.2 s, packages 0.1 s, osrlib wheel 0.3 s, import 1.1 s.
@@ -86,19 +107,33 @@ BX never puts its own fields into the osrlib document. osrlib would ignore them 
 ### 2.3 Mapping UA events onto osrlib
 Every UA event either becomes a native osrlib construct, or becomes a **scripted sequence**: presentation, then the player's choice, then **referee commands** (`set_flag`, `grant_item`, `spawn_monsters`, `set_door_state`, `place_party`, XP awards, and others). The rules engine therefore still decides every outcome.
 
-| UA event | BX implementation |
+"Verify" in the table means: check that osrlib has the referee command before the editor offers the event. If it doesn't, leave the event out of v1, and don't fake the rule.
+
+| Dungeon Craft event | BX implementation |
 |---|---|
-| Text, NPC Says, Journal | Sidecar text or bigpic on `area_entered`, or trigger `narrative` text (native journal) |
+| Text Statement, NPC Says | Sidecar text with a portrait or bigpic on `area_entered`, or trigger `narrative` text |
+| Journal | osrlib narrative `journal` with `speaker` (native) |
+| Play Movie | Sidecar animated SVG cutscene, presentation only |
+| Sounds | Sidecar audio cue, presentation only |
 | Combat | osrlib area `encounter` (native) |
-| Question (Yes/No, List, Button) | Sidecar dialog tree → `set_flag` → osrlib triggers react |
-| Who Tries (ability check) | Sidecar picker → referee `roll_dice` → flag |
-| Give Treasure, Gain XP, Special Item | Area `treasure` (native) or trigger consequences |
-| Teleport, Stairs | `transitions` (native), or `place_party` |
-| Shop, Temple, Tavern | Town services (native). Tavern is presentation only: rumours are text or flags |
-| Camp, Pass Time | `rest` and `wait` commands |
+| Encounter (approach, talk, fight or flee) | osrlib's encounter phase: surprise, reaction, `parley`, evade or `engage_battle` (native) |
+| Question (Yes/No, List, Button), Enter Password | Sidecar dialog tree or text input → `set_flag` → osrlib triggers react |
+| Who Tries | Sidecar member picker → referee `roll_dice` against the member's score → flag |
+| Who Pays | Sidecar member picker → referee coin deduction (verify) → flag |
+| Give Treasure / Combat Treasure, Gain Experience, Special Item | Area `treasure` (native), or trigger consequences (`grant_item`, XP award) |
+| Take Party Items | Referee item removal (verify) |
+| Stairs / Teleporter / Transfer Module | `transitions` (native), or referee `place_party` |
+| Guided Tour | Scripted sequence of `place_party` and turns, with text at each step |
+| Small Town, Shop, Temple | Town services (native) |
+| Tavern | Presentation: rumours are text, optionally setting flags |
+| Training Hall | Presentation over osrlib's own level advancement. Training costs only if osrlib offers them as a ruleset option |
+| Vault | No rules equivalent. Leave out of v1; reconsider as a town stash later |
+| Camp, Pass Time | `rest` and `wait` commands (native) |
 | Quest Stage | osrlib `quests` and objectives (native) |
-| Chain, Logic Block, Random | Trigger conditions, `chance_in_six`, and flags |
-| Damage, Heal Party | Traps (native) and temple healing. Scripted versions go through referee condition and HP commands where they exist, and are otherwise left out |
+| Chain, Logic Block, Random Event, Utilities | Trigger conditions, `chance_in_six`, and flags. Utilities (flag maths) become flag settings |
+| Add NPC, Remove NPC | Referee `add_member` / `remove_member`. Counts toward the 20-member party limit |
+| Damage, Heal Party | Traps (native) and temple healing. Scripted versions use referee condition and HP commands (verify) |
+| GPDL script | No scripting language in v1. Logic is built from triggers and flags |
 
 ### 2.4 Combat presentation
 UA used free tactical movement on a grid. **BX will not fake rules that osrlib doesn't have.** The combat screen copies UA's *look*: a backdrop, combat icons and a bordered board. Its *layout* comes from osrlib:
@@ -110,16 +145,23 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
-- **Types** generated from bxapi's `openapi.json` with `openapi-typescript`.
-- **Hosting:** source lives in `bx/` of `wir3frame.github.io`. A GitHub Action builds the static output. **Decision needed:** switch Pages to deploy from Actions, or commit the build output under `bx/`.
+- **Types:** bxapi doesn't publish its OpenAPI document, so BX generates its types inside Pyodide, from osrlib's pydantic models (`model_json_schema()`).
+- **Hosting (decided): committed builds.** Source lives in `bx-src/`, and `npm run build` writes the static output to `bx/`, which is committed. Pages publishes `main` as it is, with no Actions setup.
 - **Tests:** Vitest for UI logic, Playwright for end-to-end play, and a Python conformance job that runs the same seeded script through LocalEngine and through real bxapi.
 - **Hub:** a BX tile on the existing hub page `index.html`.
 
 ### 2.6 Art pipeline (all SVG)
-- **SVG component kit:** a fixed palette of about 32 colours in the spirit of VGA UA, shared gradients and textures (`<pattern>` stone, wood and brick), and line weights tuned for 2× and 3× display.
-- **The 3D first-person view** uses UA's fixed **slot model**: 3 to 4 depths and left, centre and right positions, with precomputed trapezoid polygons for each slot. Each wallset is one SVG texture pattern clipped into those trapezoids. Depth comes from shading and fog bands. Doors, arches, stairs and overlays are slot-aware layers. Monsters seen in the 3D view are scaled by depth.
+- **Style (decided): modern, not VGA.** BX keeps UA's screen layout and readability, but not its bitmap look.
+  - An open palette, with design tokens for UI colours and a light and dark theme.
+  - Rounded shapes and corners.
+  - Gradients, soft shadows, glows and SVG filters for lighting (torchlight, fog, magic).
+  - Smooth animation (CSS and SVG) for movement, hits and spell effects.
+  - Resolution-independent at any size.
+- **SVG component kit:** shared gradients, filters and material patterns (stone, wood, brick, foliage), and consistent stroke and corner radii.
+- **The 3D first-person view** keeps UA's grid: 3 to 4 visible depths, and left, centre and right positions. Wallset materials are drawn into precomputed perspective faces, with real depth lighting (darkness and fog falling off from the party's light source). Spike 2 decides between pure SVG faces and CSS 3D transforms on SVG textures, which give true perspective. Moving and turning animate between cells instead of jumping. Doors, arches, stairs and overlays are layered by depth. Monsters seen in the 3D view are scaled by depth.
+- **Outdoors:** `open_sky` levels get sky and horizon backdrops that follow the time of day (`hour`, `daytime`). They use foliage, rock and building wallsets.
 - **Monsters at volume:** a *parametric* builder. Body archetypes (humanoid, quadruped, serpentine, insect or spider, amorphous, avian or winged, undead variants) are combined with parts (heads, weapons, armour, palette swaps). The builder produces a combat icon, a 3D-view sprite and a smallpic for each **monster family**. Monsters that matter most get hand-tuned work.
-- **Use of the Dungeon Craft art:** it is a *template* for categories, sizes, framing and composition only. BX won't trace or copy it, because the licence of the default resources isn't clear. The Phase 0 audit confirms this.
+- **Use of the Dungeon Craft art:** it is a *template* for categories and composition only. BX won't trace or copy it: the DungeonCraft repo is GPL-2.0, and the licence of the manikus default resources isn't clear.
 - **Every asset is listed in a manifest** (`art/manifest.json`) with id, category, size, author and source description, so the editor's art browser can read it.
 
 ---
@@ -129,12 +171,13 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 Each phase ends with a **demo checkpoint**, a version that can actually be played or used.
 
 ### Phase 0: Foundations and risk spikes
-- Create `bx/` in the site repo. Set up Vite, TypeScript, lint, Vitest, the CI build, and the hub tile.
-- **Spike 1: osrlib in Pyodide.** Load osrlib in a worker, create a session on `builtin-barrow`, and play `enter_dungeon`, `move_party`, and one battle round. Decide between LocalEngine and RemoteEngine (§2.1).
-- **Spike 2: 3D view in SVG.** Draw one wallset at 4 depths, 60 fps when turning and stepping.
-- Generate TS types from bxapi's OpenAPI. Write the `Engine` interface.
-- Audit licences: the OGL text, the OSE trademark wording, the Dungeon Craft art licence (template only).
-- **Checkpoint:** a worker answers `GET /meta` and `/rules/classes` locally, and the 3D view test page renders.
+- ✅ `bx-src/` with Vite, TypeScript and Vitest, a committed build to `bx/`, and the hub tile. Merged in wir3frame/wir3frame.github.io#1.
+- ✅ **Spike 1: osrlib in Pyodide.** It plays the Barrow through a battle, save and load, live on github.io. Decision: LocalEngine.
+- ✅ The `Engine` interface and `LocalEngine`.
+- ✅ Licences: the OGL ships with the build; Dungeon Craft is GPL-2.0 and used as a reference only.
+- **Spike 2: 3D view in SVG**, in the modern style. Draw one wallset at 4 depths, with depth lighting and animated stepping and turning at 60 fps. Compare pure SVG faces with CSS 3D transforms.
+- Generate TS types from osrlib's pydantic models (§2.5).
+- **Checkpoint:** the 3D view test page renders, and the engine code uses the generated types.
 
 ### Phase 1: Engine core, playable as text
 - `bxcore` shim, covering the same ground as bxapi's sessions, commands, view, preview, saves, characters, adventures, rules, generate and dice. It stores data in IndexedDB.
@@ -143,7 +186,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** the Barrow can be played to the end in the debug UI, and saves and loads work.
 
 ### Phase 2: The UA-style screen and exploration
-- The main layout copies UA: a 3D viewport, a party roster (name, AC, HP), a scrolling text window and a bottom menu bar (Move, Area, Cast, View, Encamp, Search, Look). Fixed 320×200-proportioned frames scale up.
+- The main layout follows UA: a 3D viewport, a party roster (name, AC, HP), a scrolling text window and a bottom menu bar (Move, Area, Cast, View, Encamp, Search, Look). It is a responsive modern layout with rounded panels, not fixed 320×200 frames.
 - First-person movement and turning (arrows or WASD) send `move_party` and `turn_party`. Doors show as open, stuck, locked or held.
 - Overhead **Area view** drawn from `explored`: cells, edges, known traps, features and the entrance.
 - Action menus driven by rejections: listen, search (three kinds), pick lock, force door, inspect, remove trap and take treasure. Buttons are greyed out with osrlib's reason.
@@ -151,7 +194,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** the Barrow can be explored and its doors and treasure used in the UA shell, with placeholder art.
 
 ### Phase 3: Party, characters and town
-- Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has up to 6 members (B/X convention, configurable).
+- Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has **at most 20 members**, NPCs included. That is bxapi's limit; BX applies it the same way in LocalEngine, refusing a 21st member as bxapi does with `party_invalid`. The roster and combat screens must stay usable with large parties, for example by scrolling the roster and drawing several ranks.
 - Character sheet, inventory with equip and unequip, encumbrance, spellbook and memorization, give, drop and take. Unidentified item names stay masked.
 - Town screens: Shop (equipment catalog), Temple (healing prices), selling treasure, Tavern (presentation only), Inn and rest, and travel to and from the dungeon.
 - Party management: marching order, `set_party_columns`, and saved parties.
@@ -165,9 +208,9 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** every battle in the Barrow can be played with animation, and the options cover all 7 classes.
 
 ### Phase 5: Art production I (core kit)
-- UI chrome: borders, compass, buttons, cursors, title screen, and a bitmap-style SVG font.
-- Wallsets: grey stone, red dungeon, wood, and cave rock. Each has a door, an arch, stairs up and down, and niche and torch overlays. Two outdoor sets (forest, town) use `open_sky`.
-- Backdrops (indoor, and outdoor day and night) and combat backgrounds (dungeon, wilderness).
+- UI chrome in the modern style: rounded panels, compass, buttons, cursors, title screen, and web fonts (a display face for titles and a readable text face).
+- Wallsets: grey stone, red dungeon, wood, and cave rock. Each has a door, an arch, stairs up and down, and niche and torch overlays with animated flame light. Two outdoor sets (forest, town) are for `open_sky` levels.
+- Backdrops (indoor, and outdoor sky that changes with the hour) and combat backgrounds (dungeon, wilderness).
 - **PCs:** portraits and combat icons for the 7 classes, in male and female variants.
 - **Monsters:** the parametric builder, then about 40 families covering the B/X dungeon encounter tables for levels 1 to 3, each with an icon, a 3D sprite and a smallpic.
 - Items (weapons, armour, gear, a generic magic item set) and spell FX for the level 1 to 3 spells.
@@ -222,16 +265,18 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 ## 5. Risks
 | Risk | Mitigation |
 |---|---|
-| Pyodide doesn't support the Python version osrlib requires | Phase 0 spike, then fallback A (skip the version check) or fallback B (hosted bxapi) |
-| Pyodide cold start (about 10 to 20 MB) | Lazy load, service worker cache, title screen while it loads |
+| Pyodide cold start (about 15 MB; 4 s on github.io) | Lazy load, service worker cache, title screen while it loads |
+| The committed build grows the repo by about 16 MB per engine upgrade | Upgrade Pyodide rarely, and only together with osrlib |
 | bxapi and osrlib change quickly (v0.13 has a long changelog) | Pin osrlib, keep the conformance suite, and keep `schema_version` checks |
 | Players expect UA's free-movement combat | Explain the rank model early in the UI. Don't fake rules |
 | A scripted event needs a referee command osrlib lacks | Limit editor choices to commands that exist. Raise upstream issues |
 | SVG art volume (233 monsters) | Parametric builder plus per-family art, with priority by tier |
 | Licensing (OGL, OSE trademark, DC art) | Phase 0 audit, OGL page, original art only |
 
-## 6. Open decisions
-1. **Engine hosting:** LocalEngine through Pyodide (recommended), or a hosted bxapi.
-2. **Build and deploy:** a GitHub Actions Pages deploy (recommended), or a committed build in `bx/`.
-3. **Party size limit:** 6 (UA and B/X convention), or the engine's 20.
-4. **Overland map:** treat outdoor areas as `open_sky` levels (recommended), or wait for osrlib wilderness support.
+## 6. Decisions (2026-12-09)
+1. **Engine hosting:** LocalEngine, with osrlib running in the browser through Pyodide.
+2. **Build and deploy:** a committed build in `bx/`, built from `bx-src/`.
+3. **Party size:** at most 20 members, NPCs included, matching bxapi.
+4. **Outdoors:** `open_sky` levels.
+5. **Art style:** modern SVG (open palette, rounded shapes, lighting and effects), with UA's layout but not its VGA look.
+6. **Dungeon Craft reference:** GaidamakUA/DungeonCraft, GPL-2.0, used for design reference only.
