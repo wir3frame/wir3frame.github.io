@@ -32,10 +32,20 @@ reach this server. The editor and debug tools use the referee role; play uses th
 _app = None
 
 
-def start(database: str = ":memory:", client: str = "bx") -> dict[str, Any]:
+MAX_PARTY = 6
+"""BX keeps parties to six members, NPCs included, so the roster and battle screens stay readable."""
+
+
+def start(database: str = ":memory:", client: str = "bx", max_party: int = MAX_PARTY) -> dict[str, Any]:
     """Build the bxapi app over `database` (a file path, or ":memory:"). `client` is the API client name
-    bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with."""
+    bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with.
+
+    `max_party` replaces bxapi's own limit of 20 members, so a bigger party gets bxapi's own
+    422 `party_invalid`: at session creation and for an `add_member` command alike."""
     global _app
+    import bxapi.session_manager
+
+    bxapi.session_manager.MAX_PARTY_SIZE = max_party
     keys = (
         ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),
         ApiKey.model_validate({"client": client, "key": REFEREE_KEY, "role": "referee"}),

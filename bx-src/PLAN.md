@@ -203,12 +203,13 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - ✅ A test adventure, *The Chapel Under the Hill* (`src/game/adventures/chapel.json`), installs on first boot: the Barrow has no doors, so the Chapel has a normal, a stuck, a locked and a secret door, a room trap, a trapped coffer and giant rats.
 - **Checkpoint:** ✅ the Barrow plays to victory in the UA shell (battle, the idol from Look → Take, back to town), with save and load from the title screen. In the Chapel, forcing the stuck door, the room trap, searching (finding the secret door), picking a lock, the trapped coffer, the rats, resting, preparing a spell and evading a wandering encounter all work, with placeholder art.
 
-### Phase 3: Party, characters and town
-- Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has **at most 6 members**, NPCs included, so the roster and combat screens stay readable. osrlib and bxapi allow 20, so BX enforces the limit itself: LocalEngine refuses a 7th member with `party_invalid`, the code bxapi uses for its own limit, and the editor caps the party size an adventure asks for at 6.
-- Character sheet, inventory with equip and unequip, encumbrance, spellbook and memorization, give, drop and take. Unidentified item names stay masked.
-- Town screens: Shop (equipment catalog), Temple (healing prices), selling treasure, Tavern (presentation only), Inn and rest, and travel to and from the dungeon.
-- Party management: marching order, `set_party_columns`, and saved parties.
-- **Checkpoint:** a full loop of create, equip, delve, return, heal and sell, then delve again.
+### Phase 3: Party, characters and town ✅
+- ✅ Character creation (title → New character): roll 3d6 through bxapi's ability roll, choose a class the scores allow (the others greyed with their requirements), trade ability points under the class's adjustment limits with each refusal's reason, then alignment, name, portrait and combat icon, and a first spell for spell-book classes. Every number comes from bxapi's preview. Portraits and icons are BX's own SVG (`src/game/looks.ts`), kept in localStorage beside the engine's characters.
+- ✅ The party has **at most 6 members**, NPCs included. BX's host lowers bxapi's own limit (`MAX_PARTY_SIZE`, 20) to 6, so a 7th member gets bxapi's own 422 `party_invalid`, at session creation and on `add_member` alike. The conformance test runs bxapi's 20. The editor's cap on the party size an adventure asks for comes with the editor (Phase 7).
+- ✅ Character sheet (View): abilities, fighting values, saving throws, thief skills, languages, XP, load against the encumbrance limit, the inventory with equip, unequip, give and drop, gold to give, and the spell book with learnable spells. Unidentified items keep the view's masked names ("a potion"). Dropped piles show in Look with Pick up; the Party panel takes the things of a member who can't act.
+- ✅ Town screens from `town_services`: Shop (the equipment catalog, Buy and Buy & equip), Temple (healing at the town's prices, only the services that would help), treasure buyers (sell gems and jewellery) with a money changer (coins into the fewest coins: every coin weighs the same), Tavern (quests and the journal, for show), Inn (sleep or rest a day), and travel to the dungeon, greyed with the names of anyone too loaded down to move.
+- ✅ Party management: marching order, ranks (`set_party_columns`, with its refusals), and saved parties on the title screen.
+- **Checkpoint:** ✅ a full loop in the Chapel: created two characters, equipped them in the shop, delved and fought the rats, took the treasure, returned, healed at the temple, sold the jewellery, changed the coins so the party could move again, and delved again.
 
 ### Phase 4: Combat
 - Combat screen (§2.4): board, backdrop, icons, ranks and distances.

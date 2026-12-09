@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-BvCMAbSP.js"></script>
+  <script type="module" crossorigin src="./assets/main-BERxbAD8.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="./assets/barrow-script-BRlcDTTD.js">
+  <link rel="modulepreload" crossorigin href="./assets/barrow-script-g6r0LYAN.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-D94icqrB.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-BFHdosOP.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-1w9znghP.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -29,7 +29,9 @@
         <p id="adventure-about" class="about"></p>
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"></ul>
+        <div id="parties" class="parties"></div>
         <div class="row">
+          <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
           <button id="begin" type="button" class="primary" disabled>Begin</button>
         </div>
@@ -44,6 +46,15 @@
       Rules engine: <a href="https://github.com/mmacy/bxapi">bxapi</a> and osrlib (MIT), on <a href="https://pyodide.org">Pyodide</a>.
       See <a href="THIRD-PARTY.md">third-party notices</a>. Developers: <a href="debug/">debug console</a>.
     </footer>
+  </section>
+
+  <!-- Character creation. -->
+  <section id="create" class="screen create-screen" hidden>
+    <header class="brand small">
+      <h1>New character</h1>
+      <p>Roll the scores, pick a class they allow, and make them your own.</p>
+    </header>
+    <div id="create-body" class="create-grid"></div>
   </section>
 
   <!-- Play: the UA-style screen. -->

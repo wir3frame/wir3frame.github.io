@@ -85,4 +85,17 @@ describe("words", () => {
     expect(reason({ code: "exploration.lock.not_a_thief", params: {} })).toBe("Only a thief can pick a lock.");
     expect(reason({ code: "exploration.something.odd_thing", params: {} })).toBe("Odd thing.");
   });
+
+  it("reads parameters as they come, not capitalized", () => {
+    expect(reason({ code: "town.healing.no_effect", params: { item: "cure_disease", reason: "not_diseased" } })).toBe("Not diseased.");
+    expect(reason({ code: "creation.adjustment.below_floor", params: { ability: "int", score: 6, amount: 2 } })).toBe("Intelligence can't go below 9.");
+    expect(reason({ code: "items.purchase.insufficient_funds", params: { cost_gp: 60 } })).toBe("Not enough money: it costs 60 gp.");
+  });
+
+  it("rewords the temple's casting", () => {
+    const names = new Map([["character-0001", "Aelin"]]);
+    expect(named("Town-cleric casts cure_light_wounds [Heal a living subject] at character-0001.", names)).toBe(
+      "Town-cleric casts cure light wounds (heal a living subject) at Aelin.",
+    );
+  });
 });

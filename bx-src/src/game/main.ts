@@ -2,7 +2,9 @@
 // UA-style play screen.
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { CreateScreen } from "./create";
 import { $, h } from "./dom";
+import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
 import { createSampleParty, installBundledAdventures } from "./setup";
 import { Game } from "./store";
@@ -12,6 +14,17 @@ const player = new BxApi(transport, "player");
 const referee = new BxApi(transport, "referee");
 const game = new Game(player);
 const play = new PlayScreen(game, () => void showTitle());
+const create = new CreateScreen(player, (id) => {
+  if (id && partyOrder.length < 6) partyOrder = [...partyOrder, id];
+  void showTitle();
+});
+
+interface SavedParty {
+  name: string;
+  ids: string[];
+}
+const PARTIES = "bx.game.parties";
+const savedParties = (): SavedParty[] => JSON.parse(localStorage.getItem(PARTIES) ?? "[]") as SavedParty[];
 
 /** The ticked characters, in marching order. */
 let partyOrder: string[] = JSON.parse(localStorage.getItem("bx.game.party") ?? "[]") as string[];
@@ -40,6 +53,7 @@ async function boot() {
 async function showTitle() {
   game.close();
   $("play").hidden = true;
+  $("create").hidden = true;
   $("title").hidden = false;
   document.title = "BX";
   await Promise.all([drawSessions(), drawAdventures(), drawRoster(), drawSaves()]);
@@ -119,6 +133,7 @@ async function drawRoster() {
           { onclick: (e: Event) => e.target === e.currentTarget && box.click() },
           h("span", { class: "order", textContent: pos >= 0 ? String(pos + 1) : "" }),
           box,
+          svgEl(portraitSvg(lookFor(c.name, c.id), 36)),
           h("div", { class: "grow" }, c.name, h("small", { textContent: `${c.class_id} ${c.level} · ${c.max_hp} hp` })),
           h("button", {
             type: "button",
@@ -139,8 +154,56 @@ async function drawRoster() {
     );
     if (!list.items.length) $("roster-pick").append(h("li", {}, h("span", { class: "grow hint", textContent: "No characters yet. Create the sample party to start." })));
     $<HTMLButtonElement>("begin").disabled = !partyOrder.length;
+    drawParties(list.items.map((c) => c.id));
   };
   draw();
+}
+
+/** Saved parties: named lists of characters to tick in one go. */
+function drawParties(existing: string[]) {
+  const parties = savedParties();
+  const write = (p: SavedParty[]) => localStorage.setItem(PARTIES, JSON.stringify(p));
+  const chips = parties.map((p, i) => {
+    const ids = p.ids.filter((id) => existing.includes(id));
+    return h(
+      "span",
+      { class: "chip" },
+      h("button", {
+        type: "button",
+        class: "small",
+        textContent: `${p.name} (${ids.length})`,
+        title: "Tick this party",
+        disabled: !ids.length,
+        onclick: () => {
+          partyOrder = ids.slice(0, 6);
+          void drawRoster();
+        },
+      }),
+      h("button", {
+        type: "button",
+        class: "quiet small",
+        textContent: "✕",
+        "aria-label": `Forget the party ${p.name}`,
+        onclick: () => {
+          write(parties.filter((_, j) => j !== i));
+          drawParties(existing);
+        },
+      }),
+    );
+  });
+  const save = h("button", {
+    type: "button",
+    class: "quiet small",
+    textContent: "Save this party",
+    disabled: !partyOrder.length,
+    onclick: () => {
+      const name = prompt("Name this party:", `Party of ${partyOrder.length}`)?.trim();
+      if (!name) return;
+      write([...parties.filter((p) => p.name !== name), { name, ids: [...partyOrder] }]);
+      drawParties(existing);
+    },
+  });
+  $("parties").replaceChildren(...(chips.length ? [h("span", { class: "hint", textContent: "Saved parties:" })] : []), ...chips, save);
 }
 
 async function drawSaves() {
@@ -177,6 +240,8 @@ $("sample-party").addEventListener("click", async (e) => {
     b.disabled = false;
   }
 });
+
+$("new-character").addEventListener("click", () => void create.open().catch((e) => alert(`Couldn't open character creation: ${problem(e)}`)));
 
 $("begin").addEventListener("click", async () => {
   const adventure_id = $<HTMLSelectElement>("adventure").value;
