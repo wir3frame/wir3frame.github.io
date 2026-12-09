@@ -70,26 +70,26 @@
 
 ## 2. Key architecture decisions
 
-### 2.1 Engine adapter: run osrlib in the browser
-Every part of the UI talks to a single `Engine` interface, and that interface uses bxapi's own JSON shapes (types generated from bxapi's OpenAPI document):
+### 2.1 Engine: bxapi itself, running in the browser
+Every part of the UI talks to bxapi's HTTP API, through one typed client (`BxApi`) over a pluggable transport:
 
 ```
-UI ──► Engine (TS interface, bxapi JSON contract)
-         ├─ LocalEngine  : Web Worker → Pyodide → osrlib + "bxcore" shim  (default)
-         └─ RemoteEngine : fetch → a hosted bxapi (player key, CORS)      (optional)
+UI ──► BxApi (typed: call("send_command", {path, query, body}))
+         ├─ LocalTransport  : Web Worker → Pyodide → bxapi (FastAPI) → osrlib, in-process   (default)
+         └─ RemoteTransport : fetch → a hosted bxapi (an API key per role)                  (optional)
 ```
 
-- **LocalEngine (recommended default).** It loads Pyodide and osrlib (pure Python, plus pydantic) in a Web Worker. A small Python shim, `bxcore`, copies what bxapi's routers do: validate the input, call osrlib, and return osrlib's models. It has no FastAPI, no SQLite and no auth. Saves go to **IndexedDB**, and players can export and import them as JSON.
-  - It needs no server, so it suits GitHub Pages.
-  - The game works offline.
-  - It can act as the **referee**, which BX's scripted events need.
-- **RemoteEngine.** It is kept so a hosted bxapi can be used later, and so BX can be **conformance-tested** against the real bxapi: the same seed and the same commands must produce the same events.
-- **Decided (2026-12-09): the engine runs in the browser.** The spike confirmed it works, and the engine check page at `/bx/` now runs on github.io:
-  - Pyodide **314.0.8** ships Python 3.14.2 and pydantic 2.12.5, which meets osrlib 2.22's requirements.
-  - The runtime and wheels are **vendored** (about 16 MB), so the game works offline. Pyodide 314 only runs in **module** workers.
-  - Cold boot takes about 2.7 s: Pyodide 1.2 s, packages 0.1 s, osrlib wheel 0.3 s, import 1.1 s.
-  - Starting a session takes about 65 ms, and each command 2 to 7 ms, view included. A save is about 33 KB.
-  - The Barrow played through town, the dungeon, an encounter, a battle and morale. Save and load resumed with the same seeded results.
+- **LocalTransport (default).** The worker runs **bxapi 0.13.0 itself**: its FastAPI app, on osrlib 2.22.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 68 operations (sessions, commands, views, battle previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
+  - Storage is bxapi's own SQLite database, kept in IndexedDB (an IDBFS folder written back after every request that changes data). It survives reloads.
+  - It needs no server, so it suits GitHub Pages, and it works offline.
+  - BX holds both roles' keys locally, so the editor and scripted events can act as the **referee**. Only one tab runs the engine at a time (a Web Lock), because each tab's worker keeps its own copy of the database.
+- **RemoteTransport.** It sends the same requests to a hosted bxapi, for later.
+- **Decided (2026-12-09): the engine runs in the browser.** Phase 1 replaced the first spike's hand-written `bxcore` shim with bxapi:
+  - Pyodide **314.0.8** (Python 3.14.2, pydantic 2.12.5). bxapi's other dependencies are pure Python and vendored from PyPI at the versions in bxapi's `uv.lock`. bxapi isn't on PyPI, so it is packed into a wheel from its pinned release commit, checksum-verified.
+  - Starlette runs plain handlers in a thread pool, and Pyodide has no threads: `bxhost.py` runs them inline, one request at a time.
+  - The vendored engine is about 20 MB (Pyodide 16 MB, wheels 4 MB). Cold boot takes about 3.8 s in the browser; most requests take a few milliseconds.
+  - **Conformance:** bxapi ships 188 request/response exchanges recorded from a real CPython server. `test/conformance.test.ts` replays all of them through the in-browser engine under Node, and all 188 match (pydantic 2.12.5 instead of 2.14.4 makes no difference).
+  - Save documents hold 128-bit integers (the dice generator's state), so the client parses and writes JSON losslessly (`parseJson`, `stringifyJson`): a save exported through a plain `JSON.parse` would no longer import.
 
 ### 2.2 Module format: the rules document plus a presentation sidecar
 A `.bxmod` file is a zip or JSON bundle made of two parts:
@@ -145,9 +145,9 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
-- **Types:** bxapi doesn't publish its OpenAPI document, so BX generates its types from osrlib's pydantic models. `npm run types` runs the vendored Pyodide and osrlib wheel under Node and writes `src/engine/osrlib.ts`. Input types (commands, adventures) use pydantic's validation schema; output types (views, events) use its serialization schema, with every field required because the engine writes them all. Where a model's input and output versions differ, the output keeps the plain name and the input is `…Input`. Rerun it after every osrlib upgrade.
+- **Types:** generated from bxapi's OpenAPI document, which the vendored engine produces under Node (`npm run types` writes `src/engine/bxapi.ts`): 588 types (osrlib's models included) and an `Operations` map giving each of the 68 operations its path parameters, query, body and response. Every response field is required, because bxapi writes them all; a schema used by both requests and responses gets an `…Input` copy for the request side. Rerun it after every bxapi or osrlib upgrade.
 - **Hosting (decided): committed builds.** Source lives in `bx-src/`, and `npm run build` writes the static output to `bx/`, which is committed. Pages publishes `main` as it is, with no Actions setup.
-- **Tests:** Vitest for UI logic, Playwright for end-to-end play, and a Python conformance job that runs the same seeded script through LocalEngine and through real bxapi.
+- **Tests:** Vitest, booting the vendored engine under Node: the conformance replay of bxapi's 188 recorded exchanges, and the Barrow played to victory with saves restored (live, from an exported document, and across a restart). Playwright for end-to-end play comes later.
 - **Hub:** a BX tile on the existing hub page `index.html`.
 
 ### 2.6 Art pipeline (all SVG)
@@ -187,11 +187,11 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - ✅ Generate TS types from osrlib's pydantic models (§2.5): 366 types, checked against live engine output.
 - **Checkpoint:** ✅ the 3D view test page renders, and the engine code uses the generated types. Phase 0 is done.
 
-### Phase 1: Engine core, playable as text
-- `bxcore` shim, covering the same ground as bxapi's sessions, commands, view, preview, saves, characters, adventures, rules, generate and dice. It stores data in IndexedDB.
-- A debug console UI: a list of the legal commands, a form for each command built from its JSON Schema, a view inspector and an event log.
-- Conformance tests: seeded scripts produce the same results in LocalEngine and in real bxapi.
-- **Checkpoint:** the Barrow can be played to the end in the debug UI, and saves and loads work.
+### Phase 1: Engine core, playable as text ✅
+- ✅ The engine is **bxapi itself**, in the browser (§2.1), instead of a `bxcore` shim: sessions, commands, view, preview, saves, characters, adventures, rules, generate and dice all come from bxapi, with data in IndexedDB.
+- ✅ A debug console at `/bx/`: the legal commands, a form for each command built from its JSON Schema (with suggestions from the player view), the player and referee views, the event log, the message log, and saves (save, restore, delete; export and import for the referee). A scripted Barrow steps or plays the adventure through the same commands.
+- ✅ Conformance tests: all 188 of bxapi's recorded exchanges give the same results in LocalTransport as in real bxapi.
+- **Checkpoint:** ✅ the Barrow plays to the end (victory) in the debug console, and saves and loads work, including across a reload.
 
 ### Phase 2: The UA-style screen and exploration
 - The main layout follows UA: a 3D viewport, a party roster (name, AC, HP), a scrolling text window and a bottom menu bar (Move, Area, Cast, View, Encamp, Search, Look). It is a responsive modern layout with rounded panels, not fixed 320×200 frames.
@@ -275,7 +275,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 |---|---|
 | Pyodide cold start (about 15 MB; 4 s on github.io) | Lazy load, service worker cache, title screen while it loads |
 | The committed build grows the repo by about 16 MB per engine upgrade | Upgrade Pyodide rarely, and only together with osrlib |
-| bxapi and osrlib change quickly (v0.13 has a long changelog) | Pin osrlib, keep the conformance suite, and keep `schema_version` checks |
+| bxapi and osrlib change quickly (v0.13 has a long changelog) | Pin bxapi and osrlib together, rerun the conformance replay and `npm run types` on every upgrade, and keep `schema_version` checks |
 | Players expect UA's free-movement combat | Explain the rank model early in the UI. Don't fake rules |
 | A scripted event needs a referee command osrlib lacks | Limit editor choices to commands that exist. Raise upstream issues |
 | SVG art volume (233 monsters) | Parametric builder plus per-family art, with priority by tier |

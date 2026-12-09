@@ -11,8 +11,8 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 "Courier New", monospace; }
-main { max-width: 960px; margin: 0 auto; padding: 16px; }
 h1 { color: var(--accent); font-size: 28px; letter-spacing: 6px; margin: 8px 0; }
 a { color: var(--accent); }
 .dim { color: var(--dim); }

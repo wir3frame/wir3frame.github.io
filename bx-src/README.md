@@ -2,10 +2,11 @@
 
 BX is a B/X fantasy RPG engine and module editor for the browser. See [PLAN.md](PLAN.md) for the phased plan.
 
-- `src/`: the TypeScript game. `src/engine/` holds the Engine interface and LocalEngine, which runs osrlib in a Web Worker under Pyodide.
-- `engine/bxcore.py`: the Python shim that gives osrlib bxapi's JSON shapes.
-- `public/`: static files copied into the build. `npm run vendor` fills `public/engine/` with Pyodide and the osrlib wheel, checksum-verified. That folder is not committed.
-- `tools/`: the vendor script and a static server.
+- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/debug/` is the debug console.
+- `engine/bxhost.py`: starts bxapi in Pyodide and passes requests into it in-process.
+- `public/`: static files copied into the build. `npm run vendor` fills `public/engine/` with Pyodide, osrlib, bxapi and their dependencies, checksum-verified. That folder is not committed.
+- `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, and the Barrow played to victory.
+- `tools/`: the vendor and type-generation scripts, and a static server.
 
 The build writes to `../bx/`, which GitHub Pages serves at `/bx/`.
 
@@ -13,7 +14,8 @@ The build writes to `../bx/`, which GitHub Pages serves at `/bx/`.
 npm install
 npm run build                          # vendor the engine, type-check, build into ../bx
 python3 tools/serve.py 8766 ..         # serve the whole site, then open http://localhost:8766/bx/
-npm run types                          # after upgrading osrlib: regenerate src/engine/osrlib.ts
+npm test                               # conformance and playthrough tests (about 20 s)
+npm run types                          # after upgrading bxapi or osrlib: regenerate src/engine/bxapi.ts
 ```
 
 Requires Node.js 24 or later.
