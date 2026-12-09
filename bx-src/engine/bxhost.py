@@ -1,0 +1,108 @@
+"""Run bxapi in-process inside Pyodide, with no network, for BX's LocalEngine.
+
+The browser worker (and the Node tests) call `start()` once, then `request()` for each API call. A
+request goes straight into bxapi's ASGI app, so the JSON that comes back is exactly what a bxapi
+server would send for the same request. BX talks to bxapi only through its HTTP API, which keeps
+a hosted bxapi a drop-in replacement (RemoteEngine).
+"""
+
+import json
+from typing import Any
+
+import anyio.to_thread
+
+
+async def _run_inline(func, *args, abandon_on_cancel=False, cancellable=None, limiter=None):
+    # Starlette runs plain `def` handlers in a worker thread. Pyodide has no threads, and the engine
+    # handles one request at a time, so run them inline.
+    return func(*args)
+
+
+anyio.to_thread.run_sync = _run_inline
+
+from bxapi.app import create_app  # noqa: E402  (after the thread patch)
+from bxapi.openapi import _FixedSettings  # noqa: E402
+from bxapi.settings import ApiKey  # noqa: E402
+
+PLAYER_KEY = "bx-local-player-key-0001"
+REFEREE_KEY = "bx-local-referee-key-0001"
+"""Fixed keys for the two roles. They never leave the page: bxapi checks them, but nothing else can
+reach this server. The editor and debug tools use the referee role; play uses the player role."""
+
+_app = None
+
+
+def start(database: str = ":memory:", client: str = "bx") -> dict[str, Any]:
+    """Build the bxapi app over `database` (a file path, or ":memory:"). `client` is the API client name
+    bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with."""
+    global _app
+    keys = (
+        ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),
+        ApiKey.model_validate({"client": client, "key": REFEREE_KEY, "role": "referee"}),
+    )
+    # _FixedSettings ignores BXAPI_ environment variables and .env files, as bxapi's own tests do.
+    settings = _FixedSettings(database=database, api_keys=keys, rate_limit_per_minute=0, docs_enabled=False)
+    _app = create_app(settings)
+    return {"database": database, "client": client}
+
+
+async def request(method: str, path: str, query: str = "", body: str | None = None, role: str = "player",
+                  headers: dict[str, str] | None = None) -> dict[str, Any]:
+    """Send one HTTP request to bxapi and return {status, headers, body} with the body as text."""
+    if _app is None:
+        raise RuntimeError("call start() first")
+    if not isinstance(body, str):  # None, or JavaScript's null/undefined
+        body = None
+    sent = body.encode() if body is not None else b""
+    key = REFEREE_KEY if role == "referee" else PLAYER_KEY
+    raw_headers = [(b"host", b"bx.local"), (b"authorization", f"Bearer {key}".encode())]
+    if body is not None:
+        raw_headers += [(b"content-type", b"application/json"), (b"content-length", str(len(sent)).encode())]
+    for name, value in (headers or {}).items():
+        raw_headers.append((name.lower().encode(), value.encode()))
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.4"},
+        "http_version": "1.1",
+        "method": method.upper(),
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": query.encode(),
+        "root_path": "",
+        "headers": raw_headers,
+        "server": ("bx.local", 80),
+        "client": ("127.0.0.1", 0),
+        "state": {},
+    }
+    received = False
+
+    async def receive():
+        nonlocal received
+        if received:
+            return {"type": "http.disconnect"}
+        received = True
+        return {"type": "http.request", "body": sent, "more_body": False}
+
+    start_message: dict[str, Any] = {}
+    chunks: list[bytes] = []
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            start_message.update(message)
+        elif message["type"] == "http.response.body":
+            chunks.append(message.get("body", b""))
+
+    await _app(scope, receive, send)
+    return {
+        "status": start_message.get("status", 500),
+        "headers": {k.decode().lower(): v.decode() for k, v in start_message.get("headers", [])},
+        "body": b"".join(chunks).decode(),
+    }
+
+
+def openapi() -> str:
+    """bxapi's OpenAPI document, as JSON text (used to generate BX's TypeScript types)."""
+    from bxapi.openapi import build_openapi
+
+    return json.dumps(build_openapi())

@@ -1,92 +1,89 @@
-// LocalEngine worker: runs osrlib under Pyodide. Every request is {id, op, args}; every reply is
-// {id, ok, result} or {id, ok: false, error}. The first "boot" request carries the URL of the
-// vendored engine folder (public/engine/), because a worker can't see the page's base URL.
-import bxcoreSource from "../../engine/bxcore.py?raw";
-
-interface Manifest {
-  pyodide: string;
-  osrlib: string;
-  osrlibWheel: string;
-}
+// LocalEngine worker: runs bxapi (on osrlib) under Pyodide and answers HTTP-shaped requests in-process.
+// Messages: {id, op: "boot", args: [engineBase]} then {id, op: "request", args: [ApiRequest]}; replies
+// are {id, ok: true, result} or {id, ok: false, error}. engineBase is the URL of the vendored engine
+// folder (public/engine/), because a worker can't see the page's base URL.
+// bxapi's SQLite database lives in /data, an IndexedDB-backed folder: it is loaded at boot and written
+// back after every request that may have changed it.
+import bxhostSource from "../../engine/bxhost.py?raw";
+import type { ApiRequest, ApiResponse, EngineInfo } from "./api";
+import { type EngineManifest, type PyodideLike, installEngine } from "./install";
 
 interface PyProxy {
-  [name: string]: (...args: unknown[]) => unknown;
+  toJs(opts: { dict_converter: (entries: Iterable<[string, unknown]>) => unknown }): unknown;
+  destroy(): void;
+}
+interface Pyodide extends PyodideLike {
+  pyimport(name: string): Record<string, (...args: unknown[]) => Promise<PyProxy>>;
+  FS: PyodideLike["FS"] & {
+    mount(type: unknown, opts: object, path: string): void;
+    syncfs(populate: boolean, done: (err: unknown) => void): void;
+    filesystems: { IDBFS: unknown };
+  };
 }
 
-interface Pyodide {
-  loadPackage(names: string[]): Promise<void>;
-  pyimport(name: string): PyProxy;
-  runPython(code: string): unknown;
-  FS: { writeFile(path: string, data: string): void };
+const DATA = "/data";
+let ready: Promise<{ py: Pyodide; info: EngineInfo }> | null = null;
+
+function syncfs(py: Pyodide, populate: boolean) {
+  return new Promise<void>((resolve, reject) => py.FS.syncfs(populate, (err) => (err ? reject(err) : resolve())));
 }
-
-type Request = { id: number; op: string; args: unknown[] };
-
-let ready: Promise<{ bxcore: PyProxy; info: unknown }> | null = null;
 
 async function boot(engineBase: string) {
   const t0 = performance.now();
-  const timings: Record<string, number> = {};
-  const manifest: Manifest = await (await fetch(new URL("manifest.json", engineBase), { cache: "no-cache" })).json();
-
+  const manifest: EngineManifest = await (await fetch(new URL("manifest.json", engineBase), { cache: "no-cache" })).json();
   const pyodideBase = new URL("pyodide/", engineBase).href;
   const { loadPyodide } = (await import(/* @vite-ignore */ pyodideBase + "pyodide.mjs")) as {
     loadPyodide(opts: { indexURL: string }): Promise<Pyodide>;
   };
   const py = await loadPyodide({ indexURL: pyodideBase });
-  timings.pyodide = performance.now() - t0;
+  const timings: Record<string, number> = { pyodide: Math.round(performance.now() - t0) };
 
   let t = performance.now();
-  await py.loadPackage(["pydantic", "micropip"]);
-  timings.packages = performance.now() - t;
+  py.FS.mkdirTree(DATA);
+  py.FS.mount(py.FS.filesystems.IDBFS, {}, DATA);
+  await syncfs(py, true);
+  timings.storage = Math.round(performance.now() - t);
 
-  t = performance.now();
-  const micropip = py.pyimport("micropip");
-  await (micropip.install as (url: string) => Promise<void>)(new URL(manifest.osrlibWheel, engineBase).href);
-  timings.osrlib = performance.now() - t;
-
-  t = performance.now();
-  py.FS.writeFile("/home/pyodide/bxcore.py", bxcoreSource);
-  const bxcore = py.pyimport("bxcore");
-  timings.import = performance.now() - t;
-  timings.total = performance.now() - t0;
+  const read = async (path: string) => {
+    const res = await fetch(new URL(path, engineBase));
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    return new Uint8Array(await res.arrayBuffer());
+  };
+  Object.assign(timings, await installEngine(py, manifest, read, bxhostSource, `${DATA}/bx.db`));
+  timings.total = Math.round(performance.now() - t0);
 
   const versions = JSON.parse(
-    py.runPython(
-      "import json, sys, pydantic; json.dumps({'python': sys.version.split()[0], 'pydantic': pydantic.VERSION})",
-    ) as string,
-  );
-  return { bxcore, info: { ...versions, pyodide: manifest.pyodide, osrlib: manifest.osrlib, timings } };
+    py.runPython("import json, sys, pydantic; json.dumps({'python': sys.version.split()[0], 'pydantic': pydantic.VERSION})") as string,
+  ) as { python: string; pydantic: string };
+  const info: EngineInfo = { ...versions, pyodide: manifest.pyodide, osrlib: manifest.osrlib, bxapi: manifest.bxapi, timings };
+  return { py, info };
 }
 
-const call = (bxcore: PyProxy, name: string, ...args: unknown[]) => JSON.parse(bxcore[name]!(...args) as string);
+// Requests run one at a time, so a write and its sync to IndexedDB finish before the next request starts.
+let queue: Promise<unknown> = Promise.resolve();
 
-self.onmessage = async (e: MessageEvent<Request>) => {
+async function request(py: Pyodide, req: ApiRequest): Promise<ApiResponse> {
+  const host = py.pyimport("bxhost");
+  const r = await host.request!(req.method, req.path, req.query, req.body, req.role);
+  const out = r.toJs({ dict_converter: Object.fromEntries }) as ApiResponse;
+  r.destroy();
+  if (req.method !== "GET") await syncfs(py, false);
+  return out;
+}
+
+self.onmessage = async (e: MessageEvent<{ id: number; op: string; args: unknown[] }>) => {
   const { id, op, args } = e.data;
   try {
     if (op === "boot") ready ??= boot(args[0] as string);
     if (!ready) throw new Error("engine not booted");
-    const { bxcore, info } = await ready;
+    const { py, info } = await ready;
     let result: unknown;
-    switch (op) {
-      case "boot":
-        result = info;
-        break;
-      case "new_session":
-        result = call(bxcore, "new_session", args[0], args[1]);
-        break;
-      case "send_command":
-        result = call(bxcore, "send_command", JSON.stringify(args[0]), args[1] ?? true);
-        break;
-      case "save":
-        result = bxcore.save!() as string;
-        break;
-      case "load":
-        result = call(bxcore, "load", args[0]);
-        break;
-      default:
-        throw new Error(`unknown op ${op}`);
-    }
+    if (op === "boot") result = info;
+    else if (op === "request") {
+      const run = queue.then(() => request(py, args[0] as ApiRequest));
+      queue = run.catch(() => {});
+      result = await run;
+    } else throw new Error(`unknown op ${op}`);
     self.postMessage({ id, ok: true, result });
   } catch (err) {
     self.postMessage({ id, ok: false, error: err instanceof Error ? err.message : String(err) });

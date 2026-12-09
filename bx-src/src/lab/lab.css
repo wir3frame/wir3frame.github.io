@@ -22,3 +22,5 @@
 #results table { border-collapse: collapse; font-size: 12px; }
 #results td, #results th { padding: 3px 10px 3px 0; text-align: left; }
 #results th { color: var(--accent); font-weight: normal; }
+
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
