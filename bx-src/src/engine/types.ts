@@ -1,50 +1,23 @@
 // The Engine interface: every part of the UI talks to the rules through this, using bxapi's JSON shapes.
 // LocalEngine runs osrlib in a worker; a RemoteEngine (hosted bxapi) can implement the same interface later.
-// Types are hand-written for now; Phase 1 generates them from osrlib's pydantic models.
+// osrlib's own types are generated from its pydantic models into ./osrlib.ts (`npm run types`).
+import type { Command, GameEvent, PlayerView, Rejection, SessionMode } from "./osrlib";
 
-export interface Rejection {
-  code: string;
-  [key: string]: unknown;
-}
-
-export interface GameEvent {
-  code?: string;
-  event_type?: string;
-  [key: string]: unknown;
-}
-
-export interface Location {
-  kind: "town" | "dungeon";
-  dungeon_id?: string;
-  level_number?: number;
-  position?: [number, number];
-  facing?: "north" | "east" | "south" | "west";
-}
-
-/** osrlib's PlayerView, loosely typed until generated types land. */
-export interface PlayerView {
-  location?: Location;
-  party?: Array<{ id: string; name: string; class_id: string; current_hp: number; [key: string]: unknown }>;
-  [key: string]: unknown;
-}
-
-export interface Command {
-  command_type: string;
-  [key: string]: unknown;
-}
+export type * from "./osrlib";
 
 export interface CommandOutcome {
   accepted: boolean;
   rejections: Rejection[];
   events: GameEvent[];
+  /** The engine's English text for each event, in order. */
   messages: string[];
-  mode: string;
+  mode: SessionMode;
   revision: number;
   view?: PlayerView;
 }
 
 export interface SessionStarted {
-  mode: string;
+  mode: SessionMode;
   revision: number;
   view: PlayerView;
 }

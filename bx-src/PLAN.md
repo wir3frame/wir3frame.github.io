@@ -145,7 +145,7 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
-- **Types:** bxapi doesn't publish its OpenAPI document, so BX generates its types inside Pyodide, from osrlib's pydantic models (`model_json_schema()`).
+- **Types:** bxapi doesn't publish its OpenAPI document, so BX generates its types from osrlib's pydantic models. `npm run types` runs the vendored Pyodide and osrlib wheel under Node and writes `src/engine/osrlib.ts`. Input types (commands, adventures) use pydantic's validation schema; output types (views, events) use its serialization schema, with every field required because the engine writes them all. Where a model's input and output versions differ, the output keeps the plain name and the input is `…Input`. Rerun it after every osrlib upgrade.
 - **Hosting (decided): committed builds.** Source lives in `bx-src/`, and `npm run build` writes the static output to `bx/`, which is committed. Pages publishes `main` as it is, with no Actions setup.
 - **Tests:** Vitest for UI logic, Playwright for end-to-end play, and a Python conformance job that runs the same seeded script through LocalEngine and through real bxapi.
 - **Hub:** a BX tile on the existing hub page `index.html`.
@@ -184,8 +184,8 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 
   B's stutter is the browser redrawing about 150 SVG-textured 3D elements. It stayed the same with opacity-only lighting and without the tint blend layer, so our code can't fix it.
   **Decision: renderer A (pure SVG).** It is smooth, deterministic, and has headroom (1.7 ms of an 8.3 ms frame). B currently looks richer, with rounded stones and bevel highlights, so that richness moves into A's art: rounded stone paths, bevels, and less washout close to the torch.
-- Generate TS types from osrlib's pydantic models (§2.5).
-- **Checkpoint:** ✅ the 3D view test page renders. Still to do: the engine code uses the generated types.
+- ✅ Generate TS types from osrlib's pydantic models (§2.5): 366 types, checked against live engine output.
+- **Checkpoint:** ✅ the 3D view test page renders, and the engine code uses the generated types. Phase 0 is done.
 
 ### Phase 1: Engine core, playable as text
 - `bxcore` shim, covering the same ground as bxapi's sessions, commands, view, preview, saves, characters, adventures, rules, generate and dice. It stores data in IndexedDB.
