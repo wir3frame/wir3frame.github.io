@@ -1,0 +1,186 @@
+// The game's state: the open session, its player view and legal commands, the text log, and the
+// door lore. The screen sends every command through `send`, and redraws when told to.
+import {
+  type AnyCommand,
+  ApiError,
+  type BxApi,
+  type CommandOutcome,
+  type PlayerView,
+  type SessionInfo,
+} from "../engine/api";
+import { type Here, type LoreBook, currentLevel, here, learnDoors } from "./map";
+import { named, namesOf, reason } from "./words";
+
+export type LineKind = "msg" | "bad" | "info" | "title";
+export interface Line {
+  text: string;
+  kind: LineKind;
+}
+
+export interface Change {
+  /** Where the party stood before the command, to animate from. */
+  before: Here | null;
+  cmd: AnyCommand | null;
+  outcome: CommandOutcome | null;
+}
+
+const LORE_KEY = (id: string) => `bx.lore.${id}`;
+
+const STANCE_NOW: Record<string, string> = {
+  attacks: "They attack!",
+  hostile: "They are hostile.",
+  uncertain: "They watch, uncertain.",
+  indifferent: "They don't seem to care.",
+  friendly: "They seem friendly.",
+};
+
+/** What to tell the players when a command succeeds without a message of its own. */
+const QUIET: Record<string, (cmd: AnyCommand, view: PlayerView | null, names: Map<string, string>) => string> = {
+  parley: (cmd, view, names) => {
+    const who = "character_id" in cmd ? (names.get(cmd.character_id) ?? "The party") : "The party";
+    const stance = view?.encounter?.stance;
+    return `${who} calls out to them. ${stance ? (STANCE_NOW[stance] ?? "") : "No answer."}`.trim();
+  },
+  wait: () => "The party waits.",
+};
+const MAX_LINES = 400;
+
+export class Game {
+  session: SessionInfo | null = null;
+  view: PlayerView | null = null;
+  /** The command types legal in the current mode. */
+  legal = new Set<string>();
+  lore: LoreBook = {};
+  lines: Line[] = [];
+  /** The last encounter's start, for the encounter screen: who was surprised. */
+  surprise: { party: boolean; monsters: boolean } | null = null;
+  busy = false;
+  private listeners = new Set<(c: Change) => void>();
+
+  constructor(readonly api: BxApi) {}
+
+  onChange(fn: (c: Change) => void) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(c: Change) {
+    for (const fn of this.listeners) fn(c);
+  }
+
+  say(text: string, kind: LineKind = "msg") {
+    this.lines.push({ text, kind });
+    if (this.lines.length > MAX_LINES) this.lines.splice(0, this.lines.length - MAX_LINES);
+  }
+
+  get names() {
+    return namesOf(this.view);
+  }
+
+  async open(sessionId: string) {
+    const sid = { session_id: sessionId };
+    const [session, view, legal] = await Promise.all([
+      this.api.call("get_session", { path: sid }),
+      this.api.call("get_player_view", { path: sid }),
+      this.api.call("list_session_commands", { path: sid }),
+    ]);
+    this.session = session;
+    this.view = view;
+    this.legal = new Set(legal.commands.map((c) => c.command_type));
+    this.lore = JSON.parse(localStorage.getItem(LORE_KEY(session.id)) ?? "{}") as LoreBook;
+    this.lines = [];
+    this.surprise = null;
+    this.say(view.adventure_name, "title");
+    const lastJournal = view.journal.at(-1);
+    if (lastJournal) this.say(named(String((lastJournal as { text?: string }).text ?? ""), this.names), "info");
+    localStorage.setItem("bx.game.session", session.id);
+    this.emit({ before: null, cmd: null, outcome: null });
+  }
+
+  close() {
+    this.session = null;
+    this.view = null;
+    this.legal.clear();
+    localStorage.removeItem("bx.game.session");
+  }
+
+  /**
+   * Send a command and report what happened in the text window. Returns the outcome, or null when
+   * bxapi refused the request outright (a malformed command).
+   */
+  async send(cmd: AnyCommand): Promise<CommandOutcome | null> {
+    if (!this.session || this.busy) return null;
+    this.busy = true;
+    const before = this.view ? here(this.view) : null;
+    const areaBefore = this.areaHere();
+    try {
+      const outcome = await this.api.call("send_command", {
+        path: { session_id: this.session.id },
+        query: { include: "view" },
+        body: cmd,
+      });
+      // Names come from both views: monsters that just appeared, and monsters the encounter's end
+      // took out of the view.
+      const oldNames = this.names;
+      if (outcome.view) this.view = outcome.view;
+      const names = new Map([...oldNames, ...this.names]);
+      // Walking into a room reads its description, right after the line that says so.
+      const area = this.areaHere();
+      const newArea = area && area.id !== areaBefore?.id && area.description ? area : null;
+      let described = false;
+      for (const m of outcome.messages) {
+        this.say(named(m, names), "msg");
+        if (newArea && !described && m.includes(`"${newArea.name}"`)) {
+          this.say(newArea.description, "info");
+          described = true;
+        }
+      }
+      if (newArea && !described) this.say(newArea.description, "info");
+      // Some commands succeed with nothing the players see (the dice behind them are the referee's).
+      if (outcome.accepted && !outcome.messages.length) {
+        const quiet = QUIET[cmd.command_type]?.(cmd, this.view, names);
+        if (quiet) this.say(quiet, "msg");
+      }
+      for (const r of outcome.rejections) this.say(reason(r, names), "bad");
+      for (const e of outcome.events) {
+        if (e.event_type === "encounter_started") this.surprise = { party: e.party_surprised, monsters: e.monsters_surprised };
+      }
+      // Arriving on a level reads its description; walking into a room reads the room's.
+      const after = this.view ? here(this.view) : null;
+      if (after && (after.dungeon !== before?.dungeon || after.level !== before?.level)) {
+        const desc = this.view ? currentLevel(this.view)?.description : "";
+        if (desc) this.say(desc, "info");
+      }
+      if (learnDoors(this.lore, before, cmd, outcome)) localStorage.setItem(LORE_KEY(this.session.id), JSON.stringify(this.lore));
+      const [legal, session] = await Promise.all([
+        this.api.call("list_session_commands", { path: { session_id: this.session.id } }),
+        this.api.call("get_session", { path: { session_id: this.session.id } }),
+      ]);
+      this.legal = new Set(legal.commands.map((c) => c.command_type));
+      this.session = session;
+      this.emit({ before, cmd, outcome });
+      return outcome;
+    } catch (e) {
+      const text = e instanceof ApiError ? (e.problem.detail ?? e.problem.title ?? e.message) : String(e);
+      this.say(text, "bad");
+      this.emit({ before, cmd, outcome: null });
+      return null;
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** The area the party stands in, if it has walked into one. */
+  areaHere() {
+    const v = this.view;
+    if (!v) return null;
+    const h = here(v);
+    const level = currentLevel(v);
+    if (!h || !level) return null;
+    return level.areas.find((a) => a.cells.some(([x, y]) => x === h.x && y === h.y)) ?? null;
+  }
+
+  can(type: string) {
+    return this.legal.has(type);
+  }
+}

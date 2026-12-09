@@ -1,0 +1,88 @@
+// The game's pure helpers: the party's map as the 3D view sees it, door lore, and wording.
+import { describe, expect, it } from "vitest";
+import type { AnyCommand, CommandOutcome, ExploredLevelView } from "../src/engine/api";
+import { type LoreBook, doorRef, learnDoors, levelFromView } from "../src/game/map";
+import { named, reason } from "../src/game/words";
+import { levelFaces } from "../src/view3d/map";
+
+const edge = (kind: string, door: Partial<{ open: boolean; held: boolean }> = {}) => ({
+  kind,
+  door_open: kind === "door" ? !!door.open : null,
+  door_wedged: kind === "door" ? false : null,
+  door_held: kind === "door" ? !!door.held : null,
+  door_wizard_locked: kind === "door" ? false : null,
+  trap_state: null,
+  listen_rejections: {},
+  pick_lock_rejections: {},
+});
+
+const explored = {
+  dungeon_id: "chapel",
+  level_number: 1,
+  name: "",
+  description: "",
+  cells: [
+    [0, 0],
+    [0, 1],
+  ],
+  edges: {
+    "0,0:north": edge("wall"),
+    "0,0:west": edge("wall"),
+    "1,0:west": edge("door"),
+    "0,1:north": edge("open"),
+    "1,1:west": edge("door", { open: true }),
+  },
+  areas: [],
+  features: [],
+  transitions: [],
+  entrance: [0, 0],
+  light: "dark",
+} as unknown as ExploredLevelView;
+
+describe("levelFromView", () => {
+  it("draws only the edges the party knows", () => {
+    const level = levelFromView(explored);
+    expect(level.known).toEqual(new Set(["0,0", "0,1"]));
+    const faces = levelFaces(level);
+    expect(faces.map((f) => `${f.key}:${f.kind}`).sort()).toEqual(["0,0:north:wall", "0,0:west:wall", "1,0:west:door", "1,1:west:door"]);
+    expect(faces.find((f) => f.key === "1,1:west")?.look?.open).toBe(true);
+  });
+
+  it("marks doors the party found stuck or locked", () => {
+    const lore: LoreBook = { [doorRef("chapel", 1, 0, 0, "east")]: { locked: true } };
+    const level = levelFromView(explored, lore);
+    expect(level.edges["1,0:west"]?.look).toMatchObject({ locked: true, open: false });
+  });
+});
+
+describe("learnDoors", () => {
+  const before = { dungeon: "chapel", level: 1, x: 0, y: 2, facing: "south" as const };
+  const outcome = (o: Partial<CommandOutcome>) => ({ accepted: true, rejections: [], events: [], messages: [], ...o }) as unknown as CommandOutcome;
+
+  it("learns a stuck door from a refused open, and forgets it when forced", () => {
+    const lore: LoreBook = {};
+    const open = { command_type: "open_door", direction: "east" } as AnyCommand;
+    learnDoors(lore, before, open, outcome({ accepted: false, rejections: [{ code: "exploration.door.stuck", params: {} }] }));
+    expect(lore["chapel:1:1,2:west"]).toEqual({ stuck: true });
+    const force = { command_type: "force_door", direction: "east", character_id: "character-0001" } as AnyCommand;
+    learnDoors(lore, before, force, outcome({ events: [{ event_type: "door", code: "exploration.door.forced", x: 0, y: 2, direction: "east", dungeon_id: null, level_number: null }] as never }));
+    expect(lore["chapel:1:1,2:west"]).toEqual({ stuck: false, locked: false });
+  });
+});
+
+describe("words", () => {
+  it("puts names in for session ids", () => {
+    const names = new Map([["character-0001", "Brenna"]]);
+    expect(named("character-0001 lights a torch.", names)).toBe("Brenna lights a torch.");
+    expect(named("The 3 giant rats (group-0001) are now 5' away.", names)).toBe("The 3 giant rats are now 5' away.");
+    expect(named("monster-0001 (giant_rat) is slain.", new Map([["monster-0001", "giant rat 1"]]))).toBe("Giant rat 1 is slain.");
+    expect(named("character-0001 searches (secret_doors) and finds nothing.", names)).toBe("Brenna searches for secret doors and finds nothing.");
+    expect(named("character-0001 searches (secret_doors) and finds: secret_door:east.", names)).toBe(
+      "Brenna searches for secret doors and finds a secret door to the east.",
+    );
+  });
+  it("writes refusals out, with a fallback for codes it doesn't know", () => {
+    expect(reason({ code: "exploration.lock.not_a_thief", params: {} })).toBe("Only a thief can pick a lock.");
+    expect(reason({ code: "exploration.something.odd_thing", params: {} })).toBe("Odd thing.");
+  });
+});

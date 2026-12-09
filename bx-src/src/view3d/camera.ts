@@ -98,6 +98,37 @@ export class CameraRig {
     }
   }
 
+  /**
+   * Animate to a pose that something else decided, such as the rules engine after a move: a step to
+   * a neighbouring cell, a turn in place, or a jump for anything else (stairs, a teleport, a load).
+   */
+  goTo(p: Pose, now: number) {
+    const from = this.current(now);
+    const was = this.pose;
+    this.queue = [];
+    this.pose = { ...p };
+    const to = poseCam(p);
+    const steps = Math.abs(p.x - was.x) + Math.abs(p.y - was.y);
+    if (steps === 0 && p.facing === was.facing) return;
+    if (steps > 1) {
+      this.anim = null;
+      this.cam = to;
+      return;
+    }
+    let d = to.yaw - from.yaw;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const turning = Math.abs(d) > 1e-6;
+    const dur = steps === 1 ? STEP_MS + (turning ? TURN_MS * 0.5 : 0) : Math.abs(d) > 2 ? TURN_MS * 1.6 : TURN_MS;
+    this.anim = { from, to: { ...to, yaw: from.yaw + d }, start: now, dur, bump: false };
+  }
+
+  /** Lean toward `dir` and back: the party tried to go that way and couldn't. */
+  bumpToward(dir: Dir, now: number) {
+    const from = this.current(now);
+    const [dx, dy] = VEC[dir];
+    this.anim = { from, to: { x: from.x + dx * 0.12, y: from.y + dy * 0.12, yaw: from.yaw }, start: now, dur: BUMP_MS, bump: true };
+  }
+
   private current(now: number): Cam {
     const a = this.anim;
     if (!a) return this.cam;

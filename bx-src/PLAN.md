@@ -193,13 +193,15 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - ✅ Conformance tests: all 188 of bxapi's recorded exchanges give the same results in LocalTransport as in real bxapi.
 - **Checkpoint:** ✅ the Barrow plays to the end (victory) in the debug console, and saves and loads work, including across a reload.
 
-### Phase 2: The UA-style screen and exploration
-- The main layout follows UA: a 3D viewport, a party roster (name, AC, HP), a scrolling text window and a bottom menu bar (Move, Area, Cast, View, Encamp, Search, Look). It is a responsive modern layout with rounded panels, not fixed 320×200 frames.
-- First-person movement and turning (arrows or WASD) send `move_party` and `turn_party`. Doors show as open, stuck, locked or held.
-- Overhead **Area view** drawn from `explored`: cells, edges, known traps, features and the entrance.
-- Action menus driven by rejections: listen, search (three kinds), pick lock, force door, inspect, remove trap and take treasure. Buttons are greyed out with osrlib's reason.
-- Light, darkness, time of day, wandering encounters, and the encounter-start screen (surprise, reaction, parley or evade).
-- **Checkpoint:** the Barrow can be explored and its doors and treasure used in the UA shell, with placeholder art.
+### Phase 2: The UA-style screen and exploration ✅
+- ✅ The game moves to `/bx/`, with a title screen: continue, load a save, pick an adventure, tick up to six characters in marching order, or create a sample party. The debug console moves to `/bx/debug/`.
+- ✅ The main layout follows UA: a 3D viewport, a party roster (name, AC, HP, conditions), a status panel (time, light, torches, food), a scrolling text window and a bottom menu bar (Move, Area, Cast, View, Encamp, Search, Look). It is a responsive modern layout with rounded panels, not fixed 320×200 frames.
+- ✅ First-person movement and turning (arrows or WASD) send `move_party` and `turn_party`, and walking into a closed door tries to open it. Doors show as open, stuck, locked, wedged or held, in 3D and on the map. The player view doesn't keep stuck or locked, so BX learns them from refusals and door events and keeps them per session in localStorage.
+- ✅ Overhead **Area view** drawn from `explored`: cells, rooms, edges and doors, known traps, features, stairs, the entrance and the party.
+- ✅ Action menus driven by rejections: listen, search (three kinds per member), pick lock, force door, wedge, inspect, remove trap, take treasure, rest, light, prepare and cast. Buttons are greyed out with the reason. osrlib formats only event messages, so BX has its own wording for refusal codes (`src/game/words.ts`) and rewrites session ids into names.
+- ✅ Light (torch, magic, daylight, darkness) drives the 3D view's falloff; time of day, torches and food are in the status panel. Wandering encounters (including interrupted rests) and the encounter-start screen: surprise, distance, bearing, and fight, parley, evade, evade dropping treasure or food, wait and turn undead. Battle is a one-button stand-in until Phase 5.
+- ✅ A test adventure, *The Chapel Under the Hill* (`src/game/adventures/chapel.json`), installs on first boot: the Barrow has no doors, so the Chapel has a normal, a stuck, a locked and a secret door, a room trap, a trapped coffer and giant rats.
+- **Checkpoint:** ✅ the Barrow plays to victory in the UA shell (battle, the idol from Look → Take, back to town), with save and load from the title screen. In the Chapel, forcing the stuck door, the room trap, searching (finding the secret door), picking a lock, the trapped coffer, the rats, resting, preparing a spell and evading a wandering encounter all work, with placeholder art.
 
 ### Phase 3: Party, characters and town
 - Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has **at most 6 members**, NPCs included, so the roster and combat screens stay readable. osrlib and bxapi allow 20, so BX enforces the limit itself: LocalEngine refuses a 7th member with `party_invalid`, the code bxapi uses for its own limit, and the editor caps the party size an adventure asks for at 6.

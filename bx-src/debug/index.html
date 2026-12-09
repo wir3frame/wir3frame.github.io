@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BX · Debug console</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/debug/console.css">
+</head>
+<body>
+  <header class="top">
+    <h1>BX</h1>
+    <span class="dim">Debug console: bxapi and osrlib running in this page</span>
+    <span id="engine" class="dim">Starting the rules engine…</span>
+    <label class="role">Role
+      <select id="role">
+        <option value="player">player</option>
+        <option value="referee">referee</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="console">
+    <section class="panel" aria-labelledby="h-game">
+      <h2 id="h-game">Game</h2>
+      <div id="current" class="card"><p class="dim">No session open.</p></div>
+
+      <details open>
+        <summary>New session</summary>
+        <label>Adventure <select id="adventure"></select></label>
+        <div class="sub">Party <span class="dim">(tick in marching order)</span></div>
+        <div id="characters" class="list"></div>
+        <div class="bar">
+          <button id="quick-party" type="button">Create quick party</button>
+        </div>
+        <details>
+          <summary>New character</summary>
+          <label>Name <input id="char-name" value="Ada"></label>
+          <label>Class <select id="char-class"></select></label>
+          <label>Alignment
+            <select id="char-align"><option>lawful</option><option>neutral</option><option>chaotic</option></select>
+          </label>
+          <label class="check"><input id="char-kit" type="checkbox" checked> Starter kit</label>
+          <button id="char-create" type="button">Create character</button>
+        </details>
+        <label class="referee-only">Seed <input id="seed" type="number" placeholder="random"></label>
+        <button id="start" type="button" class="primary">Start session</button>
+      </details>
+
+      <details open>
+        <summary>Sessions</summary>
+        <div id="sessions" class="list"></div>
+      </details>
+
+      <details open>
+        <summary>Saves</summary>
+        <div class="bar">
+          <input id="save-label" placeholder="Label">
+          <button id="save" type="button">Save</button>
+        </div>
+        <div id="saves" class="list"></div>
+        <label class="file referee-only">Import a save document (referee) <input id="import" type="file" accept=".json,application/json"></label>
+      </details>
+
+      <details>
+        <summary>Barrow script</summary>
+        <p class="dim">Plays the built-in Barrow with the same commands a player would send.</p>
+        <div class="bar">
+          <button id="script-step" type="button">Next step</button>
+          <button id="script-run" type="button">Play to the end</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="h-commands">
+      <h2 id="h-commands">Commands <span id="mode" class="badge"></span></h2>
+      <div id="legal" class="chips"></div>
+      <div id="command" class="card"><p class="dim">Pick a legal command.</p></div>
+      <div id="outcome"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-inspect">
+      <h2 id="h-inspect">Inspect</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="view" aria-selected="true">Player view</button>
+        <button role="tab" data-tab="referee">Referee view</button>
+        <button role="tab" data-tab="events">Events</button>
+        <button role="tab" data-tab="outcome">Last outcome</button>
+      </div>
+      <div id="inspect" class="inspect"></div>
+    </section>
+  </div>
+
+  <section class="log-panel" aria-labelledby="h-log">
+    <h2 id="h-log">Log <button id="clear-log" type="button" class="small">clear</button></h2>
+    <div id="log" role="log" aria-live="polite"></div>
+  </section>
+
+  <footer class="dim">
+    Rules content is Open Game Content: see the <a href="../LICENSE-OGL.md">Open Game License</a>.
+    Rules engine: <a href="https://github.com/mmacy/bxapi">bxapi</a> and osrlib (MIT), on <a href="https://pyodide.org">Pyodide</a>.
+    See <a href="../THIRD-PARTY.md">third-party notices</a>.
+  </footer>
+  <script type="module" src="/src/debug/main.ts"></script>
+</body>
+</html>

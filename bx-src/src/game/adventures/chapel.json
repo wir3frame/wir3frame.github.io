@@ -1,0 +1,225 @@
+{
+ "kind": "adventure",
+ "schema_version": 4,
+ "engine_version": "2.4.0",
+ "payload": {
+  "name": "The Chapel Under the Hill",
+  "description": "A short test crypt for BX: doors that stick and lock, a hidden niche, traps and a little treasure.",
+  "hooks": [
+   "Old coins have been turning up in the hill's rabbit holes."
+  ],
+  "town": {
+   "name": "Hollin Cross",
+   "description": "A crossroads village with a well, a smithy and a shrine.",
+   "services": [
+    "equipment",
+    "temple healing",
+    "treasure buyers"
+   ],
+   "travel_turns": {
+    "chapel": 1
+   }
+  },
+  "dungeons": [
+   {
+    "id": "chapel",
+    "name": "The Chapel Under the Hill",
+    "levels": [
+     {
+      "number": 1,
+      "width": 5,
+      "height": 4,
+      "name": "The Undercroft",
+      "description": "Steps cut into the hillside end in a narrow passage of old, dry stone.",
+      "edges": {
+       "1,0:west": {
+        "kind": "open",
+        "door": null
+       },
+       "2,0:west": {
+        "kind": "open",
+        "door": null
+       },
+       "3,0:west": {
+        "kind": "door",
+        "door": {
+         "kind": "normal"
+        }
+       },
+       "4,0:west": {
+        "kind": "open",
+        "door": null
+       },
+       "0,1:north": {
+        "kind": "open",
+        "door": null
+       },
+       "0,2:north": {
+        "kind": "open",
+        "door": null
+       },
+       "0,3:north": {
+        "kind": "open",
+        "door": null
+       },
+       "1,2:west": {
+        "kind": "door",
+        "door": {
+         "kind": "normal",
+         "stuck": true
+        }
+       },
+       "2,2:west": {
+        "kind": "open",
+        "door": null
+       },
+       "3,2:west": {
+        "kind": "door",
+        "door": {
+         "kind": "secret"
+        }
+       },
+       "1,3:west": {
+        "kind": "door",
+        "door": {
+         "kind": "normal",
+         "locked": true,
+         "key_item_id": null
+        }
+       },
+       "2,3:west": {
+        "kind": "open",
+        "door": null
+       }
+      },
+      "entrance": [
+       0,
+       0
+      ],
+      "wandering": {
+       "chance_in_six": 1,
+       "interval_turns": 2,
+       "table": null
+      },
+      "areas": [
+       {
+        "id": "vestry",
+        "name": "Vestry",
+        "description": "Rotted vestments hang from iron hooks. Something has been nesting in them.",
+        "cells": [
+         [
+          3,
+          0
+         ],
+         [
+          4,
+          0
+         ]
+        ],
+        "encounter": {
+         "monsters": [
+          {
+           "template_id": "giant_rat",
+           "count_fixed": 3
+          }
+         ],
+         "aware": false
+        }
+       },
+       {
+        "id": "ossuary",
+        "name": "Ossuary",
+        "description": "Skulls are stacked in neat rows to the ceiling. The floor tiles are loose.",
+        "cells": [
+         [
+          1,
+          2
+         ],
+         [
+          2,
+          2
+         ]
+        ],
+        "trap": {
+         "kind": "room",
+         "trigger": "enter",
+         "effect": {
+          "damage_dice": "1d4",
+          "volley_dice": "1d3"
+         },
+         "chance_in_six": 2
+        }
+       },
+       {
+        "id": "niche",
+        "name": "Hidden niche",
+        "description": "A cramped niche behind the bones, swept clean.",
+        "cells": [
+         [
+          3,
+          2
+         ]
+        ],
+        "features": [
+         {
+          "id": "niche_box",
+          "kind": "treasure_cache",
+          "description": "A small iron-bound box sits on a ledge.",
+          "cell": [
+           3,
+           2
+          ],
+          "coins": {
+           "gp": 40,
+           "sp": 120
+          }
+         }
+        ]
+       },
+       {
+        "id": "treasury",
+        "name": "Treasury",
+        "description": "A low vault with an empty offering chest and one heavy coffer.",
+        "cells": [
+         [
+          1,
+          3
+         ],
+         [
+          2,
+          3
+         ]
+        ],
+        "features": [
+         {
+          "id": "coffer",
+          "kind": "treasure_cache",
+          "description": "A heavy coffer with a brass lock plate.",
+          "cell": [
+           2,
+           3
+          ],
+          "coins": {
+           "gp": 120
+          },
+          "item_ids": [
+           "silver_dagger"
+          ],
+          "trap": {
+           "kind": "treasure",
+           "trigger": "open",
+           "effect": {
+            "damage_dice": "1d6"
+           },
+           "chance_in_six": 3
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
