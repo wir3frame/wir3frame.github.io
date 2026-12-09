@@ -21,14 +21,20 @@ const SEARCH_WORDS: Record<string, string> = { secret_doors: "secret doors", roo
 
 /** Replace the session ids in `text` with names, and capitalize the sentence. */
 export function named(text: string, names: Map<string, string>): string {
+  const out = plain(text, names);
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
+/** As `named`, without capitalizing: for values set inside a sentence. */
+function plain(text: string, names: Map<string, string>): string {
   // osrlib tags a group with its id in brackets, "3 goblins (group-0001)": the name is already there.
-  const out = text
+  return text
     .replace(/ \((?:group|monster)-\d{4}\)/g, "")
     .replace(/\b(monster-\d{4}) \([a-z_]+\)/g, "$1")
     .replace(/ searches \((secret_doors|room_traps|construction)\)/g, (_, k: string) => ` searches for ${SEARCH_WORDS[k]}`)
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)
+    .replace(/ casts ([a-z_]+) \[([^\]]+)\]/g, (_, spell: string, mode: string) => ` casts ${spell.replace(/_/g, " ")} (${mode.toLowerCase()})`)
     .replace(ID, (id) => names.get(id) ?? id);
-  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 /** One thing a search turned up, as osrlib writes it ("secret_door:east"), in words. */
@@ -89,11 +95,64 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "session.command.member_confused": (p) => `${String(p.character ?? "That member")} is confused.`,
   "session.command.no_living_members": "Nobody in the party is alive.",
   "session.command.wrong_mode": "Not now.",
+  "session.command.unknown_item": "There's no such item.",
+  // Creating a character
+  "creation.adjustment.below_floor": (p) => `${ab(p.ability)} can't go below 9.`,
+  "creation.adjustment.above_cap": (p) => `${ab(p.ability)} can't go above 18.`,
+  "creation.adjustment.raise_not_prime_requisite": (p) => `Only a prime requisite can be raised, and ${ab(p.ability)} isn't one.`,
+  "creation.adjustment.prime_requisite_lowered": (p) => `${ab(p.ability)} is a prime requisite: it can't be lowered.`,
+  "creation.adjustment.not_lowerable": (p) => `${ab(p.ability)} can't be lowered.`,
+  "creation.adjustment.class_restriction": (p) => `This class can't lower ${ab(p.ability)}.`,
+  "creation.adjustment.no_room_to_lower": "No other score can be lowered to pay for more.",
+  "creation.adjustment.no_room_to_raise": "No prime requisite has room to rise.",
+  "creation.adjustment.points_mismatch": "The points lowered and raised don't balance.",
+  "creation.adjustment.reduction_not_even": "Scores are lowered two points at a time.",
+  // Spell books
+  "magic.book.capacity_mismatch": (p) => `Choose ${String(p.capacity)} first-level spell${p.capacity === 1 ? "" : "s"} for the spell book.`,
+  "magic.book.capacity_exceeded": "The spell book has no room for another spell of that level.",
+  "magic.book.duplicate": "That spell is already in the book.",
+  "magic.book.wrong_list": "That spell isn't on this class's list.",
+  "magic.book.not_arcane": "Only a spell-book class learns spells this way.",
+  "magic.book.unknown_spell": "There's no such spell.",
+  // Items
+  "items.purchase.insufficient_funds": (p) => `Not enough money: it costs ${String(p.cost_gp)} gp.`,
+  "items.purchase.not_stocked": "The shop doesn't sell that.",
+  "items.equip.armour_forbidden": "This class can't wear that armour.",
+  "items.equip.armour_not_allowed": "This class can't wear that armour.",
+  "items.equip.shield_forbidden": "This class can't use a shield.",
+  "items.equip.weapon_forbidden": "This class can't use that weapon.",
+  "items.equip.weapon_not_allowed": "This class can't use that weapon.",
+  "items.equip.two_handed_with_shield": "A two-handed weapon can't be used with a shield.",
+  "items.equip.not_equippable": "That can't be worn or wielded.",
+  "items.equip.not_usable": "That can't be used.",
+  "exploration.item.not_equipped": "It isn't worn or wielded.",
+  "exploration.item.nothing_named": "There's nothing like that.",
+  // Town
+  "town.healing.no_effect": (p) => HEAL_NO_EFFECT[String(p.reason)] ?? "It would do no good.",
+  "town.healing.mode_not_offered": "The temple doesn't offer that.",
+  "town.healing.caster_level_out_of_range": "No priest here casts at that level.",
+  "town.sell.no_fixed_value": "Nobody here will name a price for that.",
+  "town.exchange.inexact": "The coins don't change evenly.",
 };
+
+const HEAL_NO_EFFECT: Record<string, string> = {
+  full_hit_points: "Already at full health.",
+  not_diseased: "Not diseased.",
+  not_poisoned: "Not poisoned.",
+  not_cursed: "Not cursed.",
+  not_dead: "Not dead.",
+  not_paralysed: "Not paralysed.",
+  dead: "Dead: only raise dead helps.",
+};
+
+function ab(a: unknown): string {
+  return ABILITY_WORDS[String(a).toLowerCase()] ?? String(a);
+}
+const ABILITY_WORDS: Record<string, string> = { str: "Strength", int: "Intelligence", wis: "Wisdom", dex: "Dexterity", con: "Constitution", cha: "Charisma" };
 
 /** A refusal as a sentence for the player. Unknown codes fall back to their last part, spelled out. */
 export function reason(r: Rejection, names: Map<string, string> = new Map()): string {
-  const params = Object.fromEntries(Object.entries(r.params ?? {}).map(([k, v]) => [k, typeof v === "string" ? named(v, names) : v]));
+  const params = Object.fromEntries(Object.entries(r.params ?? {}).map(([k, v]) => [k, typeof v === "string" ? plain(v, names) : v]));
   const known = REASONS[r.code];
   if (known) return named(typeof known === "string" ? known : known(params), names);
   const tail = r.code.split(".").pop() ?? r.code;

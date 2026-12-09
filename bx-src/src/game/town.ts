@@ -1,0 +1,241 @@
+// Town services and party management: the Shop (the equipment catalog), the Temple (healing at the
+// town's prices), the treasure buyers, the Tavern (the party's journal and quests, for show), the Inn
+// (rest), and the marching order and ranks. Temple refusals come straight from the view; the shop's
+// are checked against the member's purse first and the engine's word is final.
+import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
+import { act, h } from "./dom";
+import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
+import type { Game } from "./store";
+import { firstReason } from "./words";
+
+export interface CatalogItem {
+  id: string;
+  name: string;
+  item_type: string;
+  cost_gp: number;
+}
+
+let catalog: CatalogItem[] | null = null;
+
+export async function loadCatalog(api: BxApi): Promise<CatalogItem[]> {
+  if (catalog) return catalog;
+  const items: CatalogItem[] = [];
+  for (let offset = 0; ; offset += 200) {
+    const page = await api.call("list_equipment", { query: { limit: 200, offset } });
+    items.push(...(page.items as CatalogItem[]));
+    if (items.length >= page.total || !page.items.length) break;
+  }
+  catalog = items;
+  return catalog;
+}
+
+const TYPE_NAMES: Record<string, string> = { weapon: "Weapons", armour: "Armour and shields", gear: "Gear", ammunition: "Ammunition" };
+
+export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null): HTMLElement[] {
+  if (!items) return [h("p", { class: "hint", textContent: "Opening the shop…" })];
+  const purse = purseOf(m);
+  const worth = gpWorth(purse);
+  const can = game.can("purchase_equipment");
+  const groups = new Map<string, CatalogItem[]>();
+  for (const i of items) groups.set(i.item_type, [...(groups.get(i.item_type) ?? []), i]);
+  const buy = async (i: CatalogItem, equip: boolean) => {
+    const out = await game.send({ command_type: "purchase_equipment", character_id: m.id, item_ids: [i.id] } as AnyCommand);
+    if (equip && out?.accepted) await game.send({ command_type: "equip_item", character_id: m.id, item_id: i.id } as AnyCommand);
+  };
+  return [
+    h("p", { class: "hint", textContent: `${m.name} has ${purseText(purse)}. Pick another member in the roster to shop for them.` }),
+    h(
+      "div",
+      { class: "grid shop" },
+      ...[...groups].map(([type, list]) =>
+        h(
+          "div",
+          { class: "item" },
+          h("strong", { textContent: TYPE_NAMES[type] ?? type }),
+          h(
+            "ul",
+            { class: "choices inv" },
+            ...list.map((i) => {
+              const why = !can ? "Not now." : i.cost_gp > worth ? `Costs ${i.cost_gp} gp.` : null;
+              const wearable = type === "weapon" || type === "armour";
+              const button = (label: string, equip: boolean) =>
+                h("button", { type: "button", class: "small", textContent: label, disabled: !!why, title: why ?? "", onclick: () => void buy(i, equip) });
+              return h(
+                "li",
+                { class: why ? "dear" : "" },
+                h("div", { class: "grow" }, i.name, h("small", { textContent: `${i.cost_gp} gp${why && can ? " · can't afford" : ""}` })),
+                h("div", { class: "acts" }, button("Buy", false), wearable ? button("Buy & equip", true) : null),
+              );
+            }),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
+export function templeSheet(game: Game): HTMLElement[] {
+  const v = game.view!;
+  const names = game.names;
+  const prices = v.town_healing_prices as Record<string, number>;
+  const rej = v.town_healing_rejections as Record<string, Record<string, Rejection[]>>;
+  const modeNames = v.town_healing_mode_names as Record<string, Record<string, string>>;
+  const can = game.can("purchase_healing");
+  const label = (id: string) => v.spell_names[id] ?? id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  const rows = v.party.map((m) => {
+    const acts = Object.entries(prices).flatMap(([service, cost]) => {
+      // A service that would do nothing for this member isn't worth a button.
+      if (rej[m.id]?.[service]?.some((r) => r.code === "town.healing.no_effect")) return [];
+      const why = can ? firstReason(rej[m.id]?.[service], names) : "Not now.";
+      const modes = Object.entries(modeNames[service] ?? {});
+      const send = (mode?: string) => () => game.send({ command_type: "purchase_healing", character_id: m.id, service, ...(mode ? { spell_mode: mode } : {}) } as AnyCommand);
+      if (modes.length > 1) return modes.map(([key, text]) => act(`${text} · ${cost} gp`, why, send(key)));
+      return [act(`${label(service)} · ${cost} gp`, why, send())];
+    });
+    return h(
+      "div",
+      { class: "item" },
+      h("strong", { textContent: `${m.name}` }),
+      h("p", { class: "hint", textContent: `${Math.max(0, m.current_hp)} of ${m.max_hp} hp${m.conditions.filter((c) => c !== "alive").length ? ` · ${m.conditions.join(", ")}` : ""} · ${purseText(purseOf(m))}` }),
+      acts.length ? h("div", { class: "acts" }, ...acts) : h("p", { class: "hint", textContent: "Needs nothing from the temple." }),
+    );
+  });
+  return [
+    h("p", { class: "read", textContent: "The temple's priests cast healing for a donation. Each member pays from their own purse." }),
+    v.town_healing_funds_gp != null ? h("p", { class: "hint", textContent: `The party holds ${v.town_healing_funds_gp} gp between them.` }) : null,
+    h("div", { class: "grid" }, ...rows),
+  ].filter(Boolean) as HTMLElement[];
+}
+
+export function sellSheet(game: Game): HTMLElement[] {
+  const v = game.view!;
+  const can = game.can("sell_treasure");
+  const lots = v.party.flatMap((m) => carriedBy(m, v).filter((t) => t.kind === "valuable" || t.kind === "magic_item").map((t) => ({ m, t })));
+  const valuables = lots.filter((l) => l.t.kind === "valuable");
+  const total = valuables.reduce((n, l) => n + (l.t.value_gp ?? 0), 0);
+  const sell = (refs: string[]) => () => game.send({ command_type: "sell_treasure", item_ids: refs } as AnyCommand);
+  return [
+    h("p", { class: "read", textContent: "The treasure buyers pay the full value of gems and jewellery in gold. They won't name a price for magic." }),
+    lots.length
+      ? h(
+          "ul",
+          { class: "choices inv" },
+          ...lots.map(({ m, t }) =>
+            h("li", {}, h("div", { class: "grow" }, t.name.charAt(0).toUpperCase() + t.name.slice(1), h("small", { textContent: `${m.name}${t.value_gp ? ` · ${t.value_gp} gp` : ""}` })), act("Sell", can ? null : "Not now.", sell([t.ref]))),
+          ),
+        )
+      : h("p", { class: "hint", textContent: "Nobody carries any treasure to sell." }),
+    valuables.length > 1 ? h("div", { class: "acts" }, act(`Sell all gems and jewellery · ${total} gp`, can ? null : "Not now.", sell(valuables.map((l) => l.t.ref)), "small primary")) : null,
+    changerSheet(game),
+  ].filter(Boolean) as HTMLElement[];
+}
+
+/** Coins weigh one coin each, whatever their worth: changing them into fewer, finer coins lightens the load. */
+function changerSheet(game: Game): HTMLElement {
+  const v = game.view!;
+  const can = game.can("exchange_coins");
+  const rows = v.party.map((m) => {
+    const purse = purseOf(m);
+    const count = Object.values(purse).reduce((n, x) => n + x, 0);
+    const enc = m.encumbrance as { carried_coins?: number; max_load_coins?: number } | null;
+    const heavy = enc?.max_load_coins && (enc.carried_coins ?? 0) > enc.max_load_coins;
+    return h(
+      "li",
+      {},
+      h("div", { class: "grow" }, m.name, h("small", { textContent: `${purseText(purse)}${heavy ? " · too heavy to move" : ""}` })),
+      act("Change into the fewest coins", !can ? "Not now." : count < 2 ? "Nothing to change." : null, () => game.send({ command_type: "exchange_coins", character_id: m.id, coins: purse, into: "fewest" } as AnyCommand)),
+    );
+  });
+  return h("div", { class: "item wide" }, h("strong", { textContent: "Money changer" }), h("p", { class: "hint", textContent: "Every coin weighs the same. Platinum and gold carry the most worth for the weight." }), h("ul", { class: "choices inv" }, ...rows));
+}
+
+/** Members too loaded down to move at all, by the engine's own movement rate. */
+export function overloaded(game: Game): MemberView[] {
+  return game.view!.party.filter((m) => !m.conditions.includes("dead") && m.movement_rate_feet === 0);
+}
+
+export function tavernSheet(game: Game): HTMLElement[] {
+  const v = game.view!;
+  const quests = v.quests.map((q) =>
+    h(
+      "div",
+      { class: "item" },
+      h("strong", { textContent: q.name }),
+      q.narrative ? h("p", { textContent: q.narrative }) : null,
+      h("ul", { class: "objectives" }, ...q.objectives.map((o) => h("li", { class: o.state, textContent: `${o.name}${o.state === "completed" || o.state === "done" ? " ✓" : ""}` }))),
+    ),
+  );
+  const journal = v.journal.slice(-8).map((j) => h("p", { class: "read" }, j.speaker ? h("strong", { textContent: `${j.speaker}: ` }) : null, j.text));
+  return [
+    h("p", { class: "read", textContent: "Smoke, noise and cheap ale. Talk at the tables turns to the party's business." }),
+    quests.length ? h("div", { class: "grid" }, ...quests) : h("p", { class: "hint", textContent: "Nobody has work for the party." }),
+    journal.length ? h("div", { class: "item wide" }, h("strong", { textContent: "The party's journal" }), ...journal) : null,
+  ].filter(Boolean) as HTMLElement[];
+}
+
+export function innSheet(game: Game): HTMLElement[] {
+  const can = game.can("rest");
+  const rest = (kind: "night" | "day") => () => game.send({ command_type: "rest", kind } as AnyCommand);
+  return [
+    h("p", { class: "read", textContent: "Clean beds and a locked door. A night's sleep lets casters prepare their spells; a full day's rest also heals." }),
+    h("div", { class: "acts" }, act("Sleep the night", can ? null : "Not now.", rest("night"), "small primary"), act("Rest a full day", can ? null : "Not now.", rest("day"))),
+  ];
+}
+
+const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
+
+export function partySheet(game: Game, acting: MemberView | null): HTMLElement[] {
+  const v = game.view!;
+  const names = game.names;
+  // A member who can't act can be relieved of their gear by one who can.
+  const takeRej = v.take_items_rejections as Record<string, Record<string, Rejection[]>>;
+  const takeFrom = (from: MemberView) => {
+    if (!acting || from.id === acting.id || !from.conditions.some((c) => c !== "alive")) return null;
+    const things = carriedBy(from, v);
+    const purse = purseOf(from);
+    if (!things.length && gpWorth(purse) === 0) return null;
+    const why = game.can("take_items") ? firstReason(takeRej[acting.id]?.[from.id], names) : "Not now.";
+    return act(`${acting.name} takes their things`, why, () =>
+      game.send({ command_type: "take_items", character_id: acting.id, from_id: from.id, item_ids: things.map((t) => t.ref), coins: purse } as AnyCommand),
+    );
+  };
+  const ids = v.party.map((m) => m.id);
+  const canOrder = game.can("reorder_party");
+  const move = (i: number, by: number) => () => {
+    const order = [...ids];
+    const [x] = order.splice(i, 1);
+    order.splice(i + by, 0, x!);
+    return game.send({ command_type: "reorder_party", order } as AnyCommand);
+  };
+  const rows = v.party.map((m, i) =>
+    h(
+      "li",
+      {},
+      h("span", { class: "order", textContent: String(i + 1) }),
+      h("div", { class: "grow" }, m.name, h("small", { textContent: `${m.class_name} ${m.level}${m.conditions.includes("dead") ? " · dead" : ""}` })),
+      h(
+        "div",
+        { class: "acts" },
+        takeFrom(m),
+        h("button", { type: "button", class: "small", textContent: "↑", title: "Move up", disabled: !canOrder || i === 0, onclick: () => void move(i, -1)() }),
+        h("button", { type: "button", class: "small", textContent: "↓", title: "Move down", disabled: !canOrder || i === ids.length - 1, onclick: () => void move(i, 1)() }),
+      ),
+    ),
+  );
+  const colRej = v.party_columns_rejections as Record<string, Rejection[]>;
+  const current = v.party_columns == null ? "none" : String(v.party_columns);
+  const canCols = game.can("set_party_columns");
+  const cols = Object.keys(colRej).map((k) =>
+    act(
+      COLUMN_WORDS[k] ?? `${k} abreast`,
+      !canCols ? "Not now." : k === current ? null : firstReason(colRej[k], names),
+      () => game.send({ command_type: "set_party_columns", columns: k === "none" ? null : Number(k) } as AnyCommand),
+      k === current ? "small primary" : "small",
+    ),
+  );
+  return [
+    h("p", { class: "hint", textContent: "The front rank fights in melee; those behind can use missiles and spells. Order: first is in front." }),
+    h("ul", { class: "choices pick" }, ...rows),
+    cols.length ? h("div", { class: "item wide" }, h("strong", { textContent: "Ranks" }), h("p", { class: "hint", textContent: v.rank_width ? `The front rank is ${v.rank_width} wide here.` : "How many stand side by side." }), h("div", { class: "acts" }, ...cols)) : null,
+  ].filter(Boolean) as HTMLElement[];
+}

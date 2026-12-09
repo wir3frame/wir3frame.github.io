@@ -32,6 +32,7 @@ export async function installEngine(
   bxhostSource: string,
   database = ":memory:",
   client = "bx",
+  maxParty?: number,
 ): Promise<Record<string, number>> {
   const timings: Record<string, number> = {};
   let t = performance.now();
@@ -50,7 +51,7 @@ export async function installEngine(
   lap("wheels");
   await py.runPythonAsync("import bxhost");
   lap("import");
-  py.runPython(`bxhost.start(${JSON.stringify(database)}, ${JSON.stringify(client)})`);
+  py.runPython(`bxhost.start(${JSON.stringify(database)}, ${JSON.stringify(client)}${maxParty ? `, ${maxParty}` : ""})`);
   lap("start");
   return timings;
 }

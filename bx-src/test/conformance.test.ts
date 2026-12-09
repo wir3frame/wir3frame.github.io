@@ -88,7 +88,8 @@ interface Result {
 
 describe("conformance with bxapi's recorded examples", () => {
   it("answers all 188 recorded requests the way a bxapi server did", async () => {
-    const engine = await bootNodeEngine(":memory:", "my-game");
+    // bxapi's own party limit (20): the recordings were made against it. BX lowers it to 6 in play.
+    const engine = await bootNodeEngine(":memory:", "my-game", 20);
     await engine.py.runPythonAsync(REPLAY);
     const results = JSON.parse((await engine.py.runPythonAsync("await replay()")) as string) as Result[];
     const differ = results.filter((r) => !r.same);

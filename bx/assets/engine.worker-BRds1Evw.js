@@ -1,4 +1,4 @@
-async function e(e,t,n,r,i=`:memory:`,a=`bx`){let o={},s=performance.now(),c=e=>{let t=performance.now();o[e]=Math.round(t-s),s=t};await e.loadPackage(t.pyodidePackages,{messageCallback:()=>{}}),c(`pydantic`);let l=e.runPython(`import site; site.getsitepackages()[0]`),u=await Promise.all(t.wheels.map(e=>n(`wheels/${e}`)));for(let t of u)e.unpackArchive(t,`zip`,{extractDir:l});return e.FS.writeFile(`${l}/bxhost.py`,r),e.runPython(`import importlib; importlib.invalidate_caches()`),c(`wheels`),await e.runPythonAsync(`import bxhost`),c(`import`),e.runPython(`bxhost.start(${JSON.stringify(i)}, ${JSON.stringify(a)})`),c(`start`),o}const t=`/data`;let n=null;function r(e,t){return new Promise((n,r)=>e.FS.syncfs(t,e=>e?r(e):n()))}async function i(n){let i=performance.now(),a=await(await fetch(new URL(`manifest.json`,n),{cache:`no-cache`})).json(),o=new URL(`pyodide/`,n).href,{loadPyodide:s}=await import(
+async function e(e,t,n,r,i=`:memory:`,a=`bx`,o){let s={},c=performance.now(),l=e=>{let t=performance.now();s[e]=Math.round(t-c),c=t};await e.loadPackage(t.pyodidePackages,{messageCallback:()=>{}}),l(`pydantic`);let u=e.runPython(`import site; site.getsitepackages()[0]`),d=await Promise.all(t.wheels.map(e=>n(`wheels/${e}`)));for(let t of d)e.unpackArchive(t,`zip`,{extractDir:u});return e.FS.writeFile(`${u}/bxhost.py`,r),e.runPython(`import importlib; importlib.invalidate_caches()`),l(`wheels`),await e.runPythonAsync(`import bxhost`),l(`import`),e.runPython(`bxhost.start(${JSON.stringify(i)}, ${JSON.stringify(a)}${o?`, ${o}`:``})`),l(`start`),s}const t=`/data`;let n=null;function r(e,t){return new Promise((n,r)=>e.FS.syncfs(t,e=>e?r(e):n()))}async function i(n){let i=performance.now(),a=await(await fetch(new URL(`manifest.json`,n),{cache:`no-cache`})).json(),o=new URL(`pyodide/`,n).href,{loadPyodide:s}=await import(
 /* @vite-ignore */
 o+`pyodide.mjs`),c=await s({indexURL:o}),l={pyodide:Math.round(performance.now()-i)},u=performance.now();return c.FS.mkdirTree(t),c.FS.mount(c.FS.filesystems.IDBFS,{},t),await r(c,!0),l.storage=Math.round(performance.now()-u),Object.assign(l,await e(c,a,async e=>{let t=await fetch(new URL(e,n));if(!t.ok)throw Error(`${e}: HTTP ${t.status}`);return new Uint8Array(await t.arrayBuffer())},`"""Run bxapi in-process inside Pyodide, with no network, for BX's LocalEngine.
 
@@ -34,10 +34,20 @@ reach this server. The editor and debug tools use the referee role; play uses th
 _app = None
 
 
-def start(database: str = ":memory:", client: str = "bx") -> dict[str, Any]:
+MAX_PARTY = 6
+"""BX keeps parties to six members, NPCs included, so the roster and battle screens stay readable."""
+
+
+def start(database: str = ":memory:", client: str = "bx", max_party: int = MAX_PARTY) -> dict[str, Any]:
     """Build the bxapi app over \`database\` (a file path, or ":memory:"). \`client\` is the API client name
-    bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with."""
+    bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with.
+
+    \`max_party\` replaces bxapi's own limit of 20 members, so a bigger party gets bxapi's own
+    422 \`party_invalid\`: at session creation and for an \`add_member\` command alike."""
     global _app
+    import bxapi.session_manager
+
+    bxapi.session_manager.MAX_PARTY_SIZE = max_party
     keys = (
         ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),
         ApiKey.model_validate({"client": client, "key": REFEREE_KEY, "role": "referee"}),

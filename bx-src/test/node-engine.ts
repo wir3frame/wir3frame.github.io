@@ -15,11 +15,12 @@ export interface HostResponse {
   body: string;
 }
 
-export async function bootNodeEngine(database = ":memory:", client = "bx") {
+/** `maxParty` overrides BX's six-member limit: the conformance test checks bxapi as published, with its 20. */
+export async function bootNodeEngine(database = ":memory:", client = "bx", maxParty?: number) {
   const manifest = JSON.parse(await readFile(join(ENGINE, "manifest.json"), "utf8")) as EngineManifest;
   const py = await loadPyodide({ indexURL: join(ENGINE, "pyodide") + "/" });
   const bxhost = await readFile(join(ROOT, "engine", "bxhost.py"), "utf8");
-  const timings = await installEngine(py, manifest, async (p) => new Uint8Array(await readFile(join(ENGINE, p))), bxhost, database, client);
+  const timings = await installEngine(py, manifest, async (p) => new Uint8Array(await readFile(join(ENGINE, p))), bxhost, database, client, maxParty);
   const host = py.pyimport("bxhost");
   async function request(method: string, path: string, opts: { query?: string; body?: unknown; role?: string } = {}) {
     const body = opts.body === undefined ? undefined : JSON.stringify(opts.body);

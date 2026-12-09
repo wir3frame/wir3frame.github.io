@@ -199,6 +199,67 @@ select, input[type="text"] {
 .areamap .party { fill: var(--accent); stroke: #1a1829; stroke-width: 0.04; }
 .areamap .room-label { fill: #d8d4f0; font: 600 0.16px var(--ui); text-anchor: middle; opacity: 0.8; }
 
+/* Portraits and tokens */
+.svgbox { display: inline-flex; flex: none; line-height: 0; }
+.svgbox svg { display: block; }
+.roster .who .svgbox { float: left; margin: 1px 8px 0 0; }
+.roster .who .svgbox svg { border-radius: 9px; }
+.pick .svgbox svg { border-radius: 10px; }
+
+/* Character creation */
+.create-screen { max-width: 1200px; margin: 0 auto; padding: 24px 18px 40px; }
+.brand.small h1 { font-size: 30px; }
+.create-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 18px; align-items: start; }
+.scores { width: 100%; border-collapse: collapse; }
+.scores th { text-align: left; font-weight: 500; color: var(--dim); padding: 4px 0; }
+.scores td { padding: 4px 4px; }
+.scores .dice { color: var(--dim); font-size: 12px; letter-spacing: 1px; white-space: nowrap; }
+.scores .score { font-size: 20px; font-weight: 700; text-align: right; width: 2.2em; }
+.scores tr.adjusted .score { color: var(--accent-2); }
+.scores .adj { white-space: nowrap; text-align: right; }
+.scores .adj button, .card button.small, .acts button.small { padding: 3px 10px; font-size: 13px; }
+.scores button:disabled, .card button:disabled { opacity: 0.4; cursor: not-allowed; }
+.classes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pickbtn { width: 100%; text-align: left; border-radius: var(--radius-sm); display: grid; gap: 2px; padding: 8px 12px; }
+.pickbtn small { color: var(--dim); }
+.classes li.picked .pickbtn { border-color: var(--accent); background: #3a2f3c; }
+.classes li.off .pickbtn { opacity: 0.5; }
+.classes .why { color: var(--bad); font-size: 12px; }
+.card .why { color: var(--bad); }
+.card .acts, .acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.acts.col { flex-direction: column; align-items: stretch; margin: 0; }
+.lookpick { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+.lookpick > .svgbox svg { border-radius: 18px; }
+.card input[type="text"], .card select, .sheet input, .sheet select { font: inherit; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; }
+.card .status { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+.card .status dt { color: var(--dim); }
+.card .status dd { margin: 0; }
+.parties { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.chip { display: inline-flex; gap: 2px; }
+
+/* The character sheet and town panels */
+.sheethead { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.sheethead .svgbox svg { border-radius: 16px; }
+.sheethead p { margin: 0 0 4px; }
+.sheet .item.wide { grid-column: 1 / -1; }
+.sheet .kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sheet .kv th { text-align: left; font-weight: 400; color: var(--dim); padding: 1px 8px 1px 0; }
+.sheet .kv td { text-align: right; }
+.sheet .inv { margin: 6px 0; }
+.sheet .inv li { padding: 5px 8px; }
+.sheet .inv .acts { margin: 0; }
+.sheet .num { width: 5em; }
+.sheet select.small { padding: 3px 8px; font-size: 13px; }
+.loadbar { display: inline-block; width: 90px; height: 6px; margin-left: 8px; border-radius: 3px; background: #2f2a4a; overflow: hidden; vertical-align: middle; }
+.loadbar > i { display: block; height: 100%; background: var(--accent-2); }
+.objectives { margin: 6px 0 0; padding-left: 18px; }
+.objectives .completed, .objectives .done { color: var(--good); }
+.sheet .shop { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.sheet .shop li { flex-wrap: wrap; }
+.sheet .shop li.dear .grow { color: var(--dim); }
+.sheet .inv li .acts { flex-wrap: wrap; justify-content: flex-end; }
+.roomy .view { aspect-ratio: auto; height: 36vh; }
+
 @media (max-width: 820px) {
   .ua { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(160px, 1fr) auto; grid-template-areas: "view" "side" "text" "menu"; height: auto; min-height: 100%; }
   .view { max-height: none; }

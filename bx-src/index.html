@@ -25,7 +25,9 @@
         <p id="adventure-about" class="about"></p>
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"></ul>
+        <div id="parties" class="parties"></div>
         <div class="row">
+          <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
           <button id="begin" type="button" class="primary" disabled>Begin</button>
         </div>
@@ -40,6 +42,15 @@
       Rules engine: <a href="https://github.com/mmacy/bxapi">bxapi</a> and osrlib (MIT), on <a href="https://pyodide.org">Pyodide</a>.
       See <a href="THIRD-PARTY.md">third-party notices</a>. Developers: <a href="debug/">debug console</a>.
     </footer>
+  </section>
+
+  <!-- Character creation. -->
+  <section id="create" class="screen create-screen" hidden>
+    <header class="brand small">
+      <h1>New character</h1>
+      <p>Roll the scores, pick a class they allow, and make them your own.</p>
+    </header>
+    <div id="create-body" class="create-grid"></div>
   </section>
 
   <!-- Play: the UA-style screen. -->

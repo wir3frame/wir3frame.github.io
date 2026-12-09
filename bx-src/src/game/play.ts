@@ -6,13 +6,18 @@ import type { Dir } from "../view3d/map";
 import { turned } from "../view3d/camera";
 import { battleDeclarations } from "../debug/barrow-script";
 import { areaMap } from "./areamap";
+import { lookFor, portraitSvg, svgEl } from "./looks";
+import { characterSheet } from "./sheet";
+import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
 import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./map";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "town";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "shop" | "temple" | "sell" | "tavern" | "inn";
+/** Town services: opened from the town scene, not the menu bar. */
+const SERVICES: Menu[] = ["shop", "temple", "sell", "tavern", "inn"];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
 const COMPASS: Record<string, string> = { north: "N", east: "E", south: "S", west: "W" };
 
@@ -23,6 +28,7 @@ export class PlayScreen {
   private shown = 0;
   private dungeonNames = new Map<string, string>();
   private adventureDungeons: { id: string; name: string }[] = [];
+  private catalog: CatalogItem[] | null = null;
 
   constructor(
     private game: Game,
@@ -71,6 +77,7 @@ export class PlayScreen {
     const v = this.view;
     for (const d of v.dungeons) this.dungeonNames.set(d.id, d.name);
     for (const d of this.adventureDungeons) this.dungeonNames.set(d.id, d.name);
+
     this.drawViewport(c);
     this.drawRoster();
     this.drawStatus();
@@ -121,7 +128,7 @@ export class PlayScreen {
               this.render(null);
             },
           },
-          h("td", { class: "who" }, m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
+          h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), 34)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
           h("td", { textContent: String(m.armour_class) }),
           h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
         );
@@ -177,15 +184,36 @@ export class PlayScreen {
     switch (v.mode) {
       case "town": {
         const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
+        const offered = new Set(v.town_services);
+        const heavy = overloaded(this.game);
+        const goWhy = !this.game.can("enter_dungeon")
+          ? "Not now"
+          : heavy.length
+            ? `${heavy.map((m) => m.name).join(" and ")} ${heavy.length > 1 ? "carry" : "carries"} too much to move. Change coins at the treasure buyers, or hand some over.`
+            : null;
+        const services: [Menu, string, boolean][] = [
+          ["shop", "Shop", offered.has("equipment")],
+          ["temple", "Temple", offered.has("temple healing")],
+          ["sell", "Sell treasure", offered.has("treasure buyers")],
+          ["tavern", "Tavern", true],
+          ["inn", "Inn", true],
+        ];
+        el.className = "scene top";
         el.replaceChildren(
           h("h2", { textContent: v.town_name }),
           h("p", { textContent: v.town_description }),
           h(
             "div",
             { class: "actions" },
-            ...dungeons.map((d) => act(`Go to ${d.name}`, this.game.can("enter_dungeon") ? null : "Not now", send({ command_type: "enter_dungeon", dungeon_id: d.id }), "primary")),
+            ...services
+              .filter(([, , open]) => open)
+              .map(([menu, label]) => h("button", { type: "button", class: this.menu === menu ? "primary" : "", "aria-pressed": String(this.menu === menu), textContent: label, onclick: () => this.toggle(menu) })),
           ),
-          h("p", { class: "hint", textContent: "Shops, the temple and training open in a later phase." }),
+          h(
+            "div",
+            { class: "actions" },
+            ...dungeons.map((d) => act(`Go to ${d.name}`, goWhy, send({ command_type: "enter_dungeon", dungeon_id: d.id }), "primary")),
+          ),
         );
         return;
       }
@@ -255,9 +283,9 @@ export class PlayScreen {
   private menusFor(): Menu[] {
     switch (this.view.mode) {
       case "exploring":
-        return ["move", "area", "cast", "view", "encamp", "search", "look"];
+        return ["move", "area", "cast", "view", "encamp", "search", "look", "party"];
       case "town":
-        return ["cast", "view", "encamp"];
+        return ["cast", "view", "party", ...SERVICES];
       case "encounter":
       case "battle":
         return ["area", "view"];
@@ -275,9 +303,14 @@ export class PlayScreen {
       encamp: ["Encamp", "E"],
       search: ["Search", "F"],
       look: ["Look", "L"],
-      town: ["Town", ""],
+      party: ["Party", "P"],
+      shop: ["Shop", ""],
+      temple: ["Temple", ""],
+      sell: ["Sell", ""],
+      tavern: ["Tavern", ""],
+      inn: ["Inn", ""],
     };
-    const items: HTMLElement[] = this.menusFor().map((m) =>
+    const items: HTMLElement[] = this.menusFor().filter((m) => !SERVICES.includes(m)).map((m) =>
       h(
         "button",
         { type: "button", "aria-pressed": String(this.menu === m), onclick: () => this.toggle(m) },
@@ -303,6 +336,14 @@ export class PlayScreen {
 
   private toggle(m: Menu) {
     this.menu = this.menu === m || m === "move" ? null : m;
+    if (this.menu === "shop" && !this.catalog)
+      void loadCatalog(this.game.api).then(
+        (c) => {
+          this.catalog = c;
+          this.drawSheet();
+        },
+        (e: unknown) => this.game.say(`The shop is shut: ${e instanceof Error ? e.message : String(e)}`, "bad"),
+      );
     this.drawMenubar();
     this.drawSheet();
   }
@@ -361,7 +402,7 @@ export class PlayScreen {
       void moves[k]!();
       return;
     }
-    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look" };
+    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party" };
     const m = hot[k];
     if (m && this.menusFor().includes(m)) {
       e.preventDefault();
@@ -373,6 +414,8 @@ export class PlayScreen {
 
   private drawSheet() {
     const sheet = $("sheet");
+    // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
+    $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
     if (this.menu === "area") mapview.replaceChildren(...this.areaSheet());
@@ -383,8 +426,27 @@ export class PlayScreen {
     sheet.hidden = false;
     const title = (text: string, ...extra: (HTMLElement | null)[]) =>
       h("h2", {}, h("span", { textContent: text }), ...extra, h("button", { type: "button", class: "quiet close", textContent: "Close", onclick: () => this.toggle(this.menu!) }));
-    const body = { area: () => this.areaSheet(), look: () => this.lookSheet(), search: () => this.searchSheet(), encamp: () => this.encampSheet(), view: () => this.viewSheet(), cast: () => this.castSheet(), town: () => [] }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "View", cast: "Cast", move: "", town: "" };
+    const m = this.member;
+    const select = (id: string) => {
+      this.selected = id;
+      this.render(null);
+    };
+    const body = {
+      area: () => this.areaSheet(),
+      look: () => this.lookSheet(),
+      search: () => this.searchSheet(),
+      encamp: () => this.encampSheet(),
+      view: () => (m ? characterSheet(this.game, m, select) : []),
+      cast: () => this.castSheet(),
+      party: () => partySheet(this.game, m),
+      shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
+      temple: () => templeSheet(this.game),
+      sell: () => sellSheet(this.game),
+      tavern: () => tavernSheet(this.game),
+      inn: () => innSheet(this.game),
+      move: () => [],
+    }[this.menu]();
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
     sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
   }
 
@@ -439,11 +501,24 @@ export class PlayScreen {
       out.push(grid);
     }
 
-    // Features on the cell.
+    // Features on the cell, and anything dropped here.
     const feats = ex.features.filter((f) => v.features_here.includes(f.id));
-    if (feats.length) {
+    const pile = h0 ? (v.piles as Record<string, { contents?: { item_id: string; quantity: number }[]; coins_gp_value?: number }>)[`cell:${h0.dungeon}:${h0.level}:${h0.x},${h0.y}`] : undefined;
+    if (feats.length || pile) {
       out.push(h("h3", { textContent: "Here" }));
       const grid = h("div", { class: "grid" });
+      if (pile) {
+        const things = (pile.contents ?? []).map((c) => (c.quantity > 1 ? `${c.quantity} ${v.item_names_plural[c.item_id] ?? c.item_id}` : (v.item_names[c.item_id] ?? c.item_id)));
+        if (pile.coins_gp_value) things.push(`coins worth ${pile.coins_gp_value} gp`);
+        grid.append(
+          h(
+            "div",
+            { class: "item" },
+            h("span", { class: "read", textContent: `Dropped here: ${things.join(", ") || "odds and ends"}.` }),
+            h("div", { class: "acts" }, act(m ? `Pick up (${m.name})` : "Pick up", this.game.can("take_treasure") ? null : "Not now.", send({ command_type: "take_treasure", feature_id: "pile", ...(m ? { recipient_id: m.id } : {}) } as AnyCommand))),
+          ),
+        );
+      }
       for (const f of feats) {
         const acts: HTMLElement[] = [];
         if (f.kind === "treasure_cache" || f.kind === "generated_cache") {
@@ -457,7 +532,7 @@ export class PlayScreen {
           h(
             "div",
             { class: "item" },
-            h("span", { class: "read", textContent: f.description || "Something of interest." }),
+            h("span", { class: "read", textContent: f.description || (f.kind === "treasure_cache" || f.kind === "generated_cache" ? "Treasure lies here." : "Something of interest.") }),
             f.emptied ? h("span", { class: "tag", textContent: "emptied" }) : null,
             f.trap_state ? h("span", { class: "tag locked", textContent: `trap ${f.trap_state}` }) : null,
             h("div", { class: "acts" }, ...acts),
@@ -548,34 +623,6 @@ export class PlayScreen {
       ),
     );
     return out;
-  }
-
-  private viewSheet(): HTMLElement[] {
-    const v = this.view;
-    const m = this.member;
-    if (!m) return [];
-    const items = ((m.inventory as { items?: { template?: { id?: string; display_name?: string; display_name_plural?: string }; quantity?: number }[] }).items ?? []).map((i) => {
-      const q = i.quantity ?? 1;
-      const id = i.template?.id ?? "";
-      const one = v.item_names[id] ?? i.template?.display_name ?? id;
-      return q > 1 ? `${q} ${v.item_names_plural[id] ?? i.template?.display_name_plural ?? one}` : one;
-    });
-    const scores = Object.entries(m.scores as Record<string, number>).map(([k, n]) => `${k.slice(0, 3).toUpperCase()} ${n}`);
-    const spells = (m.memorized_spells as { spell_id?: string }[]).map((s) => v.spell_names[s.spell_id ?? ""] ?? s.spell_id);
-    const party = h("div", { class: "acts" }, ...v.party.map((p) => act(p.name, null, () => ((this.selected = p.id), this.render(null)), p.id === m.id ? "small primary" : "small")));
-    return [
-      party,
-      h("p", { class: "read", textContent: `${m.name}, ${m.race ? `${m.race} ` : ""}${m.class_name} level ${m.level} (${m.title}), ${m.alignment}.` }),
-      h(
-        "div",
-        { class: "grid" },
-        h("div", { class: "item" }, h("strong", { textContent: "Scores" }), h("p", { textContent: scores.join(" · ") })),
-        h("div", { class: "item" }, h("strong", { textContent: "Fighting" }), h("p", { textContent: `HP ${m.current_hp}/${m.max_hp} · AC ${m.armour_class} · THAC0 ${m.thac0}` }), h("p", { textContent: `XP ${m.xp}${m.xp_next_level ? ` of ${m.xp_next_level}` : ""}` })),
-        h("div", { class: "item" }, h("strong", { textContent: "Carrying" }), h("p", { textContent: items.join(", ") || "Nothing." })),
-        spells.length ? h("div", { class: "item" }, h("strong", { textContent: "Memorized" }), h("p", { textContent: spells.join(", ") })) : null,
-      ),
-      h("p", { class: "hint", textContent: "The full character sheet comes with Phase 3." }),
-    ];
   }
 
   private castSheet(): HTMLElement[] {
