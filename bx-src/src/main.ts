@@ -1,7 +1,7 @@
 // Engine check page: boots the LocalEngine and plays the opening of the Barrow.
 // Phase 1 replaces this with the debug console; Phase 2 with the game screen.
 import { LocalEngine } from "./engine/local-engine";
-import type { Command, CommandOutcome } from "./engine/types";
+import type { Command, CommandOutcome, ResolveBattleRound } from "./engine/types";
 
 const logEl = document.getElementById("log")!;
 const runBtn = document.getElementById("run") as HTMLButtonElement;
@@ -48,9 +48,12 @@ async function runScript() {
   log("    party: " + (s.view.party ?? []).map((m) => `${m.name} (${m.class_id}) hp ${m.current_hp}`).join(", "), "dim");
 
   const front = ["character-0001", "character-0002"].map((id) => ({
-    character_id: id, action: "attack", target_group_id: "group-0001", move: "close",
+    character_id: id, action: "attack" as const, target_group_id: "group-0001", move: "close" as const,
   }));
-  const round = { command_type: "resolve_battle_round", declarations: [...front, { character_id: "character-0003", action: "hold" }] };
+  const round: ResolveBattleRound = {
+    command_type: "resolve_battle_round",
+    declarations: [...front, { character_id: "character-0003", action: "hold" }],
+  };
   await send("enter_dungeon", { command_type: "enter_dungeon", dungeon_id: "barrow" });
   await send("move east", { command_type: "move_party", direction: "east" });
   await send("move east", { command_type: "move_party", direction: "east" });

@@ -13,6 +13,7 @@ The build writes to `../bx/`, which GitHub Pages serves at `/bx/`.
 npm install
 npm run build                          # vendor the engine, type-check, build into ../bx
 python3 tools/serve.py 8766 ..         # serve the whole site, then open http://localhost:8766/bx/
+npm run types                          # after upgrading osrlib: regenerate src/engine/osrlib.ts
 ```
 
 Requires Node.js 24 or later.
