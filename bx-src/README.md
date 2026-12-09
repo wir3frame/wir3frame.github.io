@@ -2,10 +2,10 @@
 
 BX is a B/X fantasy RPG engine and module editor for the browser. See [PLAN.md](PLAN.md) for the phased plan.
 
-- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/game/` is the game at `/bx/` (title screen, character creation, UA-style play screen, the combat board with orders and round playback, character sheet, town services, area map, the bundled test adventure), and `src/debug/` is the debug console at `/bx/debug/`. `src/view3d/` is the SVG 3D view.
+- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/game/` is the game at `/bx/` (title screen, character creation, UA-style play screen, the combat board with orders and round playback, character sheet, town services, area map, the bundled test adventure), and `src/debug/` is the debug console at `/bx/debug/`. `src/view3d/` is the SVG 3D view and its wallsets. `src/art/` is the art kit, all SVG drawn by code: PC portraits and icons, the parametric monster builder, item icons, spell effects, backdrops (sky, town, combat floors, title banner, compass) and the manifest; `src/lab/` holds the 3D view test page (`/bx/lab/view3d.html`) and the art gallery (`/bx/lab/art.html`).
 - `engine/bxhost.py`: starts bxapi in Pyodide, with BX's six-member party limit, and passes requests into it in-process.
 - `public/`: static files copied into the build. `npm run vendor` fills `public/engine/` with Pyodide, osrlib, bxapi and their dependencies, checksum-verified. That folder is not committed.
-- `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, the Barrow played to victory, BX's six-member party limit, and the game's map, door-lore and wording helpers.
+- `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, the Barrow played to victory, BX's six-member party limit, and the game's map, door-lore and wording helpers. `test/art.test.ts` draws every asset and checks `public/art/manifest.json` (rewrite it with `UPDATE_ART=1 npm test`).
 - `tools/`: the vendor and type-generation scripts, and a static server.
 
 The build writes to `../bx/`, which GitHub Pages serves at `/bx/`.

@@ -1,0 +1,4130 @@
+{
+  "generated_by": "bx-src/src/art/manifest.ts",
+  "assets": [
+    {
+      "id": "pc.fighter.male.portrait",
+      "category": "pc portraits",
+      "name": "Fighter (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.fighter.male.icon",
+      "category": "pc icons",
+      "name": "Fighter (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.fighter.female.portrait",
+      "category": "pc portraits",
+      "name": "Fighter (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.fighter.female.icon",
+      "category": "pc icons",
+      "name": "Fighter (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.cleric.male.portrait",
+      "category": "pc portraits",
+      "name": "Cleric (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.cleric.male.icon",
+      "category": "pc icons",
+      "name": "Cleric (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.cleric.female.portrait",
+      "category": "pc portraits",
+      "name": "Cleric (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.cleric.female.icon",
+      "category": "pc icons",
+      "name": "Cleric (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.magic_user.male.portrait",
+      "category": "pc portraits",
+      "name": "Magic User (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.magic_user.male.icon",
+      "category": "pc icons",
+      "name": "Magic User (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.magic_user.female.portrait",
+      "category": "pc portraits",
+      "name": "Magic User (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.magic_user.female.icon",
+      "category": "pc icons",
+      "name": "Magic User (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.thief.male.portrait",
+      "category": "pc portraits",
+      "name": "Thief (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.thief.male.icon",
+      "category": "pc icons",
+      "name": "Thief (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.thief.female.portrait",
+      "category": "pc portraits",
+      "name": "Thief (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.thief.female.icon",
+      "category": "pc icons",
+      "name": "Thief (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.dwarf.male.portrait",
+      "category": "pc portraits",
+      "name": "Dwarf (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.dwarf.male.icon",
+      "category": "pc icons",
+      "name": "Dwarf (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.dwarf.female.portrait",
+      "category": "pc portraits",
+      "name": "Dwarf (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.dwarf.female.icon",
+      "category": "pc icons",
+      "name": "Dwarf (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.elf.male.portrait",
+      "category": "pc portraits",
+      "name": "Elf (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.elf.male.icon",
+      "category": "pc icons",
+      "name": "Elf (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.elf.female.portrait",
+      "category": "pc portraits",
+      "name": "Elf (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.elf.female.icon",
+      "category": "pc icons",
+      "name": "Elf (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.halfling.male.portrait",
+      "category": "pc portraits",
+      "name": "Halfling (male)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.halfling.male.icon",
+      "category": "pc icons",
+      "name": "Halfling (male)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.halfling.female.portrait",
+      "category": "pc portraits",
+      "name": "Halfling (female)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "pc.halfling.female.icon",
+      "category": "pc icons",
+      "name": "Halfling (female)",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Character builder (src/art/pcs.ts)"
+    },
+    {
+      "id": "monster.acolyte.icon",
+      "category": "monster icons",
+      "name": "Acolyte",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"acolyte\""
+    },
+    {
+      "id": "monster.acolyte.sprite",
+      "category": "monster sprites",
+      "name": "Acolyte",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"acolyte\""
+    },
+    {
+      "id": "monster.acolyte.smallpic",
+      "category": "monster smallpics",
+      "name": "Acolyte",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"acolyte\""
+    },
+    {
+      "id": "monster.bandit.icon",
+      "category": "monster icons",
+      "name": "Bandit",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bandit\""
+    },
+    {
+      "id": "monster.bandit.sprite",
+      "category": "monster sprites",
+      "name": "Bandit",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bandit\""
+    },
+    {
+      "id": "monster.bandit.smallpic",
+      "category": "monster smallpics",
+      "name": "Bandit",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bandit\""
+    },
+    {
+      "id": "monster.berserker.icon",
+      "category": "monster icons",
+      "name": "Berserker",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"berserker\""
+    },
+    {
+      "id": "monster.berserker.sprite",
+      "category": "monster sprites",
+      "name": "Berserker",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"berserker\""
+    },
+    {
+      "id": "monster.berserker.smallpic",
+      "category": "monster smallpics",
+      "name": "Berserker",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"berserker\""
+    },
+    {
+      "id": "monster.trader.icon",
+      "category": "monster icons",
+      "name": "Trader",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"trader\""
+    },
+    {
+      "id": "monster.trader.sprite",
+      "category": "monster sprites",
+      "name": "Trader",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"trader\""
+    },
+    {
+      "id": "monster.trader.smallpic",
+      "category": "monster smallpics",
+      "name": "Trader",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"trader\""
+    },
+    {
+      "id": "monster.noble.icon",
+      "category": "monster icons",
+      "name": "Noble",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"noble\""
+    },
+    {
+      "id": "monster.noble.sprite",
+      "category": "monster sprites",
+      "name": "Noble",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"noble\""
+    },
+    {
+      "id": "monster.noble.smallpic",
+      "category": "monster smallpics",
+      "name": "Noble",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"noble\""
+    },
+    {
+      "id": "monster.medium.icon",
+      "category": "monster icons",
+      "name": "Medium",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medium\""
+    },
+    {
+      "id": "monster.medium.sprite",
+      "category": "monster sprites",
+      "name": "Medium",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medium\""
+    },
+    {
+      "id": "monster.medium.smallpic",
+      "category": "monster smallpics",
+      "name": "Medium",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medium\""
+    },
+    {
+      "id": "monster.veteran.icon",
+      "category": "monster icons",
+      "name": "Veteran",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"veteran\""
+    },
+    {
+      "id": "monster.veteran.sprite",
+      "category": "monster sprites",
+      "name": "Veteran",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"veteran\""
+    },
+    {
+      "id": "monster.veteran.smallpic",
+      "category": "monster smallpics",
+      "name": "Veteran",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"veteran\""
+    },
+    {
+      "id": "monster.adventurer.icon",
+      "category": "monster icons",
+      "name": "Adventurer",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"adventurer\""
+    },
+    {
+      "id": "monster.adventurer.sprite",
+      "category": "monster sprites",
+      "name": "Adventurer",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"adventurer\""
+    },
+    {
+      "id": "monster.adventurer.smallpic",
+      "category": "monster smallpics",
+      "name": "Adventurer",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"adventurer\""
+    },
+    {
+      "id": "monster.dwarf_monster.icon",
+      "category": "monster icons",
+      "name": "Dwarf Monster",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dwarf_monster\""
+    },
+    {
+      "id": "monster.dwarf_monster.sprite",
+      "category": "monster sprites",
+      "name": "Dwarf Monster",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dwarf_monster\""
+    },
+    {
+      "id": "monster.dwarf_monster.smallpic",
+      "category": "monster smallpics",
+      "name": "Dwarf Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dwarf_monster\""
+    },
+    {
+      "id": "monster.elf_monster.icon",
+      "category": "monster icons",
+      "name": "Elf Monster",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"elf_monster\""
+    },
+    {
+      "id": "monster.elf_monster.sprite",
+      "category": "monster sprites",
+      "name": "Elf Monster",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"elf_monster\""
+    },
+    {
+      "id": "monster.elf_monster.smallpic",
+      "category": "monster smallpics",
+      "name": "Elf Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"elf_monster\""
+    },
+    {
+      "id": "monster.halfling_monster.icon",
+      "category": "monster icons",
+      "name": "Halfling Monster",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"halfling_monster\""
+    },
+    {
+      "id": "monster.halfling_monster.sprite",
+      "category": "monster sprites",
+      "name": "Halfling Monster",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"halfling_monster\""
+    },
+    {
+      "id": "monster.halfling_monster.smallpic",
+      "category": "monster smallpics",
+      "name": "Halfling Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"halfling_monster\""
+    },
+    {
+      "id": "monster.gnome.icon",
+      "category": "monster icons",
+      "name": "Gnome",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnome\""
+    },
+    {
+      "id": "monster.gnome.sprite",
+      "category": "monster sprites",
+      "name": "Gnome",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnome\""
+    },
+    {
+      "id": "monster.gnome.smallpic",
+      "category": "monster smallpics",
+      "name": "Gnome",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnome\""
+    },
+    {
+      "id": "monster.neanderthal_caveman.icon",
+      "category": "monster icons",
+      "name": "Neanderthal Caveman",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"neanderthal_caveman\""
+    },
+    {
+      "id": "monster.neanderthal_caveman.sprite",
+      "category": "monster sprites",
+      "name": "Neanderthal Caveman",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"neanderthal_caveman\""
+    },
+    {
+      "id": "monster.neanderthal_caveman.smallpic",
+      "category": "monster smallpics",
+      "name": "Neanderthal Caveman",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"neanderthal_caveman\""
+    },
+    {
+      "id": "monster.goblin.icon",
+      "category": "monster icons",
+      "name": "Goblin",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"goblin\""
+    },
+    {
+      "id": "monster.goblin.sprite",
+      "category": "monster sprites",
+      "name": "Goblin",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"goblin\""
+    },
+    {
+      "id": "monster.goblin.smallpic",
+      "category": "monster smallpics",
+      "name": "Goblin",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"goblin\""
+    },
+    {
+      "id": "monster.hobgoblin.icon",
+      "category": "monster icons",
+      "name": "Hobgoblin",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"hobgoblin\""
+    },
+    {
+      "id": "monster.hobgoblin.sprite",
+      "category": "monster sprites",
+      "name": "Hobgoblin",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"hobgoblin\""
+    },
+    {
+      "id": "monster.hobgoblin.smallpic",
+      "category": "monster smallpics",
+      "name": "Hobgoblin",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"hobgoblin\""
+    },
+    {
+      "id": "monster.orc.icon",
+      "category": "monster icons",
+      "name": "Orc",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"orc\""
+    },
+    {
+      "id": "monster.orc.sprite",
+      "category": "monster sprites",
+      "name": "Orc",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"orc\""
+    },
+    {
+      "id": "monster.orc.smallpic",
+      "category": "monster smallpics",
+      "name": "Orc",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"orc\""
+    },
+    {
+      "id": "monster.kobold.icon",
+      "category": "monster icons",
+      "name": "Kobold",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"kobold\""
+    },
+    {
+      "id": "monster.kobold.sprite",
+      "category": "monster sprites",
+      "name": "Kobold",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"kobold\""
+    },
+    {
+      "id": "monster.kobold.smallpic",
+      "category": "monster smallpics",
+      "name": "Kobold",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"kobold\""
+    },
+    {
+      "id": "monster.gnoll.icon",
+      "category": "monster icons",
+      "name": "Gnoll",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnoll\""
+    },
+    {
+      "id": "monster.gnoll.sprite",
+      "category": "monster sprites",
+      "name": "Gnoll",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnoll\""
+    },
+    {
+      "id": "monster.gnoll.smallpic",
+      "category": "monster smallpics",
+      "name": "Gnoll",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gnoll\""
+    },
+    {
+      "id": "monster.bugbear.icon",
+      "category": "monster icons",
+      "name": "Bugbear",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bugbear\""
+    },
+    {
+      "id": "monster.bugbear.sprite",
+      "category": "monster sprites",
+      "name": "Bugbear",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bugbear\""
+    },
+    {
+      "id": "monster.bugbear.smallpic",
+      "category": "monster smallpics",
+      "name": "Bugbear",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"bugbear\""
+    },
+    {
+      "id": "monster.ogre.icon",
+      "category": "monster icons",
+      "name": "Ogre",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ogre\""
+    },
+    {
+      "id": "monster.ogre.sprite",
+      "category": "monster sprites",
+      "name": "Ogre",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ogre\""
+    },
+    {
+      "id": "monster.ogre.smallpic",
+      "category": "monster smallpics",
+      "name": "Ogre",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ogre\""
+    },
+    {
+      "id": "monster.thoul.icon",
+      "category": "monster icons",
+      "name": "Thoul",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"thoul\""
+    },
+    {
+      "id": "monster.thoul.sprite",
+      "category": "monster sprites",
+      "name": "Thoul",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"thoul\""
+    },
+    {
+      "id": "monster.thoul.smallpic",
+      "category": "monster smallpics",
+      "name": "Thoul",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"thoul\""
+    },
+    {
+      "id": "monster.troglodyte.icon",
+      "category": "monster icons",
+      "name": "Troglodyte",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"troglodyte\""
+    },
+    {
+      "id": "monster.troglodyte.sprite",
+      "category": "monster sprites",
+      "name": "Troglodyte",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"troglodyte\""
+    },
+    {
+      "id": "monster.troglodyte.smallpic",
+      "category": "monster smallpics",
+      "name": "Troglodyte",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"troglodyte\""
+    },
+    {
+      "id": "monster.lizard_man.icon",
+      "category": "monster icons",
+      "name": "Lizard Man",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lizard_man\""
+    },
+    {
+      "id": "monster.lizard_man.sprite",
+      "category": "monster sprites",
+      "name": "Lizard Man",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lizard_man\""
+    },
+    {
+      "id": "monster.lizard_man.smallpic",
+      "category": "monster smallpics",
+      "name": "Lizard Man",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lizard_man\""
+    },
+    {
+      "id": "monster.doppelganger.icon",
+      "category": "monster icons",
+      "name": "Doppelganger",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"doppelganger\""
+    },
+    {
+      "id": "monster.doppelganger.sprite",
+      "category": "monster sprites",
+      "name": "Doppelganger",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"doppelganger\""
+    },
+    {
+      "id": "monster.doppelganger.smallpic",
+      "category": "monster smallpics",
+      "name": "Doppelganger",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"doppelganger\""
+    },
+    {
+      "id": "monster.medusa.icon",
+      "category": "monster icons",
+      "name": "Medusa",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medusa\""
+    },
+    {
+      "id": "monster.medusa.sprite",
+      "category": "monster sprites",
+      "name": "Medusa",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medusa\""
+    },
+    {
+      "id": "monster.medusa.smallpic",
+      "category": "monster smallpics",
+      "name": "Medusa",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"medusa\""
+    },
+    {
+      "id": "monster.harpy.icon",
+      "category": "monster icons",
+      "name": "Harpy",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"harpy\""
+    },
+    {
+      "id": "monster.harpy.sprite",
+      "category": "monster sprites",
+      "name": "Harpy",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"harpy\""
+    },
+    {
+      "id": "monster.harpy.smallpic",
+      "category": "monster smallpics",
+      "name": "Harpy",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"harpy\""
+    },
+    {
+      "id": "monster.gargoyle.icon",
+      "category": "monster icons",
+      "name": "Gargoyle",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gargoyle\""
+    },
+    {
+      "id": "monster.gargoyle.sprite",
+      "category": "monster sprites",
+      "name": "Gargoyle",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gargoyle\""
+    },
+    {
+      "id": "monster.gargoyle.smallpic",
+      "category": "monster smallpics",
+      "name": "Gargoyle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gargoyle\""
+    },
+    {
+      "id": "monster.pixie.icon",
+      "category": "monster icons",
+      "name": "Pixie",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pixie\""
+    },
+    {
+      "id": "monster.pixie.sprite",
+      "category": "monster sprites",
+      "name": "Pixie",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pixie\""
+    },
+    {
+      "id": "monster.pixie.smallpic",
+      "category": "monster smallpics",
+      "name": "Pixie",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pixie\""
+    },
+    {
+      "id": "monster.sprite.icon",
+      "category": "monster icons",
+      "name": "Sprite",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sprite\""
+    },
+    {
+      "id": "monster.sprite.sprite",
+      "category": "monster sprites",
+      "name": "Sprite",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sprite\""
+    },
+    {
+      "id": "monster.sprite.smallpic",
+      "category": "monster smallpics",
+      "name": "Sprite",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sprite\""
+    },
+    {
+      "id": "monster.skeleton.icon",
+      "category": "monster icons",
+      "name": "Skeleton",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"skeleton\""
+    },
+    {
+      "id": "monster.skeleton.sprite",
+      "category": "monster sprites",
+      "name": "Skeleton",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"skeleton\""
+    },
+    {
+      "id": "monster.skeleton.smallpic",
+      "category": "monster smallpics",
+      "name": "Skeleton",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"skeleton\""
+    },
+    {
+      "id": "monster.zombie.icon",
+      "category": "monster icons",
+      "name": "Zombie",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"zombie\""
+    },
+    {
+      "id": "monster.zombie.sprite",
+      "category": "monster sprites",
+      "name": "Zombie",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"zombie\""
+    },
+    {
+      "id": "monster.zombie.smallpic",
+      "category": "monster smallpics",
+      "name": "Zombie",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"zombie\""
+    },
+    {
+      "id": "monster.ghoul.icon",
+      "category": "monster icons",
+      "name": "Ghoul",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ghoul\""
+    },
+    {
+      "id": "monster.ghoul.sprite",
+      "category": "monster sprites",
+      "name": "Ghoul",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ghoul\""
+    },
+    {
+      "id": "monster.ghoul.smallpic",
+      "category": "monster smallpics",
+      "name": "Ghoul",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ghoul\""
+    },
+    {
+      "id": "monster.wight.icon",
+      "category": "monster icons",
+      "name": "Wight",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wight\""
+    },
+    {
+      "id": "monster.wight.sprite",
+      "category": "monster sprites",
+      "name": "Wight",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wight\""
+    },
+    {
+      "id": "monster.wight.smallpic",
+      "category": "monster smallpics",
+      "name": "Wight",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wight\""
+    },
+    {
+      "id": "monster.shadow.icon",
+      "category": "monster icons",
+      "name": "Shadow",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shadow\""
+    },
+    {
+      "id": "monster.shadow.sprite",
+      "category": "monster sprites",
+      "name": "Shadow",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shadow\""
+    },
+    {
+      "id": "monster.shadow.smallpic",
+      "category": "monster smallpics",
+      "name": "Shadow",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shadow\""
+    },
+    {
+      "id": "monster.crystal_living_statue.icon",
+      "category": "monster icons",
+      "name": "Crystal Living Statue",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crystal_living_statue\""
+    },
+    {
+      "id": "monster.crystal_living_statue.sprite",
+      "category": "monster sprites",
+      "name": "Crystal Living Statue",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crystal_living_statue\""
+    },
+    {
+      "id": "monster.crystal_living_statue.smallpic",
+      "category": "monster smallpics",
+      "name": "Crystal Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crystal_living_statue\""
+    },
+    {
+      "id": "monster.iron_living_statue.icon",
+      "category": "monster icons",
+      "name": "Iron Living Statue",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"iron_living_statue\""
+    },
+    {
+      "id": "monster.iron_living_statue.sprite",
+      "category": "monster sprites",
+      "name": "Iron Living Statue",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"iron_living_statue\""
+    },
+    {
+      "id": "monster.iron_living_statue.smallpic",
+      "category": "monster smallpics",
+      "name": "Iron Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"iron_living_statue\""
+    },
+    {
+      "id": "monster.rock_living_statue.icon",
+      "category": "monster icons",
+      "name": "Rock Living Statue",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_living_statue\""
+    },
+    {
+      "id": "monster.rock_living_statue.sprite",
+      "category": "monster sprites",
+      "name": "Rock Living Statue",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_living_statue\""
+    },
+    {
+      "id": "monster.rock_living_statue.smallpic",
+      "category": "monster smallpics",
+      "name": "Rock Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_living_statue\""
+    },
+    {
+      "id": "monster.ape_white.icon",
+      "category": "monster icons",
+      "name": "Ape White",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ape_white\""
+    },
+    {
+      "id": "monster.ape_white.sprite",
+      "category": "monster sprites",
+      "name": "Ape White",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ape_white\""
+    },
+    {
+      "id": "monster.ape_white.smallpic",
+      "category": "monster smallpics",
+      "name": "Ape White",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ape_white\""
+    },
+    {
+      "id": "monster.rock_baboon.icon",
+      "category": "monster icons",
+      "name": "Rock Baboon",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_baboon\""
+    },
+    {
+      "id": "monster.rock_baboon.sprite",
+      "category": "monster sprites",
+      "name": "Rock Baboon",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_baboon\""
+    },
+    {
+      "id": "monster.rock_baboon.smallpic",
+      "category": "monster smallpics",
+      "name": "Rock Baboon",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rock_baboon\""
+    },
+    {
+      "id": "monster.normal_wolf.icon",
+      "category": "monster icons",
+      "name": "Normal Wolf",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"normal_wolf\""
+    },
+    {
+      "id": "monster.normal_wolf.sprite",
+      "category": "monster sprites",
+      "name": "Normal Wolf",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"normal_wolf\""
+    },
+    {
+      "id": "monster.normal_wolf.smallpic",
+      "category": "monster smallpics",
+      "name": "Normal Wolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"normal_wolf\""
+    },
+    {
+      "id": "monster.dire_wolf.icon",
+      "category": "monster icons",
+      "name": "Dire Wolf",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dire_wolf\""
+    },
+    {
+      "id": "monster.dire_wolf.sprite",
+      "category": "monster sprites",
+      "name": "Dire Wolf",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dire_wolf\""
+    },
+    {
+      "id": "monster.dire_wolf.smallpic",
+      "category": "monster smallpics",
+      "name": "Dire Wolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"dire_wolf\""
+    },
+    {
+      "id": "monster.mountain_lion.icon",
+      "category": "monster icons",
+      "name": "Mountain Lion",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"mountain_lion\""
+    },
+    {
+      "id": "monster.mountain_lion.sprite",
+      "category": "monster sprites",
+      "name": "Mountain Lion",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"mountain_lion\""
+    },
+    {
+      "id": "monster.mountain_lion.smallpic",
+      "category": "monster smallpics",
+      "name": "Mountain Lion",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"mountain_lion\""
+    },
+    {
+      "id": "monster.lion.icon",
+      "category": "monster icons",
+      "name": "Lion",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lion\""
+    },
+    {
+      "id": "monster.lion.sprite",
+      "category": "monster sprites",
+      "name": "Lion",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lion\""
+    },
+    {
+      "id": "monster.lion.smallpic",
+      "category": "monster smallpics",
+      "name": "Lion",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"lion\""
+    },
+    {
+      "id": "monster.shrew_giant.icon",
+      "category": "monster icons",
+      "name": "Shrew Giant",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shrew_giant\""
+    },
+    {
+      "id": "monster.shrew_giant.sprite",
+      "category": "monster sprites",
+      "name": "Shrew Giant",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shrew_giant\""
+    },
+    {
+      "id": "monster.shrew_giant.smallpic",
+      "category": "monster smallpics",
+      "name": "Shrew Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"shrew_giant\""
+    },
+    {
+      "id": "monster.giant_rat.icon",
+      "category": "monster icons",
+      "name": "Giant Rat",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"giant_rat\""
+    },
+    {
+      "id": "monster.giant_rat.sprite",
+      "category": "monster sprites",
+      "name": "Giant Rat",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"giant_rat\""
+    },
+    {
+      "id": "monster.giant_rat.smallpic",
+      "category": "monster smallpics",
+      "name": "Giant Rat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"giant_rat\""
+    },
+    {
+      "id": "monster.rat.icon",
+      "category": "monster icons",
+      "name": "Rat",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rat\""
+    },
+    {
+      "id": "monster.rat.sprite",
+      "category": "monster sprites",
+      "name": "Rat",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rat\""
+    },
+    {
+      "id": "monster.rat.smallpic",
+      "category": "monster smallpics",
+      "name": "Rat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"rat\""
+    },
+    {
+      "id": "monster.fire_beetle.icon",
+      "category": "monster icons",
+      "name": "Fire Beetle",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"fire_beetle\""
+    },
+    {
+      "id": "monster.fire_beetle.sprite",
+      "category": "monster sprites",
+      "name": "Fire Beetle",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"fire_beetle\""
+    },
+    {
+      "id": "monster.fire_beetle.smallpic",
+      "category": "monster smallpics",
+      "name": "Fire Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"fire_beetle\""
+    },
+    {
+      "id": "monster.oil_beetle.icon",
+      "category": "monster icons",
+      "name": "Oil Beetle",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"oil_beetle\""
+    },
+    {
+      "id": "monster.oil_beetle.sprite",
+      "category": "monster sprites",
+      "name": "Oil Beetle",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"oil_beetle\""
+    },
+    {
+      "id": "monster.oil_beetle.smallpic",
+      "category": "monster smallpics",
+      "name": "Oil Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"oil_beetle\""
+    },
+    {
+      "id": "monster.tiger_beetle.icon",
+      "category": "monster icons",
+      "name": "Tiger Beetle",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tiger_beetle\""
+    },
+    {
+      "id": "monster.tiger_beetle.sprite",
+      "category": "monster sprites",
+      "name": "Tiger Beetle",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tiger_beetle\""
+    },
+    {
+      "id": "monster.tiger_beetle.smallpic",
+      "category": "monster smallpics",
+      "name": "Tiger Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tiger_beetle\""
+    },
+    {
+      "id": "monster.driver_ant.icon",
+      "category": "monster icons",
+      "name": "Driver Ant",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"driver_ant\""
+    },
+    {
+      "id": "monster.driver_ant.sprite",
+      "category": "monster sprites",
+      "name": "Driver Ant",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"driver_ant\""
+    },
+    {
+      "id": "monster.driver_ant.smallpic",
+      "category": "monster smallpics",
+      "name": "Driver Ant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"driver_ant\""
+    },
+    {
+      "id": "monster.killer_bee.icon",
+      "category": "monster icons",
+      "name": "Killer Bee",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"killer_bee\""
+    },
+    {
+      "id": "monster.killer_bee.sprite",
+      "category": "monster sprites",
+      "name": "Killer Bee",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"killer_bee\""
+    },
+    {
+      "id": "monster.killer_bee.smallpic",
+      "category": "monster smallpics",
+      "name": "Killer Bee",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"killer_bee\""
+    },
+    {
+      "id": "monster.robber_fly.icon",
+      "category": "monster icons",
+      "name": "Robber Fly",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"robber_fly\""
+    },
+    {
+      "id": "monster.robber_fly.sprite",
+      "category": "monster sprites",
+      "name": "Robber Fly",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"robber_fly\""
+    },
+    {
+      "id": "monster.robber_fly.smallpic",
+      "category": "monster smallpics",
+      "name": "Robber Fly",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"robber_fly\""
+    },
+    {
+      "id": "monster.crab_spider.icon",
+      "category": "monster icons",
+      "name": "Crab Spider",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crab_spider\""
+    },
+    {
+      "id": "monster.crab_spider.sprite",
+      "category": "monster sprites",
+      "name": "Crab Spider",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crab_spider\""
+    },
+    {
+      "id": "monster.crab_spider.smallpic",
+      "category": "monster smallpics",
+      "name": "Crab Spider",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"crab_spider\""
+    },
+    {
+      "id": "monster.black_widow_spider.icon",
+      "category": "monster icons",
+      "name": "Black Widow Spider",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"black_widow_spider\""
+    },
+    {
+      "id": "monster.black_widow_spider.sprite",
+      "category": "monster sprites",
+      "name": "Black Widow Spider",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"black_widow_spider\""
+    },
+    {
+      "id": "monster.black_widow_spider.smallpic",
+      "category": "monster smallpics",
+      "name": "Black Widow Spider",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"black_widow_spider\""
+    },
+    {
+      "id": "monster.tarantella.icon",
+      "category": "monster icons",
+      "name": "Tarantella",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tarantella\""
+    },
+    {
+      "id": "monster.tarantella.sprite",
+      "category": "monster sprites",
+      "name": "Tarantella",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tarantella\""
+    },
+    {
+      "id": "monster.tarantella.smallpic",
+      "category": "monster smallpics",
+      "name": "Tarantella",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"tarantella\""
+    },
+    {
+      "id": "monster.spitting_cobra.icon",
+      "category": "monster icons",
+      "name": "Spitting Cobra",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"spitting_cobra\""
+    },
+    {
+      "id": "monster.spitting_cobra.sprite",
+      "category": "monster sprites",
+      "name": "Spitting Cobra",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"spitting_cobra\""
+    },
+    {
+      "id": "monster.spitting_cobra.smallpic",
+      "category": "monster smallpics",
+      "name": "Spitting Cobra",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"spitting_cobra\""
+    },
+    {
+      "id": "monster.pit_viper.icon",
+      "category": "monster icons",
+      "name": "Pit Viper",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pit_viper\""
+    },
+    {
+      "id": "monster.pit_viper.sprite",
+      "category": "monster sprites",
+      "name": "Pit Viper",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pit_viper\""
+    },
+    {
+      "id": "monster.pit_viper.smallpic",
+      "category": "monster smallpics",
+      "name": "Pit Viper",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"pit_viper\""
+    },
+    {
+      "id": "monster.sea_snake.icon",
+      "category": "monster icons",
+      "name": "Sea Snake",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sea_snake\""
+    },
+    {
+      "id": "monster.sea_snake.sprite",
+      "category": "monster sprites",
+      "name": "Sea Snake",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sea_snake\""
+    },
+    {
+      "id": "monster.sea_snake.smallpic",
+      "category": "monster smallpics",
+      "name": "Sea Snake",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"sea_snake\""
+    },
+    {
+      "id": "monster.gecko_lizard.icon",
+      "category": "monster icons",
+      "name": "Gecko Lizard",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gecko_lizard\""
+    },
+    {
+      "id": "monster.gecko_lizard.sprite",
+      "category": "monster sprites",
+      "name": "Gecko Lizard",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gecko_lizard\""
+    },
+    {
+      "id": "monster.gecko_lizard.smallpic",
+      "category": "monster smallpics",
+      "name": "Gecko Lizard",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gecko_lizard\""
+    },
+    {
+      "id": "monster.draco_lizard.icon",
+      "category": "monster icons",
+      "name": "Draco Lizard",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"draco_lizard\""
+    },
+    {
+      "id": "monster.draco_lizard.sprite",
+      "category": "monster sprites",
+      "name": "Draco Lizard",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"draco_lizard\""
+    },
+    {
+      "id": "monster.draco_lizard.smallpic",
+      "category": "monster smallpics",
+      "name": "Draco Lizard",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"draco_lizard\""
+    },
+    {
+      "id": "monster.stirge.icon",
+      "category": "monster icons",
+      "name": "Stirge",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"stirge\""
+    },
+    {
+      "id": "monster.stirge.sprite",
+      "category": "monster sprites",
+      "name": "Stirge",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"stirge\""
+    },
+    {
+      "id": "monster.stirge.smallpic",
+      "category": "monster smallpics",
+      "name": "Stirge",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"stirge\""
+    },
+    {
+      "id": "monster.carcass_crawler.icon",
+      "category": "monster icons",
+      "name": "Carcass Crawler",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"carcass_crawler\""
+    },
+    {
+      "id": "monster.carcass_crawler.sprite",
+      "category": "monster sprites",
+      "name": "Carcass Crawler",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"carcass_crawler\""
+    },
+    {
+      "id": "monster.carcass_crawler.smallpic",
+      "category": "monster smallpics",
+      "name": "Carcass Crawler",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"carcass_crawler\""
+    },
+    {
+      "id": "monster.green_slime.icon",
+      "category": "monster icons",
+      "name": "Green Slime",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"green_slime\""
+    },
+    {
+      "id": "monster.green_slime.sprite",
+      "category": "monster sprites",
+      "name": "Green Slime",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"green_slime\""
+    },
+    {
+      "id": "monster.green_slime.smallpic",
+      "category": "monster smallpics",
+      "name": "Green Slime",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"green_slime\""
+    },
+    {
+      "id": "monster.grey_ooze.icon",
+      "category": "monster icons",
+      "name": "Grey Ooze",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"grey_ooze\""
+    },
+    {
+      "id": "monster.grey_ooze.sprite",
+      "category": "monster sprites",
+      "name": "Grey Ooze",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"grey_ooze\""
+    },
+    {
+      "id": "monster.grey_ooze.smallpic",
+      "category": "monster smallpics",
+      "name": "Grey Ooze",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"grey_ooze\""
+    },
+    {
+      "id": "monster.ochre_jelly.icon",
+      "category": "monster icons",
+      "name": "Ochre Jelly",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ochre_jelly\""
+    },
+    {
+      "id": "monster.ochre_jelly.sprite",
+      "category": "monster sprites",
+      "name": "Ochre Jelly",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ochre_jelly\""
+    },
+    {
+      "id": "monster.ochre_jelly.smallpic",
+      "category": "monster smallpics",
+      "name": "Ochre Jelly",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"ochre_jelly\""
+    },
+    {
+      "id": "monster.gelatinous_cube.icon",
+      "category": "monster icons",
+      "name": "Gelatinous Cube",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gelatinous_cube\""
+    },
+    {
+      "id": "monster.gelatinous_cube.sprite",
+      "category": "monster sprites",
+      "name": "Gelatinous Cube",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gelatinous_cube\""
+    },
+    {
+      "id": "monster.gelatinous_cube.smallpic",
+      "category": "monster smallpics",
+      "name": "Gelatinous Cube",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"gelatinous_cube\""
+    },
+    {
+      "id": "monster.wererat.icon",
+      "category": "monster icons",
+      "name": "Wererat",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wererat\""
+    },
+    {
+      "id": "monster.wererat.sprite",
+      "category": "monster sprites",
+      "name": "Wererat",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wererat\""
+    },
+    {
+      "id": "monster.wererat.smallpic",
+      "category": "monster smallpics",
+      "name": "Wererat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"wererat\""
+    },
+    {
+      "id": "monster.werewolf.icon",
+      "category": "monster icons",
+      "name": "Werewolf",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"werewolf\""
+    },
+    {
+      "id": "monster.werewolf.sprite",
+      "category": "monster sprites",
+      "name": "Werewolf",
+      "size": [
+        100,
+        100
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"werewolf\""
+    },
+    {
+      "id": "monster.werewolf.smallpic",
+      "category": "monster smallpics",
+      "name": "Werewolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Parametric monster builder (src/art/monsters.ts), family \"werewolf\""
+    },
+    {
+      "id": "item.sword",
+      "category": "items",
+      "name": "Sword",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.short_sword",
+      "category": "items",
+      "name": "Short Sword",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.two_handed_sword",
+      "category": "items",
+      "name": "Two Handed Sword",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.dagger",
+      "category": "items",
+      "name": "Dagger",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.silver_dagger",
+      "category": "items",
+      "name": "Silver Dagger",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.battle_axe",
+      "category": "items",
+      "name": "Battle Axe",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.hand_axe",
+      "category": "items",
+      "name": "Hand Axe",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.mace",
+      "category": "items",
+      "name": "Mace",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.war_hammer",
+      "category": "items",
+      "name": "War Hammer",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.club",
+      "category": "items",
+      "name": "Club",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.staff",
+      "category": "items",
+      "name": "Staff",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.spear",
+      "category": "items",
+      "name": "Spear",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.javelin",
+      "category": "items",
+      "name": "Javelin",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.lance",
+      "category": "items",
+      "name": "Lance",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.pole_arm",
+      "category": "items",
+      "name": "Pole Arm",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.short_bow",
+      "category": "items",
+      "name": "Short Bow",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.long_bow",
+      "category": "items",
+      "name": "Long Bow",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.crossbow",
+      "category": "items",
+      "name": "Crossbow",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.sling",
+      "category": "items",
+      "name": "Sling",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.arrows",
+      "category": "items",
+      "name": "Arrows",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.silver_tipped_arrow",
+      "category": "items",
+      "name": "Silver Tipped Arrow",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.crossbow_bolts",
+      "category": "items",
+      "name": "Crossbow Bolts",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.sling_stones",
+      "category": "items",
+      "name": "Sling Stones",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.leather",
+      "category": "items",
+      "name": "Leather",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.chainmail",
+      "category": "items",
+      "name": "Chainmail",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.plate_mail",
+      "category": "items",
+      "name": "Plate Mail",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.shield",
+      "category": "items",
+      "name": "Shield",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.backpack",
+      "category": "items",
+      "name": "Backpack",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.crowbar",
+      "category": "items",
+      "name": "Crowbar",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.garlic",
+      "category": "items",
+      "name": "Garlic",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.grappling_hook",
+      "category": "items",
+      "name": "Grappling Hook",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.hammer",
+      "category": "items",
+      "name": "Hammer",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.holy_symbol",
+      "category": "items",
+      "name": "Holy Symbol",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.holy_water",
+      "category": "items",
+      "name": "Holy Water",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.iron_spikes",
+      "category": "items",
+      "name": "Iron Spikes",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.lantern",
+      "category": "items",
+      "name": "Lantern",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.mirror",
+      "category": "items",
+      "name": "Mirror",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.oil_flask",
+      "category": "items",
+      "name": "Oil Flask",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.pole",
+      "category": "items",
+      "name": "Pole",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.rations_iron",
+      "category": "items",
+      "name": "Rations Iron",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.rations_standard",
+      "category": "items",
+      "name": "Rations Standard",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.rope",
+      "category": "items",
+      "name": "Rope",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.sack_large",
+      "category": "items",
+      "name": "Sack Large",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.sack_small",
+      "category": "items",
+      "name": "Sack Small",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.stakes_and_mallet",
+      "category": "items",
+      "name": "Stakes And Mallet",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.thieves_tools",
+      "category": "items",
+      "name": "Thieves Tools",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.tinder_box",
+      "category": "items",
+      "name": "Tinder Box",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.torch",
+      "category": "items",
+      "name": "Torch",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.waterskin",
+      "category": "items",
+      "name": "Waterskin",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.wine",
+      "category": "items",
+      "name": "Wine",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.wolfsbane",
+      "category": "items",
+      "name": "Wolfsbane",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.coins",
+      "category": "items",
+      "name": "Coins",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.gem",
+      "category": "items",
+      "name": "Gem",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.jewellery",
+      "category": "items",
+      "name": "Jewellery",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.idol",
+      "category": "items",
+      "name": "Idol",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.potion",
+      "category": "items",
+      "name": "Potion",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.scroll",
+      "category": "items",
+      "name": "Scroll",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.ring",
+      "category": "items",
+      "name": "Ring",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.wand",
+      "category": "items",
+      "name": "Wand",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.rod",
+      "category": "items",
+      "name": "Rod",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.magic_staff",
+      "category": "items",
+      "name": "Magic Staff",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.amulet",
+      "category": "items",
+      "name": "Amulet",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.misc_magic",
+      "category": "items",
+      "name": "Misc Magic",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "item.unknown",
+      "category": "items",
+      "name": "Unknown",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Item icons (src/art/items.ts)"
+    },
+    {
+      "id": "fx.cure_light_wounds",
+      "category": "spell fx",
+      "name": "Cure Light Wounds",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.cause_light_wounds",
+      "category": "spell fx",
+      "name": "Cause Light Wounds",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.detect_evil",
+      "category": "spell fx",
+      "name": "Detect Evil",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.detect_magic",
+      "category": "spell fx",
+      "name": "Detect Magic",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.light",
+      "category": "spell fx",
+      "name": "Light",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.darkness",
+      "category": "spell fx",
+      "name": "Darkness",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.protection_from_evil",
+      "category": "spell fx",
+      "name": "Protection From Evil",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.purify_food_and_water",
+      "category": "spell fx",
+      "name": "Purify Food And Water",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.remove_fear",
+      "category": "spell fx",
+      "name": "Remove Fear",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.cause_fear",
+      "category": "spell fx",
+      "name": "Cause Fear",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.resist_cold",
+      "category": "spell fx",
+      "name": "Resist Cold",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.bless",
+      "category": "spell fx",
+      "name": "Bless",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.blight",
+      "category": "spell fx",
+      "name": "Blight",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.find_traps",
+      "category": "spell fx",
+      "name": "Find Traps",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.hold_person",
+      "category": "spell fx",
+      "name": "Hold Person",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.know_alignment",
+      "category": "spell fx",
+      "name": "Know Alignment",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.resist_fire",
+      "category": "spell fx",
+      "name": "Resist Fire",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.silence_15_radius",
+      "category": "spell fx",
+      "name": "Silence 15 Radius",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.snake_charm",
+      "category": "spell fx",
+      "name": "Snake Charm",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.speak_with_animals",
+      "category": "spell fx",
+      "name": "Speak With Animals",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.continual_light",
+      "category": "spell fx",
+      "name": "Continual Light",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.continual_darkness",
+      "category": "spell fx",
+      "name": "Continual Darkness",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.cure_disease",
+      "category": "spell fx",
+      "name": "Cure Disease",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.cause_disease",
+      "category": "spell fx",
+      "name": "Cause Disease",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.growth_of_animal",
+      "category": "spell fx",
+      "name": "Growth Of Animal",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.locate_object",
+      "category": "spell fx",
+      "name": "Locate Object",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.remove_curse",
+      "category": "spell fx",
+      "name": "Remove Curse",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.curse",
+      "category": "spell fx",
+      "name": "Curse",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.striking",
+      "category": "spell fx",
+      "name": "Striking",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.charm_person",
+      "category": "spell fx",
+      "name": "Charm Person",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.floating_disc",
+      "category": "spell fx",
+      "name": "Floating Disc",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.hold_portal",
+      "category": "spell fx",
+      "name": "Hold Portal",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.magic_missile",
+      "category": "spell fx",
+      "name": "Magic Missile",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.read_languages",
+      "category": "spell fx",
+      "name": "Read Languages",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.read_magic",
+      "category": "spell fx",
+      "name": "Read Magic",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.shield",
+      "category": "spell fx",
+      "name": "Shield",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.sleep",
+      "category": "spell fx",
+      "name": "Sleep",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.ventriloquism",
+      "category": "spell fx",
+      "name": "Ventriloquism",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.detect_invisible",
+      "category": "spell fx",
+      "name": "Detect Invisible",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.esp",
+      "category": "spell fx",
+      "name": "Esp",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.invisibility",
+      "category": "spell fx",
+      "name": "Invisibility",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.knock",
+      "category": "spell fx",
+      "name": "Knock",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.levitate",
+      "category": "spell fx",
+      "name": "Levitate",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.mirror_image",
+      "category": "spell fx",
+      "name": "Mirror Image",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.phantasmal_force",
+      "category": "spell fx",
+      "name": "Phantasmal Force",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.web",
+      "category": "spell fx",
+      "name": "Web",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.wizard_lock",
+      "category": "spell fx",
+      "name": "Wizard Lock",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.clairvoyance",
+      "category": "spell fx",
+      "name": "Clairvoyance",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.dispel_magic",
+      "category": "spell fx",
+      "name": "Dispel Magic",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.fire_ball",
+      "category": "spell fx",
+      "name": "Fire Ball",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.fly",
+      "category": "spell fx",
+      "name": "Fly",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.haste",
+      "category": "spell fx",
+      "name": "Haste",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.infravision",
+      "category": "spell fx",
+      "name": "Infravision",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.invisibility_10_radius",
+      "category": "spell fx",
+      "name": "Invisibility 10 Radius",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.lightning_bolt",
+      "category": "spell fx",
+      "name": "Lightning Bolt",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.protection_from_evil_10_radius",
+      "category": "spell fx",
+      "name": "Protection From Evil 10 Radius",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.protection_from_normal_missiles",
+      "category": "spell fx",
+      "name": "Protection From Normal Missiles",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "fx.water_breathing",
+      "category": "spell fx",
+      "name": "Water Breathing",
+      "size": [
+        48,
+        48
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Spell effects (src/art/fx.ts)"
+    },
+    {
+      "id": "wallset.grey-stone",
+      "category": "wallsets",
+      "name": "Grey stone",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "wallset.red-dungeon",
+      "category": "wallsets",
+      "name": "Red dungeon",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "wallset.wood",
+      "category": "wallsets",
+      "name": "Wood",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "wallset.cave",
+      "category": "wallsets",
+      "name": "Cave rock",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "wallset.forest",
+      "category": "wallsets",
+      "name": "Forest",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "wallset.town",
+      "category": "wallsets",
+      "name": "Town",
+      "size": [
+        360,
+        200
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
+    },
+    {
+      "id": "backdrop.sky.0",
+      "category": "backdrops",
+      "name": "Sky at 0:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.sky.6",
+      "category": "backdrops",
+      "name": "Sky at 6:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.sky.9",
+      "category": "backdrops",
+      "name": "Sky at 9:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.sky.12",
+      "category": "backdrops",
+      "name": "Sky at 12:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.sky.18",
+      "category": "backdrops",
+      "name": "Sky at 18:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.sky.21",
+      "category": "backdrops",
+      "name": "Sky at 21:00",
+      "size": [
+        320,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.town.day",
+      "category": "backdrops",
+      "name": "Town by day",
+      "size": [
+        640,
+        400
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.town.night",
+      "category": "backdrops",
+      "name": "Town by night",
+      "size": [
+        640,
+        400
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.battle.dungeon",
+      "category": "backdrops",
+      "name": "Combat: dungeon",
+      "size": [
+        640,
+        400
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "backdrop.battle.wilderness",
+      "category": "backdrops",
+      "name": "Combat: wilderness",
+      "size": [
+        640,
+        400
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "ui.title-banner",
+      "category": "ui",
+      "name": "Title banner",
+      "size": [
+        720,
+        260
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "ui.compass.north",
+      "category": "ui",
+      "name": "Compass, facing north",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "ui.compass.east",
+      "category": "ui",
+      "name": "Compass, facing east",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "ui.compass.south",
+      "category": "ui",
+      "name": "Compass, facing south",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "ui.compass.west",
+      "category": "ui",
+      "name": "Compass, facing west",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Backdrops (src/art/backdrops.ts)"
+    }
+  ]
+}

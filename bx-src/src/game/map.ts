@@ -68,7 +68,22 @@ export function levelFromView(ex: ExploredLevelView, lore: LoreBook = {}): Level
     if (kind === "door") edge.look = doorLook(e, lore[`${ex.dungeon_id}:${ex.level_number}:${key}`]);
     edges[key] = edge;
   }
-  return { width, height, edges, known, entrance: ex.entrance ?? undefined };
+  // An open edge between two areas, or between an area and a passage, gets an arch.
+  const areaOf = new Map<string, string>();
+  for (const area of ex.areas) for (const [x, y] of area.cells) areaOf.set(cellKey(x, y), area.id);
+  const arches = new Set<string>();
+  for (const [key, e] of Object.entries(edges)) {
+    if (e.kind !== "open") continue;
+    const m = /^(\d+),(\d+):(north|west)$/.exec(key);
+    if (!m) continue;
+    const x = Number(m[1]);
+    const y = Number(m[2]);
+    const other = m[3] === "north" ? cellKey(x, y - 1) : cellKey(x - 1, y);
+    if (!known.has(other)) continue;
+    if (areaOf.get(cellKey(x, y)) !== areaOf.get(other)) arches.add(key);
+  }
+  const stairs = ex.transitions.map((t) => ({ x: t.position[0], y: t.position[1], kind: t.kind === "stairs_up" ? ("up" as const) : ("down" as const) }));
+  return { width, height, edges, known, entrance: ex.entrance ?? undefined, arches, stairs };
 }
 
 /** The kind of the edge on side `dir` of cell (x, y), as the party knows it: unknown if the view doesn't list it. */

@@ -1,5 +1,9 @@
 // BX: boot the rules engine, then the title screen (continue, load, or start an adventure) and the
 // UA-style play screen.
+import "@fontsource/cinzel/700.css";
+import "@fontsource/nunito/400.css";
+import "@fontsource/nunito/700.css";
+import { titleBanner } from "../art/backdrops";
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { CreateScreen } from "./create";
@@ -133,7 +137,7 @@ async function drawRoster() {
           { onclick: (e: Event) => e.target === e.currentTarget && box.click() },
           h("span", { class: "order", textContent: pos >= 0 ? String(pos + 1) : "" }),
           box,
-          svgEl(portraitSvg(lookFor(c.name, c.id), 36)),
+          svgEl(portraitSvg(lookFor(c.name, c.id), 36, c.class_id)),
           h("div", { class: "grow" }, c.name, h("small", { textContent: `${c.class_id} ${c.level} · ${c.max_hp} hp` })),
           h("button", {
             type: "button",
@@ -255,3 +259,12 @@ $("begin").addEventListener("click", async () => {
 
 Object.assign(window, { bx: { game, player, referee, openGame, showTitle } });
 void boot();
+
+// The title screen's banner.
+{
+  const h1 = document.querySelector<HTMLElement>("#title .brand h1");
+  if (h1) {
+    h1.innerHTML = titleBanner("BX");
+    h1.classList.add("has-banner");
+  }
+}

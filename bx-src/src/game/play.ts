@@ -1,6 +1,9 @@
 // The UA-style play screen: viewport, party roster, text window and menu bar. Every action is a
 // bxapi command sent through the Game store; buttons the rules would refuse are greyed out with
 // osrlib's reason where the view supplies one.
+import { compass } from "../art/backdrops";
+import { itemIcon } from "../art/items";
+import { monsterSmallpic } from "../art/monsters";
 import type { AnyCommand, Direction, MemberView, PlayerView } from "../engine/api";
 import type { Dir } from "../view3d/map";
 import { turned } from "../view3d/camera";
@@ -112,7 +115,7 @@ export class PlayScreen {
     const ex = currentLevel(v);
     this.viewport.setMonsters(v.encounter?.groups ?? []);
     if (!h0 || !ex) {
-      this.viewport.showTown(v.town_name);
+      this.viewport.showTown(v.town_name, v.hour);
       $("where").textContent = v.town_name;
       $("compass").textContent = "";
       return;
@@ -120,12 +123,12 @@ export class PlayScreen {
     const level = levelFromView(ex, this.game.lore);
     // Opening a game jumps to the party; commands animate.
     const place = `${this.game.session?.id}:${h0.dungeon}:${h0.level}`;
-    this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd);
+    this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd, { light: ex.light, levelNumber: h0.level, hour: v.hour });
     if (c?.cmd?.command_type === "move_party" && c.outcome && !c.outcome.accepted) this.viewport.bump(c.cmd.direction as Dir);
     const area = this.game.areaHere();
     const dungeon = this.dungeonNames.get(h0.dungeon) ?? h0.dungeon;
     $("where").textContent = [dungeon, ex.name || `Level ${h0.level}`, area?.name].filter(Boolean).join(" · ");
-    $("compass").textContent = `${COMPASS[h0.facing]} · ${h0.x},${h0.y}`;
+    $("compass").innerHTML = `${compass(h0.facing, 30)}<span>${COMPASS[h0.facing]} · ${h0.x},${h0.y}</span>`;
   }
 
   private drawRoster() {
@@ -148,7 +151,7 @@ export class PlayScreen {
               this.render(null);
             },
           },
-          h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), 34)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
+          h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), 34, m.class_id)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
           h("td", { textContent: String(m.armour_class) }),
           h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
         );
@@ -244,7 +247,9 @@ export class PlayScreen {
         const groups = enc.groups.filter((g) => !g.fled);
         const who = groups.map((g) => `${g.count} ${g.count === 1 ? g.label : g.label_plural}`).join(" and ");
         const near = Math.min(...groups.map((g) => g.distance_feet));
-        const lines = [h("h2", { textContent: "Encounter!" }), h("p", { textContent: `${capital(who)}, ${near} feet away.` })];
+        const lines: HTMLElement[] = [h("h2", { textContent: "Encounter!" })];
+        lines.push(h("div", { class: "smallpics" }, ...groups.slice(0, 3).map((g) => pic(monsterSmallpic(g.family_id ?? g.label, g.count === 1 ? g.label : g.label_plural, 150, 112), "smallpic"))));
+        lines.push(h("p", { textContent: `${capital(who)}, ${near} feet away.` }));
         const sur = this.game.surprise;
         if (sur?.party) lines.push(h("p", { textContent: "The party is caught off guard." }));
         if (sur?.monsters) lines.push(h("p", { textContent: "They haven't noticed the party yet." }));
@@ -548,6 +553,7 @@ export class PlayScreen {
           h(
             "div",
             { class: "item" },
+            f.kind === "treasure_cache" || f.kind === "generated_cache" ? pic(itemIcon(f.emptied ? "sack_small" : "coins", { size: 40 })) : null,
             h("span", { class: "read", textContent: f.description || (f.kind === "treasure_cache" || f.kind === "generated_cache" ? "Treasure lies here." : "Something of interest.") }),
             f.emptied ? h("span", { class: "tag", textContent: "emptied" }) : null,
             f.trap_state ? h("span", { class: "tag locked", textContent: `trap ${f.trap_state}` }) : null,
@@ -722,4 +728,11 @@ function capital(s: string) {
 
 function listOf(xs: string[]) {
   return xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+}
+
+/** An SVG string as an element. */
+function pic(svg: string, cls = "item-pic"): HTMLElement {
+  const el = h("span", { class: cls });
+  el.innerHTML = svg;
+  return el;
 }

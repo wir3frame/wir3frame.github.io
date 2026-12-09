@@ -16,8 +16,9 @@
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
-  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --read: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --read: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Cinzel", "Iowan Old Style", Palatino, Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -93,7 +94,7 @@ select, input[type="text"] {
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .view { grid-area: view; position: relative; overflow: hidden; aspect-ratio: 16 / 10; max-height: 62vh; }
 .viewport, .viewport svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.viewport-over { pointer-events: none; }
+.viewport-over { pointer-events: none; overflow: hidden; }
 .monster-label, .town-label { fill: var(--fg); font: 600 15px var(--ui); text-anchor: middle; paint-order: stroke; stroke: rgb(0 0 0 / 0.7); stroke-width: 4px; }
 .town-label { font-size: 22px; stroke: none; fill: var(--accent-2); }
 .hud {
@@ -102,7 +103,8 @@ select, input[type="text"] {
 }
 .hud > span { background: rgb(11 10 20 / 0.66); border-radius: 999px; padding: 4px 12px; backdrop-filter: blur(4px); }
 .hud > span:empty { display: none; }
-.compass { font-weight: 700; color: var(--accent-2); letter-spacing: 1px; }
+.compass { font-weight: 700; color: var(--accent-2); letter-spacing: 1px; display: inline-flex; align-items: center; gap: 6px; }
+.compass svg.compass { display: block; }
 
 /* Overlays on the viewport: encounter start, battle, the end of the game. */
 .scene {
@@ -281,7 +283,7 @@ select, input[type="text"] {
 .board .tok .hp rect.fill { fill: var(--good); transition: width .3s; }
 .board .tok .hp rect.fill.low { fill: var(--bad); }
 .board .tok .x { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; display: none; }
-.board .tok.dead .body > circle:not(.ring) { fill: #4a4658 !important; }
+.board .tok.dead .body > svg { filter: grayscale(1) brightness(.55); }
 .board .tok.dead .x { display: inline; }
 .board .tok.dead .name { fill: var(--dim); }
 .board .tok .zz { fill: var(--info); font: 700 13px var(--ui); display: none; }
@@ -327,3 +329,18 @@ select, input[type="text"] {
   .side { flex-direction: row; flex-wrap: wrap; }
   .roster { flex: 2; min-width: 260px; }
 }
+.board .fx-spell { pointer-events: none; }
+.item-pic { flex: none; display: inline-flex; margin-right: 8px; }
+.item-pic svg { display: block; }
+.smallpics { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.smallpic svg { display: block; width: 150px; height: 112px; }
+
+/* Cursors and display type. */
+body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2 L3 19 L8 14.5 L11.5 21.5 L14.5 20 L11 13 L18 13 Z' fill='%23ece8da' stroke='%231b1826' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default; }
+button:not(:disabled), a, select, summary, [role="button"], .board .tok, .board .grp { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 3 L4 19 L8.5 15 L11.5 21.5 L14.5 20 L11.5 13.5 L18 13.5 Z' fill='%23ffb35c' stroke='%231b1826' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='18' cy='5' r='2.4' fill='%23ffe28a'/%3E%3C/svg%3E") 4 3, pointer; }
+.board.targeting .tok, .board.targeting .grp { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 3 L6 3 L19 16 L16 19 L3 6 Z' fill='%23dfe5ee' stroke='%231b1826' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M14 21 L21 14' stroke='%23c89a3a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 19 L24 24' stroke='%236b4527' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, crosshair; }
+h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px; }
+.brand h1.has-banner { font-size: 0; margin: 0 0 8px; line-height: 0; }
+.brand h1.has-banner svg { width: 100%; max-width: 720px; height: auto; }
+.title-banner .title-text { font-family: var(--display); font-weight: 700; letter-spacing: 6px; }
+.title-banner .title-sub { font-family: var(--ui); }

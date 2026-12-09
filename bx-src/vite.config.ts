@@ -9,7 +9,7 @@ export default defineConfig({
     target: "es2023",
     rollupOptions: {
       // Paths are relative to bx-src/, where the build runs.
-      input: { main: "index.html", debug: "debug/index.html", view3d: "lab/view3d.html" },
+      input: { main: "index.html", debug: "debug/index.html", view3d: "lab/view3d.html", art: "lab/art.html" },
     },
   },
   worker: {

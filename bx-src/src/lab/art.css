@@ -1,0 +1,10 @@
+.art-lab { max-width: 1240px; margin: 0 auto; padding: 24px 20px 60px; }
+.art-lab h1 { margin: 0 0 4px; }
+#art-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+#art-tabs button.on { border-color: var(--accent); background: #3a2f3c; }
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+.art-cell { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; display: grid; gap: 6px; justify-items: center; }
+.art-cell .row { display: flex; gap: 8px; align-items: end; }
+.art-cell small { color: var(--dim); text-align: center; }
+.art-cell svg { display: block; }
+.art-wide { grid-column: span 2; }
