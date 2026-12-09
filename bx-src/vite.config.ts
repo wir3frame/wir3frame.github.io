@@ -7,6 +7,10 @@ export default defineConfig({
     outDir: "../bx",
     emptyOutDir: true,
     target: "es2023",
+    rollupOptions: {
+      // Paths are relative to bx-src/, where the build runs.
+      input: { main: "index.html", view3d: "lab/view3d.html" },
+    },
   },
   worker: {
     format: "es",

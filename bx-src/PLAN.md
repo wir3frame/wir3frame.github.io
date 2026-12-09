@@ -158,7 +158,7 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
   - Smooth animation (CSS and SVG) for movement, hits and spell effects.
   - Resolution-independent at any size.
 - **SVG component kit:** shared gradients, filters and material patterns (stone, wood, brick, foliage), and consistent stroke and corner radii.
-- **The 3D first-person view** keeps UA's grid: 3 to 4 visible depths, and left, centre and right positions. Wallset materials are drawn into precomputed perspective faces, with real depth lighting (darkness and fog falling off from the party's light source). Spike 2 decides between pure SVG faces and CSS 3D transforms on SVG textures, which give true perspective. Moving and turning animate between cells instead of jumping. Doors, arches, stairs and overlays are layered by depth. Monsters seen in the 3D view are scaled by depth.
+- **The 3D first-person view** keeps UA's grid: 3 to 4 visible depths, and left, centre and right positions. Wallset materials are drawn into precomputed perspective faces, with real depth lighting (darkness and fog falling off from the party's light source). Spike 2 chose pure SVG: every stone, flagstone and plank is projected as a polygon each frame, which keeps the texture perspective-correct. Moving and turning animate between cells instead of jumping. Doors, arches, stairs and overlays are layered by depth. Monsters seen in the 3D view are scaled by depth.
 - **Outdoors:** `open_sky` levels get sky and horizon backdrops that follow the time of day (`hour`, `daytime`). They use foliage, rock and building wallsets.
 - **Monsters at volume:** a *parametric* builder. Body archetypes (humanoid, quadruped, serpentine, insect or spider, amorphous, avian or winged, undead variants) are combined with parts (heads, weapons, armour, palette swaps). The builder produces a combat icon, a 3D-view sprite and a smallpic for each **monster family**. Monsters that matter most get hand-tuned work.
 - **Use of the Dungeon Craft art:** it is a *template* for categories and composition only. BX won't trace or copy it: the DungeonCraft repo is GPL-2.0, and the licence of the manikus default resources isn't clear.
@@ -175,9 +175,17 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - ✅ **Spike 1: osrlib in Pyodide.** It plays the Barrow through a battle, save and load, live on github.io. Decision: LocalEngine.
 - ✅ The `Engine` interface and `LocalEngine`.
 - ✅ Licences: the OGL ships with the build; Dungeon Craft is GPL-2.0 and used as a reference only.
-- **Spike 2: 3D view in SVG**, in the modern style. Draw one wallset at 4 depths, with depth lighting and animated stepping and turning at 60 fps. Compare pure SVG faces with CSS 3D transforms.
+- ✅ **Spike 2: 3D view in SVG** (`bx/lab/view3d.html`). One grey-stone wallset is drawn two ways from the same camera on a 9×7 test map in osrlib's edge format. Both have torchlight falloff with flicker and animated steps, turns and bumps. The benchmark played the same 24-move walk with each renderer alone, on a 120 Hz display in Chromium on macOS:
+
+  | Renderer | fps | p95 frame | Frames > 20 ms | Our code per frame |
+  |---|---|---|---|---|
+  | A · pure SVG (projected polygons) | 118 | 9 ms | 2 / 737 | 1.7 ms |
+  | B · CSS 3D (textured elements) | 82–84 | 25 ms | 54–64 / ~525 | 0.1–0.4 ms |
+
+  B's stutter is the browser redrawing about 150 SVG-textured 3D elements. It stayed the same with opacity-only lighting and without the tint blend layer, so our code can't fix it.
+  **Decision: renderer A (pure SVG).** It is smooth, deterministic, and has headroom (1.7 ms of an 8.3 ms frame). B currently looks richer, with rounded stones and bevel highlights, so that richness moves into A's art: rounded stone paths, bevels, and less washout close to the torch.
 - Generate TS types from osrlib's pydantic models (§2.5).
-- **Checkpoint:** the 3D view test page renders, and the engine code uses the generated types.
+- **Checkpoint:** ✅ the 3D view test page renders. Still to do: the engine code uses the generated types.
 
 ### Phase 1: Engine core, playable as text
 - `bxcore` shim, covering the same ground as bxapi's sessions, commands, view, preview, saves, characters, adventures, rules, generate and dice. It stores data in IndexedDB.

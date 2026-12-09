@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BX 3D View Test</title>
+  <script type="module" crossorigin src="../assets/view3d-DiCmHtv1.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/style--MEExgt-.js">
+  <link rel="stylesheet" crossorigin href="../assets/style-r6rva5nw.css">
+  <link rel="stylesheet" crossorigin href="../assets/view3d-Cm33X3YR.css">
+</head>
+<body>
+  <main class="lab">
+    <h1>BX · 3D view test</h1>
+    <p class="dim">One wallset drawn two ways from the same camera. Move with the arrow keys or W A S D (Q/E turn too), or the buttons below.</p>
+
+    <div class="views">
+      <section class="panel" data-view="svg">
+        <header><h2>A · Pure SVG</h2><span class="stat" id="stat-svg">–</span></header>
+        <div class="host" id="host-svg"></div>
+      </section>
+      <section class="panel" data-view="css">
+        <header><h2>B · CSS 3D</h2><span class="stat" id="stat-css">–</span></header>
+        <div class="host" id="host-css"></div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <div class="pad" role="group" aria-label="Movement">
+        <button data-act="left" aria-label="Turn left">↶</button>
+        <button data-act="forward" aria-label="Forward">↑</button>
+        <button data-act="right" aria-label="Turn right">↷</button>
+        <button data-act="around" aria-label="Turn around">⟲</button>
+        <button data-act="back" aria-label="Back">↓</button>
+      </div>
+      <svg class="minimap" id="minimap" aria-label="Map"></svg>
+      <div class="bench">
+        <label>Show
+          <select id="mode">
+            <option value="both">both</option>
+            <option value="svg">A only</option>
+            <option value="css">B only</option>
+          </select>
+        </label>
+        <button id="bench">Run benchmark</button>
+        <div id="results" class="dim">The benchmark plays the same 24-move walk with each renderer alone.</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
