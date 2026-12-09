@@ -1,0 +1,27 @@
+:root {
+  --bg: #0b0a14;
+  --fg: #d8d4c0;
+  --dim: #8a8670;
+  --ok: #7fc97f;
+  --bad: #e07a5f;
+  --accent: #f39c12;
+  --panel: #1c1930;
+  --line: #4a4466;
+  --msg: #e8e2b0;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 "Courier New", monospace; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { color: var(--accent); font-size: 28px; letter-spacing: 6px; margin: 8px 0; }
+a { color: var(--accent); }
+.dim { color: var(--dim); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+button { background: var(--panel); color: var(--fg); border: 1px solid var(--line); padding: 6px 12px; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+input { background: #14121f; color: var(--fg); border: 1px solid var(--line); padding: 6px; font: inherit; flex: 1; min-width: 0; }
+#log { white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid #2a2640; padding-top: 8px; min-height: 40vh; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.msg { color: var(--msg); }
+footer { margin-top: 24px; font-size: 12px; }
