@@ -4,8 +4,8 @@
 import type { AnyCommand, Direction, MemberView, PlayerView } from "../engine/api";
 import type { Dir } from "../view3d/map";
 import { turned } from "../view3d/camera";
-import { battleDeclarations } from "../debug/barrow-script";
 import { areaMap } from "./areamap";
+import { Battle } from "./battle";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
@@ -15,7 +15,7 @@ import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "shop" | "temple" | "sell" | "tavern" | "inn";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "orders" | "shop" | "temple" | "sell" | "tavern" | "inn";
 /** Town services: opened from the town scene, not the menu bar. */
 const SERVICES: Menu[] = ["shop", "temple", "sell", "tavern", "inn"];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
@@ -29,12 +29,26 @@ export class PlayScreen {
   private dungeonNames = new Map<string, string>();
   private adventureDungeons: { id: string; name: string }[] = [];
   private catalog: CatalogItem[] | null = null;
+  private battle: Battle;
+  private textCap: number | null = null;
+  private roundStart = 0;
 
   constructor(
     private game: Game,
     private onQuit: () => void,
   ) {
     this.viewport = new Viewport($("viewport"));
+    this.battle = new Battle(
+      game,
+      $("board"),
+      () => this.render(null),
+      (f) => {
+        // Hold the round's text back and let it out as the playback goes.
+        if (f !== null && this.textCap === null) this.roundStart = this.shown;
+        this.textCap = f;
+        this.drawText();
+      },
+    );
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
   }
@@ -68,6 +82,7 @@ export class PlayScreen {
 
   private update(c: Change) {
     if (!this.game.view) return;
+    this.battle.update(c);
     this.render(c);
   }
 
@@ -84,6 +99,9 @@ export class PlayScreen {
     this.drawText();
     this.drawScene();
     if (this.menu && !this.menusFor().includes(this.menu)) this.menu = null;
+    // In battle the orders stay open unless the sheet is showing a character.
+    if (v.mode === "battle" && !this.battle.busy && !this.menu) this.menu = "orders";
+    this.battle.drawBoard();
     this.drawMenubar();
     this.drawSheet();
   }
@@ -114,10 +132,12 @@ export class PlayScreen {
     const sel = this.member?.id;
     $("roster").replaceChildren(
       ...this.view.party.map((m) => {
-        const hp = Math.max(0, m.current_hp);
+        // While a round plays back, the roster keeps pace with it.
+        const shown = this.battle.shownMember(m.id);
+        const hp = Math.max(0, shown?.hp ?? m.current_hp);
         const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
         const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
-        const conds = m.conditions.filter((x) => x !== "alive");
+        const conds = shown ? (shown.dead ? ["dead"] : []) : m.conditions.filter((x) => x !== "alive");
         return h(
           "tr",
           {
@@ -168,8 +188,9 @@ export class PlayScreen {
       box.replaceChildren();
       this.shown = 0;
     }
-    for (const line of lines.slice(this.shown)) box.append(h("p", { class: `${line.kind} new`, textContent: line.text }));
-    this.shown = lines.length;
+    const upTo = this.textCap === null ? lines.length : Math.max(this.shown, this.roundStart + Math.ceil(this.textCap * (lines.length - this.roundStart)));
+    for (const line of lines.slice(this.shown, upTo)) box.append(h("p", { class: `${line.kind} new`, textContent: line.text }));
+    this.shown = upTo;
     box.scrollTop = box.scrollHeight;
   }
 
@@ -243,18 +264,10 @@ export class PlayScreen {
         el.replaceChildren(...lines, h("div", { class: "actions" }, ...acts));
         return;
       }
-      case "battle": {
-        el.className = "scene top";
-        const enc = v.encounter!;
-        const groups = enc.groups.filter((g) => !g.fled);
-        el.replaceChildren(
-          h("h2", { textContent: `Battle · round ${enc.battle_round ?? 1}` }),
-          ...groups.map((g) => h("p", { textContent: `${capital(`${g.count} ${g.count === 1 ? g.label : g.label_plural}`)} at ${g.distance_feet}'${g.fleeing ? ", fleeing" : ""}.` })),
-          h("div", { class: "actions" }, act("Fight this round", null, () => this.fightRound(), "primary")),
-          h("p", { class: "hint", textContent: "The front rank attacks the nearest foes and the rest hold. The full combat screen comes in Phase 4." }),
-        );
+      case "battle":
+        // The board is the battle screen.
+        el.hidden = true;
         return;
-      }
       case "victory":
       case "game_over": {
         el.className = "scene center";
@@ -262,9 +275,12 @@ export class PlayScreen {
         const msgs = this.game.lines.filter((l) => l.kind === "msg");
         const closing = msgs.findLast((l) => /^The adventure is over/.test(l.text)) ?? msgs.at(-1);
         const last = (closing?.text ?? "").replace(/^The adventure is over: /, "");
+        const wiped = v.mode === "game_over" && v.party.every((m) => m.conditions.includes("dead") || m.current_hp <= 0);
+        el.classList.toggle("wiped", wiped);
         el.replaceChildren(
-          h("h2", { textContent: v.mode === "victory" ? "Victory!" : "The adventure is over" }),
+          h("h2", { textContent: v.mode === "victory" ? "Victory!" : wiped ? "The party has fallen" : "The adventure is over" }),
           h("p", { textContent: last }),
+          ...(wiped ? [h("p", { class: "hint", textContent: `Here lie ${listOf(v.party.map((m) => `${m.name} the ${m.class_name.toLowerCase()}`))}.` })] : []),
           h("div", { class: "actions" }, act("Back to the title", null, () => this.onQuit(), "primary")),
         );
         return;
@@ -274,21 +290,18 @@ export class PlayScreen {
     }
   }
 
-  /** One battle round with the simplest orders: the front rank attacks, the rest hold. */
-  private async fightRound() {
-    const declarations = battleDeclarations(this.view);
-    if (declarations.length) await this.game.send({ command_type: "resolve_battle_round", declarations });
-  }
-
   private menusFor(): Menu[] {
+    // While a round plays back, the log shows beside the board.
+    if (this.battle?.busy) return [];
     switch (this.view.mode) {
       case "exploring":
         return ["move", "area", "cast", "view", "encamp", "search", "look", "party"];
       case "town":
         return ["cast", "view", "party", ...SERVICES];
       case "encounter":
-      case "battle":
         return ["area", "view"];
+      case "battle":
+        return ["orders", "view"];
       default:
         return ["view"];
     }
@@ -304,6 +317,7 @@ export class PlayScreen {
       search: ["Search", "F"],
       look: ["Look", "L"],
       party: ["Party", "P"],
+      orders: ["Orders", "O"],
       shop: ["Shop", ""],
       temple: ["Temple", ""],
       sell: ["Sell", ""],
@@ -402,7 +416,7 @@ export class PlayScreen {
       void moves[k]!();
       return;
     }
-    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party" };
+    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party", o: "orders" };
     const m = hot[k];
     if (m && this.menusFor().includes(m)) {
       e.preventDefault();
@@ -416,6 +430,7 @@ export class PlayScreen {
     const sheet = $("sheet");
     // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
     $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
+    $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.battle.busy);
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
     if (this.menu === "area") mapview.replaceChildren(...this.areaSheet());
@@ -439,6 +454,7 @@ export class PlayScreen {
       view: () => (m ? characterSheet(this.game, m, select) : []),
       cast: () => this.castSheet(),
       party: () => partySheet(this.game, m),
+      orders: () => this.battle.ordersSheet(),
       shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
       temple: () => templeSheet(this.game),
       sell: () => sellSheet(this.game),
@@ -446,7 +462,7 @@ export class PlayScreen {
       inn: () => innSheet(this.game),
       move: () => [],
     }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", orders: "Battle orders", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
     sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
   }
 
@@ -702,4 +718,8 @@ function carried(m: MemberView): string[] {
 
 function capital(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function listOf(xs: string[]) {
+  return xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 }

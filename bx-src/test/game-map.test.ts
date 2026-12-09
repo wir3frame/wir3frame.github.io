@@ -98,4 +98,13 @@ describe("words", () => {
       "Town-cleric casts cure light wounds (heal a living subject) at Aelin.",
     );
   });
+
+  it("words battle refusals and the round's log", () => {
+    expect(reason({ code: "battle.declaration.not_in_front_rank", params: {} })).toBe("Not in the front rank: close in first, or use a missile.");
+    expect(reason({ code: "magic.cast.target_count", params: { expected: 1 } })).toBe("Choose 1 target.");
+    expect(reason({ code: "magic.cast.target_count", params: { expected: 3 } })).toBe("Choose 3 targets.");
+    const names = new Map([["character-0004", "Mira"], ["npc-0001", "adventurer 1"]]);
+    expect(named("character-0004 begins casting magic_missile.", names)).toBe("Mira begins casting magic missile.");
+    expect(named("npc-0001 misses character-0004.", names)).toBe("Adventurer 1 misses Mira.");
+  });
 });

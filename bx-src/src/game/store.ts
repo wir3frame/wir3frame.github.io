@@ -22,6 +22,10 @@ export interface Change {
   before: Here | null;
   cmd: AnyCommand | null;
   outcome: CommandOutcome | null;
+  /** The view before the command, to play a battle round back from. */
+  viewBefore?: PlayerView | null;
+  /** Names from before and after: monsters a battle's end took out of the view keep theirs. */
+  names?: Map<string, string>;
 }
 
 const LORE_KEY = (id: string) => `bx.lore.${id}`;
@@ -112,6 +116,7 @@ export class Game {
     if (!this.session || this.busy) return null;
     this.busy = true;
     const before = this.view ? here(this.view) : null;
+    const viewBefore = this.view;
     const areaBefore = this.areaHere();
     try {
       const outcome = await this.api.call("send_command", {
@@ -158,7 +163,7 @@ export class Game {
       ]);
       this.legal = new Set(legal.commands.map((c) => c.command_type));
       this.session = session;
-      this.emit({ before, cmd, outcome });
+      this.emit({ before, cmd, outcome, viewBefore, names });
       return outcome;
     } catch (e) {
       const text = e instanceof ApiError ? (e.problem.detail ?? e.problem.title ?? e.message) : String(e);

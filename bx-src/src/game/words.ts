@@ -16,7 +16,7 @@ export function namesOf(view: PlayerView | null): Map<string, string> {
   return names;
 }
 
-const ID = /\b(?:character|monster|group)-\d{4}\b/g;
+const ID = /\b(?:character|monster|group|npc)-\d{4}\b/g;
 const SEARCH_WORDS: Record<string, string> = { secret_doors: "secret doors", room_traps: "traps", construction: "unusual construction" };
 
 /** Replace the session ids in `text` with names, and capitalize the sentence. */
@@ -33,6 +33,7 @@ function plain(text: string, names: Map<string, string>): string {
     .replace(/\b(monster-\d{4}) \([a-z_]+\)/g, "$1")
     .replace(/ searches \((secret_doors|room_traps|construction)\)/g, (_, k: string) => ` searches for ${SEARCH_WORDS[k]}`)
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)
+    .replace(/ begins casting ([a-z_]+)/g, (_, spell: string) => ` begins casting ${spell.replace(/_/g, " ")}`)
     .replace(/ casts ([a-z_]+) \[([^\]]+)\]/g, (_, spell: string, mode: string) => ` casts ${spell.replace(/_/g, " ")} (${mode.toLowerCase()})`)
     .replace(ID, (id) => names.get(id) ?? id);
 }
@@ -127,6 +128,56 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "items.equip.not_usable": "That can't be used.",
   "exploration.item.not_equipped": "It isn't worn or wielded.",
   "exploration.item.nothing_named": "There's nothing like that.",
+  // Battle orders
+  "battle.declaration.not_in_front_rank": "Not in the front rank: close in first, or use a missile.",
+  "battle.declaration.member_out_of_reach": "Too far away to reach.",
+  "battle.declaration.no_target": "Nothing there to hit.",
+  "battle.declaration.unknown_target": (p) => (p.reason === "out_of_reach" ? "Out of reach: only the front rank can be struck in melee." : p.reason === "count" ? "Wrong number of targets." : "Can't target that."),
+  "battle.declaration.unknown_group": "There's no such group.",
+  "battle.declaration.invisible_target": "Can't see it.",
+  "battle.declaration.weapon_not_wielded": "Not wielding that weapon.",
+  "battle.declaration.no_ammunition": "No ammunition for that weapon.",
+  "battle.declaration.ammunition_not_carried": "Not carrying that ammunition.",
+  "battle.declaration.not_ammunition": "That isn't ammunition.",
+  "battle.declaration.ammunition_not_attack": "Ammunition is only for attacks.",
+  "battle.declaration.cannot_move": "Can't move.",
+  "battle.declaration.cast_cannot_move": "A caster can't move and cast in the same round.",
+  "battle.declaration.move_not_combinable": "That can't be combined with a move.",
+  "battle.declaration.missing_move": "Choose a move.",
+  "battle.declaration.missing_spell": "Choose a spell.",
+  "battle.declaration.member_afraid": "Too afraid: can only retreat.",
+  "battle.declaration.hide_in_front_rank": "Can't hide in the front rank.",
+  "battle.declaration.hide_not_a_thief": "Only a thief or halfling can hide.",
+  "battle.declaration.back_stab_no_ability": "Only a thief can back-stab.",
+  "battle.declaration.back_stab_not_attack": "A back-stab is an attack.",
+  "battle.declaration.back_stab_not_melee": "A back-stab is a melee blow.",
+  "battle.declaration.back_stab_target_aware": "The target knows the thief is there.",
+  "battle.declaration.area_for_allies": "This spell is for the party, not a group of monsters.",
+  "battle.declaration.area_around_caster": "This spell centres on the caster.",
+  "battle.declaration.item_needs_group": "Choose a group to use it on.",
+  "battle.declaration.item_unusable": "Can't be used now.",
+  "battle.declaration.no_mirror": "Needs a mirror.",
+  "battle.declaration.replacement_unavailable": "Nobody can step forward to replace them.",
+  "battle.declaration.target_count": "Wrong number of targets.",
+  "combat.attack.out_of_range": "Out of range.",
+  "combat.attack.out_of_reach": "Out of reach.",
+  "combat.attack.wrong_ammunition": "That weapon can't fire this ammunition.",
+  "combat.attack.no_launcher": "Needs a bow or sling to shoot it.",
+  "combat.attack.reload": "Still reloading.",
+  "combat.attack.attacker_incapacitated": "Can't attack.",
+  "magic.cast.target_count": (p) => `Choose ${String(p.expected ?? "the right number of")} target${p.expected === 1 ? "" : "s"}.`,
+  "magic.cast.not_memorized": "Not memorized.",
+  "magic.cast.out_of_range": "Out of the spell's range.",
+  "magic.cast.target_must_be_creature": "Only a creature can be the target.",
+  "magic.cast.unknown_target": "Can't target that.",
+  "magic.cast.invisible_target": "Can't see it.",
+  "magic.cast.caster_incapacitated": "Can't cast now.",
+  "magic.cast.caster_restrained": "Can't cast while held.",
+  "magic.cast.silenced_area": "Silence: no spells here.",
+  "magic.turning.caster_incapacitated": "Can't turn undead now.",
+  "items.use.target_required": "Choose who it's for.",
+  "items.use.not_usable": "Can't be used.",
+  "items.use.battle_only": "Only in battle.",
   // Town
   "town.healing.no_effect": (p) => HEAL_NO_EFFECT[String(p.reason)] ?? "It would do no good.",
   "town.healing.mode_not_offered": "The temple doesn't offer that.",

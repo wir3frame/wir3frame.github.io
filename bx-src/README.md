@@ -2,7 +2,7 @@
 
 BX is a B/X fantasy RPG engine and module editor for the browser. See [PLAN.md](PLAN.md) for the phased plan.
 
-- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/game/` is the game at `/bx/` (title screen, character creation, UA-style play screen, character sheet, town services, area map, the bundled test adventure), and `src/debug/` is the debug console at `/bx/debug/`. `src/view3d/` is the SVG 3D view.
+- `src/`: the TypeScript game. `src/engine/` holds the typed bxapi client (`api.ts`, with types generated into `bxapi.ts`) and LocalTransport, which runs bxapi itself in a Web Worker under Pyodide. `src/game/` is the game at `/bx/` (title screen, character creation, UA-style play screen, the combat board with orders and round playback, character sheet, town services, area map, the bundled test adventure), and `src/debug/` is the debug console at `/bx/debug/`. `src/view3d/` is the SVG 3D view.
 - `engine/bxhost.py`: starts bxapi in Pyodide, with BX's six-member party limit, and passes requests into it in-process.
 - `public/`: static files copied into the build. `npm run vendor` fills `public/engine/` with Pyodide, osrlib, bxapi and their dependencies, checksum-verified. That folder is not committed.
 - `test/`: Vitest tests that boot the engine under Node: conformance with bxapi's recorded exchanges, the Barrow played to victory, BX's six-member party limit, and the game's map, door-lore and wording helpers.
