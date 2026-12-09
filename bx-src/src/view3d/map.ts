@@ -1,0 +1,134 @@
+// Level geometry in osrlib's format: a grid of cells, x east and y south from (0, 0) at the
+// northwest corner. `edges` has an entry for each edge that isn't a wall, keyed "x,y:north" or
+// "x,y:west" (a cell's south edge is the north edge of the cell below it). No entry means a wall,
+// and so does every edge on the level's boundary.
+
+export type Dir = "north" | "east" | "south" | "west";
+export type EdgeKind = "open" | "wall" | "door";
+
+export const DIRS: readonly Dir[] = ["north", "east", "south", "west"];
+export const VEC: Record<Dir, readonly [number, number]> = {
+  north: [0, -1],
+  east: [1, 0],
+  south: [0, 1],
+  west: [-1, 0],
+};
+
+export interface Edge {
+  kind: EdgeKind;
+  door?: Record<string, unknown> | null;
+}
+
+export interface Level {
+  width: number;
+  height: number;
+  edges: Record<string, Edge>;
+  entrance?: [number, number];
+}
+
+export function edgeKey(x: number, y: number, dir: Dir): string {
+  switch (dir) {
+    case "north":
+      return `${x},${y}:north`;
+    case "west":
+      return `${x},${y}:west`;
+    case "south":
+      return `${x},${y + 1}:north`;
+    case "east":
+      return `${x + 1},${y}:west`;
+  }
+}
+
+export function inBounds(level: Level, x: number, y: number): boolean {
+  return x >= 0 && y >= 0 && x < level.width && y < level.height;
+}
+
+export function edgeKind(level: Level, x: number, y: number, dir: Dir): EdgeKind {
+  const [dx, dy] = VEC[dir];
+  if (!inBounds(level, x, y) || !inBounds(level, x + dx, y + dy)) return "wall";
+  return level.edges[edgeKey(x, y, dir)]?.kind ?? "wall";
+}
+
+/** A solid edge to draw: a wall or a door, as a segment on the floor plane. */
+export interface Face {
+  key: string;
+  kind: "wall" | "door";
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** True for edges that run east-west (north/south walls); used for directional shading. */
+  ew: boolean;
+}
+
+/** Every wall and door of the level, each edge once. */
+export function levelFaces(level: Level): Face[] {
+  const faces: Face[] = [];
+  const add = (x: number, y: number, dir: "north" | "west", kind: EdgeKind) => {
+    if (kind === "open") return;
+    const k = kind === "door" ? "door" : "wall";
+    if (dir === "north") faces.push({ key: `${x},${y}:north`, kind: k, x0: x, y0: y, x1: x + 1, y1: y, ew: true });
+    else faces.push({ key: `${x},${y}:west`, kind: k, x0: x, y0: y, x1: x, y1: y + 1, ew: false });
+  };
+  for (let y = 0; y <= level.height; y++) {
+    for (let x = 0; x <= level.width; x++) {
+      // North edge of (x, y): exists for x < width. On the outer boundary it is always a wall.
+      if (x < level.width) {
+        const kind = y === 0 || y === level.height ? "wall" : edgeKind(level, x, y, "north");
+        add(x, y, "north", kind);
+      }
+      if (y < level.height) {
+        const kind = x === 0 || x === level.width ? "wall" : edgeKind(level, x, y, "west");
+        add(x, y, "west", kind);
+      }
+    }
+  }
+  return faces;
+}
+
+/**
+ * Parse a test map drawn in ASCII. The map is (2w+1) by (2h+1) characters: cell (x, y) sits at
+ * column 2x+1, row 2y+1, and the characters between cells are its edges: " " open, "D" a door,
+ * anything else a wall. "@" in a cell marks the entrance.
+ */
+export function parseAsciiLevel(text: string): Level {
+  const rows = text.replace(/^\n+|\n+$/g, "").split("\n");
+  const height = (rows.length - 1) / 2;
+  const width = ((rows[0] ?? "").length - 1) / 2;
+  const edges: Record<string, Edge> = {};
+  let entrance: [number, number] | undefined;
+  const at = (r: number, c: number) => rows[r]?.[c] ?? "#";
+  const kindOf = (ch: string): EdgeKind => (ch === " " ? "open" : ch === "D" ? "door" : "wall");
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (at(2 * y + 1, 2 * x + 1) === "@") entrance = [x, y];
+      if (y > 0) {
+        const k = kindOf(at(2 * y, 2 * x + 1));
+        if (k !== "wall") edges[`${x},${y}:north`] = k === "door" ? { kind: k, door: {} } : { kind: k, door: null };
+      }
+      if (x > 0) {
+        const k = kindOf(at(2 * y + 1, 2 * x));
+        if (k !== "wall") edges[`${x},${y}:west`] = k === "door" ? { kind: k, door: {} } : { kind: k, door: null };
+      }
+    }
+  }
+  return { width, height, edges, entrance };
+}
+
+export const TEST_MAP = `
+###################
+#@    #     D     #
+# ### # ### # ### #
+# #   #   # # #   #
+# # ##### # # # ###
+#   D     #   #   #
+### # ### ##### # #
+#   #   #       # #
+# ##### # ### ### #
+#       #   #     #
+# ### ##### # ### #
+#   #     # D #   #
+### # ### # # # # #
+#     #       #   #
+###################
+`;
