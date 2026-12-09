@@ -1,0 +1,3 @@
+node_modules/
+# Fetched and checksum-verified by `npm run vendor`; copied into ../bx by the build.
+public/engine/
