@@ -7,7 +7,7 @@
 - **Editor:** modelled on Dungeon Craft.
 - **Content:** characters, items and monsters from the Old-School Essentials SRD. osrlib already compiles this data under the OGL.
 - **Art:** every asset is SVG, in a modern style (open palette, rounded shapes, lighting and effects). BX copies UA's screen layout, not its VGA look.
-- **Party:** at most 20 members, the engine's own limit.
+- **Party:** at most 6 members, so the roster and combat screens stay readable.
 - **Outdoors:** levels with `light: "open_sky"`.
 
 ---
@@ -131,7 +131,7 @@ Every UA event either becomes a native osrlib construct, or becomes a **scripted
 | Camp, Pass Time | `rest` and `wait` commands (native) |
 | Quest Stage | osrlib `quests` and objectives (native) |
 | Chain, Logic Block, Random Event, Utilities | Trigger conditions, `chance_in_six`, and flags. Utilities (flag maths) become flag settings |
-| Add NPC, Remove NPC | Referee `add_member` / `remove_member`. Counts toward the 20-member party limit |
+| Add NPC, Remove NPC | Referee `add_member` / `remove_member`. Counts toward the 6-member party limit |
 | Damage, Heal Party | Traps (native) and temple healing. Scripted versions use referee condition and HP commands (verify) |
 | GPDL script | No scripting language in v1. Logic is built from triggers and flags |
 
@@ -194,7 +194,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** the Barrow can be explored and its doors and treasure used in the UA shell, with placeholder art.
 
 ### Phase 3: Party, characters and town
-- Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has **at most 20 members**, NPCs included. That is bxapi's limit; BX applies it the same way in LocalEngine, refusing a 21st member as bxapi does with `party_invalid`. The roster and combat screens must stay usable with large parties, for example by scrolling the roster and drawing several ranks.
+- Character creation: roll 3d6 through bxapi's ability roll, choose a class (with prime-requisite and race-class rules from the class catalog), alignment, name, portrait and combat icon. The party has **at most 6 members**, NPCs included, so the roster and combat screens stay readable. osrlib and bxapi allow 20, so BX enforces the limit itself: LocalEngine refuses a 7th member with `party_invalid`, the code bxapi uses for its own limit, and the editor caps the party size an adventure asks for at 6.
 - Character sheet, inventory with equip and unequip, encumbrance, spellbook and memorization, give, drop and take. Unidentified item names stay masked.
 - Town screens: Shop (equipment catalog), Temple (healing prices), selling treasure, Tavern (presentation only), Inn and rest, and travel to and from the dungeon.
 - Party management: marching order, `set_party_columns`, and saved parties.
@@ -276,7 +276,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 ## 6. Decisions (2026-12-09)
 1. **Engine hosting:** LocalEngine, with osrlib running in the browser through Pyodide.
 2. **Build and deploy:** a committed build in `bx/`, built from `bx-src/`.
-3. **Party size:** at most 20 members, NPCs included, matching bxapi.
+3. **Party size:** at most 6 members, NPCs included, because of UI space. BX enforces it on top of osrlib's limit of 20.
 4. **Outdoors:** `open_sky` levels.
 5. **Art style:** modern SVG (open palette, rounded shapes, lighting and effects), with UA's layout but not its VGA look.
 6. **Dungeon Craft reference:** GaidamakUA/DungeonCraft, GPL-2.0, used for design reference only.
