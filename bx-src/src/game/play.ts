@@ -502,6 +502,7 @@ export class PlayScreen {
     const sheet = $("sheet");
     // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
     $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
+    $("play").classList.toggle("in-town", this.game.view?.mode === "town");
     $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.battle.busy);
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
