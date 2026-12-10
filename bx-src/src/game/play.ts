@@ -156,6 +156,8 @@ export class PlayScreen {
       return;
     }
     const level = levelFromView(ex, this.game.lore);
+    const dressing = this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`];
+    level.dress = { seed: `${h0.dungeon}:${h0.level}`, walls: dressing?.walls, doors: dressing?.doors, fixtures: dressing?.fixtures };
     // Opening a game jumps to the party; commands animate.
     const place = `${this.game.session?.id}:${h0.dungeon}:${h0.level}`;
     this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd, { light: ex.light, levelNumber: h0.level, hour: v.hour, wallset: this.wallsetOf(h0.dungeon, h0.level) });

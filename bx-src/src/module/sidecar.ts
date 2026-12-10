@@ -7,6 +7,7 @@ import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
 import { NPC_PRESETS } from "../art/npcs";
 import { SCENES, SCENE_IDS } from "../art/scenes";
+import { DOOR_LOOK_IDS, FIXTURE_IDS, WALL_LOOK_IDS, parseSide } from "../view3d/wall-looks";
 
 export const SIDECAR_KIND = "bx-sidecar";
 export const SIDECAR_VERSION = 1;
@@ -26,7 +27,7 @@ export interface Sidecar {
   /** Shown when a new game starts, before anything else. */
   start_text?: string;
   /** Per level, keyed "dungeon_id:level_number". */
-  levels?: Record<string, { wallset?: WallsetId }>;
+  levels?: Record<string, LevelDressing>;
   /** People events can show and quote, by id. */
   npcs?: Record<string, Npc>;
   events?: BxEvent[];
@@ -41,6 +42,17 @@ export interface Sidecar {
   art?: { monsters?: Record<string, string>; items?: Record<string, string>; areas?: Record<string, string> };
   /** SVGs the author imported, sanitized, by id. */
   svgs?: Record<string, string>;
+}
+
+/** How a level is drawn: its wallset, and looks and fixtures chosen by hand. */
+export interface LevelDressing {
+  wallset?: WallsetId;
+  /** Wall looks by edge key ("x,y:north" or "x,y:west"). Walls not listed get one at random. */
+  walls?: Record<string, string>;
+  /** Door looks by edge key. Doors not listed get one at random. */
+  doors?: Record<string, string>;
+  /** Fixtures by wall side, "x,y:dir": the wall on that side of the cell, seen from the cell. */
+  fixtures?: Record<string, string>;
 }
 
 export interface Rumour {
@@ -66,8 +78,11 @@ export type Trigger =
   | { on: "cell"; dungeon: string; level: number; x: number; y: number }
   /** A flag takes a value (any value when `value` is left out). */
   | { on: "flag"; key: string; value?: FlagValue }
-  /** A button the player presses: in town, or in an area. Talking to people works this way. */
-  | { on: "action"; label: string; where: "town" | { dungeon: string; level: number; area: string } };
+  /**
+   * A button the player presses: in town, in an area, or facing one side of a wall ("x,y:dir"):
+   * a lever, a push stone, something hidden in an alcove. Talking to people works this way too.
+   */
+  | { on: "action"; label: string; where: "town" | { dungeon: string; level: number; area: string } | { dungeon: string; level: number; wall: string } };
 
 export type Condition =
   | { flag: string; equals: FlagValue; not?: boolean }
@@ -354,6 +369,28 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     const [d, n] = key.split(":");
     checkPlace(`levels.${key}`, d, Number(n));
     if (l?.wallset && !WALLSET_IDS.includes(l.wallset)) err(`levels.${key}.wallset`, `Must be one of ${WALLSET_IDS.join(", ")}.`);
+    const size = levels.get(key);
+    const edgeOk = (edge: string) => {
+      const m = /^(\d+),(\d+):(north|west)$/.exec(edge);
+      return !!m && (!size || (Number(m[1]) <= size.width && Number(m[2]) <= size.height));
+    };
+    for (const [what, looks, ids] of [
+      ["walls", l?.walls, WALL_LOOK_IDS],
+      ["doors", l?.doors, DOOR_LOOK_IDS],
+    ] as const) {
+      for (const [edge, look] of Object.entries(looks ?? {})) {
+        const path = `levels.${key}.${what}.${edge}`;
+        if (!edgeOk(edge)) err(path, 'An edge is "x,y:north" or "x,y:west", on the level.');
+        if (!ids.has(look)) err(path, `No ${what === "walls" ? "wall" : "door"} look "${look}". Known: ${[...ids].join(", ")}.`);
+      }
+    }
+    for (const [at, id] of Object.entries(l?.fixtures ?? {})) {
+      const path = `levels.${key}.fixtures.${at}`;
+      const side = parseSide(at);
+      if (!side) err(path, 'A wall side is "x,y:north", "x,y:east", "x,y:south" or "x,y:west".');
+      else if (size && (side.x >= size.width || side.y >= size.height)) err(path, `Cell ${side.x},${side.y} is off the ${size.width}×${size.height} level.`);
+      if (!FIXTURE_IDS.has(id)) err(path, `No fixture "${id}". Known: ${[...FIXTURE_IDS].join(", ")}.`);
+    }
   }
   for (const [id, npc] of Object.entries(s.npcs ?? {})) {
     if (!npc?.name) err(`npcs.${id}.name`, "An NPC needs a name.");
@@ -416,9 +453,13 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       case "action":
         if (typeof t.label !== "string" || !t.label) err(`${p}.trigger.label`, "An action needs a label.");
         if (t.where !== "town") {
-          const w = t.where as { dungeon?: string; level?: number; area?: string } | undefined;
-          if (!w || typeof w !== "object") err(`${p}.trigger.where`, 'Must be "town" or an area.');
-          else checkPlace(`${p}.trigger.where`, w.dungeon, w.level, w.area);
+          const w = t.where as { dungeon?: string; level?: number; area?: string; wall?: string } | undefined;
+          if (!w || typeof w !== "object") err(`${p}.trigger.where`, 'Must be "town", an area or a wall.');
+          else if (w.wall !== undefined) {
+            const side = parseSide(String(w.wall));
+            if (!side) err(`${p}.trigger.where.wall`, 'A wall is "x,y:north", "x,y:east", "x,y:south" or "x,y:west".');
+            else checkPlace(`${p}.trigger.where`, w.dungeon, w.level, undefined, [side.x, side.y]);
+          } else checkPlace(`${p}.trigger.where`, w.dungeon, w.level, w.area);
         }
         break;
       default:

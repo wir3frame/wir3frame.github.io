@@ -52,7 +52,8 @@ export class CameraRig {
   private cam: Cam;
 
   constructor(
-    private level: Level,
+    /** The level it walks on; the editor swaps in a fresh copy after each change. */
+    public level: Level,
     start: Pose,
     /** Doors are passable in this test; the real game opens them through osrlib first. */
     private doorsOpen = true,

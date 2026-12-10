@@ -3,8 +3,10 @@
 // draw far to near. The wallset decides how walls and floors are laid out: stone, brick, planks,
 // rough rock, or, outdoors, trees and house fronts under the sky.
 import type { Cam } from "./camera";
+import { type Pick, pickAt } from "./pick";
 import { type DoorLook, type Face, type Level, levelFaces } from "./map";
 import { type P3, type Viewport, clipNear, projectPath, toCamera, viewport } from "./project";
+import { type Fixture, type FixturePoint, type Side, doorLookOf, fixtureOf, parseSide, sideEdge, wallLookOf } from "./wall-looks";
 import { type Block, DOOR, type RGB, type Wallset, floorLayout, hash, lit, matColour, tone, torchLight, wallLayout } from "./wallset";
 
 const RADIUS = 7.5;
@@ -36,6 +38,14 @@ interface Decor {
   Y: number;
 }
 
+/** A fixture on one side of a wall: an alcove, a sconce, a lever. */
+interface Fixed {
+  fixture: Fixture;
+  /** The edge's segment, as a face. */
+  face: Face;
+  side: 1 | -1;
+}
+
 export interface Sky {
   top: string;
   horizon: string;
@@ -54,9 +64,12 @@ export class SvgView {
   private faces: Face[];
   private arches: Arch[] = [];
   private decor: Decor[] = [];
+  private fixed: Fixed[] = [];
   private stones = new Map<string, Block[]>();
   private tiles = new Map<string, Block[]>();
   stats = { prims: 0 };
+  /** The camera of the last frame drawn, for picking what's under the pointer. */
+  private lastCam: Cam | null = null;
   /** Brightness 0..1 at `d` cells from the party at time `t`. Torchlight unless the game sets another light. */
   lightAt: (d: number, t: number) => number = torchLight;
 
@@ -112,6 +125,26 @@ export class SvgView {
       this.arches.push(m[3] === "north" ? { key, x0: x, y0: y, x1: x + 1, y1: y, ew: true } : { key, x0: x, y0: y, x1: x, y1: y + 1, ew: false });
     }
     this.placeDecor();
+    this.placeFixtures();
+  }
+
+  /** The module's fixtures, each on its own side of its wall. */
+  private placeFixtures() {
+    this.fixed = [];
+    for (const [key, id] of Object.entries(this.level.dress?.fixtures ?? {})) {
+      const fixture = fixtureOf(id);
+      const at = parseSide(key);
+      if (!fixture || !at) continue;
+      const { key: edge, facing } = sideEdge(at.x, at.y, at.dir as Side);
+      // Only on a wall: not on a door or an opening the level has since. On the party's map, only on a wall it knows.
+      const kind = this.level.edges[edge]?.kind;
+      if (this.level.known ? kind !== "wall" : kind === "open" || kind === "door") continue;
+      const m = /^(\d+),(\d+):(north|west)$/.exec(edge)!;
+      const x = Number(m[1]);
+      const y = Number(m[2]);
+      const face: Face = m[3] === "north" ? { key: edge, kind: "wall", x0: x, y0: y, x1: x + 1, y1: y, ew: true } : { key: edge, kind: "wall", x0: x, y0: y, x1: x, y1: y + 1, ew: false };
+      this.fixed.push({ fixture, face, side: facing });
+    }
   }
 
   get wallset(): Wallset {
@@ -162,6 +195,11 @@ export class SvgView {
   }
 
   /** The projection, for drawing things in the same space (monsters, markers). */
+  /** What's at (sx, sy) in the view's own pixels, as last drawn. */
+  pick(sx: number, sy: number): Pick | null {
+    return this.lastCam ? pickAt(this.level, this.lastCam, this.vp, sx, sy) : null;
+  }
+
   get viewport(): Viewport {
     return this.vp;
   }
@@ -223,6 +261,7 @@ export class SvgView {
   }
 
   render(cam: Cam, now: number) {
+    this.lastCam = cam;
     const ws = this.ws;
     const floorPrims: Prim[] = [];
     const wallGroups: Array<{ depth: number; prims: string[] }> = [];
@@ -297,22 +336,33 @@ export class SvgView {
       const { frame } = DOOR;
       const backs = open ? [rect(0, frame.u0, 0, 1), rect(frame.u1, 1, 0, 1), rect(frame.u0, frame.u1, frame.v1, 1)] : [whole];
       for (const b of backs) if (b) prims.push(`<path d="${b.d}" fill="${lit(ws, ws.mortar, Lat(0.5, 0.5), shade)}"/>`);
-      let stones = this.stones.get(f.key);
-      if (!stones) this.stones.set(f.key, (stones = wallLayout(ws.style, hash(f.key))));
+      const dress = this.level.dress;
+      const look = wallLookOf(ws.id, dress?.seed ?? "", f.key, dress?.walls?.[f.key]);
+      const cacheKey = look ? `${f.key}|${look.id}` : f.key;
+      let stones = this.stones.get(cacheKey);
+      if (!stones) this.stones.set(cacheKey, (stones = look ? look.layout(hash(`${dress?.seed ?? ""}|${f.key}`)) : wallLayout(ws.style, hash(f.key))));
       for (const b of stones) {
         if (open && b.u1 > frame.u0 && b.u0 < frame.u1 && b.v0 < frame.v1) continue;
         const q = b.poly ? this.quadPts(cam, b.poly.map(([u, v]) => P(u, v))) : rect(b.u0, b.u1, b.v0, b.v1);
         if (!q) continue;
         const base = matColour(ws, b.mat);
-        const variance = b.mat === "dark" || b.mat === "iron" ? 0.04 : ws.stoneVariance;
+        const variance = b.mat && b.mat !== "stone" ? 0.04 : ws.stoneVariance;
         let L = Lat((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2);
         // A town window glows.
         if (b.mat === "iron" && ws.style === "town") L = Math.max(L, 0.5);
         const c = lit(ws, tone(base, b.tone, variance), L, shade);
+        if (b.alpha !== undefined) {
+          // Stains, moss and cracks lie over the stones: see-through, with no outline.
+          prims.push(`<path d="${q.d}" fill="${c}" fill-opacity="${b.alpha}"/>`);
+          continue;
+        }
         const r = (0.014 * this.vp.f) / Math.max(q.depth, 0.3);
         prims.push(`<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>`);
       }
-      if (f.kind === "door") this.door(prims, rect, Lat, shade, f.look ?? {});
+      if (f.kind === "door") {
+        const shape = (pts: [number, number][]) => this.quadPts(cam, pts.map(([u, v]) => P(u, v)));
+        this.door(prims, rect, shape, Lat, shade, f.look ?? {}, doorLookOf(dress?.seed ?? "", f.key, dress?.doors?.[f.key]).id);
+      }
       wallGroups.push({ depth: Math.hypot(mx - cam.x, my - cam.y), prims });
     }
 
@@ -331,6 +381,16 @@ export class SvgView {
       const onSide = f.ew ? Math.sign(cam.y - f.y0) === d.side : Math.sign(cam.x - f.x0) === d.side;
       if (!onSide) continue;
       wallGroups.push({ depth: dist - 0.02, prims: this.decorPrims(cam, d, light, now) });
+    }
+
+    // Fixtures, likewise.
+    for (const x of this.fixed) {
+      const f = x.face;
+      const dist = Math.hypot((f.x0 + f.x1) / 2 - cam.x, (f.y0 + f.y1) / 2 - cam.y);
+      if (dist > RADIUS) continue;
+      const onSide = f.ew ? Math.sign(cam.y - f.y0) === x.side : Math.sign(cam.x - f.x0) === x.side;
+      if (!onSide) continue;
+      wallGroups.push({ depth: dist - 0.02, prims: this.fixturePrims(cam, x, light) });
     }
 
     floorPrims.sort((a, b) => b.depth - a.depth);
@@ -411,6 +471,34 @@ export class SvgView {
     return { depth: Math.hypot(x + 0.5 - cam.x, y + 0.5 - cam.y) + 0.3, prims: out };
   }
 
+  /** A fixture's parts, standing out from its side of the wall, mirrored so it reads the same way from its side. */
+  private fixturePrims(cam: Cam, x: Fixed, light: Light): string[] {
+    const ws = this.ws;
+    const f = x.face;
+    // Seen from this side, does u run right to left? Then mirror it, so a fixture isn't drawn backwards.
+    const mirror = f.ew ? x.side === -1 : x.side === 1;
+    const P = ([u0, v, out = 0]: FixturePoint): [number, number, number] => {
+      const u = mirror ? 1 - u0 : u0;
+      const X = f.x0 + (f.x1 - f.x0) * u;
+      const Y = f.y0 + (f.y1 - f.y0) * u;
+      const o = x.side * (0.004 + out);
+      return f.ew ? [X, Y + o, v] : [X + o, Y, v];
+    };
+    const shade = f.ew ? 1 : 0.84;
+    const out: string[] = [];
+    for (const part of x.fixture.parts) {
+      const q = this.quadPts(cam, part.poly.map(P));
+      if (!q) continue;
+      const mu = part.poly.reduce((a, p) => a + p[0], 0) / part.poly.length;
+      const mv = part.poly.reduce((a, p) => a + p[1], 0) / part.poly.length;
+      const [X, Y, V] = P([mu, mv]);
+      const L = light(X, Y, V) * (part.light ?? 1);
+      const c = lit(ws, tone(matColour(ws, part.mat), part.tone ?? 0, part.mat === "stone" ? 0.18 : 0.12), L, shade);
+      out.push(part.alpha !== undefined ? `<path d="${q.d}" fill="${c}" fill-opacity="${part.alpha}"/>` : `<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="0.6" stroke-linejoin="round"/>`);
+    }
+    return out;
+  }
+
   /** A niche, or a torch in its sconce with a flickering flame. */
   private decorPrims(cam: Cam, d: Decor, light: Light, now: number): string[] {
     const ws = this.ws;
@@ -474,12 +562,25 @@ export class SvgView {
   private door(
     prims: string[],
     rect: (u0: number, u1: number, v0: number, v1: number) => { d: string; depth: number } | null,
+    shape: (pts: [number, number][]) => { d: string; depth: number } | null,
     Lat: (u: number, v: number) => number,
     shade: number,
     look: DoorLook,
+    style: string,
   ) {
     const ws = this.ws;
     const { frame, leaf, bands, ring, planks } = DOOR;
+    const arched = style === "arched";
+    // An arched door's frame and leaf rise into a half-round top.
+    const top = (u0: number, u1: number, v: number, rise: number): [number, number][] => {
+      const pts: [number, number][] = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = Math.PI - (i / 10) * Math.PI;
+        pts.push([(u0 + u1) / 2 + (Math.cos(a) * (u1 - u0)) / 2, v + Math.sin(a) * rise]);
+      }
+      return pts;
+    };
+    const paint = (q: { d: string } | null, colour: string, extra = "") => q && prims.push(`<path d="${q.d}" fill="${colour}"${extra}/>`);
     if (look.open) {
       // Jambs and lintel, and the leaf swung back against the hinge side.
       for (const [u0, u1, v0, v1] of [
@@ -487,44 +588,114 @@ export class SvgView {
         [frame.u1 - 0.035, frame.u1, 0, frame.v1],
         [frame.u0, frame.u1, frame.v1 - 0.035, frame.v1],
       ] as const) {
-        const q = rect(u0, u1, v0, v1);
-        if (q) prims.push(`<path d="${q.d}" fill="${lit(ws, ws.woodDark, Lat((u0 + u1) / 2, v1), shade)}"/>`);
+        paint(rect(u0, u1, v0, v1), lit(ws, ws.woodDark, Lat((u0 + u1) / 2, v1), shade));
       }
-      const q = rect(frame.u0 + 0.035, frame.u0 + 0.09, 0, leaf.v1);
-      if (q) prims.push(`<path d="${q.d}" fill="${lit(ws, ws.wood, Lat(frame.u0, 0.45) * 0.8, shade)}"/>`);
+      paint(rect(frame.u0 + 0.035, frame.u0 + 0.09, 0, leaf.v1), lit(ws, style === "iron" ? ws.iron : ws.wood, Lat(frame.u0, 0.45) * 0.8, shade));
       return;
     }
-    const fr = rect(frame.u0, frame.u1, frame.v0, frame.v1);
-    if (fr) prims.push(`<path d="${fr.d}" fill="${lit(ws, ws.woodDark, Lat(0.5, 0.5), shade)}"/>`);
-    const pw = (leaf.u1 - leaf.u0) / planks;
-    for (let i = 0; i < planks; i++) {
-      const u0 = leaf.u0 + i * pw + 0.006;
-      const u1 = leaf.u0 + (i + 1) * pw - 0.006;
-      const q = rect(u0, u1, leaf.v0, leaf.v1);
-      if (!q) continue;
-      const base: RGB = tone(ws.wood, (i % 2 ? 0.5 : -0.4) * (i === 2 ? -1 : 1), 0.1);
-      prims.push(`<path d="${q.d}" fill="${lit(ws, base, Lat((u0 + u1) / 2, 0.45), shade)}"/>`);
+    const L = (u: number, v: number) => Lat(u, v);
+    // The frame.
+    paint(arched ? shape([[frame.u0, 0], [frame.u1, 0], [frame.u1, 0.72], ...top(frame.u0, frame.u1, 0.72, 0.2).reverse().slice(1, -1), [frame.u0, 0.72]]) : rect(frame.u0, frame.u1, frame.v0, frame.v1), lit(ws, ws.woodDark, L(0.5, 0.5), shade));
+    const leafTop = arched ? 0.7 : leaf.v1;
+    // The height of the arched leaf's top edge at u.
+    const arcV = (u: number) => {
+      const c = (leaf.u0 + leaf.u1) / 2;
+      const r = (leaf.u1 - leaf.u0) / 2;
+      return leafTop + 0.17 * Math.sqrt(Math.max(0, 1 - ((u - c) / r) ** 2));
+    };
+    const leafShape = (u0: number, u1: number) => {
+      if (!arched) return rect(u0, u1, leaf.v0, leaf.v1);
+      const pts: [number, number][] = [[u0, leaf.v0], [u1, leaf.v0]];
+      for (let i = 0; i <= 6; i++) {
+        const u = u1 - ((u1 - u0) * i) / 6;
+        pts.push([u, arcV(u)]);
+      }
+      return shape(pts);
+    };
+    const rings: number[] = style === "double" ? [0.46, 0.54] : [ring.u];
+    if (style === "iron") {
+      // Iron plates in two columns of three, riveted along their edges.
+      paint(rect(leaf.u0, leaf.u1, leaf.v0, leaf.v1), lit(ws, tone(ws.iron, -0.3, 0.1), L(0.5, 0.45), shade));
+      const cols = [leaf.u0 + 0.012, 0.5, leaf.u1 - 0.012];
+      const rows = [leaf.v0 + 0.015, 0.29, 0.57, leaf.v1 - 0.015];
+      for (let i = 0; i < 2; i++)
+        for (let j = 0; j < 3; j++) {
+          const [u0, u1] = [cols[i]! + 0.006, cols[i + 1]! - 0.006];
+          const [v0, v1] = [rows[j]! + 0.006, rows[j + 1]! - 0.006];
+          paint(rect(u0, u1, v0, v1), lit(ws, tone(ws.iron, (i + j) % 2 ? 0.25 : 0.05, 0.2), L((u0 + u1) / 2, (v0 + v1) / 2), shade));
+          for (const [ru, rv] of [[u0 + 0.018, v0 + 0.02], [u1 - 0.018, v0 + 0.02], [u0 + 0.018, v1 - 0.02], [u1 - 0.018, v1 - 0.02]] as const)
+            paint(rect(ru - 0.007, ru + 0.007, rv - 0.009, rv + 0.009), lit(ws, tone(ws.iron, 0.8, 0.3), L(ru, rv), shade));
+        }
+      // A pull bar instead of a ring.
+      paint(rect(0.64, 0.665, 0.34, 0.52), lit(ws, tone(ws.iron, 0.9, 0.3), L(0.65, 0.43) * 1.1, shade));
+    } else {
+      // Wooden planks, in one leaf or two.
+      const leaves: [number, number][] = style === "double" ? [[leaf.u0, 0.497], [0.503, leaf.u1]] : [[leaf.u0, leaf.u1]];
+      for (const [lu0, lu1] of leaves) {
+        const n = style === "double" ? 3 : planks;
+        const pw = (lu1 - lu0) / n;
+        for (let i = 0; i < n; i++) {
+          const u0 = lu0 + i * pw + 0.006;
+          const u1 = lu0 + (i + 1) * pw - 0.006;
+          const base: RGB = tone(ws.wood, (i % 2 ? 0.5 : -0.4) * (i === 2 ? -1 : 1), 0.1);
+          paint(leafShape(u0, u1), lit(ws, base, L((u0 + u1) / 2, 0.45), shade));
+        }
+      }
+      const band = (v0: number, v1: number, u0 = leaf.u0, u1 = leaf.u1) => paint(rect(u0, u1, v0, v1), lit(ws, ws.iron, L(0.5, v0), shade));
+      const stud = (u: number, v: number, r = 0.011) => paint(rect(u - r, u + r, v - r * 1.3, v + r * 1.3), lit(ws, tone(ws.iron, 0.7, 0.3), L(u, v) * 1.1, shade));
+      switch (style) {
+        case "banded":
+          // Four broad bands, each with a row of rivets, and straps down the hinge side.
+          for (const v of [0.08, 0.3, 0.52, 0.72]) {
+            band(v, v + 0.09);
+            for (let u = leaf.u0 + 0.05; u < leaf.u1 - 0.02; u += 0.1) stud(u, v + 0.045, 0.008);
+          }
+          paint(rect(leaf.u0, leaf.u0 + 0.05, leaf.v0, leaf.v1), lit(ws, tone(ws.iron, -0.2, 0.2), L(leaf.u0, 0.45), shade));
+          break;
+        case "studded":
+          band(bands[0][0], bands[0][1]);
+          band(bands[1][0], bands[1][1]);
+          for (let v = 0.08; v < 0.82; v += 0.11) for (let u = leaf.u0 + 0.075; u < leaf.u1 - 0.03; u += 0.15) if (Math.abs(v - 0.215) > 0.05 && Math.abs(v - 0.635) > 0.05) stud(u, v);
+          break;
+        case "braced": {
+          // Two battens and a diagonal brace between them, in darker wood.
+          const dark = (q: { d: string } | null, u: number, v: number) => paint(q, lit(ws, tone(ws.woodDark, 0.3, 0.2), L(u, v), shade));
+          dark(rect(leaf.u0, leaf.u1, 0.12, 0.2), 0.5, 0.16);
+          dark(rect(leaf.u0, leaf.u1, 0.64, 0.72), 0.5, 0.68);
+          dark(shape([[leaf.u0 + 0.01, 0.2], [leaf.u0 + 0.09, 0.2], [leaf.u1 - 0.01, 0.64], [leaf.u1 - 0.09, 0.64]]), 0.5, 0.42);
+          for (const [u, v] of [[leaf.u0 + 0.05, 0.16], [leaf.u1 - 0.05, 0.16], [leaf.u0 + 0.05, 0.68], [leaf.u1 - 0.05, 0.68]] as const) stud(u, v, 0.009);
+          break;
+        }
+        case "double":
+          for (const [u0, u1] of leaves) {
+            band(bands[0][0], bands[0][1], u0, u1);
+            band(bands[1][0], bands[1][1], u0, u1);
+          }
+          paint(rect(0.497, 0.503, leaf.v0, leaf.v1), `rgb(${ws.fog.join(",")})`);
+          break;
+        case "arched":
+          band(0.15, 0.21);
+          band(0.52, 0.58);
+          break;
+        default:
+          band(bands[0][0], bands[0][1]);
+          band(bands[1][0], bands[1][1]);
+      }
+      for (const u of rings) {
+        const q = rect(u - ring.r, u + ring.r, ring.v - ring.r * 1.6, ring.v + ring.r * 1.6);
+        if (q) prims.push(`<path d="${q.d}" fill="none" stroke="${lit(ws, ws.iron, L(u, ring.v) * 1.2, shade)}" stroke-width="2" stroke-linejoin="round"/>`);
+      }
     }
-    for (const [v0, v1] of bands) {
-      const q = rect(leaf.u0, leaf.u1, v0, v1);
-      if (q) prims.push(`<path d="${q.d}" fill="${lit(ws, ws.iron, Lat(0.5, v0), shade)}"/>`);
-    }
-    const q = rect(ring.u - ring.r, ring.u + ring.r, ring.v - ring.r * 1.6, ring.v + ring.r * 1.6);
-    if (q) prims.push(`<path d="${q.d}" fill="none" stroke="${lit(ws, ws.iron, Lat(ring.u, ring.v) * 1.2, shade)}" stroke-width="2" stroke-linejoin="round"/>`);
     if (look.locked) {
-      // A brass lock plate with a keyhole, below the ring.
-      const plate = rect(ring.u - 0.05, ring.u + 0.05, 0.24, 0.36);
-      if (plate) prims.push(`<path d="${plate.d}" fill="${lit(ws, BRASS, Lat(ring.u, 0.3) * 1.15, shade)}"/>`);
-      const hole = rect(ring.u - 0.012, ring.u + 0.012, 0.26, 0.31);
-      if (hole) prims.push(`<path d="${hole.d}" fill="rgb(${ws.fog.join(",")})"/>`);
+      // A brass lock plate with a keyhole, below the (first) handle.
+      const lu = style === "double" ? 0.54 : style === "iron" ? 0.652 : ring.u;
+      paint(rect(lu - 0.05, lu + 0.05, 0.22, 0.32), lit(ws, BRASS, L(lu, 0.3) * 1.15, shade));
+      paint(rect(lu - 0.012, lu + 0.012, 0.24, 0.29), `rgb(${ws.fog.join(",")})`);
     }
-    if (look.wedged) {
-      const spike = rect(leaf.u1 - 0.12, leaf.u1 - 0.04, 0, 0.04);
-      if (spike) prims.push(`<path d="${spike.d}" fill="${lit(ws, ws.iron, Lat(leaf.u1, 0) * 1.3, shade)}"/>`);
-    }
+    if (look.wedged) paint(rect(leaf.u1 - 0.12, leaf.u1 - 0.04, 0, 0.04), lit(ws, ws.iron, L(leaf.u1, 0) * 1.3, shade));
     if (look.held) {
       // A magical seal: a violet glow over the whole leaf.
-      const glow = rect(leaf.u0, leaf.u1, leaf.v0, leaf.v1);
+      const glow = arched ? leafShape(leaf.u0, leaf.u1) : rect(leaf.u0, leaf.u1, leaf.v0, leaf.v1);
       if (glow) prims.push(`<path d="${glow.d}" fill="rgb(170,120,255)" fill-opacity="0.28" stroke="rgb(200,170,255)" stroke-opacity="0.7" stroke-width="2"/>`);
     }
   }

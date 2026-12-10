@@ -10,12 +10,16 @@ import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { $, h } from "../game/dom";
 import { createSampleParty } from "../game/setup";
 import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module/bxmod";
-import { type Issue, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
-import type { Dir } from "../view3d/map";
+import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
+import { type Dir, edgeKey } from "../view3d/map";
 import { applyArt, areaArtPicker, artPage } from "./art";
 import type { Ctx } from "./commands";
 import { databasesPage } from "./databases";
-import { cellEventsPanel, eventCells, eventsPage } from "./events";
+import { cellEventsPanel, eventCells, eventsPage, openEvent } from "./events";
+import { DOOR_LOOKS, FIXTURES, WALL_LOOKS, doorLookOf, fixtureOf, sideEdge, sideKey, wallLookOf } from "../view3d/wall-looks";
+import { wallsetForLevel } from "../view3d/wallset";
+import { EditorView } from "./preview3d";
+import type { Action } from "../view3d/camera";
 import { area, button, check, field, num, row, section, select, text } from "./form";
 import { questsPage } from "./quests";
 import { townPage } from "./town";
@@ -71,10 +75,10 @@ type Tool = "select" | "room" | "paint" | "open" | "wall" | "door" | "rock" | "e
 const TOOLS: { id: Tool; label: string; key: string; tip: string }[] = [
   { id: "select", label: "Select", key: "v", tip: "Click a cell to key it in the panel, or a door to set it up." },
   { id: "room", label: "Room", key: "r", tip: "Drag a rectangle to make a room (an area)." },
-  { id: "paint", label: "Area", key: "a", tip: "Click or drag to add cells to the chosen area; Shift removes them." },
+  { id: "paint", label: "Area", key: "b", tip: "Click or drag to add cells to the chosen area; Shift removes them." },
   { id: "open", label: "Passage", key: "p", tip: "Drag from cell to cell to open the way, or click an edge." },
-  { id: "wall", label: "Wall", key: "w", tip: "Click an edge, or drag along grid lines, to wall it. A drag that starts mid-cell walls the edges between the cells it crosses." },
-  { id: "door", label: "Door", key: "d", tip: "Click an edge for a door, then pick its type in the panel. Click a door to select it." },
+  { id: "wall", label: "Wall", key: "l", tip: "Click an edge, or drag along grid lines, to wall it. A drag that starts mid-cell walls the edges between the cells it crosses." },
+  { id: "door", label: "Door", key: "o", tip: "Click an edge for a door, then pick its type in the panel. Click a door to select it." },
   { id: "rock", label: "Rock", key: "x", tip: "Click or drag to fill cells with rock." },
   { id: "entrance", label: "Entrance", key: "e", tip: "Click the cell the party arrives on from town." },
   { id: "stairs", label: "Stairs", key: "t", tip: "Click a cell for stairs to the next level (made if needed)." },
@@ -96,6 +100,11 @@ let selected: Cell | null = null;
 /** The door picked on the map, by edge key, with the cell it was picked from. It shows while that
  * cell stays selected and the edge is still a door. */
 let selectedDoor: { key: string; cell: Cell } | null = null;
+/** The 3D view of the level, made when the editor first shows a map. */
+let view3d: EditorView | null = null;
+
+/** The wall side picked on the map: the wall on `dir` of the selected cell. */
+let selectedWall: { cell: Cell; dir: Dir } | null = null;
 let paintArea: string | null = null;
 let issues: (Issue & { loc?: (string | number)[]; spot?: Spot })[] = [];
 const undo: string[] = [];
@@ -274,6 +283,7 @@ async function openProject(p: Project) {
   cur = { dungeon: d.id, level: d.levels[0]!.number };
   view = "level";
   selected = null;
+  selectedWall = null;
   paintArea = null;
   localStorage.setItem("bx.editor.project", p.id);
   document.title = `${payloadOf(p.doc).name} · BX editor`;
@@ -448,6 +458,8 @@ function render() {
   drawTools();
   const map = view === "level";
   $("map-wrap").hidden = !map;
+  $("view3d").hidden = !map;
+  $("ed").classList.toggle("with-view", map);
   $("tools").hidden = !map;
   $("settings").hidden = map;
   $("settings").classList.toggle("wide", !!PAGES[view]);
@@ -490,6 +502,7 @@ function drawTree() {
             cur = { dungeon: d.id, level: l.number };
             view = "level";
             selected = null;
+            selectedWall = null;
             paintArea = null;
             render();
           }, "level"),
@@ -500,6 +513,7 @@ function drawTree() {
             cur = { dungeon: d.id, level: l.number };
             view = "level";
             selected = null;
+            selectedWall = null;
           }), "quiet small add"),
       ),
     ),
@@ -549,8 +563,73 @@ function drawMap() {
   const pad = 0.3;
   svg.setAttribute("viewBox", `${-pad} ${-pad} ${l.width + pad * 2} ${l.height + pad * 2}`);
   svg.style.aspectRatio = `${l.width + pad * 2} / ${l.height + pad * 2}`;
-  svg.innerHTML = drawLevel(l, { selected, door: doorSelected(l)?.key, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
+  const wall = wallSelected(l);
+  draw3d(l);
+  const cam = view3d?.pose;
+  svg.innerHTML = drawLevel(l, { camera: cam ? [cam.x, cam.y, cam.facing] : null, selected, door: doorSelected(l)?.key, wall: wall ? [wall.x, wall.y, wall.dir] : null, fixtures: dressingOf(l)?.fixtures, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
 }
+
+// ---- The 3D view ---------------------------------------------------------------------------------
+
+/** Show the level in the 3D view, keeping the camera where it is while the level stays the same. */
+function draw3d(l: LevelSpec) {
+  if (!view3d) {
+    view3d = new EditorView($("view3d-screen"), () => {
+      // The camera moved: move its marker on the map.
+      if (view === "level") drawMap();
+    });
+  }
+  const d = dressingOf(l);
+  view3d.show(project!.id, levelKey(l), l, d, d?.wallset);
+}
+
+const WALK_KEYS: Record<string, Action> = {
+  w: "forward", arrowup: "forward", s: "back", arrowdown: "back",
+  a: "left", arrowleft: "left", d: "right", arrowright: "right", x: "around",
+};
+
+const WASD: Record<string, Action> = { w: "forward", a: "left", s: "back", d: "right" };
+
+function walk(a: Action) {
+  view3d?.act(a);
+}
+
+/** Put the camera on the selected cell, keeping the way it faces. */
+function cameraToSelected() {
+  if (!view3d || !selected) return;
+  view3d.goTo(selected[0], selected[1], view3d.pose?.facing ?? "north");
+  drawMap();
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>("[data-walk]")) {
+  b.addEventListener("click", () => walk(b.dataset.walk as Action));
+}
+$("view3d-here").addEventListener("click", cameraToSelected);
+$("view3d-screen").addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const a = WALK_KEYS[e.key.toLowerCase()];
+  if (a) walk(a);
+  else if (e.key.toLowerCase() === "g") cameraToSelected();
+  else return;
+  // Walking keys stay with the view: they don't pick map tools or move the selection.
+  e.preventDefault();
+  e.stopPropagation();
+});
+// A click in the view selects what it lands on: a wall, a door, or a cell of floor.
+$("view3d-screen").addEventListener("pointerdown", (e) => {
+  $("view3d-screen").focus();
+  if (e.button !== 0 || !view3d) return;
+  const p = view3d.pick(e.clientX, e.clientY);
+  if (!p) return;
+  if (p.what === "wall") {
+    pickWall(p.x, p.y, p.dir);
+    return;
+  }
+  selected = [p.x, p.y];
+  selectedWall = null;
+  selectedDoor = p.what === "door" ? { key: edgeKey(p.x, p.y, p.dir), cell: [p.x, p.y] } : null;
+  render();
+});
 
 function pointAt(e: PointerEvent): Hit | null {
   const svg = $("map") as unknown as SVGSVGElement;
@@ -616,11 +695,20 @@ svgEl().addEventListener("pointerdown", (e) => {
   const door = hit.side ? edgeAt(l, x, y, hit.side) : null;
   switch (tool) {
     case "select":
+    {
+      // Near a wall: pick the wall alone. Anywhere else in the cell: pick the cell.
+      const wall = hit.side ? wallSideAt(l, x, y, hit.side) : null;
+      if (wall) {
+        pickWall(wall.x, wall.y, wall.dir);
+        return;
+      }
       selected = hit.cell;
+      selectedWall = null;
       selectedDoor = door?.edge?.kind === "door" ? { key: door.key, cell: hit.cell } : null;
       paintArea = areaAt(l, x, y)?.id ?? paintArea;
       render();
       return;
+    }
     case "door": {
       if (!door) return;
       const [nx, ny] = { north: [x, y - 1], south: [x, y + 1], west: [x - 1, y], east: [x + 1, y] }[hit.side!];
@@ -666,7 +754,8 @@ svgEl().addEventListener("pointermove", (e) => {
   const hit = pointAt(e);
   // Edge tools and the door tool show the edge under the pointer; the select tool shows a door's.
   const onDoor = !!hit?.side && edgeAt(level(), hit.cell[0], hit.cell[1], hit.side)?.edge?.kind === "door";
-  const edgeTool = !!EDGE_TOOLS[tool] || tool === "door" || (tool === "select" && onDoor);
+  const onWall = !!hit?.side && !!wallSideAt(level(), hit.cell[0], hit.cell[1], hit.side);
+  const edgeTool = !!EDGE_TOOLS[tool] || tool === "door" || (tool === "select" && (onDoor || onWall));
   const shown = hit && (edgeTool ? hit : { cell: hit.cell, side: null });
   if (JSON.stringify(shown) !== JSON.stringify(hover)) {
     hover = shown;
@@ -728,6 +817,18 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || view !== "level") return;
+  // W A S D walk the 3D view from anywhere on the map page; G brings the camera to the selected cell.
+  const k = e.key.toLowerCase();
+  if (k in WASD) {
+    walk(WASD[k]!);
+    e.preventDefault();
+    return;
+  }
+  if (k === "g") {
+    cameraToSelected();
+    e.preventDefault();
+    return;
+  }
   const found = TOOLS.find((x) => x.key === e.key.toLowerCase());
   if (found) {
     setTool(found.id);
@@ -760,10 +861,48 @@ function drawInspector() {
     return;
   }
   const l = level();
+  const wall = wallSelected(l);
+  if (wall) {
+    el.replaceChildren(wallPanel(l, wall.x, wall.y, wall.dir), levelPanel(l));
+    return;
+  }
   el.replaceChildren(...(selected ? cellPanels(l, selected) : [h("p", { class: "dim", textContent: "Select a cell (V) to key it: its area, encounter, trap, treasure, features, doors and stairs." })]), levelPanel(l));
 }
 
-/** The selected door, while its cell is still the selected one and its edge still a door. */
+/** A wall the party could face from this cell: the cell is floor and the side isn't open or a door. */
+function isWallSide(l: LevelSpec, x: number, y: number, dir: Dir): boolean {
+  if (!isFloor(l, x, y)) return false;
+  const at = edgeAt(l, x, y, dir);
+  return !at || !at.edge;
+}
+
+/**
+ * The wall side for a click near side `dir` of cell (x, y): that side if the cell is floor, else
+ * the same wall seen from the floor cell beyond it. Null if it isn't a wall either way.
+ */
+function wallSideAt(l: LevelSpec, x: number, y: number, dir: Dir): { x: number; y: number; dir: Dir } | null {
+  if (isWallSide(l, x, y, dir)) return { x, y, dir };
+  const [nx, ny] = { north: [x, y - 1], south: [x, y + 1], west: [x - 1, y], east: [x + 1, y] }[dir] as [number, number];
+  const back = ({ north: "south", south: "north", west: "east", east: "west" } as const)[dir];
+  if (nx < 0 || ny < 0 || nx >= l.width || ny >= l.height) return null;
+  return isWallSide(l, nx, ny, back) ? { x: nx, y: ny, dir: back } : null;
+}
+
+/** Select a wall side on its own: the cell is no longer selected. */
+function pickWall(x: number, y: number, dir: Dir) {
+  selected = null;
+  selectedDoor = null;
+  selectedWall = { cell: [x, y], dir };
+  render();
+}
+
+/** The selected wall side, while nothing else is selected and it's still a wall. */
+function wallSelected(l: LevelSpec): { x: number; y: number; dir: Dir } | null {
+  if (!selectedWall || selected) return null;
+  const [x, y] = selectedWall.cell;
+  return isWallSide(l, x, y, selectedWall.dir) ? { x, y, dir: selectedWall.dir } : null;
+}
+
 function doorSelected(l: LevelSpec): { key: string; door: DoorSpec } | null {
   if (!selectedDoor || !selected || selected[0] !== selectedDoor.cell[0] || selected[1] !== selectedDoor.cell[1]) return null;
   const e = l.edges[selectedDoor.key];
@@ -990,6 +1129,141 @@ function transitionPanel(l: LevelSpec, t: TransitionSpec): HTMLElement {
   );
 }
 
+// ---- Walls: looks, fixtures and what they do ---------------------------------------------------
+
+const levelKey = (l: LevelSpec) => `${dungeon().id}:${l.number}`;
+
+function dressingOf(l: LevelSpec): LevelDressing | undefined {
+  return bx().levels?.[levelKey(l)];
+}
+
+/** Change one entry of the level's dressing (walls, doors or fixtures), dropping what becomes empty. */
+function dress(l: LevelSpec, what: "walls" | "doors" | "fixtures", key: string, value: string) {
+  const levels = (bx().levels ??= {});
+  const d = (levels[levelKey(l)] ??= {});
+  const map = (d[what] ??= {});
+  if (value) map[key] = value;
+  else delete map[key];
+  if (!Object.keys(map).length) delete d[what];
+  if (!Object.keys(d).length) delete levels[levelKey(l)];
+}
+
+/** The wallset this level is drawn with. */
+function wallsetOfLevel(l: LevelSpec) {
+  return wallsetForLevel(l.light, l.number, dressingOf(l)?.wallset);
+}
+
+/** Wall buttons (BX action events) on this side of a wall. */
+function wallEvents(l: LevelSpec, side: string): BxEvent[] {
+  return (bx().events ?? []).filter((e) => e.trigger.on === "action" && e.trigger.where !== "town" && "wall" in e.trigger.where && e.trigger.where.dungeon === dungeon().id && e.trigger.where.level === l.number && e.trigger.where.wall === side);
+}
+
+function wallPanel(l: LevelSpec, x: number, y: number, dir: Dir): HTMLElement {
+  const side = sideKey(x, y, dir);
+  const { key: edge } = sideEdge(x, y, dir);
+  const dressing = dressingOf(l);
+  const ws = wallsetOfLevel(l);
+  const looks = WALL_LOOKS[ws.id] ?? [];
+  const random = wallLookOf(ws.id, levelKey(l), edge);
+  const chosen = dressing?.walls?.[edge] ?? "";
+  const fixture = dressing?.fixtures?.[side] ?? "";
+  const fixtureName = (fixtureOf(fixture)?.name ?? "wall").toLowerCase();
+  const events = wallEvents(l, side);
+  const where = { dungeon: dungeon().id, level: l.number, wall: side };
+  const addWallEvent = (e: Omit<BxEvent, "id">, withFixture: string) =>
+    change(() => {
+      const b = bx();
+      b.events ??= [];
+      b.events.push({ id: freshId("wall", b.events.map((z) => z.id)), ...e });
+      if (!fixture) dress(l, "fixtures", side, withFixture);
+    });
+  const itemName = (id: string) => payloadOf(doc()).items.find((i) => i.id === id)?.name ?? equipment.find((i) => i.id === id)?.name ?? id;
+  return section(
+    `Wall: ${dir} side of ${x},${y}`,
+    true,
+    row(
+      button(`Select cell ${x},${y}`, () => {
+        selected = [x, y];
+        selectedWall = null;
+        render();
+      }, "quiet small"),
+      button("Look at it in 3D", () => {
+        view3d?.goTo(x, y, dir);
+        drawMap();
+      }, "quiet small"),
+    ),
+    looks.length
+      ? field(
+          "Look",
+          select<string>([["", `Random: ${random?.name ?? "—"}`], ...looks.map((w) => [w.id, w.name] as [string, string])], chosen, (v) => change(() => dress(l, "walls", edge, v), "all")),
+          `${(looks.find((w) => w.id === chosen) ?? random)?.about ?? ""} Both sides of the wall share its look.`,
+        )
+      : h("p", { class: "dim", textContent: `The ${ws.name} wallset has one wall look so far; only Grey stone has a choice of looks.` }),
+    field(
+      "Fixture",
+      select<string>([["", "None"], ...FIXTURES.map((f) => [f.id, f.name] as [string, string])], fixture, (v) => change(() => dress(l, "fixtures", side, v), "all")),
+      fixture ? fixtureOf(fixture)?.about : "Something set on this side of the wall: an alcove, a sconce, a lever…",
+    ),
+    h("h4", { textContent: "What it does" }),
+    events.length
+      ? h(
+          "ul",
+          { class: "ed-items" },
+          ...events.map((e) =>
+            h(
+              "li",
+              {},
+              h("span", { textContent: `“${(e.trigger as { label: string }).label}”${e.name ? ` · ${e.name}` : ""}` }),
+              button("Edit", () => {
+                openEvent(e.id);
+                show("events");
+              }, "quiet small"),
+            ),
+          ),
+        )
+      : h("p", { class: "dim", textContent: "Nothing yet. A switch or a hidden item adds a button the party sees when it faces this wall; edit it like any event." }),
+    row(
+      button("+ Switch", () => {
+        const flag = `switch.${dungeon().id}.${l.number}.${x}_${y}_${dir}`;
+        const verb = fixture === "button" ? "Press the stone" : "Pull the lever";
+        addWallEvent(
+          {
+            name: `Switch: ${dir} wall of ${x},${y}`,
+            trigger: { on: "action", label: verb, where },
+            repeatable: true,
+            steps: [
+              {
+                do: "if",
+                when: [{ flag, equals: true }],
+                then: [{ do: "flag", key: flag, value: false }, { do: "text", text: "It moves back with a grinding clank." }],
+                else: [{ do: "flag", key: flag, value: true }, { do: "text", text: "It gives with a grinding clank. Something shifts behind the wall." }],
+              },
+            ],
+          },
+          "lever",
+        );
+      }),
+      select<string>(
+        [["", "+ Hidden item…"], ...payloadOf(doc()).items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])],
+        "",
+        (id) =>
+          id &&
+          addWallEvent(
+            {
+              name: `Hidden item: ${itemName(id)}`,
+              trigger: { on: "action", label: `Search the ${fixture ? fixtureName : "alcove"}`, where },
+              steps: [
+                { do: "text", text: `Tucked away in the ${fixture ? fixtureName : "alcove"}, you find ${itemName(id)}.` },
+                { do: "referee", command: { command_type: "grant_item", character_id: "@first", item_id: id, quantity: 1, spell_ids: [] } },
+              ],
+            },
+            "alcove",
+          ),
+      ),
+    ),
+  );
+}
+
 function doorPanel(l: LevelSpec, key: string, dir: Dir, d: DoorSpec, open: boolean): HTMLElement {
   const items = (): [string, string][] => [["", "No key: only a thief can pick it"], ...payloadOf(doc()).items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])];
   const type = doorType(d);
@@ -997,6 +1271,11 @@ function doorPanel(l: LevelSpec, key: string, dir: Dir, d: DoorSpec, open: boole
     `Door, ${dir} side`,
     open,
     field("Type", select<DoorType>(DOOR_TYPES, type, (v) => change(() => setDoorType(l, key, v), "all"))),
+    field(
+      "Look",
+      select<string>([["", `Random: ${doorLookOf(levelKey(l), key).name}`], ...DOOR_LOOKS.map((x) => [x.id, x.name] as [string, string])], dressingOf(l)?.doors?.[key] ?? "", (v) => change(() => dress(l, "doors", key, v))),
+      "How it's drawn in the game. A secret door looks like the wall around it until it's found.",
+    ),
     type === "locked"
       ? field("Key", select<string>(items(), d.key_item_id ?? "", (v) => change(() => setDoor(l, key, { key_item_id: v || null }))), "The item that unlocks it. A thief can still pick the lock.")
       : null,
@@ -1033,8 +1312,11 @@ function levelPanel(l: LevelSpec): HTMLElement {
         select<string>([["", "Default"], ...WALLSET_IDS.map((w) => [w, w] as [string, string])], wallset, (v) =>
           change(() => {
             const levels = (bx().levels ??= {});
-            if (v) levels[key] = { ...levels[key], wallset: v as WallsetId };
-            else delete levels[key];
+            const d = (levels[key] ??= {});
+            if (v) d.wallset = v as WallsetId;
+            else delete d.wallset;
+            // Keep the level's wall looks and fixtures; drop the entry only when nothing is left.
+            if (!Object.keys(d).length) delete levels[key];
           }),
         ),
       ),
@@ -1062,6 +1344,7 @@ function levelPanel(l: LevelSpec): HTMLElement {
           removeLevel(d, l.number);
           cur.level = d.levels[0]!.number;
           selected = null;
+          selectedWall = null;
         });
       }, "quiet small danger"),
     ),

@@ -10,7 +10,8 @@ import { FAMILIES, monsterIcon, monsterPortrait, monsterSmallpic, monsterSprite,
 import { NPC_PRESETS, npcPresetPortrait } from "./npcs";
 import { svg } from "./paint";
 import { CLASS_IDS, type PcLook, pcIcon, pcPortrait } from "./pcs";
-import { wallsetSwatch } from "./walls";
+import { wallLookSwatch, wallsetSwatch } from "./walls";
+import { WALL_LOOKS } from "../view3d/wall-looks";
 
 export interface Asset {
   id: string;
@@ -88,6 +89,9 @@ function sceneAssets(): Asset[] {
 
 function placeAssets(): Asset[] {
   const out: Asset[] = WALLSETS.map((ws) => ({ id: `wallset.${ws.id}`, category: "wallsets", name: ws.name, size: [360, 200], author: AUTHOR, source: "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)", render: () => wallsetSwatch(ws) }));
+  for (const ws of WALLSETS)
+    for (const look of WALL_LOOKS[ws.id] ?? [])
+      out.push({ id: `walllook.${ws.id}.${look.id}`, category: "wall looks", name: `${ws.name}: ${look.name}`, size: [240, 120], author: AUTHOR, source: "Wall looks (src/view3d/wall-looks.ts)", render: () => wallLookSwatch(ws, look) });
   for (const hour of [0, 6, 9, 12, 18, 21]) {
     const sky = skyAt(hour);
     out.push({ id: `backdrop.sky.${hour}`, category: "backdrops", name: `Sky at ${hour}:00`, size: [320, 120], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 320 120", `<defs><linearGradient id="sk${hour}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.horizon}"/></linearGradient></defs><rect width="320" height="120" rx="12" fill="url(#sk${hour})"/>${sky.orb ? `<circle cx="${sky.orb.u * 320}" cy="${(1 - sky.orb.v) * 100}" r="${sky.orb.r}" fill="${sky.orb.colour}"/>` : ""}`, 320) });

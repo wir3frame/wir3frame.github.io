@@ -369,6 +369,39 @@ The art phases now follow the dungeon levels: Phase 9 finishes the art for level
   - **Disguised monsters:** osrlib's catalog has none (no monster sets `appears_as`), so there is no apparent icon to draw. The test adds an `appears_as` family to the families it checks, so one added later must be drawn.
   - **Automatic wallsets:** the default wallsets for levels without a sidecar choice still cycle grey, red, cave and wood; ice and lava are only used when a module picks them.
 
+### Wall detail: Grey Stone first (in progress)
+Detail for the walls, worked out on the Grey Stone set first, then carried to the other wallsets.
+- ✅ **Wall looks** (`src/view3d/wall-looks.ts`): Grey Stone has eight, and each wall gets one at random when the level is drawn. The pick comes from a hash of the level and the edge, so it never changes.
+  - The looks: coursed ashlar, great blocks, small stones, random rubble, banded courses, water-stained (drips, a damp foot, moss), cracked, and crumbling (fallen stones, rubble).
+  - New looks go at the end of the list.
+  - A module can pick a wall's look by hand (`levels[…].walls`, keyed by edge).
+  - Grey Stone no longer places torches and niches at random.
+- ✅ **Fixtures**, placed by hand on one side of a wall (`levels[…].fixtures`, keyed "x,y:dir"), never at random.
+  - The library: alcove, empty torch sconce, lever, push stone, plaque, chains and manacles, drain grate.
+  - Each fixture is a list of shapes in wall space, so new ones are data.
+- ✅ **Door looks**: planks, heavy iron bands, studded, braced, iron plates, double doors and arched. Each door gets one at random; a module can pick one (`levels[…].doors`).
+- ✅ **Editor:**
+  - Walls can be selected; the wall panel sets the look and the fixture, and adds what the wall does.
+  - "+ Switch" adds a repeatable button event that toggles a flag. "+ Hidden item" adds a one-time button event that gives an item.
+  - These are BX action events on a wall side (`where: { dungeon, level, wall }`): the button shows when the party faces that wall, and they're edited like any event.
+  - The door panel picks the door's look.
+- ✅ **3D view in the editor**:
+  - It sits top-left, above the adventure tree, on a level's map; the map's column is narrower to make room.
+  - It shows the whole level as the game draws it and follows each edit as it's made.
+  - An arrow on the map marks the camera's cell and facing.
+  - Walk with the buttons or W A S D, anywhere on the map page. The arrow keys and X (turn around) also walk while the view has focus. "To selected cell" (G) moves the camera.
+  - Tool keys moved to make room: Area is B, Wall is L, Door is O.
+  - A click in the view selects what it lands on: a wall, a door, or a cell of floor (`src/view3d/pick.ts` traces the click through the grid).
+  - On the map, a click near a wall selects the wall alone, from either side; a click anywhere else in the cell selects the cell.
+  - Doors don't stop the camera.
+- ✅ **Every wallset has eight wall looks**, picked at random the same way.
+  - Each set keeps its old wall as its first look. The other seven vary its masonry (or boards, rock, trees, house fronts) and add wear and features of its own: soot, slime, roots, ore veins, frost, magma, ossuary bones, banners, shop signs, ivy.
+  - No wallset places torches or niches at random any more. The fixture library does that by hand.
+  - The art kit's "wall looks" section shows all 96.
+- Next:
+  - show a lever's position from its flag;
+  - more fixtures (carvings, banners, a keyhole, a secret switch).
+
 ### Phase 11: Showcase campaign, polish and release
 - A bundled showcase module: town, outdoor approach (`open_sky`), and a 3-level dungeon with quests and dialogs.
 - Sound: synthesized WebAudio effects modelled on the Dungeon Craft sound categories (step, bump, hit, miss, cast, death).

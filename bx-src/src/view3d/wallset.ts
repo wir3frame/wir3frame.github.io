@@ -39,7 +39,6 @@ export const GREY_STONE: Wallset = {
   id: "grey-stone",
   name: "Grey stone",
   style: "stone",
-  decor: true,
   stone: [128, 134, 150],
   stoneVariance: 0.12,
   mortar: [58, 58, 68],
@@ -57,7 +56,6 @@ export const RED_DUNGEON: Wallset = {
   id: "red-dungeon",
   name: "Red dungeon",
   style: "brick",
-  decor: true,
   stone: [150, 72, 58],
   stoneVariance: 0.14,
   mortar: [60, 34, 32],
@@ -75,7 +73,6 @@ export const WOOD: Wallset = {
   id: "wood",
   name: "Wood",
   style: "wood",
-  decor: true,
   stone: [142, 98, 60],
   stoneVariance: 0.12,
   mortar: [54, 34, 22],
@@ -147,7 +144,6 @@ export const TEMPLE: Wallset = {
   id: "temple",
   name: "Temple",
   style: "temple",
-  decor: true,
   stone: [176, 168, 152],
   stoneVariance: 0.09,
   mortar: [78, 72, 64],
@@ -185,7 +181,6 @@ export const CASTLE: Wallset = {
   id: "castle",
   name: "Castle",
   style: "castle",
-  decor: true,
   stone: [146, 140, 130],
   stoneVariance: 0.1,
   mortar: [70, 66, 62],
@@ -204,7 +199,6 @@ export const CRYPT: Wallset = {
   id: "crypt",
   name: "Crypt",
   style: "crypt",
-  decor: true,
   stone: [104, 108, 104],
   stoneVariance: 0.12,
   mortar: [42, 44, 44],
@@ -258,6 +252,17 @@ export const LAVA: Wallset = {
 
 export const WALLSETS: Wallset[] = [GREY_STONE, RED_DUNGEON, WOOD, CAVE, FOREST, TOWN, TEMPLE, SEWER, CASTLE, CRYPT, ICE, LAVA];
 
+const UNDERGROUND = [GREY_STONE, RED_DUNGEON, CAVE, WOOD];
+
+/** A level's wallset: the module's choice, else outdoors by its light, else by depth. */
+export function wallsetForLevel(light: "dark" | "daylight" | "open_sky", levelNumber: number, chosen?: string): Wallset {
+  const named = WALLSETS.find((w) => w.id === chosen);
+  if (named) return named;
+  if (light === "open_sky") return FOREST;
+  if (light === "daylight") return TOWN;
+  return UNDERGROUND[(Math.max(1, levelNumber) - 1) % UNDERGROUND.length]!;
+}
+
 /** A small deterministic PRNG, so every wall keeps the same stones from frame to frame. */
 export function rng(seed: number) {
   let s = seed >>> 0 || 1;
@@ -277,7 +282,7 @@ export function hash(text: string): number {
   return h >>> 0;
 }
 
-export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron" | "accent" | "liquid";
+export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron" | "accent" | "liquid" | "stain" | "crack" | "moss" | "hole" | "brass" | "soot";
 
 export interface Block {
   u0: number;
@@ -290,6 +295,8 @@ export interface Block {
   mat?: Mat;
   /** An irregular outline in wall space, for rough rock: used instead of the rectangle. */
   poly?: [number, number][];
+  /** See-through, for stains and moss laid over the stones. */
+  alpha?: number;
 }
 
 export const COURSES = 4;
@@ -485,7 +492,7 @@ export function townLayout(seed: number): Block[] {
 }
 
 /** Courses of stones between v0 and v1, staggered, for the styles built on plain masonry. */
-function courses(r: () => number, v0: number, v1: number, rows: number, minW: number, spread: number, gap = GAP): Block[] {
+export function courses(r: () => number, v0: number, v1: number, rows: number, minW: number, spread: number, gap = GAP): Block[] {
   const out: Block[] = [];
   const h = (v1 - v0) / rows;
   for (let c = 0; c < rows; c++) {
@@ -818,6 +825,18 @@ export function matColour(ws: Wallset, mat: Mat | undefined): RGB {
       return ws.accent ?? ws.stone;
     case "liquid":
       return ws.liquid ?? ws.floor;
+    case "stain":
+      return [54, 58, 50];
+    case "crack":
+      return [14, 12, 18];
+    case "moss":
+      return [70, 102, 52];
+    case "hole":
+      return [26, 24, 32];
+    case "brass":
+      return [196, 156, 70];
+    case "soot":
+      return [20, 18, 20];
     default:
       return ws.stone;
   }

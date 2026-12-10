@@ -45,6 +45,20 @@ export interface Level {
   arches?: Set<string>;
   /** Stairs, trapdoors and chutes, drawn in their cells. */
   stairs?: { x: number; y: number; kind: "up" | "down" }[];
+  /** How the module dresses the level: looks picked by hand, and fixtures on wall sides. */
+  dress?: LevelDress;
+}
+
+/** A level's dressing. Walls and doors not listed get a look at random, from `seed` and their edge. */
+export interface LevelDress {
+  /** What makes this level's random picks its own: "dungeon_id:level_number". */
+  seed: string;
+  /** Wall look ids by edge key ("x,y:north"). */
+  walls?: Record<string, string>;
+  /** Door look ids by edge key. */
+  doors?: Record<string, string>;
+  /** Fixture ids by wall side ("x,y:dir": the wall on that side of the cell, seen from the cell). */
+  fixtures?: Record<string, string>;
 }
 
 export function edgeKey(x: number, y: number, dir: Dir): string {

@@ -25,6 +25,7 @@ describe("art manifest", () => {
     for (const c of ["pc portraits", "pc icons", "npc portraits", "monster icons", "monster sprites", "monster smallpics", "monster portraits", "items", "magic items", "spell fx", "scenes", "wallsets", "backdrops", "ui"]) expect(cats.has(c), c).toBe(true);
     expect(assets().filter((a) => a.category === "pc portraits")).toHaveLength(14);
     expect(assets().filter((a) => a.category === "wallsets")).toHaveLength(12);
+    expect(assets().filter((a) => a.category === "wall looks")).toHaveLength(96);
   });
 
   it("matches public/art/manifest.json", () => {
