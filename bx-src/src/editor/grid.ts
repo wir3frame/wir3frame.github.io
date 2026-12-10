@@ -137,8 +137,10 @@ export function drawLevel(l: LevelSpec, marks: GridMarks = {}): string {
   return out.join("");
 }
 
-/** Which cell, and which side of it, a point in cell units falls on. Null outside the level. */
-export function hitAt(l: LevelSpec, px: number, py: number, edgeZone = 0.22): Hit | null {
+/** Which cell, and which side of it, a point in cell units falls on. Null outside the level. With an
+ * axis, only sides along it count: "h" for north and south, "v" for east and west (a wall traced
+ * along one grid line). */
+export function hitAt(l: LevelSpec, px: number, py: number, edgeZone = 0.22, axis?: "h" | "v"): Hit | null {
   const x = Math.floor(px);
   const y = Math.floor(py);
   if (x < 0 || y < 0 || x >= l.width || y >= l.height) return null;
@@ -150,8 +152,9 @@ export function hitAt(l: LevelSpec, px: number, py: number, edgeZone = 0.22): Hi
     ["west", fx],
     ["east", 1 - fx],
   ];
-  sides.sort((a, b) => a[1] - b[1]);
-  const [dir, d] = sides[0]!;
+  const along = sides.filter(([dir]) => !axis || (axis === "h") === (dir === "north" || dir === "south"));
+  along.sort((a, b) => a[1] - b[1]);
+  const [dir, d] = along[0]!;
   return { cell: [x, y], side: d < edgeZone ? dir : null };
 }
 
