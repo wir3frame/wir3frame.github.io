@@ -15,6 +15,12 @@ export interface GridMarks {
   selected?: Cell | null;
   /** The selected door's edge key. */
   door?: string | null;
+  /** The selected wall side: its cell and direction. */
+  wall?: [number, number, Dir] | null;
+  /** The 3D view's camera: its cell and the way it faces. */
+  camera?: [number, number, Dir] | null;
+  /** Fixtures by wall side ("x,y:dir"), marked inside their cells. */
+  fixtures?: Record<string, string>;
   /** The area the area tool paints into. */
   area?: string | null;
   /** Cells of a rectangle being dragged. */
@@ -132,6 +138,25 @@ export function drawLevel(l: LevelSpec, marks: GridMarks = {}): string {
       const seg = { north: `M${x} ${y}H${x + 1}`, south: `M${x} ${y + 1}H${x + 1}`, west: `M${x} ${y}V${y + 1}`, east: `M${x + 1} ${y}V${y + 1}` }[hv.side];
       out.push(`<path d="${seg}" class="hover-edge"/>`);
     } else out.push(`<rect x="${x}" y="${y}" width="1" height="1" class="hover-cell"/>`);
+  }
+  // Fixtures: a short bar just inside the cell, along the wall it's on.
+  for (const key of Object.keys(marks.fixtures ?? {})) {
+    const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(key);
+    if (!m) continue;
+    const [x, y] = [Number(m[1]), Number(m[2])];
+    const [rx, ry, rw, rh] = { north: [x + 0.3, y + 0.07, 0.4, 0.1], south: [x + 0.3, y + 0.83, 0.4, 0.1], west: [x + 0.07, y + 0.3, 0.1, 0.4], east: [x + 0.83, y + 0.3, 0.1, 0.4] }[m[3] as Dir];
+    out.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="0.03" class="fixture"/>`);
+  }
+  if (marks.wall) {
+    const [x, y, dir] = marks.wall;
+    const seg = { north: `M${x} ${y}H${x + 1}`, south: `M${x} ${y + 1}H${x + 1}`, west: `M${x} ${y}V${y + 1}`, east: `M${x + 1} ${y}V${y + 1}` }[dir];
+    out.push(`<path d="${seg}" class="picked-wall"/>`);
+  }
+  if (marks.camera) {
+    // An arrow in the cell, pointing the way the camera looks.
+    const [x, y, dir] = marks.camera;
+    const rot = { north: 0, east: 90, south: 180, west: 270 }[dir];
+    out.push(`<g transform="translate(${x + 0.5} ${y + 0.5}) rotate(${rot})"><circle r="0.36" class="camera-ring"/><path d="M0 -0.32 L0.22 0.2 L0 0.08 L-0.22 0.2 Z" class="camera"/></g>`);
   }
   if (marks.selected) {
     const [x, y] = marks.selected;

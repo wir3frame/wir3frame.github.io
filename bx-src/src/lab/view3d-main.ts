@@ -4,16 +4,32 @@ import { type Action, CameraRig, type Pose, tour } from "../view3d/camera";
 import { CssView } from "../view3d/css-view";
 import { type Level, TEST_MAP, levelFaces, parseAsciiLevel } from "../view3d/map";
 import { SvgView } from "../view3d/svg-view";
+import { FIXTURES } from "../view3d/wall-looks";
 import { GREY_STONE, WALLSETS } from "../view3d/wallset";
 
 type Mode = "both" | "svg" | "css";
 
 const level: Level = parseAsciiLevel(TEST_MAP);
 const [sx, sy] = level.entrance ?? [0, 0];
-const START: Pose = { x: sx, y: sy, facing: "east" };
+const at = new URLSearchParams(location.search).get("at")?.split(",");
+const START: Pose = at?.length === 3 ? { x: Number(at[0]), y: Number(at[1]), facing: at[2] as Pose["facing"] } : { x: sx, y: sy, facing: "east" };
 
 // Variants for comparison: ?shade=opacity and/or ?warm=off; ?wallset=<id> picks the SVG view's set.
+// Dressing: ?look=<wall look id> and ?door=<door look id> put one look on every wall or door
+// (otherwise each gets one at random), and ?fixtures=1 lines the first corridor with every fixture.
 const params = new URLSearchParams(location.search);
+{
+  const faces = levelFaces(level);
+  const look = params.get("look");
+  const door = params.get("door");
+  const sides = ["1,0:north", "1,0:south", "2,0:north", "2,0:south", "3,0:north", "3,0:south", "4,0:north", "4,0:south", "5,0:north"];
+  level.dress = {
+    seed: params.get("seed") ?? "lab",
+    walls: look ? Object.fromEntries(faces.filter((f) => f.kind === "wall").map((f) => [f.key, look])) : undefined,
+    doors: door ? Object.fromEntries(faces.filter((f) => f.kind === "door").map((f) => [f.key, door])) : undefined,
+    fixtures: params.get("fixtures") ? Object.fromEntries(FIXTURES.map((f, i) => [sides[i % sides.length]!, f.id])) : undefined,
+  };
+}
 const svgView = new SvgView(document.getElementById("host-svg")!, level, WALLSETS.find((w) => w.id === params.get("wallset")) ?? GREY_STONE);
 const cssView = new CssView(document.getElementById("host-css")!, level, GREY_STONE, 640, 400, {
   shading: params.get("shade") === "opacity" ? "opacity" : "gradient",
@@ -116,6 +132,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-act]")) {
   b.addEventListener("click", () => !sampling && rig.act(b.dataset.act as Action));
 }
 document.getElementById("mode")!.addEventListener("change", (e) => setMode((e.target as HTMLSelectElement).value as Mode));
+if (params.get("mode") === "svg" || params.get("mode") === "css") setMode(params.get("mode") as Mode);
 
 // Benchmark ------------------------------------------------------------------------------------
 const WALK = tour(level, START, 24);

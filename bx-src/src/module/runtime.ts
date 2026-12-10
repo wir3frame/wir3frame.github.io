@@ -66,6 +66,8 @@ interface Place {
   level?: number;
   cell?: string;
   area?: string;
+  /** The wall the party faces: "x,y:dir". */
+  wall?: string;
 }
 
 function placeOf(v: PlayerView): Place {
@@ -74,7 +76,7 @@ function placeOf(v: PlayerView): Place {
   const [x, y] = loc.position;
   const ex = v.explored.find((l) => l.dungeon_id === loc.dungeon_id && l.level_number === loc.level_number);
   const area = ex?.areas.find((a) => a.cells.some(([ax, ay]) => ax === x && ay === y));
-  return { mode: v.mode, town: false, dungeon: loc.dungeon_id ?? undefined, level: loc.level_number ?? undefined, cell: `${x},${y}`, area: area?.id };
+  return { mode: v.mode, town: false, dungeon: loc.dungeon_id ?? undefined, level: loc.level_number ?? undefined, cell: `${x},${y}`, area: area?.id, wall: `${x},${y}:${loc.facing ?? "north"}` };
 }
 
 const placeKey = (p: Place) => (p.town ? "town" : `${p.dungeon}:${p.level}:${p.cell}`);
@@ -189,7 +191,8 @@ export class EventRuntime {
       .filter((e) => {
         const t = e.trigger;
         if (t.on !== "action") return false;
-        const here = t.where === "town" ? p.town : t.where.dungeon === p.dungeon && t.where.level === p.level && t.where.area === p.area;
+        const w = t.where;
+        const here = w === "town" ? p.town : w.dungeon === p.dungeon && w.level === p.level && ("wall" in w ? w.wall === p.wall : w.area === p.area);
         return here && this.ready(e);
       })
       .map((e) => ({ id: e.id, label: (e.trigger as Extract<Trigger, { on: "action" }>).label }));

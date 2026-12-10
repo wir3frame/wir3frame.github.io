@@ -13,6 +13,7 @@ import { ABILITIES, type BxEvent, type Condition, EVENT_COMMANDS, type FlagValue
 import { type Ctx, commandForm, commandTemplate, parseValue } from "./commands";
 import { area, button, check, field, keyedSection, num, row, section, select, text } from "./form";
 import { areaAt, freshId, levelOf, payloadOf } from "./model";
+import { type Side, parseSide, sideKey } from "../view3d/wall-looks";
 
 let pickedEvent: string | null = null;
 let pickedNpc: string | null = null;
@@ -45,8 +46,14 @@ export function triggerText(t: Trigger, ctx?: Ctx): string {
     case "flag":
       return `When ${t.key} ${t.value === undefined ? "is set" : `becomes ${String(t.value)}`}`;
     case "action":
-      return `Button “${t.label}” ${t.where === "town" ? "in town" : `in ${areaName(t.where.dungeon, t.where.level, t.where.area)}`}`;
+      return `Button “${t.label}” ${t.where === "town" ? "in town" : "wall" in t.where ? `at the ${wallName(t.where.wall)} (${t.where.dungeon} ${t.where.level})` : `in ${areaName(t.where.dungeon, t.where.level, t.where.area)}`}`;
   }
+}
+
+/** "the north wall of 3,1", for a wall side "3,1:north". */
+export function wallName(side: string): string {
+  const at = parseSide(side);
+  return at ? `${at.dir} wall of ${at.x},${at.y}` : side;
 }
 
 const STEP_KINDS: [Step["do"], string][] = [
@@ -232,12 +239,35 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
       field("Button", text(t.label, (v) => set({ ...t, label: v.trim() || t.label }))),
       field(
         "Where",
-        select<string>([["town", "in town"], ["area", "in an area"]], w === "town" ? "town" : "area", (v) =>
-          set({ ...t, where: v === "town" ? "town" : { dungeon: d0.id, level: l0.number, area: l0.areas[0]?.id ?? "" } }),
+        select<string>([["town", "in town"], ["area", "in an area"], ["wall", "facing a wall"]], w === "town" ? "town" : "wall" in w ? "wall" : "area", (v) =>
+          set({
+            ...t,
+            where:
+              v === "town"
+                ? "town"
+                : v === "wall"
+                  ? { dungeon: d0.id, level: l0.number, wall: `${l0.entrance?.[0] ?? 0},${l0.entrance?.[1] ?? 0}:north` }
+                  : { dungeon: d0.id, level: l0.number, area: l0.areas[0]?.id ?? "" },
+          }),
         ),
       ),
     );
-    if (w !== "town") {
+    if (w !== "town" && "wall" in w) {
+      const at = parseSide(w.wall) ?? { x: 0, y: 0, dir: "north" as Side };
+      const put = (patch: Partial<typeof at>) => {
+        const n = { ...at, ...patch };
+        set({ ...t, where: { ...w, wall: sideKey(n.x, n.y, n.dir) } });
+      };
+      out.push(row(...placeFields(ctx, w, (patch) => set({ ...t, where: { ...w, ...patch } }))));
+      out.push(
+        row(
+          field("x", num(at.x, (v) => put({ x: v ?? 0 }), { min: 0 })),
+          field("y", num(at.y, (v) => put({ y: v ?? 0 }), { min: 0 })),
+          field("Wall", select<Side>(["north", "east", "south", "west"], at.dir, (v) => put({ dir: v }))),
+          button("Show on map", () => ctx.goTo(w.dungeon, w.level, [at.x, at.y]), "quiet small"),
+        ),
+      );
+    } else if (w !== "town") {
       out.push(row(...placeFields(ctx, w, (patch) => set({ ...t, where: { ...w, ...patch, area: areaOptions(ctx, patch.dungeon ?? w.dungeon, patch.level ?? w.level)[0]?.[0] ?? "" } }))));
       out.push(field("Area", select<string>(areaOptions(ctx, w.dungeon, w.level), w.area, (v) => set({ ...t, where: { ...w, area: v } }))));
     }
@@ -594,7 +624,11 @@ export function eventsAt(ctx: Ctx, dungeon: string, level: number, x: number, y:
     const t = e.trigger;
     if (t.on === "cell") return t.dungeon === dungeon && t.level === level && t.x === x && t.y === y;
     if (t.on === "area") return !!a && t.dungeon === dungeon && t.level === level && t.area === a.id;
-    if (t.on === "action" && t.where !== "town") return !!a && t.where.dungeon === dungeon && t.where.level === level && t.where.area === a.id;
+    if (t.on === "action" && t.where !== "town") {
+      const w = t.where;
+      if (w.dungeon !== dungeon || w.level !== level) return false;
+      return "wall" in w ? w.wall.startsWith(`${x},${y}:`) : !!a && w.area === a.id;
+    }
     return false;
   });
 }
@@ -606,7 +640,12 @@ export function eventCells(ctx: Ctx, dungeon: string, level: number): [number, n
   for (const e of ctx.bx().events ?? []) {
     const t = e.trigger;
     if (t.on === "cell" && t.dungeon === dungeon && t.level === level) out.push([t.x, t.y]);
-    const where = t.on === "area" ? t : t.on === "action" && t.where !== "town" ? t.where : null;
+    if (t.on === "action" && t.where !== "town" && "wall" in t.where) {
+      const at = parseSide(t.where.wall);
+      if (at && t.where.dungeon === dungeon && t.where.level === level) out.push([at.x, at.y]);
+      continue;
+    }
+    const where = t.on === "area" ? t : t.on === "action" && t.where !== "town" && "area" in t.where ? t.where : null;
     if (where && where.dungeon === dungeon && where.level === level) {
       const a = l?.areas.find((z) => z.id === where.area);
       if (a?.cells[0]) out.push(a.cells[0] as [number, number]);

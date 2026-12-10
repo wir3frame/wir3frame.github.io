@@ -8615,6 +8615,1062 @@
       "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
     },
     {
+      "id": "walllook.grey-stone.ashlar",
+      "category": "wall looks",
+      "name": "Grey stone: Coursed ashlar",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.big-blocks",
+      "category": "wall looks",
+      "name": "Grey stone: Great blocks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.small-courses",
+      "category": "wall looks",
+      "name": "Grey stone: Small stones",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.rubble",
+      "category": "wall looks",
+      "name": "Grey stone: Random rubble",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.banded",
+      "category": "wall looks",
+      "name": "Grey stone: Banded courses",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.stained",
+      "category": "wall looks",
+      "name": "Grey stone: Water-stained",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.cracked",
+      "category": "wall looks",
+      "name": "Grey stone: Cracked",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.grey-stone.crumbling",
+      "category": "wall looks",
+      "name": "Grey stone: Crumbling",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.brick",
+      "category": "wall looks",
+      "name": "Red dungeon: Running bond",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.large-brick",
+      "category": "wall looks",
+      "name": "Red dungeon: Large bricks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.header-bond",
+      "category": "wall looks",
+      "name": "Red dungeon: Header bond",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.soldier-band",
+      "category": "wall looks",
+      "name": "Red dungeon: Soldier course",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.sooty",
+      "category": "wall looks",
+      "name": "Red dungeon: Soot-blackened",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.stained",
+      "category": "wall looks",
+      "name": "Red dungeon: Water-stained",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.cracked",
+      "category": "wall looks",
+      "name": "Red dungeon: Cracked",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.red-dungeon.crumbling",
+      "category": "wall looks",
+      "name": "Red dungeon: Crumbling",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.planks",
+      "category": "wall looks",
+      "name": "Wood: Upright planks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.wide-boards",
+      "category": "wall looks",
+      "name": "Wood: Wide boards",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.narrow-boards",
+      "category": "wall looks",
+      "name": "Wood: Narrow boards",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.clapboard",
+      "category": "wall looks",
+      "name": "Wood: Laid boards",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.panelled",
+      "category": "wall looks",
+      "name": "Wood: Panelled",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.knotty",
+      "category": "wall looks",
+      "name": "Wood: Knotty",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.braced",
+      "category": "wall looks",
+      "name": "Wood: Cross-braced",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.wood.rotten",
+      "category": "wall looks",
+      "name": "Wood: Rotting",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.rock",
+      "category": "wall looks",
+      "name": "Cave rock: Rough rock",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.boulders",
+      "category": "wall looks",
+      "name": "Cave rock: Boulders",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.strata",
+      "category": "wall looks",
+      "name": "Cave rock: Layered rock",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.rubble",
+      "category": "wall looks",
+      "name": "Cave rock: Broken rock",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.dripping",
+      "category": "wall looks",
+      "name": "Cave rock: Dripping",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.cracked",
+      "category": "wall looks",
+      "name": "Cave rock: Fissured",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.rooted",
+      "category": "wall looks",
+      "name": "Cave rock: Rooted",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.cave.ore-vein",
+      "category": "wall looks",
+      "name": "Cave rock: Vein of ore",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.edge",
+      "category": "wall looks",
+      "name": "Forest: Forest edge",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.dense",
+      "category": "wall looks",
+      "name": "Forest: Dense wood",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.old-oak",
+      "category": "wall looks",
+      "name": "Forest: Old oak",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.thicket",
+      "category": "wall looks",
+      "name": "Forest: Thicket",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.saplings",
+      "category": "wall looks",
+      "name": "Forest: Young trees",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.dead-trees",
+      "category": "wall looks",
+      "name": "Forest: Dead trees",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.rocks",
+      "category": "wall looks",
+      "name": "Forest: Mossy rocks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.forest.fallen-log",
+      "category": "wall looks",
+      "name": "Forest: Fallen log",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.half-timber",
+      "category": "wall looks",
+      "name": "Town: Half-timbered",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.cross-timber",
+      "category": "wall looks",
+      "name": "Town: Cross-timbered",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.stone-house",
+      "category": "wall looks",
+      "name": "Town: Stone ground floor",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.jettied",
+      "category": "wall looks",
+      "name": "Town: Jettied",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.shuttered",
+      "category": "wall looks",
+      "name": "Town: Shuttered windows",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.shop",
+      "category": "wall looks",
+      "name": "Town: Shop front",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.stable",
+      "category": "wall looks",
+      "name": "Town: Stable",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.town.ivy",
+      "category": "wall looks",
+      "name": "Town: Ivy-grown",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.pilaster",
+      "category": "wall looks",
+      "name": "Temple: Pilaster",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.plain",
+      "category": "wall looks",
+      "name": "Temple: Plain ashlar",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.twin-pilasters",
+      "category": "wall looks",
+      "name": "Temple: Two pilasters",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.panels",
+      "category": "wall looks",
+      "name": "Temple: Stone panels",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.meander",
+      "category": "wall looks",
+      "name": "Temple: Meander band",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.sun-disc",
+      "category": "wall looks",
+      "name": "Temple: Sun disc",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.stained",
+      "category": "wall looks",
+      "name": "Temple: Water-stained",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.temple.ruined",
+      "category": "wall looks",
+      "name": "Temple: Ruined",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.waterline",
+      "category": "wall looks",
+      "name": "Sewer: Slimy brick",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.drain",
+      "category": "wall looks",
+      "name": "Sewer: Barred drain",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.outfall",
+      "category": "wall looks",
+      "name": "Sewer: Outfall pipe",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.deep-slime",
+      "category": "wall looks",
+      "name": "Sewer: Thick with slime",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.stone",
+      "category": "wall looks",
+      "name": "Sewer: Stone culvert",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.bricked-arch",
+      "category": "wall looks",
+      "name": "Sewer: Bricked-up arch",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.leaking",
+      "category": "wall looks",
+      "name": "Sewer: Leaking",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.sewer.crumbling",
+      "category": "wall looks",
+      "name": "Sewer: Crumbling",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.blocks",
+      "category": "wall looks",
+      "name": "Castle: Squared blocks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.banner",
+      "category": "wall looks",
+      "name": "Castle: Banner",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.arrow-slit",
+      "category": "wall looks",
+      "name": "Castle: Arrow slit",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.shield",
+      "category": "wall looks",
+      "name": "Castle: Shield and spears",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.small-blocks",
+      "category": "wall looks",
+      "name": "Castle: Small blocks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.string-course",
+      "category": "wall looks",
+      "name": "Castle: String course",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.stained",
+      "category": "wall looks",
+      "name": "Castle: Water-stained",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.castle.battle-scarred",
+      "category": "wall looks",
+      "name": "Castle: Battle-scarred",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.niches",
+      "category": "wall looks",
+      "name": "Crypt: Burial niches",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.plain",
+      "category": "wall looks",
+      "name": "Crypt: Plain stone",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.ossuary",
+      "category": "wall looks",
+      "name": "Crypt: Ossuary",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.sealed",
+      "category": "wall looks",
+      "name": "Crypt: Sealed niches",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.long-niche",
+      "category": "wall looks",
+      "name": "Crypt: Long niche",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.cobwebbed",
+      "category": "wall looks",
+      "name": "Crypt: Cobwebbed",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.stained",
+      "category": "wall looks",
+      "name": "Crypt: Water-stained",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.crypt.crumbling",
+      "category": "wall looks",
+      "name": "Crypt: Crumbling",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.ice-rock",
+      "category": "wall looks",
+      "name": "Ice cave: Icy rock",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.sheet",
+      "category": "wall looks",
+      "name": "Ice cave: Glacier ice",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.icicles",
+      "category": "wall looks",
+      "name": "Ice cave: Hung with icicles",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.strata",
+      "category": "wall looks",
+      "name": "Ice cave: Frozen layers",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.frosted",
+      "category": "wall looks",
+      "name": "Ice cave: Hoar-frosted",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.cracked",
+      "category": "wall looks",
+      "name": "Ice cave: Cracked",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.crystals",
+      "category": "wall looks",
+      "name": "Ice cave: Crystals",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.ice.entombed",
+      "category": "wall looks",
+      "name": "Ice cave: Something in the ice",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.magma-veins",
+      "category": "wall looks",
+      "name": "Lava caves: Magma veins",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.basalt",
+      "category": "wall looks",
+      "name": "Lava caves: Basalt columns",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.seams",
+      "category": "wall looks",
+      "name": "Lava caves: Glowing seams",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.obsidian",
+      "category": "wall looks",
+      "name": "Lava caves: Obsidian",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.ashen",
+      "category": "wall looks",
+      "name": "Lava caves: Ash-streaked",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.flow",
+      "category": "wall looks",
+      "name": "Lava caves: Frozen flow",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.molten-cracks",
+      "category": "wall looks",
+      "name": "Lava caves: Molten cracks",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
+      "id": "walllook.lava.crumbling",
+      "category": "wall looks",
+      "name": "Lava caves: Crumbling",
+      "size": [
+        240,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Wall looks (src/view3d/wall-looks.ts)"
+    },
+    {
       "id": "backdrop.sky.0",
       "category": "backdrops",
       "name": "Sky at 0:00",

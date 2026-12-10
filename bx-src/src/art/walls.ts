@@ -1,6 +1,7 @@
 // Flat swatches of the 3D view's wallsets, for the gallery and the manifest: a stretch of wall face
 // on, with a door, an arch and, where the set has them, a torch and a niche.
 import { type Block, DOOR, type RGB, type Wallset, floorLayout, hash, matColour, tone, wallLayout } from "../view3d/wallset";
+import type { WallLook } from "../view3d/wall-looks";
 
 const rgb = (c: RGB, k = 1) => `rgb(${c.map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join(",")})`;
 
@@ -8,9 +9,10 @@ function blocks(ws: Wallset, list: Block[], x: number, y: number, w: number, h: 
   let out = "";
   for (const b of list) {
     if (skip?.(b)) continue;
-    const c = rgb(tone(b.mat || !base ? matColour(ws, b.mat) : base, b.tone, b.mat === "dark" || b.mat === "iron" ? 0.04 : ws.stoneVariance));
-    if (b.poly) out += `<path d="M${b.poly.map(([u, v]) => `${(x + u * w).toFixed(1)} ${(y + (1 - v) * h).toFixed(1)}`).join(" L")} Z" fill="${c}"/>`;
-    else out += `<rect x="${(x + b.u0 * w).toFixed(1)}" y="${(y + (1 - b.v1) * h).toFixed(1)}" width="${((b.u1 - b.u0) * w).toFixed(1)}" height="${((b.v1 - b.v0) * h).toFixed(1)}" rx="1.5" fill="${c}"/>`;
+    const c = rgb(tone(b.mat || !base ? matColour(ws, b.mat) : base, b.tone, b.mat && b.mat !== "stone" ? 0.04 : ws.stoneVariance));
+    const fill = b.alpha != null ? `fill="${c}" fill-opacity="${b.alpha}"` : `fill="${c}"`;
+    if (b.poly) out += `<path d="M${b.poly.map(([u, v]) => `${(x + u * w).toFixed(1)} ${(y + (1 - v) * h).toFixed(1)}`).join(" L")} Z" ${fill}/>`;
+    else out += `<rect x="${(x + b.u0 * w).toFixed(1)}" y="${(y + (1 - b.v1) * h).toFixed(1)}" width="${((b.u1 - b.u0) * w).toFixed(1)}" height="${((b.v1 - b.v0) * h).toFixed(1)}" rx="1.5" ${fill}/>`;
   }
   return out;
 }
@@ -53,4 +55,13 @@ export function wallsetSwatch(ws: Wallset, size = 360): string {
     }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" aria-hidden="true"><defs><clipPath id="ws-${ws.id}"><rect width="${W}" height="${H}" rx="14"/></clipPath></defs><g clip-path="url(#ws-${ws.id})">${out}</g></svg>`;
+}
+
+/** One wall look of a wallset, two stretches of wall face on, as the 3D view lays them out. */
+export function wallLookSwatch(ws: Wallset, look: WallLook, size = 240): string {
+  const W = 240;
+  const H = 120;
+  let out = `<rect width="${W}" height="${H}" fill="${ws.outdoor ? "#8ab4d8" : rgb(ws.mortar)}"/>`;
+  for (let i = 0; i < 2; i++) out += blocks(ws, look.layout(hash(`${look.id}${i}`)), i * 120, 0, 120, H);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" aria-hidden="true">${out}<line x1="120" y1="0" x2="120" y2="${H}" stroke="rgb(0 0 0 / .35)"/></svg>`;
 }

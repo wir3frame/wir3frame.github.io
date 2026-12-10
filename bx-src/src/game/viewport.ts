@@ -2,12 +2,13 @@
 // wherever the engine puts the party, light from what the party carries (or the sky), the
 // wallset and sky for where it is, and the monsters of an encounter.
 import type { EncounterGroupView, ExploredLevelView, PlayerView } from "../engine/api";
-import { CameraRig, type Pose } from "../view3d/camera";
+import { type Action, CameraRig, type Pose } from "../view3d/camera";
 import type { Dir, Level } from "../view3d/map";
 import { monsterSprite } from "../art/monsters";
 import { rgbOf, skyAt, townScene } from "../art/backdrops";
 import { SvgView } from "../view3d/svg-view";
-import { CAVE, FOREST, GREY_STONE, RED_DUNGEON, TOWN, WALLSETS, WOOD, type Wallset, torchLight } from "../view3d/wallset";
+import type { Pick } from "../view3d/pick";
+import { GREY_STONE, type Wallset, torchLight, wallsetForLevel } from "../view3d/wallset";
 
 const W = 640;
 const H = 400;
@@ -42,15 +43,9 @@ export interface Setting {
   wallset?: string;
 }
 
-const UNDERGROUND = [GREY_STONE, RED_DUNGEON, CAVE, WOOD];
-
 /** The wallset for a level, until the adventure can name one: outdoors by its light, else by depth. */
 export function wallsetFor(setting: Setting): Wallset {
-  const named = WALLSETS.find((w) => w.id === setting.wallset);
-  if (named) return named;
-  if (setting.light === "open_sky") return FOREST;
-  if (setting.light === "daylight") return TOWN;
-  return UNDERGROUND[(Math.max(1, setting.levelNumber) - 1) % UNDERGROUND.length]!;
+  return wallsetForLevel(setting.light, setting.levelNumber, setting.wallset);
 }
 
 export class Viewport {
@@ -96,6 +91,7 @@ export class Viewport {
       this.rig = new CameraRig(level, pose);
       this.placeKey = placeKey;
     } else {
+      this.rig.level = level;
       this.rig.goTo(pose, now);
     }
   }
@@ -113,6 +109,31 @@ export class Viewport {
     const sky = skyAt(hour);
     // Distance fades into the horizon's colour.
     this.view.setWallset({ ...ws, fog: rgbOf(sky.horizon) }, sky);
+  }
+
+  /** Walk the camera without the rules engine, as the editor does; doors let it through. */
+  act(a: Action) {
+    this.rig?.act(a);
+  }
+
+  /** What's under a point of the view, given in client (page) pixels. */
+  pickClient(clientX: number, clientY: number): Pick | null {
+    const svg = this.view.el;
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    return this.view.pick(p.x, p.y);
+  }
+
+  /** Cut the camera to a pose on the level it shows. */
+  jumpTo(p: Pose) {
+    if (!this.rig) return;
+    this.rig = new CameraRig(this.rig.level, p);
+  }
+
+  /** Where the camera is going (its pose after the step or turn under way). */
+  get pose(): Pose | null {
+    return this.rig ? { ...this.rig.pose } : null;
   }
 
   /** The party tried to go `dir` and couldn't. */

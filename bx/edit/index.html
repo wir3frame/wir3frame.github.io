@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX editor</title>
-  <script type="module" crossorigin src="../assets/edit-pJedgQ6J.js"></script>
+  <script type="module" crossorigin src="../assets/edit-CJzuEyr_.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="../assets/scenes-CAry77Ng.js">
   <link rel="modulepreload" crossorigin href="../assets/local-engine-BEjfvO17.js">
-  <link rel="modulepreload" crossorigin href="../assets/setup-DZy-ZRsO.js">
-  <link rel="modulepreload" crossorigin href="../assets/wallset-DRh_9r4b.js">
-  <link rel="modulepreload" crossorigin href="../assets/manifest-Cdg83BFr.js">
-  <link rel="modulepreload" crossorigin href="../assets/map-DzTtOtBn.js">
+  <link rel="modulepreload" crossorigin href="../assets/wall-looks-CSLgMG2u.js">
+  <link rel="modulepreload" crossorigin href="../assets/svg-view-CTDhl-c2.js">
+  <link rel="modulepreload" crossorigin href="../assets/setup-lMaDrxnX.js">
+  <link rel="modulepreload" crossorigin href="../assets/manifest-BxYRRbaI.js">
   <link rel="stylesheet" crossorigin href="../assets/scenes-BX_t2oxv.css">
-  <link rel="stylesheet" crossorigin href="../assets/edit-BthnbzRc.css">
+  <link rel="stylesheet" crossorigin href="../assets/edit-DXNcmSKp.css">
 </head>
 <body class="editor">
   <header class="ed-top">
@@ -35,7 +35,21 @@
   <p id="engine" class="engine ed-engine">Starting the rules engine…</p>
 
   <main id="ed" class="ed" hidden>
-    <nav id="tree" class="ed-tree" aria-label="Adventure"></nav>
+    <div class="ed-left">
+      <section id="view3d" class="ed-view3d" aria-label="3D view">
+        <div id="view3d-screen" class="ed-view3d-screen" tabindex="0" title="Click a wall, door or floor to select it. Walk with W A S D (or the arrow keys while this view has focus)."></div>
+        <div class="ed-view3d-bar">
+          <button type="button" class="small quiet" data-walk="left" title="Turn left (A)">↶</button>
+          <button type="button" class="small quiet" data-walk="forward" title="Step forward (W)">↑</button>
+          <button type="button" class="small quiet" data-walk="back" title="Step back (S)">↓</button>
+          <button type="button" class="small quiet" data-walk="right" title="Turn right (D)">↷</button>
+          <button type="button" class="small quiet" data-walk="around" title="Turn around (X)">⟲</button>
+          <span class="grow"></span>
+          <button id="view3d-here" type="button" class="small quiet" title="Move the camera to the selected cell (G)">To selected cell</button>
+        </div>
+      </section>
+      <nav id="tree" class="ed-tree" aria-label="Adventure"></nav>
+    </div>
     <section class="ed-center">
       <div id="tools" class="ed-tools" role="toolbar" aria-label="Tools"></div>
       <div id="map-wrap" class="ed-map"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Level map"></svg></div>
