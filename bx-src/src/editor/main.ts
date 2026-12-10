@@ -49,6 +49,11 @@ import {
   removeLevel,
   resize,
   setDoor,
+  setDoorType,
+  doorType,
+  DOOR_TYPES,
+  DEFAULT_WIZARD_LOCK,
+  type DoorType,
   setGuarded,
   type Spot,
   transitionsAt,
@@ -62,23 +67,20 @@ const api = new BxApi(transport, "referee");
 
 // ---- State -----------------------------------------------------------------------------------
 
-type Tool = "select" | "room" | "paint" | "open" | "wall" | "door" | "secret" | "locked" | "stuck" | "rock" | "entrance" | "stairs" | "feature";
+type Tool = "select" | "room" | "paint" | "open" | "wall" | "door" | "rock" | "entrance" | "stairs" | "feature";
 const TOOLS: { id: Tool; label: string; key: string; tip: string }[] = [
-  { id: "select", label: "Select", key: "v", tip: "Click a cell to key it in the panel." },
+  { id: "select", label: "Select", key: "v", tip: "Click a cell to key it in the panel, or a door to set it up." },
   { id: "room", label: "Room", key: "r", tip: "Drag a rectangle to make a room (an area)." },
   { id: "paint", label: "Area", key: "a", tip: "Click or drag to add cells to the chosen area; Shift removes them." },
   { id: "open", label: "Passage", key: "p", tip: "Drag from cell to cell to open the way, or click an edge." },
   { id: "wall", label: "Wall", key: "w", tip: "Click an edge, or drag along grid lines, to wall it. A drag that starts mid-cell walls the edges between the cells it crosses." },
-  { id: "door", label: "Door", key: "d", tip: "Click an edge for a door." },
-  { id: "secret", label: "Secret", key: "s", tip: "Click an edge for a secret door." },
-  { id: "locked", label: "Locked", key: "l", tip: "Click an edge for a locked door." },
-  { id: "stuck", label: "Stuck", key: "k", tip: "Click an edge for a stuck door." },
+  { id: "door", label: "Door", key: "d", tip: "Click an edge for a door, then pick its type in the panel. Click a door to select it." },
   { id: "rock", label: "Rock", key: "x", tip: "Click or drag to fill cells with rock." },
   { id: "entrance", label: "Entrance", key: "e", tip: "Click the cell the party arrives on from town." },
   { id: "stairs", label: "Stairs", key: "t", tip: "Click a cell for stairs to the next level (made if needed)." },
   { id: "feature", label: "Feature", key: "f", tip: "Click a cell to add a feature." },
 ];
-const EDGE_TOOLS: Partial<Record<Tool, EdgePaint>> = { open: "open", wall: "wall", door: "door", secret: "secret", locked: "locked", stuck: "stuck" };
+const EDGE_TOOLS: Partial<Record<Tool, EdgePaint>> = { open: "open", wall: "wall" };
 
 interface MonsterInfo {
   id: string;
@@ -91,6 +93,9 @@ let view: View = "level";
 let cur = { dungeon: "", level: 1 };
 let tool: Tool = "select";
 let selected: Cell | null = null;
+/** The door picked on the map, by edge key, with the cell it was picked from. It shows while that
+ * cell stays selected and the edge is still a door. */
+let selectedDoor: { key: string; cell: Cell } | null = null;
 let paintArea: string | null = null;
 let issues: (Issue & { loc?: (string | number)[]; spot?: Spot })[] = [];
 const undo: string[] = [];
@@ -544,7 +549,7 @@ function drawMap() {
   const pad = 0.3;
   svg.setAttribute("viewBox", `${-pad} ${-pad} ${l.width + pad * 2} ${l.height + pad * 2}`);
   svg.style.aspectRatio = `${l.width + pad * 2} / ${l.height + pad * 2}`;
-  svg.innerHTML = drawLevel(l, { selected, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
+  svg.innerHTML = drawLevel(l, { selected, door: doorSelected(l)?.key, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
 }
 
 function pointAt(e: PointerEvent): Hit | null {
@@ -608,12 +613,28 @@ svgEl().addEventListener("pointerdown", (e) => {
   svgEl().setPointerCapture(e.pointerId);
   const l = level();
   const [x, y] = hit.cell;
+  const door = hit.side ? edgeAt(l, x, y, hit.side) : null;
   switch (tool) {
     case "select":
       selected = hit.cell;
+      selectedDoor = door?.edge?.kind === "door" ? { key: door.key, cell: hit.cell } : null;
       paintArea = areaAt(l, x, y)?.id ?? paintArea;
       render();
       return;
+    case "door": {
+      if (!door) return;
+      const [nx, ny] = { north: [x, y - 1], south: [x, y + 1], west: [x - 1, y], east: [x + 1, y] }[hit.side!];
+      if (door.edge?.kind !== "door" && !isFloor(l, x, y) && !isFloor(l, nx!, ny!)) {
+        status("A door goes on an edge of a room or passage, not in solid rock.");
+        return;
+      }
+      change(() => {
+        if (door.edge?.kind !== "door") paintEdge(l, x, y, hit.side!, "door");
+        selected = hit.cell;
+        selectedDoor = { key: door.key, cell: hit.cell };
+      });
+      return;
+    }
     case "room":
       drag = { from: hit.cell, to: hit.cell };
       drawMap();
@@ -643,7 +664,9 @@ svgEl().addEventListener("pointerdown", (e) => {
 svgEl().addEventListener("pointermove", (e) => {
   if (!project) return;
   const hit = pointAt(e);
-  const edgeTool = !!EDGE_TOOLS[tool];
+  // Edge tools and the door tool show the edge under the pointer; the select tool shows a door's.
+  const onDoor = !!hit?.side && edgeAt(level(), hit.cell[0], hit.cell[1], hit.side)?.edge?.kind === "door";
+  const edgeTool = !!EDGE_TOOLS[tool] || tool === "door" || (tool === "select" && onDoor);
   const shown = hit && (edgeTool ? hit : { cell: hit.cell, side: null });
   if (JSON.stringify(shown) !== JSON.stringify(hover)) {
     hover = shown;
@@ -740,8 +763,16 @@ function drawInspector() {
   el.replaceChildren(...(selected ? cellPanels(l, selected) : [h("p", { class: "dim", textContent: "Select a cell (V) to key it: its area, encounter, trap, treasure, features, doors and stairs." })]), levelPanel(l));
 }
 
+/** The selected door, while its cell is still the selected one and its edge still a door. */
+function doorSelected(l: LevelSpec): { key: string; door: DoorSpec } | null {
+  if (!selectedDoor || !selected || selected[0] !== selectedDoor.cell[0] || selected[1] !== selectedDoor.cell[1]) return null;
+  const e = l.edges[selectedDoor.key];
+  return e?.kind === "door" && e.door ? { key: selectedDoor.key, door: e.door } : null;
+}
+
 function cellPanels(l: LevelSpec, [x, y]: Cell): HTMLElement[] {
   const out: HTMLElement[] = [];
+  const picked = doorSelected(l);
   const a = areaAt(l, x, y);
   const floor = isFloor(l, x, y);
   out.push(
@@ -767,11 +798,15 @@ function cellPanels(l: LevelSpec, [x, y]: Cell): HTMLElement[] {
   if (a) out.push(areaPanel(l, a));
   for (const f of featuresAt(l, x, y)) out.push(featurePanel(l, f));
   for (const t of transitionsAt(l, x, y)) out.push(transitionPanel(l, t));
+  const doors: HTMLElement[] = [];
   for (const dir of ["north", "east", "south", "west"] as Dir[]) {
     const at = edgeAt(l, x, y, dir);
-    if (at?.edge?.kind === "door" && at.edge.door) out.push(doorPanel(l, at.key, dir, at.edge.door));
+    if (at?.edge?.kind !== "door" || !at.edge.door) continue;
+    // The door picked on the map comes first, open; the cell's other doors follow, folded.
+    if (at.key === picked?.key) doors.unshift(doorPanel(l, at.key, dir, at.edge.door, true));
+    else doors.push(doorPanel(l, at.key, dir, at.edge.door, false));
   }
-  return out;
+  return picked ? [...doors, ...out] : [...out, ...doors];
 }
 
 function areaPanel(l: LevelSpec, a: AreaSpec): HTMLElement {
@@ -955,18 +990,20 @@ function transitionPanel(l: LevelSpec, t: TransitionSpec): HTMLElement {
   );
 }
 
-function doorPanel(l: LevelSpec, key: string, dir: Dir, d: DoorSpec): HTMLElement {
-  const items = (): [string, string][] => [["", "no key"], ...payloadOf(doc()).items.map((i) => [i.id, i.name] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])];
+function doorPanel(l: LevelSpec, key: string, dir: Dir, d: DoorSpec, open: boolean): HTMLElement {
+  const items = (): [string, string][] => [["", "No key: only a thief can pick it"], ...payloadOf(doc()).items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])];
+  const type = doorType(d);
   return section(
     `Door, ${dir} side`,
-    true,
-    field("Kind", select<DoorSpec["kind"]>([["normal", "Normal"], ["secret", "Secret"]], d.kind, (v) => change(() => setDoor(l, key, { kind: v }), "all"))),
-    row(
-      check("Locked", d.locked, (v) => change(() => setDoor(l, key, { locked: v }))),
-      check("Stuck", d.stuck, (v) => change(() => setDoor(l, key, { stuck: v }))),
-      check("Starts open", d.starts_open, (v) => change(() => setDoor(l, key, { starts_open: v }))),
-    ),
-    field("Key", select<string>(items(), d.key_item_id ?? "", (v) => change(() => setDoor(l, key, { key_item_id: v || null })))),
+    open,
+    field("Type", select<DoorType>(DOOR_TYPES, type, (v) => change(() => setDoorType(l, key, v), "all"))),
+    type === "locked"
+      ? field("Key", select<string>(items(), d.key_item_id ?? "", (v) => change(() => setDoor(l, key, { key_item_id: v || null }))), "The item that unlocks it. A thief can still pick the lock.")
+      : null,
+    type === "magic"
+      ? field("Caster level", num(d.wizard_lock_level, (v) => change(() => setDoor(l, key, { wizard_lock_level: Math.max(1, Math.min(36, v ?? DEFAULT_WIZARD_LOCK)) })), { min: 1, max: 36 }), "The level of the magic-user whose wizard lock holds it.")
+      : null,
+    check("Starts open", d.starts_open, (v) => change(() => setDoor(l, key, { starts_open: v }))),
     button("Make it a wall", () => change(() => void delete l.edges[key]), "quiet small danger"),
   );
 }

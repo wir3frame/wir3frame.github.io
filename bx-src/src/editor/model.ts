@@ -16,7 +16,10 @@ export const MAX_SIZE = 40;
 export const SCHEMA_VERSION = 4;
 export const ENGINE_VERSION = "2.4.0";
 
-export function blankLevel(number: number, width = 10, height = 10): LevelSpec {
+/** The size of a new level, in cells. */
+export const DEFAULT_SIZE = 21;
+
+export function blankLevel(number: number, width = DEFAULT_SIZE, height = DEFAULT_SIZE): LevelSpec {
   return {
     number,
     width,
@@ -91,7 +94,7 @@ export function removeDungeon(doc: AdventureDocument, id: string) {
   delete p.town.travel_turns[id];
 }
 
-export function addLevel(dungeon: DungeonSpec, width = 10, height = 10): LevelSpec {
+export function addLevel(dungeon: DungeonSpec, width = DEFAULT_SIZE, height = DEFAULT_SIZE): LevelSpec {
   const n = Math.max(0, ...dungeon.levels.map((l) => l.number)) + 1;
   const l = blankLevel(n, width, height);
   dungeon.levels.push(l);
@@ -135,6 +138,44 @@ export function setDoor(l: LevelSpec, key: string, change: Partial<DoorSpec>) {
   const e = l.edges[key];
   if (e?.kind !== "door" || !e.door) return;
   e.door = { ...e.door, ...change };
+}
+
+/** What a door is, as the editor's door panel picks it. osrlib keeps these as separate settings (a
+ * door may be locked and stuck); the panel shows the strongest and sets one at a time. */
+export type DoorType = "normal" | "secret" | "stuck" | "locked" | "magic";
+
+export const DOOR_TYPES: [DoorType, string][] = [
+  ["normal", "Normal"],
+  ["stuck", "Stuck"],
+  ["locked", "Locked"],
+  ["magic", "Magically locked"],
+  ["secret", "Secret"],
+];
+
+/** The caster level a new wizard lock gets: wizard lock is a second-level spell, first cast at 3rd. */
+export const DEFAULT_WIZARD_LOCK = 3;
+
+export function doorType(d: DoorSpec): DoorType {
+  if (d.wizard_lock_level) return "magic";
+  if (d.locked) return "locked";
+  if (d.stuck) return "stuck";
+  if (d.kind === "secret") return "secret";
+  return "normal";
+}
+
+/** Make a door one type. A key stays only on a locked door, and a wizard lock only on a magic one. */
+export function setDoorType(l: LevelSpec, key: string, type: DoorType) {
+  const e = l.edges[key];
+  if (e?.kind !== "door" || !e.door) return;
+  const d = e.door;
+  e.door = {
+    ...d,
+    kind: type === "secret" ? "secret" : "normal",
+    stuck: type === "stuck",
+    locked: type === "locked",
+    key_item_id: type === "locked" ? d.key_item_id : null,
+    wizard_lock_level: type === "magic" ? (d.wizard_lock_level ?? DEFAULT_WIZARD_LOCK) : null,
+  };
 }
 
 /** Open every edge between the given cells: painting a room or a passage in one stroke. */
