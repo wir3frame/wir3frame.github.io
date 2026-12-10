@@ -28,7 +28,9 @@ function show(cat: string) {
   for (const b of tabs.querySelectorAll("button")) b.classList.toggle("on", b.textContent?.startsWith(cat) ?? false);
   const grid = document.createElement("div");
   grid.className = "art-grid";
-  for (const a of all.filter((x) => x.category === cat)) {
+  // A to Z by name ("Level 2" before "Level 10"), then by id for tiles that share a name.
+  const sorted = all.filter((x) => x.category === cat).sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: "base" }) || x.id.localeCompare(y.id));
+  for (const a of sorted) {
     const cell = document.createElement("div");
     cell.className = `art-cell${a.size[0] > 200 ? " art-wide" : ""}`;
     cell.innerHTML = `${a.render()}<small>${a.name}<br>${a.id}</small>`;
