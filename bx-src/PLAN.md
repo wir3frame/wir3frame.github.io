@@ -398,8 +398,9 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
   - Each set keeps its old wall as its first look. The other seven vary its masonry (or boards, rock, trees, house fronts) and add wear and features of its own: soot, slime, roots, ore veins, frost, magma, ossuary bones, banners, shop signs, ivy.
   - No wallset places torches or niches at random any more. The fixture library does that by hand.
   - The art kit's "wall looks" section shows all 96.
+- ✅ **Switches show their state**: a lever stands up when off and is pulled down when on; a push stone sits pressed in. The game reads the flag the editor's switch keeps (`switch.<dungeon>.<level>.<x>_<y>_<dir>`).
+- ✅ **Steady torchlight**: no flicker.
 - Next:
-  - show a lever's position from its flag;
   - more fixtures (carvings, banners, a keyhole, a secret switch).
 
 ### Phase 11: Showcase campaign, polish and release

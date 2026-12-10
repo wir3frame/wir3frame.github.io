@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import type { PlayerView } from "../src/engine/api";
 import { EventRuntime } from "../src/module/runtime";
 import { type Sidecar, validateSidecar } from "../src/module/sidecar";
-import { DOOR_LOOKS, FIXTURES, GREY_STONE_LOOKS, WALL_LOOKS, doorLookOf, sideEdge, wallLookOf } from "../src/view3d/wall-looks";
-import { GREY_STONE, WALLSETS, wallsetForLevel } from "../src/view3d/wallset";
+import { DOOR_LOOKS, FIXTURES, GREY_STONE_LOOKS, WALL_LOOKS, doorLookOf, sideEdge, switchFlag, wallLookOf } from "../src/view3d/wall-looks";
+import { GREY_STONE, WALLSETS, torchLight, wallsetForLevel } from "../src/view3d/wallset";
 
 const inside = (u: number, v: number) => u >= -0.001 && u <= 1.001 && v >= -0.001 && v <= 1.001;
 
@@ -79,7 +79,21 @@ describe("wall looks", () => {
 
   it("lays every fixture out inside the wall", () => {
     expect(FIXTURES.map((f) => f.id)).toEqual(expect.arrayContaining(["alcove", "sconce", "lever", "button", "plaque", "chains", "grate"]));
-    for (const f of FIXTURES) for (const p of f.parts) for (const [u, v] of p.poly) expect(inside(u, v), f.id).toBe(true);
+    for (const f of FIXTURES) for (const p of [...f.parts, ...(f.on ?? [])]) for (const [u, v] of p.poly) expect(inside(u, v), f.id).toBe(true);
+  });
+
+  it("draws a switch on or off, from the flag the editor's switch keeps", () => {
+    expect(switchFlag("d", 1, "2,3:east")).toBe("switch.d.1.2_3_east");
+    const lever = FIXTURES.find((f) => f.id === "lever")!;
+    // Off, the knob is above the pivot; on, below it.
+    const knob = (parts: typeof lever.parts) => parts.at(-1)!.poly.reduce((a, p) => a + p[1], 0) / parts.at(-1)!.poly.length;
+    expect(knob(lever.parts)).toBeGreaterThan(0.6);
+    expect(knob(lever.on!)).toBeLessThan(0.36);
+    expect(FIXTURES.find((f) => f.id === "button")!.on).toBeTruthy();
+  });
+
+  it("lights with a steady torch: no flicker over time", () => {
+    for (const d of [0, 1, 3]) expect(torchLight(d, 0)).toBe(torchLight(d, 12345));
   });
 
   it("finds a wall side's edge and which way it faces", () => {

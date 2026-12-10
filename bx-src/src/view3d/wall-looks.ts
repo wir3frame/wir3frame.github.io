@@ -1200,6 +1200,8 @@ export interface Fixture {
   name: string;
   about: string;
   parts: FixturePart[];
+  /** How it's drawn once switched on, for a switch: a lever pulled down, a stone pressed in. */
+  on?: FixturePart[];
 }
 
 const box = (u0: number, u1: number, v0: number, v1: number, out = 0): FixturePoint[] => [
@@ -1250,6 +1252,22 @@ function chain(u: number, top: number, bottom: number): FixturePart[] {
   return parts;
 }
 
+/** The lever's slotted plate and its rivets. */
+const LEVER_PLATE: FixturePart[] = [
+  { poly: box(0.44, 0.56, 0.36, 0.6, 0.006), mat: "iron", tone: -0.3 },
+  { poly: box(0.488, 0.512, 0.4, 0.56, 0.008), mat: "hole" },
+  ...[0.38, 0.58].flatMap((v) => [0.455, 0.545].map((u) => ({ poly: disc(u, v, 0.006, 0.006, 0.009, 6), mat: "iron" as Mat, tone: 0.6 }))),
+];
+
+/** The lever's handle and knob, pointing up (1) or pulled down (-1) from its pivot in the slot. */
+function leverHandle(dir: 1 | -1): FixturePart[] {
+  const tip = 0.48 + dir * 0.16;
+  return [
+    { poly: [[0.49, 0.48, 0.01], [0.51, 0.48, 0.01], [0.515, tip, 0.11], [0.495, tip + dir * 0.005, 0.11]], mat: "iron", tone: 0.4 },
+    { poly: disc(0.505, tip + dir * 0.015, 0.022, 0.022, 0.115, 8), mat: "wood", tone: 0.2 },
+  ];
+}
+
 /** Fixtures for the editor to place by hand. Add new ones anywhere: modules name them by id. */
 export const FIXTURES: Fixture[] = [
   {
@@ -1279,15 +1297,9 @@ export const FIXTURES: Fixture[] = [
   {
     id: "lever",
     name: "Lever",
-    about: "An iron lever in a slotted plate: a switch.",
-    parts: [
-      { poly: box(0.44, 0.56, 0.36, 0.6, 0.006), mat: "iron", tone: -0.3 },
-      { poly: box(0.488, 0.512, 0.4, 0.56, 0.008), mat: "hole" },
-      { poly: [[0.49, 0.48, 0.01], [0.51, 0.48, 0.01], [0.515, 0.64, 0.11], [0.495, 0.645, 0.11]], mat: "iron", tone: 0.4 },
-      { poly: disc(0.505, 0.655, 0.022, 0.022, 0.115, 8), mat: "wood", tone: 0.2 },
-      // Rivets on the plate.
-      ...[0.38, 0.58].flatMap((v) => [0.455, 0.545].map((u) => ({ poly: disc(u, v, 0.006, 0.006, 0.009, 6), mat: "iron" as Mat, tone: 0.6 }))),
-    ],
+    about: "An iron lever in a slotted plate: a switch. It stands up when off and is pulled down when on.",
+    parts: [...LEVER_PLATE, ...leverHandle(1)],
+    on: [...LEVER_PLATE, ...leverHandle(-1)],
   },
   {
     id: "button",
@@ -1297,6 +1309,12 @@ export const FIXTURES: Fixture[] = [
       { poly: box(0.42, 0.58, 0.42, 0.58, 0.002), mat: "hole", light: 0.7 },
       { poly: box(0.435, 0.565, 0.435, 0.565, 0.025), mat: "stone", tone: 0.5 },
       { poly: disc(0.5, 0.5, 0.03, 0.03, 0.027, 10), mat: "stone", tone: -0.4 },
+    ],
+    // Pressed in: the stone sits almost flush, in shadow.
+    on: [
+      { poly: box(0.42, 0.58, 0.42, 0.58, 0.002), mat: "hole", light: 0.7 },
+      { poly: box(0.435, 0.565, 0.435, 0.565, 0.006), mat: "stone", tone: -0.2, light: 0.8 },
+      { poly: disc(0.5, 0.5, 0.03, 0.03, 0.008, 10), mat: "stone", tone: -0.6, light: 0.8 },
     ],
   },
   {
@@ -1340,6 +1358,14 @@ export type Side = "north" | "east" | "south" | "west";
 
 /** A wall seen from a cell: "x,y:dir", the wall on that side of the cell. */
 export const sideKey = (x: number, y: number, dir: Side) => `${x},${y}:${dir}`;
+
+/**
+ * The flag a wall's switch keeps: true when it's on. The editor's "+ Switch" toggles it, and the 3D
+ * view draws a lever or push stone on that wall side by it.
+ */
+export function switchFlag(dungeon: string, level: number, side: string): string {
+  return `switch.${dungeon}.${level}.${side.replace(/[,:]/g, "_")}`;
+}
 
 export function parseSide(key: string): { x: number; y: number; dir: Side } | null {
   const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(key);

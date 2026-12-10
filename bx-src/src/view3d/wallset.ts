@@ -344,10 +344,9 @@ export function flagstones(seed: number): Block[] {
   return out;
 }
 
-/** Torchlight from the party, 0..1, with a gentle flicker. `d` is distance in cells. */
-export function torchLight(d: number, t: number): number {
-  const flicker = 1 + 0.035 * Math.sin(t * 0.0113) + 0.025 * Math.sin(t * 0.0271 + 1.3) + 0.015 * Math.sin(t * 0.061);
-  return Math.min(1, (1.3 * flicker) / (1 + 0.17 * d * d));
+/** Torchlight from the party, 0..1: steady, fading with distance `d` in cells. */
+export function torchLight(d: number, _t = 0): number {
+  return Math.min(1, 1.3 / (1 + 0.17 * d * d));
 }
 
 export function tone(base: RGB, t: number, variance: number): RGB {

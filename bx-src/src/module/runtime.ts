@@ -123,6 +123,11 @@ export class EventRuntime {
     return this.sidecar.events ?? [];
   }
 
+  /** A flag's value as last read or set, without asking the engine. */
+  flag(key: string): FlagValue | undefined {
+    return this.flags[key];
+  }
+
   /** Read the session's flags. */
   async refreshFlags(): Promise<Flags> {
     const rv = await this.host.api.call("get_referee_view", { path: { session_id: this.host.sessionId() }, role: "referee" });
