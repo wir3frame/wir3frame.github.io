@@ -255,7 +255,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Checkpoint:** all tests pass, abstract battles play exactly as before, and a tactical battle can be fought through the debug console.
 - ✅ **Done (2026-12-10):** no new dependencies, and the 223 recorded examples replay exactly. Games, saves and modules made on 2.22 load and play on 2.25; schema 4 documents need no migration. A Sunstone battle with `combat_mode: "tactical"` was fought to the end from the console in 0.18 s. The app can't show a tactical battle yet (T1), and no bundled module turns one on.
 
-### T1: Tactical core with a flat grid
+### T1: Tactical core with a flat grid ✅
 - **Game layer:**
   - the store learns `tactical` mode;
   - typed wrappers for the four previews;
@@ -268,6 +268,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **A plain top-down SVG grid:** squares, walls, doors and tokens. Move, Attack and Done work from the previews.
 - **Tests:** a scripted tactical playthrough in Vitest, like `barrow.test.ts`, that wins a fight. Path-from-`via` building gets unit tests.
 - **Checkpoint:** the Sunstone's watch-post goblins can be beaten on the flat grid.
+- ✅ **Done (2026-12-10):** `src/game/tactical.ts` (paths from `via`, Quick, the battle style) and `src/game/grid.ts` (the flat grid: click a square to move, a ringed foe to attack; Quick, Done, End turn, Quick round). The Sunstone now fights on the grid, and the title screen's "Battles in dungeons" overrides a module's choice. A party of six beat the watch-post goblins in four rounds. **Found:** the turn preview offers only squares the party has mapped, so in a dark room the party can't advance into unmapped ground and waits for the foe; T4 should offer "walk until blocked" moves over unseen ground, which osrlib 2.25 allows.
 
 ### T2: The isometric renderer
 - **Rendering:**

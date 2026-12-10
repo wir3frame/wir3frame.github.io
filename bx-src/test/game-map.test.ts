@@ -86,6 +86,8 @@ describe("words", () => {
     expect(named("character-0001 lights a torch.", names)).toBe("Brenna lights a torch.");
     expect(named("The 3 giant rats (group-0001) are now 5' away.", names)).toBe("The 3 giant rats are now 5' away.");
     expect(named("monster-0001 (giant_rat) is slain.", new Map([["monster-0001", "giant rat 1"]]))).toBe("Giant rat 1 is slain.");
+    expect(named("The goblin monster-0003 stands at (14, 14), facing south.", new Map([["monster-0003", "goblin 3"]]))).toBe("The goblin 3 stands at (14, 14), facing south.");
+    expect(named("The giant rat monster-0002 attacks.", new Map([["monster-0002", "giant rat"]]))).toBe("The giant rat attacks.");
     expect(named("character-0001 searches (secret_doors) and finds nothing.", names)).toBe("Brenna searches for secret doors and finds nothing.");
     expect(named("character-0001 searches (secret_doors) and finds: secret_door:east.", names)).toBe(
       "Brenna searches for secret doors and finds a secret door to the east.",

@@ -267,6 +267,8 @@ select, input[type="text"] {
 .card .status dt { color: var(--dim); }
 .card .status dd { margin: 0; }
 .parties { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.battle-style { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--dim); }
+.battle-style select { flex: 1; }
 .chip { display: inline-flex; gap: 2px; }
 
 /* The character sheet and town panels */
@@ -344,6 +346,44 @@ select, input[type="text"] {
 @keyframes bd-spin { to { stroke-dashoffset: -36; } }
 .bd-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; background: rgb(20 18 31 / .85); border: 1px solid var(--line); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .bd-summary { z-index: 3; }
+
+/* The tactical grid (TACTICAL-PLAN.md T1): a plain top-down map of 5-foot squares. */
+.gridwrap { position: absolute; inset: 0; z-index: 2; background: #0d0c14; }
+.gridwrap svg.tgrid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.tgrid .tg-floor { fill: #2a2638; stroke: #35304a; stroke-width: 1; }
+.tgrid .tg-blocked { fill: #0d0c14; stroke: #1b1826; }
+.tgrid .tg-effect { opacity: .55; pointer-events: none; }
+.tgrid .tg-effect.web { fill: #d8d4e8; }
+.tgrid .tg-effect.burning_oil_pool { fill: #f08a3c; }
+.tgrid .tg-reach { fill: rgba(233, 196, 106, .16); stroke: rgba(233, 196, 106, .35); stroke-width: 1; cursor: pointer; }
+.tgrid .tg-reach.ends { fill: rgba(239, 138, 122, .18); }
+.tgrid .tg-reach.hazard { fill: rgba(240, 138, 60, .3); }
+.tgrid .tg-reach:hover { fill: rgba(233, 196, 106, .35); }
+.tgrid .tg-wall { stroke: #b9b0d6; stroke-width: 4; stroke-linecap: square; }
+.tgrid .tg-door { stroke: #c08a4a; stroke-width: 6; }
+.tgrid .tg-door.open { stroke-dasharray: 6 6; stroke-width: 3; }
+.tgrid .tg-exit { stroke: var(--good); stroke-width: 3; stroke-dasharray: 3 5; }
+.tgrid .tg-path { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; pointer-events: none; }
+.tgrid .tg-cost { fill: var(--fg); font: 700 14px var(--ui); text-anchor: middle; paint-order: stroke; stroke: #14121f; stroke-width: 4px; pointer-events: none; }
+.tgrid .tg-body { opacity: .45; filter: grayscale(1); pointer-events: none; }
+.tgrid .tg-tok .tg-ring { fill: rgb(20 18 31 / .6); stroke: #4a4368; stroke-width: 2; }
+.tgrid .tg-tok.party .tg-ring { stroke: #6f88c9; }
+.tgrid .tg-tok.monsters .tg-ring { stroke: #b5574b; }
+.tgrid .tg-tok.acting .tg-ring { stroke: var(--accent); stroke-dasharray: 4 3; cursor: pointer; }
+.tgrid .tg-tok.selected .tg-ring { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.tgrid .tg-tok.target { cursor: crosshair; }
+.tgrid .tg-tok.target .tg-ring { stroke: var(--bad); stroke-width: 4; stroke-dasharray: 5 4; animation: bd-spin 4s linear infinite; }
+.tgrid .tg-tok.spent { opacity: .7; }
+.tgrid .tg-tok.down { opacity: .45; filter: grayscale(1); }
+.tgrid .tg-facing { fill: #e9c46a; }
+.tgrid .tg-tok.monsters .tg-facing { fill: #ef8a7a; }
+.tgrid .tg-hpbg { fill: #2f2a4a; }
+.tgrid .tg-hp { fill: var(--good); }
+.tgrid .tg-hp.low { fill: var(--bad); }
+.tg-info { position: absolute; bottom: 10px; left: 10px; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; background: rgb(20 18 31 / .85); border: 1px solid var(--line); font-size: 13px; pointer-events: none; max-width: 60%; }
+.tg-info .bad { color: var(--bad); }
+.tg-info .dim { color: var(--dim); }
+.menubar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .scene.wiped { border-color: var(--bad); }
 .scene.wiped h2 { color: var(--bad); }
 .bd-skip { position: absolute; right: 14px; bottom: 10px; font-size: 12px; color: var(--dim); pointer-events: none; }

@@ -6,6 +6,7 @@ import "@fontsource/nunito/700.css";
 import { adventureIcon, adventureIconId } from "../art/adventure-icons";
 import { titleBanner } from "../art/backdrops";
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
+import { rulesetFor } from "./tactical";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { CreateScreen } from "./create";
 import { $, h } from "./dom";
@@ -526,10 +527,14 @@ $("export-module").addEventListener("click", async () => {
 
 $("new-character").addEventListener("click", () => void create.open().catch((e) => alert(`Couldn't open character creation: ${problem(e)}`)));
 
+const BATTLE_STYLE = "bx.game.battles";
+($("battle-style") as HTMLSelectElement).value = localStorage.getItem(BATTLE_STYLE) ?? "";
+$("battle-style").addEventListener("change", (e) => localStorage.setItem(BATTLE_STYLE, (e.target as HTMLSelectElement).value));
+
 $("begin").addEventListener("click", async () => {
   if (!chosen) return;
   const adventure_id = chosen.id;
-  const ruleset = sidecarFor(chosen.name)?.ruleset ?? null;
+  const ruleset = rulesetFor(sidecarFor(chosen.name)?.ruleset ?? null, ($("battle-style") as HTMLSelectElement).value);
   try {
     const s = await player.call("create_session", {
       body: { adventure_id, character_ids: partyOrder, ruleset },
