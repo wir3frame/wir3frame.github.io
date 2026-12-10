@@ -291,9 +291,11 @@ $("export-module").addEventListener("click", async () => {
 $("new-character").addEventListener("click", () => void create.open().catch((e) => alert(`Couldn't open character creation: ${problem(e)}`)));
 
 $("begin").addEventListener("click", async () => {
-  const adventure_id = $<HTMLSelectElement>("adventure").value;
+  const sel = $<HTMLSelectElement>("adventure");
+  const adventure_id = sel.value;
+  const ruleset = sidecarFor(sel.selectedOptions[0]?.textContent ?? "")?.ruleset ?? null;
   try {
-    const s = await player.call("create_session", { body: { adventure_id, character_ids: partyOrder } });
+    const s = await player.call("create_session", { body: { adventure_id, character_ids: partyOrder, ruleset } });
     await openGame(s.id);
   } catch (err) {
     alert(`Couldn't start: ${problem(err)}`);

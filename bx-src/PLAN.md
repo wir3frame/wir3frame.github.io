@@ -237,14 +237,27 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** ✅ *The Bell of Greyfen* (`src/game/adventures/greyfen.bxmod.json`) installs on first boot. It has a reeve and a hermit with question trees that set flags, a password answer, a mood flag that changes later dialog, a Who Tries on Strength to force a grate and on Charisma to haggle, a Random event at the mere, and a quest chain: *The Hermit's Bell* starts from a dialog flag, and its reward flag starts *The Drowned Choir*, which ends the adventure. `test/module.test.ts` validates the module, checks that the validator catches broken references, and plays the module to victory in Node with a scripted player using the player's client, as the browser does. It then restores a mid-game save and checks that nothing fires twice. In the browser, the start text, the reeve's dialog, the journal entry with its speaker, area text, the action buttons and a Who Tries with its damage were checked by hand.
 - Not done: the bigpic is the small picture beside the text, not a full-screen picture; no sound. Events triggered by a flag that a battle sets fire once the battle ends.
 
-### Phase 7: Editor I, maps and keys
-- Module manager (new, open, save to IndexedDB, export) and global settings (name, start, party spec, ruleset options, `start_hour`, dawn and dusk).
-- **Level editor:** a grid canvas for painting edges (wall, door, secret door, open), with a wallset and style for each edge. Mark areas (multi-cell), features, transitions and the entrance. Set level light and the wandering table.
-- **Area and keying panels:** encounter (a monster picker from the catalog, count dice, stance, hoard), trap, treasure (catalog and rolled tables), and features with `referee_notes`.
-- **Live validation** through `adventures/validate`: errors and `unknown_fields` are listed and clicking one jumps to its cell.
-- **Test play from the cursor:** start a referee session and `place_party` at the selected cell.
-- **Generator:** generate or stock a level with osrlib, then edit it by hand.
-- **Checkpoint:** a 2-level dungeon is built from scratch in the editor and played.
+### Phase 7: Editor I, maps and keys ✅
+- ✅ The editor is at `/bx/edit/` (`src/editor/`), linked from the title screen. **Module manager:** new (blank, or a copy of any installed adventure), open, import a `.bxmod` or plain osrlib document, export a `.bxmod`, and delete. Projects autosave to IndexedDB (`bx-editor`), with undo and redo (Ctrl+Z, Ctrl+Shift+Z). **Global settings:** name, description, hooks, the party spec (levels, and size capped at 6), start hour, dawn and dusk, the town's name and description, BX's subtitle, credits and opening text, and osrlib's ruleset options. The ruleset is stored in the sidecar, because osrlib takes it per session, and the game sends it when a game starts.
+- ✅ **Level editor** (`grid.ts`, `model.ts`). An SVG grid with tools: Select, Room (drag a rectangle), Area (paint cells into an area; Shift removes them), Passage (drag from cell to cell), Wall, Door, Secret, Locked, Stuck, Rock, Entrance, Stairs (to the next level down, which is made if needed, with stairs back up), and Feature. Each tool has a hotkey. The edge tools paint the edge nearest the pointer. Each level has a wallset (from the art kit, stored in the sidecar), light, size, name, description and referee notes. Wandering monsters can use osrlib's table for the level, or the level's own table, started from a copy of osrlib's and edited row by row with a monster picker.
+- ✅ **Keying panels** for the selected cell:
+  - areas: read-aloud text, referee notes and cells;
+  - encounters: monsters from the catalog or the adventure, count dice or a fixed count, reaction, awareness, lair, hoard, carried treasure and distance;
+  - traps: trigger, who they affect, chance, damage, fall, save, poison and kill;
+  - treasure: osrlib treasure-type letters (rolled), plus caches and features with coins, catalog items, hidden, guarded and their own trap;
+  - doors: kind, locked, stuck, starts open and key item;
+  - transitions: kind, target and facing, with a jump to the other end.
+- ✅ **Live validation.** After each edit, `validate_adventure` and the sidecar validator run. Errors and unknown fields are listed, flagged on the map, and "Go to" jumps to the cell. Most errors come with a field location. osrlib reports some content errors only as text (for example, "feature 'cache' sets guarded=False…"), and BX finds the level and the area or feature they name.
+- ✅ **Test play** from the selected cell, or from town. The editor installs the module (replacing an earlier copy), takes the game's ticked party (or makes a sample party), starts a session with the module's ruleset, sends `place_party` as the referee, and opens the game.
+- ✅ **Generator.** It lays out the current level with `generate_level` (at least 12×12, at most one room per 36 cells), keeping the level's name, light and wandering settings, and selects the stairs down that osrlib suggests. `generate_stocked_level` stocks the rooms. Both can then be edited by hand.
+- **Checkpoint:** ✅ A 2-level dungeon was built from scratch in the browser editor with mouse strokes: a room with Room, a passage with Passage, a door, the entrance, stairs (which made level 2), an encounter and a treasure cache from the panel, and a room and passage on level 2. Validation came back clean. Test play from 1,3 on level 2 put the party there. It walked to the stairs, climbed to level 1, fought the keyed giant rat to victory, took the cache, opened the door, reached the entrance and travelled to town. A third level was generated and stocked, and stayed valid. `test/editor.test.ts` covers the model:
+  - builds the same kind of dungeon from scratch and validates it with osrlib;
+  - plays in, through the door, into the encounter;
+  - places the party and takes the stairs down and up;
+  - loads a generated level and checks it is still valid;
+  - checks how `guarded` is handled and that text errors are located;
+  - checks that the player may start a game with a module's ruleset.
+- Not done: per-edge wallsets and styles. osrlib's edges carry no style, and the sidecar has a wallset per level only. Moving or deleting stairs at one end leaves the other end as it is. Town services, healing prices and rumours belong to Phase 8.
 
 ### Phase 8: Editor II, events, town and databases
 - Event editor: place events on cells or areas, edit trigger patterns and conditions, chain events, and build dialog trees in a node view. Preview the art.
