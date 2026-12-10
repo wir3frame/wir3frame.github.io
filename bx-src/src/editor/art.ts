@@ -7,6 +7,7 @@ import { FAMILIES, monsterIcon, monsterSmallpic } from "../art/monsters";
 import { setModuleArt } from "../art/registry";
 import { SvgRejected, cleanSvg } from "../art/sanitize";
 import { h } from "../game/dom";
+import { SCENES, SCENE_IDS } from "../art/scenes";
 import { areaArtMarkup } from "../game/pictures";
 import type { Sidecar } from "../module/sidecar";
 import type { Ctx } from "./commands";
@@ -70,7 +71,7 @@ export function itemArtPicker(ctx: Ctx, itemId: string): HTMLElement {
   );
 }
 
-/** The picture an area shows: a monster, an item or an imported picture. */
+/** The picture an area shows: a scene, a monster, an item or an imported picture. */
 export function areaArtPicker(ctx: Ctx, dungeon: string, level: number, areaId: string): HTMLElement {
   const b = ctx.bx();
   const key = `${dungeon}:${level}:${areaId}`;
@@ -82,7 +83,7 @@ export function areaArtPicker(ctx: Ctx, dungeon: string, level: number, areaId: 
     field(
       "Picture on entering",
       select<string>(
-        [["", "none"], ...svgOptions(b), ...families().map((f) => [`monster:${f}`, `monster: ${nice(f)}`] as [string, string]), ...items.map((i) => [`item:${i.id}`, `item: ${i.name}`] as [string, string])],
+        [["", "none"], ...svgOptions(b), ...SCENE_IDS.map((id) => [`scene:${id}`, `scene: ${SCENES[id]!.name}`] as [string, string]), ...families().map((f) => [`monster:${f}`, `monster: ${nice(f)}`] as [string, string]), ...items.map((i) => [`item:${i.id}`, `item: ${i.name}`] as [string, string])],
         ref,
         (v) => setArt(ctx, "areas", key, v || undefined),
       ),

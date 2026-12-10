@@ -22,9 +22,9 @@ describe("art manifest", () => {
 
   it("covers the PCs, monsters, items, spell FX, wallsets and backdrops", () => {
     const cats = new Set(assets().map((a) => a.category));
-    for (const c of ["pc portraits", "pc icons", "npc portraits", "monster icons", "monster sprites", "monster smallpics", "monster portraits", "items", "magic items", "spell fx", "wallsets", "backdrops", "ui"]) expect(cats.has(c), c).toBe(true);
+    for (const c of ["pc portraits", "pc icons", "npc portraits", "monster icons", "monster sprites", "monster smallpics", "monster portraits", "items", "magic items", "spell fx", "scenes", "wallsets", "backdrops", "ui"]) expect(cats.has(c), c).toBe(true);
     expect(assets().filter((a) => a.category === "pc portraits")).toHaveLength(14);
-    expect(assets().filter((a) => a.category === "wallsets")).toHaveLength(10);
+    expect(assets().filter((a) => a.category === "wallsets")).toHaveLength(12);
   });
 
   it("matches public/art/manifest.json", () => {

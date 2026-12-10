@@ -3,7 +3,7 @@
 
 export type RGB = readonly [number, number, number];
 
-export type WallStyle = "stone" | "brick" | "wood" | "cave" | "forest" | "town" | "temple" | "sewer" | "castle" | "crypt";
+export type WallStyle = "stone" | "brick" | "wood" | "cave" | "forest" | "town" | "temple" | "sewer" | "castle" | "crypt" | "ice" | "lava";
 
 export interface Wallset {
   id: string;
@@ -219,7 +219,44 @@ export const CRYPT: Wallset = {
   warm: [0.98, 0.98, 0.96],
 };
 
-export const WALLSETS: Wallset[] = [GREY_STONE, RED_DUNGEON, WOOD, CAVE, FOREST, TOWN, TEMPLE, SEWER, CASTLE, CRYPT];
+export const ICE: Wallset = {
+  id: "ice",
+  name: "Ice cave",
+  style: "ice",
+  stone: [142, 172, 198],
+  stoneVariance: 0.1,
+  mortar: [64, 88, 112],
+  accent: [226, 238, 250],
+  floor: [128, 156, 180],
+  floorGap: [70, 94, 116],
+  ceiling: [84, 106, 128],
+  wood: [120, 96, 70],
+  woodDark: [44, 64, 88],
+  iron: [96, 112, 130],
+  fog: [7, 11, 20],
+  warm: [0.94, 1, 1.1],
+};
+
+export const LAVA: Wallset = {
+  id: "lava",
+  name: "Lava caves",
+  style: "lava",
+  stone: [66, 56, 56],
+  stoneVariance: 0.16,
+  mortar: [74, 32, 18],
+  accent: [255, 132, 36],
+  liquid: [236, 96, 24],
+  floor: [72, 60, 56],
+  floorGap: [110, 44, 18],
+  ceiling: [38, 30, 30],
+  wood: [110, 78, 50],
+  woodDark: [24, 18, 18],
+  iron: [80, 72, 70],
+  fog: [16, 6, 4],
+  warm: [1.14, 0.92, 0.74],
+};
+
+export const WALLSETS: Wallset[] = [GREY_STONE, RED_DUNGEON, WOOD, CAVE, FOREST, TOWN, TEMPLE, SEWER, CASTLE, CRYPT, ICE, LAVA];
 
 /** A small deterministic PRNG, so every wall keeps the same stones from frame to frame. */
 export function rng(seed: number) {
@@ -544,6 +581,47 @@ export function cryptLayout(seed: number): Block[] {
   return out;
 }
 
+/** Glassy blue rock, icicles hanging from the top and streaks of frost: an ice cave. */
+export function iceLayout(seed: number): Block[] {
+  const r = rng(seed ^ 0x1ce);
+  const out = caveLayout(seed).map((b) => ({ ...b, tone: b.tone * 0.7 }));
+  for (let i = 0; i < 3; i++) {
+    const u = 0.1 + r() * 0.75;
+    const v = 0.25 + r() * 0.5;
+    out.push({ u0: u, u1: u + 0.12, v0: v, v1: v + 0.06, tone: 0.2, mat: "accent", poly: [[u, v], [u + 0.012, v], [u + 0.12, v + 0.06], [u + 0.108, v + 0.06]] });
+  }
+  let u = 0.02 + r() * 0.06;
+  while (u < 0.95) {
+    const w = 0.03 + r() * 0.03;
+    const len = 0.08 + r() * 0.18;
+    out.push({ u0: u, u1: u + w, v0: 1 - len, v1: 1, tone: r() * 0.6 - 0.2, mat: "accent", poly: [[u, 1], [u + w, 1], [u + w * (0.4 + r() * 0.2), 1 - len]] });
+    u += w + 0.04 + r() * 0.1;
+  }
+  return out;
+}
+
+/** Black rock split by glowing cracks of magma: a lava cave. */
+export function lavaLayout(seed: number): Block[] {
+  const r = rng(seed ^ 0x1a7a);
+  const out = caveLayout(seed);
+  for (let i = 0; i < 1 + Math.floor(r() * 2); i++) {
+    // A crack wandering up the wall, as a chain of thin glowing pieces.
+    let u = 0.1 + r() * 0.8;
+    let v = r() * 0.2;
+    while (v < 0.9) {
+      const du = Math.min(0.96, Math.max(0.04, u + (r() - 0.5) * 0.22)) - u;
+      const dv = Math.min(0.06 + r() * 0.08, 1 - v);
+      const w = 0.003 + r() * 0.003;
+      out.push({ u0: Math.min(u, u + du) - w, u1: Math.max(u, u + du) + w, v0: v, v1: v + dv, tone: r() * 0.4, mat: "accent", poly: [[u - w, v], [u + w, v], [u + du + w, v + dv], [u + du - w, v + dv]] });
+      u += du;
+      v += dv;
+    }
+  }
+  // The glow of lava below, on the foot of the wall.
+  out.push({ u0: 0, u1: 1, v0: 0, v1: 0.05, tone: -0.4, mat: "accent" });
+  return out;
+}
+
 export function wallLayout(style: WallStyle, seed: number): Block[] {
   switch (style) {
     case "brick":
@@ -564,6 +642,10 @@ export function wallLayout(style: WallStyle, seed: number): Block[] {
       return castleLayout(seed);
     case "crypt":
       return cryptLayout(seed);
+    case "ice":
+      return iceLayout(seed);
+    case "lava":
+      return lavaLayout(seed);
     default:
       return stoneLayout(seed);
   }
@@ -652,6 +734,48 @@ export function graveLayout(seed: number): Block[] {
   return out;
 }
 
+/** Sheets of ice with dark cracks and patches of frost. */
+export function iceFloorLayout(seed: number): Block[] {
+  const r = rng(seed ^ 0xf10e);
+  const out = flagstones(seed).map((b) => ({ ...b, tone: b.tone * 0.4 }));
+  for (let i = 0; i < 2; i++) {
+    const u = 0.1 + r() * 0.35;
+    const v = 0.25 + r() * 0.4;
+    const du = 0.15 + r() * 0.2;
+    const dv = (r() - 0.5) * 0.4;
+    out.push({ u0: u, u1: u + du, v0: Math.min(v, v + dv), v1: Math.max(v, v + dv), tone: 0, mat: "dark", poly: [[u, v], [u + du, v + dv], [u + du, v + dv + 0.012], [u, v + 0.012]] });
+  }
+  const cu = 0.2 + r() * 0.6;
+  const cv = 0.2 + r() * 0.6;
+  const poly: [number, number][] = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    poly.push([cu + Math.cos(a) * (0.08 + r() * 0.05), cv + Math.sin(a) * (0.06 + r() * 0.05)]);
+  }
+  out.push({ u0: cu - 0.13, u1: cu + 0.13, v0: cv - 0.11, v1: cv + 0.11, tone: 0, mat: "accent", poly });
+  return out;
+}
+
+/** Basalt flags, and in some cells a channel of molten rock running through. */
+export function lavaFloorLayout(seed: number): Block[] {
+  const r = rng(seed ^ 0xf1a);
+  if (r() > 0.4) {
+    const out = flagstones(seed);
+    const u = 0.2 + r() * 0.6;
+    out.push({ u0: u - 0.01, u1: u + 0.01, v0: 0.1, v1: 0.9, tone: 0, mat: "accent", poly: [[u - 0.008, 0.1], [u + 0.008, 0.1], [u + 0.06, 0.5], [u - 0.01, 0.9], [u - 0.02, 0.9], [u + 0.045, 0.5]] });
+    return out;
+  }
+  const out: Block[] = [];
+  for (const [u0, u1] of [[0, 0.32], [0.68, 1]] as const) for (let y = 0; y < 3; y++) out.push({ u0: u0 + 0.015, u1: u1 - 0.015, v0: y / 3 + 0.015, v1: (y + 1) / 3 - 0.015, tone: r() * 2 - 1 });
+  out.push({ u0: 0.32, u1: 0.68, v0: 0, v1: 1, tone: 0, mat: "liquid" });
+  for (let i = 0; i < 4; i++) {
+    const v = 0.1 + i * 0.22 + r() * 0.06;
+    const u = 0.38 + r() * 0.2;
+    out.push({ u0: u, u1: u + 0.06, v0: v, v1: v + 0.04, tone: -0.6, mat: "dark" });
+  }
+  return out;
+}
+
 export function floorLayout(style: WallStyle, seed: number): Block[] {
   switch (style) {
     case "wood":
@@ -670,6 +794,10 @@ export function floorLayout(style: WallStyle, seed: number): Block[] {
       return slabLayout(seed);
     case "crypt":
       return graveLayout(seed);
+    case "ice":
+      return iceFloorLayout(seed);
+    case "lava":
+      return lavaFloorLayout(seed);
     default:
       return flagstones(seed);
   }

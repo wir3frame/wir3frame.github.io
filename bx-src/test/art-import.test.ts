@@ -74,7 +74,7 @@ describe("the sidecar's art, pictures and rumours", () => {
     expect(text).toMatch(/art.monsters.orc: No imported picture "nope"/);
     expect(text).not.toMatch(/art.monsters.goblin/);
     expect(text).toMatch(/art.areas.dungeon:1:nowhere: No area "nowhere"/);
-    expect(text).toMatch(/art.areas.dungeon:1:hall2.*"monster:…", "item:…" or "svg:…"/);
+    expect(text).toMatch(/art.areas.dungeon:1:hall2.*"monster:…", "item:…", "scene:…" or "svg:…"/);
     expect(text).toMatch(/rumours\[1\].text: A rumour needs text/);
     // The rumour sets the flag the event reads, so there's no warning about it.
     expect(text).not.toMatch(/rumour.gold/);

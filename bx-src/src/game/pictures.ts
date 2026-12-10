@@ -3,6 +3,7 @@
 import { itemIcon } from "../art/items";
 import { monsterPortrait, monsterSmallpic, speaks } from "../art/monsters";
 import { npcPresetPortrait } from "../art/npcs";
+import { sceneArt } from "../art/scenes";
 import { type PcLook, pcPortrait } from "../art/pcs";
 import { cleanSvg } from "../art/sanitize";
 import { setModuleArt, sizedSvg } from "../art/registry";
@@ -40,6 +41,7 @@ export function npcPortrait(sidecar: Sidecar | null, npcId: string, size = 96): 
 export function picMarkup(sidecar: Sidecar | null, pic: Pic): string {
   if ("npc" in pic) return npcPortrait(sidecar, pic.npc);
   if ("monster" in pic) return monsterSmallpic(pic.monster, "", 140, 105);
+  if ("scene" in pic) return sceneArt(pic.scene, 140, 105);
   if ("svg" in pic) {
     const svg = sidecar?.svgs?.[pic.svg];
     return svg ? framed(svg, 140, 105) : "";
@@ -47,13 +49,14 @@ export function picMarkup(sidecar: Sidecar | null, pic: Pic): string {
   return itemIcon(pic.item, { size: 72 });
 }
 
-/** Area art: "monster:<family>", "item:<id>" or "svg:<id>". */
+/** Area art: "monster:<family>", "item:<id>", "scene:<id>" or "svg:<id>". */
 export function areaArtMarkup(sidecar: Sidecar | null, ref: string | undefined): string {
   if (!ref) return "";
   const [kind, ...rest] = ref.split(":");
   const id = rest.join(":");
   if (kind === "monster") return monsterSmallpic(id, "", 150, 112);
   if (kind === "item") return itemIcon(id, { size: 72 });
+  if (kind === "scene") return sceneArt(id, 150, 112);
   if (kind === "svg") {
     const svg = sidecar?.svgs?.[id];
     return svg ? framed(svg, 150, 112) : "";

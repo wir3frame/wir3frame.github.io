@@ -1,10 +1,10 @@
-// Spell effects for the level 1 to 3 cleric and magic-user spells: a colour and a kind for each,
+// Spell effects for the level 1 to 6 cleric and magic-user spells: a colour and a kind for each,
 // and the SVG pieces the battle playback animates (a cast flare, a projectile, an impact and a
 // lingering mark). Shapes are drawn around (0, 0) so the board can place and animate them.
 import { emblem } from "./emblems";
 import { type Hex, svg } from "./paint";
 
-export type FxKind = "bolt" | "fire" | "lightning" | "sleep" | "heal" | "holy" | "hold" | "web" | "light" | "charm" | "ward" | "dark" | "sight" | "sound" | "nature" | "haste";
+export type FxKind = "bolt" | "fire" | "lightning" | "sleep" | "heal" | "holy" | "hold" | "web" | "light" | "charm" | "ward" | "dark" | "sight" | "sound" | "nature" | "haste" | "cloud" | "wall" | "warp" | "earth" | "water" | "death" | "summon" | "change";
 
 export interface Fx {
   kind: FxKind;
@@ -79,6 +79,54 @@ export const SPELL_FX: Record<string, Fx> = {
   protection_from_evil_10_radius: K("ward", "#ffe08a", false, true),
   protection_from_normal_missiles: K("ward", "#9cc3ff"),
   water_breathing: K("ward", "#7ac0ff"),
+  // Cleric 4-5.
+  create_water: K("water", "#7ac0ff"),
+  cure_serious_wounds: K("heal", "#5fe08a"),
+  neutralize_poison: K("heal", "#9be37d"),
+  speak_with_plants: K("nature", "#9be37d"),
+  sticks_to_snakes: K("nature", "#7ab04a", false, true),
+  commune: K("holy", "#ffe08a"),
+  create_food: K("holy", "#e8c46a"),
+  dispel_evil: K("holy", "#fff3c4", false, true),
+  insect_plague: K("cloud", "#8a7a3a", true, true),
+  quest: K("charm", "#ffd166", true),
+  raise_dead: K("holy", "#fff3c4"),
+  // Magic-user 4-6.
+  charm_monster: K("charm", "#f6a6d6", true),
+  confusion: K("charm", "#c6a6ff", true, true),
+  dimension_door: K("warp", "#c6a6ff"),
+  growth_of_plants: K("nature", "#7be39a", false, true),
+  hallucinatory_terrain: K("charm", "#9be37d", false, true),
+  massmorph: K("change", "#7be39a", false, true),
+  polymorph_others: K("change", "#f6a6d6", true),
+  polymorph_self: K("change", "#c6a6ff"),
+  wall_of_fire: K("wall", "#ff8a3a", true, true),
+  wall_of_ice: K("wall", "#9ce0ff", true, true),
+  wizard_eye: K("sight", "#c6a6ff"),
+  animate_dead: K("death", "#9aa384"),
+  cloudkill: K("cloud", "#9be37d", true, true),
+  conjure_elemental: K("summon", "#ff8a3a"),
+  contact_higher_plane: K("sight", "#ffe08a"),
+  feeblemind: K("dark", "#c6a6ff", true),
+  hold_monster: K("hold", "#9cc3ff", true),
+  magic_jar: K("dark", "#9a4ae0", true),
+  pass_wall: K("warp", "#e6f0ff"),
+  telekinesis: K("ward", "#c6a6ff", true),
+  teleport: K("warp", "#9cc3ff"),
+  transmute_rock_to_mud: K("earth", "#8a6a4a", true, true),
+  wall_of_stone: K("wall", "#a89a8a", true, true),
+  anti_magic_shell: K("ward", "#e6f0ff"),
+  control_weather: K("cloud", "#9cc3ff", false, true),
+  death_spell: K("death", "#6a4a9a", true, true),
+  disintegrate: K("bolt", "#e6f0ff", true),
+  geas: K("charm", "#ffd166", true),
+  invisible_stalker: K("summon", "#e6f0ff"),
+  lower_water: K("water", "#5aa0e0", false, true),
+  move_earth: K("earth", "#a07a4a", false, true),
+  part_water: K("water", "#7ac0ff", false, true),
+  projected_image: K("change", "#e6f0ff"),
+  reincarnation: K("holy", "#9be37d"),
+  stone_to_flesh: K("change", "#f0c8a0", true),
 };
 
 export function fxFor(spellId: string): Fx {
@@ -143,6 +191,24 @@ export function impact(fx: Fx): string {
       return `<circle r="22" fill="${c}" opacity="0.2"/>${[0, 1, 2, 3].map((i) => `<g transform="rotate(${i * 90}) translate(0 -14)"><path d="M0 -6 Q6 0 0 6 Q-6 0 0 -6 Z" fill="${c}"/></g>`).join("")}`;
     case "haste":
       return `<circle r="22" fill="${c}" opacity="0.2"/><path d="M-14 -6 L10 -6 M-18 0 L14 0 M-14 6 L10 6" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
+    case "cloud":
+      return `${[[-14, 4, 14], [10, 6, 15], [-2, -8, 16], [16, -8, 11], [-18, -10, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="0.38"/>`).join("")}<circle cx="0" cy="0" r="9" fill="${c}" opacity="0.6"/>${[[-8, 10], [6, 14], [14, 2], [-16, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#1b1826"/>`).join("")}`;
+    case "wall":
+      return `<path d="M-32 14 L-32 -8 l6 -6 l5 4 l6 -8 l5 6 l6 -7 l5 5 l6 -8 l5 7 l6 -5 l6 6 L32 14 Z" fill="${c}" opacity="0.55"/><path d="M-30 14 L-30 -2 L30 -2 L30 14 Z" fill="${c}" opacity="0.5"/><path d="M-30 6 L30 6 M-20 -2 L-20 6 M0 -2 L0 6 M20 -2 L20 6 M-10 6 L-10 14 M10 6 L10 14" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/>`;
+    case "warp":
+      return `<ellipse rx="16" ry="26" fill="${c}" opacity="0.22"/><ellipse rx="16" ry="26" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M0 0 Q6 -2 5 -8 Q2 -14 -5 -10 Q-12 -4 -7 6 Q0 16 10 8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>${star(5, "#ffffff")}`;
+    case "earth":
+      return `<path d="M-30 10 L-22 -4 L-10 2 L-4 -10 L8 -2 L18 -8 L30 6 L24 16 L-24 16 Z" fill="${c}" opacity="0.75"/><path d="M-16 -1 L-12 8 L-4 4 L0 14 M6 0 L10 10 L18 4" stroke="#1b1826" stroke-width="1.6" fill="none" opacity="0.6"/>${[[-20, -12], [4, -18], [22, -16]].map(([x, y]) => `<path d="M${x} ${y} l4 -2 l2 4 l-4 2 Z" fill="${c}"/>`).join("")}`;
+    case "water":
+      return `<circle r="24" fill="${c}" opacity="0.18"/>${[-10, 0, 10].map((y) => `<path d="M-22 ${y} q5.5 -5 11 0 t11 0 t11 0 t11 0" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`).join("")}<path d="M0 -24 Q6 -16 6 -13 Q6 -8 0 -8 Q-6 -8 -6 -13 Q-6 -16 0 -24 Z" fill="${c}"/>`;
+    case "death":
+      return `<circle r="28" fill="${c}" opacity="0.3"/><circle r="16" fill="#120e1c" opacity="0.85"/><path d="M0 -12 Q9 -12 9 -3 Q9 2 5 3 L5 8 L-5 8 L-5 3 Q-9 2 -9 -3 Q-9 -12 0 -12 Z" fill="#e8e0c8"/><circle cx="-3.4" cy="-3" r="2.4" fill="#120e1c"/><circle cx="3.4" cy="-3" r="2.4" fill="#120e1c"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${Math.cos((i * Math.PI) / 3) * 18} ${Math.sin((i * Math.PI) / 3) * 18} L${Math.cos((i * Math.PI) / 3) * 30} ${Math.sin((i * Math.PI) / 3) * 30}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`).join("")}`;
+    case "summon": {
+      const pts = [0, 1, 2, 3, 4].map((i) => [Math.cos(-Math.PI / 2 + (i * 4 * Math.PI) / 5) * 22, Math.sin(-Math.PI / 2 + (i * 4 * Math.PI) / 5) * 22]);
+      return `<circle r="26" fill="${c}" opacity="0.18"/><circle r="24" fill="none" stroke="${c}" stroke-width="2"/><path d="M${pts.map(([x, y]) => `${x!.toFixed(1)} ${y!.toFixed(1)}`).join(" L")} Z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><circle r="6" fill="#ffffff" opacity="0.8"/>`;
+    }
+    case "change":
+      return `<circle r="24" fill="${c}" opacity="0.2"/>${[0, 120, 240].map((a) => `<path d="M0 -8 Q14 -22 22 -6" transform="rotate(${a})" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")}${star(7, "#ffffff")}<g transform="translate(14 14)">${star(4, c)}</g><g transform="translate(-16 10)">${star(3, c)}</g>`;
     case "sight":
       return `<ellipse rx="18" ry="11" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="2"/><circle r="6" fill="${c}"/><circle r="2.4" fill="#1b1826"/>`;
     default:
@@ -174,7 +240,7 @@ export function lingerMark(kind: FxKind | "asleep" | "held" | "webbed" | "charme
 }
 
 /**
- * Each level 1 to 3 spell's emblem, so spells of one kind (the many "sight" spells, say) still
+ * Each spell's emblem, so spells of one kind (the many "sight" spells, say) still
  * look different on the spell list. Shared with the magic item icons: Cure Light Wounds and a
  * Potion of Healing both carry a heart.
  */
@@ -190,6 +256,15 @@ export const SPELL_EMBLEMS: Record<string, string> = {
   clairvoyance: "eye", dispel_magic: "rune", fire_ball: "flame", fly: "wing", haste: "speed", infravision: "eye",
   invisibility_10_radius: "mask", lightning_bolt: "lightning", protection_from_evil_10_radius: "shield", protection_from_normal_missiles: "arrow",
   water_breathing: "drop",
+  // Levels 4 to 6.
+  create_water: "drop", cure_serious_wounds: "cross", neutralize_poison: "poison", speak_with_plants: "plant", sticks_to_snakes: "snake",
+  commune: "crown", create_food: "bread", dispel_evil: "sun", insect_plague: "bug", quest: "scroll", raise_dead: "ankh",
+  charm_monster: "dragon", confusion: "question", dimension_door: "door", growth_of_plants: "leaf", hallucinatory_terrain: "mountain",
+  massmorph: "person", polymorph_others: "spiral", polymorph_self: "wolf", wall_of_fire: "flame", wall_of_ice: "snowflake", wizard_eye: "eye",
+  animate_dead: "skull", cloudkill: "cloud", conjure_elemental: "giant", contact_higher_plane: "star", feeblemind: "brain", hold_monster: "chain",
+  magic_jar: "gem", pass_wall: "hole", telekinesis: "hand", teleport: "portal", transmute_rock_to_mud: "wave", wall_of_stone: "wall",
+  anti_magic_shell: "shell", control_weather: "tornado", death_spell: "skull", disintegrate: "bolt", geas: "scroll", invisible_stalker: "ghost",
+  lower_water: "down", move_earth: "mountain", part_water: "wave", projected_image: "mirror", reincarnation: "ankh", stone_to_flesh: "heart",
 };
 
 /** A tile showing a spell's effect: the spell list's icon, with the spell's emblem in a corner. */

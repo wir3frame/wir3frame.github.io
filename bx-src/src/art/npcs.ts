@@ -1,4 +1,4 @@
-// NPC portraits (PLAN §2.6): the townsfolk and dungeon folk of levels 1 to 3, drawn with the
+// NPC portraits (PLAN §2.6): the townsfolk and dungeon folk of levels 1 to 6, drawn with the
 // character builder's bust in NPC outfits (commoner, noble, priest) or a class's gear, with extras
 // such as hats, beards and an eyepatch. A module's NPC picks one by id, and may recolour it.
 import type { Hex } from "./paint";
@@ -41,6 +41,17 @@ export const NPC_PRESETS: Record<string, NpcPreset> = {
   prisoner: P("Prisoner", "dungeon, level 1–3", { classId: "commoner", female: true, skin: SKIN.fair, hair: HAIR.brown, garb: "#7a7466", style: "long", extras: ["rags", "scar"] }),
   lost_adventurer: P("Lost adventurer", "dungeon, level 1–3", { classId: "fighter", female: false, skin: SKIN.brown, hair: HAIR.black, garb: "#3c6e9e", style: "cropped", extras: ["scar"] }),
   cult_leader: P("Cult leader", "dungeon, level 2–3", { classId: "priest", female: false, skin: SKIN.pale, hair: HAIR.black, garb: "#3a1a2a", style: "hood", extras: ["wrinkles"] }),
+  // Dungeon levels 4 to 6 and the folk an Expert party deals with.
+  knight: P("Knight", "castle or road", { classId: "fighter", female: false, skin: SKIN.fair, hair: HAIR.brown, garb: "#3a5a9a", style: "helm", extras: ["moustache"] }),
+  mercenary: P("Mercenary", "dungeon, level 4–6", { classId: "fighter", female: true, skin: SKIN.dark, hair: HAIR.black, garb: "#6a3a2a", style: "braids", extras: ["scar", "earrings"] }),
+  apprentice: P("Wizard's apprentice", "tower, level 4–6", { classId: "magic_user", female: true, skin: SKIN.fair, hair: HAIR.auburn, garb: "#5a4aa0", style: "long", extras: ["spectacles"] }),
+  alchemist: P("Alchemist", "town: laboratory", { classId: "magic_user", female: false, skin: SKIN.tan, hair: HAIR.grey, garb: "#7a3a2a", style: "bald", extras: ["apron", "spectacles", "wrinkles"] }),
+  necromancer: P("Necromancer", "crypt, level 4–6", { classId: "magic_user", female: false, skin: SKIN.pale, hair: HAIR.black, garb: "#1e1a28", style: "hood", extras: ["scar", "wrinkles"] }),
+  cultist: P("Cultist", "temple, level 4–6", { classId: "priest", female: true, skin: SKIN.pale, hair: HAIR.black, garb: "#5a1a2a", style: "hood" }),
+  jailer: P("Jailer", "dungeon, level 4–6", { classId: "commoner", female: false, skin: SKIN.tan, hair: HAIR.black, garb: "#4a4038", style: "bald", extras: ["eyepatch", "moustache"] }),
+  huntsman: P("Huntsman", "wilderness", { classId: "thief", female: false, skin: SKIN.brown, hair: HAIR.brown, garb: "#4a5a2a", style: "cropped", extras: ["cap", "long_beard"] }),
+  dwarf_lord: P("Dwarf lord", "dwarven hall", { classId: "dwarf", female: false, skin: SKIN.fair, hair: HAIR.grey, garb: "#5a3a6a", style: "helm", extras: ["crown"] }),
+  elf_mage: P("Elf mage", "forest or tower", { classId: "elf", female: false, skin: SKIN.pale, hair: HAIR.white, garb: "#2a6a7a", style: "long", extras: ["circlet"] }),
 };
 
 /** An NPC preset's portrait, with any colours the module chose instead. */
