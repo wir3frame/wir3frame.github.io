@@ -4,7 +4,7 @@ import { type Action, CameraRig, type Pose, tour } from "../view3d/camera";
 import { CssView } from "../view3d/css-view";
 import { type Level, TEST_MAP, levelFaces, parseAsciiLevel } from "../view3d/map";
 import { SvgView } from "../view3d/svg-view";
-import { GREY_STONE } from "../view3d/wallset";
+import { GREY_STONE, WALLSETS } from "../view3d/wallset";
 
 type Mode = "both" | "svg" | "css";
 
@@ -12,9 +12,9 @@ const level: Level = parseAsciiLevel(TEST_MAP);
 const [sx, sy] = level.entrance ?? [0, 0];
 const START: Pose = { x: sx, y: sy, facing: "east" };
 
-const svgView = new SvgView(document.getElementById("host-svg")!, level, GREY_STONE);
-// Variants for comparison: ?shade=opacity and/or ?warm=off.
+// Variants for comparison: ?shade=opacity and/or ?warm=off; ?wallset=<id> picks the SVG view's set.
 const params = new URLSearchParams(location.search);
+const svgView = new SvgView(document.getElementById("host-svg")!, level, WALLSETS.find((w) => w.id === params.get("wallset")) ?? GREY_STONE);
 const cssView = new CssView(document.getElementById("host-css")!, level, GREY_STONE, 640, 400, {
   shading: params.get("shade") === "opacity" ? "opacity" : "gradient",
   warmBlend: params.get("warm") !== "off",

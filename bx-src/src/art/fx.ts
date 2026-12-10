@@ -1,6 +1,7 @@
 // Spell effects for the level 1 to 3 cleric and magic-user spells: a colour and a kind for each,
 // and the SVG pieces the battle playback animates (a cast flare, a projectile, an impact and a
 // lingering mark). Shapes are drawn around (0, 0) so the board can place and animate them.
+import { emblem } from "./emblems";
 import { type Hex, svg } from "./paint";
 
 export type FxKind = "bolt" | "fire" | "lightning" | "sleep" | "heal" | "holy" | "hold" | "web" | "light" | "charm" | "ward" | "dark" | "sight" | "sound" | "nature" | "haste";
@@ -172,12 +173,33 @@ export function lingerMark(kind: FxKind | "asleep" | "held" | "webbed" | "charme
   }
 }
 
-/** A tile showing a spell's effect: the spell list's icon. */
+/**
+ * Each level 1 to 3 spell's emblem, so spells of one kind (the many "sight" spells, say) still
+ * look different on the spell list. Shared with the magic item icons: Cure Light Wounds and a
+ * Potion of Healing both carry a heart.
+ */
+export const SPELL_EMBLEMS: Record<string, string> = {
+  cure_light_wounds: "heart", cause_light_wounds: "skull", detect_evil: "eye", detect_magic: "star", light: "sun", darkness: "moon",
+  protection_from_evil: "shield", purify_food_and_water: "drop", remove_fear: "lion", cause_fear: "skull", resist_cold: "snowflake",
+  bless: "sun", blight: "skull", find_traps: "trap", hold_person: "chain", know_alignment: "question", resist_fire: "flame",
+  silence_15_radius: "bell", snake_charm: "spiral", speak_with_animals: "paw", continual_light: "sun", continual_darkness: "moon",
+  cure_disease: "heart", cause_disease: "poison", growth_of_animal: "up", locate_object: "key", remove_curse: "rune", curse: "rune",
+  striking: "fist", charm_person: "heart", floating_disc: "coin", hold_portal: "door", magic_missile: "bolt", read_languages: "book",
+  read_magic: "book", shield: "shield", sleep: "sleep", ventriloquism: "ear", detect_invisible: "mask", esp: "eye", invisibility: "mask",
+  knock: "key", levitate: "feather", mirror_image: "mirror", phantasmal_force: "mask", web: "web", wizard_lock: "lock",
+  clairvoyance: "eye", dispel_magic: "rune", fire_ball: "flame", fly: "wing", haste: "speed", infravision: "eye",
+  invisibility_10_radius: "mask", lightning_bolt: "lightning", protection_from_evil_10_radius: "shield", protection_from_normal_missiles: "arrow",
+  water_breathing: "drop",
+};
+
+/** A tile showing a spell's effect: the spell list's icon, with the spell's emblem in a corner. */
 export function spellIcon(spellId: string, size = 40): string {
   const fx = fxFor(spellId);
+  const mark = SPELL_EMBLEMS[spellId.replace(/_(c|mu)$/, "")];
+  const badge = mark ? `<circle cx="37" cy="37" r="8.5" fill="#1b1826" stroke="${fx.colour}" stroke-width="1.2"/>${emblem(mark, 31.5, 31.5, 11, fx.colour)}` : "";
   return svg(
     "0 0 48 48",
-    `<rect x="1" y="1" width="46" height="46" rx="10" fill="#1d1a2c" stroke="#3e3858"/><g transform="translate(24 24) scale(0.62)">${impact(fx)}</g>`,
+    `<rect x="1" y="1" width="46" height="46" rx="10" fill="#1d1a2c" stroke="#3e3858"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${badge}`,
     size,
     ' class="spell-icon" aria-hidden="true"',
   );

@@ -5,6 +5,7 @@
 // outcome and the session's save keeps every result.
 import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
+import { NPC_PRESETS } from "../art/npcs";
 
 export const SIDECAR_KIND = "bx-sidecar";
 export const SIDECAR_VERSION = 1;
@@ -12,7 +13,7 @@ export const SIDECAR_VERSION = 1;
 export type FlagValue = string | number | boolean;
 export type Ability = "str" | "int" | "wis" | "dex" | "con" | "cha";
 export const ABILITIES: Ability[] = ["str", "int", "wis", "dex", "con", "cha"];
-export const WALLSET_IDS = ["grey-stone", "red-dungeon", "wood", "cave", "forest", "town"] as const;
+export const WALLSET_IDS = ["grey-stone", "red-dungeon", "wood", "cave", "forest", "town", "temple", "sewer", "castle", "crypt"] as const;
 export type WallsetId = (typeof WALLSET_IDS)[number];
 
 export interface Sidecar {
@@ -49,7 +50,7 @@ export interface Rumour {
 export interface Npc {
   name: string;
   /** Portrait: a class picture with these looks, or a monster family's picture. */
-  portrait?: { class_id?: string; female?: boolean; skin?: string; hair?: string; garb?: string; style?: string } | { monster: string } | { svg: string };
+  portrait?: { class_id?: string; female?: boolean; skin?: string; hair?: string; garb?: string; style?: string } | { monster: string } | { svg: string } | { preset: string; skin?: string; hair?: string; garb?: string };
 }
 
 /** What starts an event. */
@@ -355,6 +356,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     if (!npc?.name) err(`npcs.${id}.name`, "An NPC needs a name.");
     const portrait = npc?.portrait as Record<string, unknown> | undefined;
     if (portrait && typeof portrait.svg === "string" && !svgs.has(portrait.svg)) err(`npcs.${id}.portrait`, `No imported picture "${portrait.svg}".`);
+    if (portrait && typeof portrait.preset === "string" && !(portrait.preset in NPC_PRESETS)) err(`npcs.${id}.portrait`, `No NPC portrait "${portrait.preset}".`);
   }
   for (const [id, markup] of Object.entries(s.svgs ?? {})) if (typeof markup !== "string" || !/^<svg[\s>]/.test(markup)) err(`svgs.${id}`, "Must be an SVG picture.");
   const checkRef = (path: string, ref: unknown, kinds: string[]) => {

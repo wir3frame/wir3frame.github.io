@@ -9,6 +9,21 @@ const cats = [...new Set(all.map((a) => a.category))];
 const tabs = document.getElementById("art-tabs")!;
 const body = document.getElementById("art-body")!;
 
+/** A large view of one asset, drawn afresh at the screen's size. Click or Escape closes it. */
+function zoom(a: (typeof all)[number]) {
+  const box = document.createElement("div");
+  box.className = "art-zoom";
+  box.innerHTML = `<figure>${a.render()}<figcaption>${a.name} · ${a.id} · ${a.size.join(" × ")}<br><small>${a.source}</small></figcaption></figure>`;
+  const close = () => {
+    box.remove();
+    removeEventListener("keydown", key);
+  };
+  const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+  box.onclick = close;
+  addEventListener("keydown", key);
+  document.body.append(box);
+}
+
 function show(cat: string) {
   for (const b of tabs.querySelectorAll("button")) b.classList.toggle("on", b.textContent?.startsWith(cat) ?? false);
   const grid = document.createElement("div");
@@ -17,6 +32,8 @@ function show(cat: string) {
     const cell = document.createElement("div");
     cell.className = `art-cell${a.size[0] > 200 ? " art-wide" : ""}`;
     cell.innerHTML = `${a.render()}<small>${a.name}<br>${a.id}</small>`;
+    cell.title = "Click to see it large";
+    cell.onclick = () => zoom(a);
     grid.append(cell);
   }
   body.replaceChildren(grid);
