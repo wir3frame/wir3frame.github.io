@@ -24,3 +24,7 @@
 #results th { color: var(--accent); font-weight: normal; }
 
 main { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+/* A link back to the title screen, drawn as a quiet button. */
+.to-title { display: inline-block; margin-bottom: 12px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); font-size: 13px; text-decoration: none; }
+.to-title:hover { border-color: var(--accent); }

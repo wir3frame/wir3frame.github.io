@@ -605,6 +605,8 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-walk]")) {
   b.addEventListener("click", () => walk(b.dataset.walk as Action));
 }
 $("view3d-here").addEventListener("click", cameraToSelected);
+// The editor saves as it goes, so leaving for the title screen loses nothing.
+$("to-title").addEventListener("click", () => location.assign("../"));
 $("view3d-screen").addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const a = WALK_KEYS[e.key.toLowerCase()];
@@ -848,6 +850,11 @@ document.addEventListener("keydown", (e) => {
 
 function drawInspector() {
   const el = $("inspector");
+  // The level's own settings sit in the left column, under the tree.
+  const box = $("level-box");
+  box.hidden = view !== "level";
+  if (view === "level") box.replaceChildren(levelPanel(level()));
+  else box.replaceChildren();
   if (view !== "level") {
     const notes: Partial<Record<View, string>> = {
       settings: "Settings for the whole adventure and its presentation.",
@@ -863,10 +870,10 @@ function drawInspector() {
   const l = level();
   const wall = wallSelected(l);
   if (wall) {
-    el.replaceChildren(wallPanel(l, wall.x, wall.y, wall.dir), levelPanel(l));
+    el.replaceChildren(wallPanel(l, wall.x, wall.y, wall.dir));
     return;
   }
-  el.replaceChildren(...(selected ? cellPanels(l, selected) : [h("p", { class: "dim", textContent: "Select a cell (V) to key it: its area, encounter, trap, treasure, features, doors and stairs." })]), levelPanel(l));
+  el.replaceChildren(...(selected ? cellPanels(l, selected) : [h("p", { class: "dim", textContent: "Select a cell (V) to key it: its area, encounter, trap, treasure, features, doors and stairs." })]));
 }
 
 /** A wall the party could face from this cell: the cell is floor and the side isn't open or a door. */
