@@ -1,11 +1,15 @@
-// The tactical battle screen, T1 of TACTICAL-PLAN.md: a plain top-down grid drawn from the view alone
-// (so a game saved mid-round draws the same), with Move, Attack, Quick and Done for the member whose turn
-// it is. Every choice comes from bxapi's turn preview: the squares a member can reach, the foes they can
-// strike. The isometric renderer (T2), figures (T3) and the full Gold Box command bar (T4) come later.
+// The tactical battle screen (TACTICAL-PLAN.md T1 and T2): the battlefield drawn from the view alone (so
+// a game saved mid-round draws the same), in isometric view in the level's wallset, or as a plain
+// top-down map. Move, Attack, Quick and Done for the member whose turn it is; every choice comes from
+// bxapi's turn preview: the squares a member can reach, the foes they can strike. Figures (T3) and the
+// full Gold Box command bar (T4) come later.
 import { monsterIcon } from "../art/monsters";
 import type { AnyCommand, Rejection, TacticalCombatantView, TacticalTurnPreview, TacticalView } from "../engine/api";
 import { h } from "./dom";
 import { iconSvg, lookFor } from "./looks";
+import { fieldFromTactical } from "../iso/fields";
+import { type IsoMark, type IsoToken, IsoView, project, rotVec } from "../iso/iso";
+import { type Wallset, torchLight } from "../view3d/wallset";
 import type { Change, Game } from "./store";
 import { type Square, bestAttack, attackCommand, bounds, fieldSquares, key, parseEdge, pathTo, quickCommand, quickPartyCommand, sameSquare, tacticalOf, turnPreview } from "./tactical";
 import { reason } from "./words";
@@ -13,6 +17,7 @@ import { reason } from "./words";
 const S = 40; // one 5-foot square, in SVG units
 const NS = "http://www.w3.org/2000/svg";
 const FACING: Record<string, number> = { north: 0, northeast: 45, east: 90, southeast: 135, south: 180, southwest: 225, west: 270, northwest: 315 };
+const FACE: Record<string, [number, number]> = { north: [0, -1], northeast: [1, -1], east: [1, 0], southeast: [1, 1], south: [0, 1], southwest: [-1, 1], west: [-1, 0], northwest: [-1, -1] };
 const SIDE_LINE: Record<string, [number, number, number, number]> = { north: [0, 0, 1, 0], south: [0, 1, 1, 1], west: [0, 0, 0, 1], east: [1, 0, 1, 1] };
 
 export class TacticalScreen {
@@ -24,11 +29,19 @@ export class TacticalScreen {
   private hover: Square | null = null;
   private sending = false;
   private svg: SVGSVGElement | null = null;
+  private iso: IsoView | null = null;
+  private isoHost: HTMLElement | null = null;
+  /** Set once the iso camera has been fitted to this battle, so each battle fits once. */
+  private fitted = "";
+  /** Isometric, or the plain map; the player's choice, kept between games. */
+  private look: "iso" | "map" = localStorage.getItem("bx.game.gridview") === "map" ? "map" : "iso";
 
   constructor(
     private game: Game,
     private host: HTMLElement,
     private redraw: () => void,
+    /** The wallset of the level the battle is on, and whether it's lit. */
+    private ground: () => { wallset: Wallset; lit: boolean },
   ) {}
 
   private get t(): TacticalView | null {
@@ -43,6 +56,7 @@ export class TacticalScreen {
   update(_c: Change | null) {
     const t = this.t;
     if (!t) {
+      this.fitted = "";
       this.selected = null;
       this.preview = null;
       this.previewKey = "";
@@ -105,6 +119,16 @@ export class TacticalScreen {
     const t = this.t;
     this.host.hidden = !t;
     if (!t) return;
+    this.ensureSvg();
+    this.svg!.style.display = this.look === "map" ? "" : "none";
+    this.isoHost!.hidden = this.look !== "iso";
+    if (this.look === "iso") this.drawIso(t);
+    else this.drawFlat(t);
+    this.drawInfo(t);
+    this.drawControls();
+  }
+
+  private drawFlat(t: TacticalView) {
     const b = bounds(t);
     const x0 = (b.x0 - 1) * S;
     const y0 = (b.y0 - 1) * S;
@@ -148,7 +172,85 @@ export class TacticalScreen {
     const bodies = t.bodies.map((bd) => `<g class="tg-body" transform="translate(${(bd.square[0] + 0.5) * S} ${(bd.square[1] + 0.5) * S})">${this.monsterArt(bd.group_id, 26)}<title>${esc(`The body of ${names.get(bd.id) ?? "a foe"}`)}</title></g>`).join("");
     const tokens = t.combatants.map((c) => this.token(c, t, targets.has(c.id))).join("");
     svg.innerHTML = `<g>${floor}${reachable}</g><g>${walls}</g><g>${path}</g><g>${bodies}</g><g>${tokens}</g>`;
-    this.drawInfo(t);
+  }
+
+  /** The battlefield in isometric view: the level's wallset, lit by the party's torches. */
+  private drawIso(t: TacticalView) {
+    const iso = this.iso!;
+    const { wallset, lit } = this.ground();
+    iso.setWallset(wallset);
+    const party = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
+    const light = (s: Square | readonly [number, number]) => {
+      if (lit || !party.length) return 1;
+      const d = Math.min(...party.map((p) => Math.max(Math.abs(p[0] - s[0]), Math.abs(p[1] - s[1]))));
+      return Math.max(0.32, torchLight(d / 2));
+    };
+    iso.setField(fieldFromTactical(t), { light });
+    // Each battle opens with the whole field in view; after that the camera is the player's.
+    if (!this.fitted) {
+      this.fitted = "yes";
+      iso.fit(1.5);
+    }
+    const p = this.sending ? null : this.preview;
+    const marks: IsoMark[] = (p?.moves ?? []).map((m) => ({ square: m.square, cls: m.hazards.length ? "hazard" : m.ends_move ? "ends" : "reach" }));
+    const targets = new Set((p?.attacks ?? []).map((a) => a.target_id));
+    for (const c of t.combatants) if (targets.has(c.id)) marks.push({ square: c.square, cls: "target" });
+    let path: Square[] | null = null;
+    let label: { square: Square; text: string } | null = null;
+    const me = t.combatants.find((c) => c.id === this.selected);
+    if (this.hover) {
+      const move = p?.moves.find((m) => sameSquare(m.square, this.hover!));
+      if (move && me) {
+        path = pathTo(p!, me.square, this.hover);
+        label = { square: this.hover, text: String(move.cost) };
+      }
+      marks.push({ square: this.hover, cls: "hover" });
+    }
+    const tokens: IsoToken[] = t.bodies.map((bd) => ({ id: bd.id, square: bd.square, cls: "body", markup: `<g class="iso-body">${this.monsterArt(bd.group_id, 30).replace("<svg ", '<svg transform="scale(1 .5)" ')}</g>` }));
+    for (const c of t.combatants) tokens.push({ id: c.id, square: c.square, cls: this.tokenClass(c, t, targets.has(c.id)), markup: this.standee(c) });
+    iso.setDynamic(tokens, marks, path, label);
+  }
+
+  /** A figure for T2: a round portrait on a stand, with its shadow, the way it faces, and its hit points. */
+  private standee(c: TacticalCombatantView) {
+    const m = this.game.view!.party.find((x) => x.id === c.id);
+    const size = 40;
+    const art = m ? iconSvg(lookFor(m.name), m.class_id, size) : this.monsterArt(c.group_id, size);
+    const [fx, fy] = FACE[c.facing] ?? [0, -1];
+    const [rx, ry] = rotVec(fx, fy, this.iso?.turn ?? 0);
+    const [px, py] = project(rx, ry);
+    const len = Math.hypot(px, py) || 1;
+    const [ux, uy] = [px / len, py / len];
+    const tip = `${(ux * 26).toFixed(1)},${(uy * 13).toFixed(1)}`;
+    const wing = (sgn: number) => `${(ux * 15 - uy * 9 * sgn).toFixed(1)},${(uy * 7.5 + ux * 4.5 * sgn).toFixed(1)}`;
+    const hp = m && m.max_hp ? `<rect class="tg-hpbg" x="-18" y="-58" width="36" height="4" rx="2"/><rect class="tg-hp${m.current_hp / m.max_hp < 0.34 ? " low" : ""}" x="-18" y="-58" width="${Math.max(0, (36 * m.current_hp) / m.max_hp).toFixed(1)}" height="4" rx="2"/>` : "";
+    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>
+      <path class="iso-stand" d="M-3 0 L-3 -14 L3 -14 L3 0 Z"/>
+      <g transform="translate(0 -34)"><circle class="tg-ring" r="21"/>${art.replace("<svg ", `<svg x="${-size / 2}" y="${-size / 2}" `)}</g>${hp}<title>${esc(this.game.names.get(c.id) ?? c.id)}</title>`;
+  }
+
+  private tokenClass(c: TacticalCombatantView, t: TacticalView, targeted: boolean) {
+    return ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.selected ? "selected" : "", targeted ? "target" : ""].filter(Boolean).join(" ");
+  }
+
+  /** Turn the view, flip between isometric and the map, and fit: small buttons in the corner. */
+  private drawControls() {
+    const box = this.host.querySelector<HTMLElement>(".tg-controls");
+    if (!box) return;
+    const b = (text: string, title: string, fn: () => void, hidden = false) => h("button", { type: "button", class: "quiet small", title, hidden, onclick: fn, textContent: text });
+    box.replaceChildren(
+      b("⟲", "Turn the view left ([)", () => this.iso?.rotate(-1), this.look !== "iso"),
+      b("⟳", "Turn the view right (])", () => this.iso?.rotate(1), this.look !== "iso"),
+      b("Fit", "Show the whole battlefield", () => this.iso?.fit(1.5), this.look !== "iso"),
+      b(this.look === "iso" ? "Map" : "3D", this.look === "iso" ? "Show a plain map of the battlefield" : "Show the battlefield in 3D", () => this.setLook(this.look === "iso" ? "map" : "iso")),
+    );
+  }
+
+  private setLook(look: "iso" | "map") {
+    this.look = look;
+    localStorage.setItem("bx.game.gridview", look);
+    this.fitted = "";
+    this.draw();
   }
 
   private ensureSvg() {
@@ -167,7 +269,31 @@ export class TacticalScreen {
       this.draw();
     });
     svg.addEventListener("click", (e) => void this.click(this.squareAt(e)));
-    this.host.replaceChildren(svg, h("div", { class: "tg-info" }));
+    // The isometric view, with the same hover and click; a click on a figure means its square.
+    const isoHost = h("div", { class: "tg-iso" });
+    const iso = new IsoView(isoHost);
+    const pick = (e: MouseEvent): Square | null => {
+      const id = (e.target as Element | null)?.closest?.("[data-id]")?.getAttribute("data-id");
+      const c = id ? this.t?.combatants.find((x) => x.id === id) : null;
+      const s = c ? c.square : iso.squareAt(e.clientX, e.clientY);
+      return s ? [s[0], s[1]] : null;
+    };
+    iso.svg.addEventListener("pointermove", (e) => {
+      const s = pick(e);
+      if ((s && this.hover && sameSquare(s, this.hover)) || (!s && !this.hover)) return;
+      this.hover = s;
+      this.draw();
+    });
+    iso.svg.addEventListener("pointerleave", () => {
+      this.hover = null;
+      this.draw();
+    });
+    iso.svg.addEventListener("click", (e) => {
+      if (!iso.dragged) void this.click(pick(e));
+    });
+    this.iso = iso;
+    this.isoHost = isoHost;
+    this.host.replaceChildren(svg, isoHost, h("div", { class: "tg-info" }), h("div", { class: "tg-controls" }));
     this.svg = svg;
     return svg;
   }
@@ -313,6 +439,7 @@ export class TacticalScreen {
     const k = e.key.toLowerCase();
     if (!t.round_open && k === "enter") return void this.send({ command_type: "declare_tactical_round", declarations: [] } as AnyCommand), true;
     if (k === "r") return void this.quickRound(), true;
+    if ((k === "[" || k === "]") && this.look === "iso") return this.iso?.rotate(k === "[" ? -1 : 1), true;
     if (!t.round_open) return false;
     if (k === "q") return void this.quick(), true;
     if (k === " " && this.selected) return void this.send({ command_type: "end_tactical_turn", character_id: this.selected } as AnyCommand), true;

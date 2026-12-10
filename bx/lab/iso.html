@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BX isometric view</title>
+  <script type="module" crossorigin src="../assets/iso-CCtOXrmu.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="../assets/wall-looks-BuwfgWPu.js">
+  <link rel="modulepreload" crossorigin href="../assets/iso-Cg6LTBO7.js">
+  <link rel="modulepreload" crossorigin href="../assets/local-engine-aT_sSdyI.js">
+  <link rel="modulepreload" crossorigin href="../assets/scenes-DGb3em7d.js">
+  <link rel="modulepreload" crossorigin href="../assets/setup-CGNhnksv.js">
+  <link rel="stylesheet" crossorigin href="../assets/iso-Pa86wF4m.css">
+  <link rel="stylesheet" crossorigin href="../assets/style-DPwuZFjm.css">
+  <link rel="stylesheet" crossorigin href="../assets/lab-D0Q_TUQx.css">
+</head>
+<body>
+  <main class="lab iso-lab">
+    <a class="to-title" href="../">← Title screen</a>
+    <h1>BX · isometric view</h1>
+    <p class="dim">Any level of any installed adventure, drawn as tactical battles draw their ground. Drag to pan, scroll to zoom, Q and E (or the buttons) to turn the view.</p>
+    <div class="iso-bar">
+      <label>Adventure <select id="iso-adventure"><option>Loading…</option></select></label>
+      <label>Level <select id="iso-level"></select></label>
+      <label>Wallset <select id="iso-wallset"></select></label>
+      <button type="button" id="iso-left" title="Turn the view left (Q)">⟲</button>
+      <button type="button" id="iso-right" title="Turn the view right (E)">⟳</button>
+      <button type="button" id="iso-fit">Fit</button>
+      <button type="button" id="iso-bench">Benchmark: pan for 4 s</button>
+    </div>
+    <div class="panel"><div id="iso-host" class="iso-host"></div></div>
+    <p id="iso-stat" class="stat iso-stat">–</p>
+  </main>
+</body>
+</html>

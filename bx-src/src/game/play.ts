@@ -18,6 +18,7 @@ import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./
 import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
+import { wallsetForLevel } from "../view3d/wallset";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
 import { EventRuntime } from "../module/runtime";
@@ -63,7 +64,14 @@ export class PlayScreen {
         this.drawText();
       },
     );
-    this.grid = new TacticalScreen(game, $("grid"), () => this.render(null));
+    this.grid = new TacticalScreen(game, $("grid"), () => this.render(null), () => {
+      // The battle's ground: the level's wallset, and whether it's lit (else the party's torches light it).
+      const v = this.game.view;
+      const h0 = v ? here(v) : null;
+      const ex = v ? currentLevel(v) : null;
+      const light = ex?.light ?? "dark";
+      return { wallset: wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined), lit: light !== "dark" };
+    });
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
   }

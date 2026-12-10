@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BX isometric view</title>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/lab/lab.css">
+  <link rel="stylesheet" href="/src/iso/iso.css">
+</head>
+<body>
+  <main class="lab iso-lab">
+    <a class="to-title" href="../">← Title screen</a>
+    <h1>BX · isometric view</h1>
+    <p class="dim">Any level of any installed adventure, drawn as tactical battles draw their ground. Drag to pan, scroll to zoom, Q and E (or the buttons) to turn the view.</p>
+    <div class="iso-bar">
+      <label>Adventure <select id="iso-adventure"><option>Loading…</option></select></label>
+      <label>Level <select id="iso-level"></select></label>
+      <label>Wallset <select id="iso-wallset"></select></label>
+      <button type="button" id="iso-left" title="Turn the view left (Q)">⟲</button>
+      <button type="button" id="iso-right" title="Turn the view right (E)">⟳</button>
+      <button type="button" id="iso-fit">Fit</button>
+      <button type="button" id="iso-bench">Benchmark: pan for 4 s</button>
+    </div>
+    <div class="panel"><div id="iso-host" class="iso-host"></div></div>
+    <p id="iso-stat" class="stat iso-stat">–</p>
+  </main>
+  <script type="module" src="/src/lab/iso-main.ts"></script>
+</body>
+</html>
