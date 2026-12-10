@@ -3,6 +3,7 @@
 // portraits, title and start text, and BX events (§2.3), scripted sequences that present text and
 // choices and act through referee commands and flags, so the rules engine still decides every
 // outcome and the session's save keeps every result.
+import { ADVENTURE_ICON_IDS } from "../art/adventure-icons";
 import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
 import { NPC_PRESETS } from "../art/npcs";
@@ -23,7 +24,8 @@ export interface Sidecar {
   schema_version: number;
   /** The adventure this sidecar dresses: its `payload.name`. */
   adventure: string;
-  title?: { subtitle?: string; credits?: string };
+  /** `icon` names the adventure's picture on the title screen, from art/adventure-icons. */
+  title?: { subtitle?: string; credits?: string; icon?: string };
   /** Shown when a new game starts, before anything else. */
   start_text?: string;
   /** Per level, keyed "dungeon_id:level_number". */
@@ -209,6 +211,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   if (s.kind !== SIDECAR_KIND) err("kind", `Must be "${SIDECAR_KIND}".`);
   if (s.schema_version !== SIDECAR_VERSION) err("schema_version", `BX reads version ${SIDECAR_VERSION}.`);
   if (typeof s.adventure !== "string" || !s.adventure) err("adventure", "Name the adventure this sidecar belongs to.");
+  if (s.title?.icon !== undefined && !ADVENTURE_ICON_IDS.has(s.title.icon)) warn("title.icon", `No adventure icon "${s.title.icon}"; the title screen shows the dungeon door.`);
   const adv = doc?.payload;
   if (adv && s.adventure && s.adventure !== adv.name) err("adventure", `Names "${s.adventure}", but the adventure is "${adv.name}".`);
 

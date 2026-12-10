@@ -7629,7 +7629,8 @@
   },
   "title": {
    "subtitle": "A three-level adventure for characters of levels 1 to 3",
-   "credits": "Written for BX as its showcase module."
+   "credits": "Written for BX as its showcase module.",
+   "icon": "sunstone"
   },
   "start_text": "Wickhollow, on a grey morning. For a hundred years the great lantern on the chapel tower burned every night. Three nights ago thieves climbed the tower and took the Sunstone from it, and the lantern has stood dark since. Now the wolves come right up to the fences. Elder Maren is looking for anyone brave enough to go up to Greymantle Keep.",
   "npcs": {

@@ -172,3 +172,9 @@ textarea.bad { outline: 2px solid var(--bad); }
 .ed-preview.small svg:not([width]) { width: 64px; }
 .ed-thumb svg:not([width]) { width: 28px; }
 .ed-tile-art svg:not([width]) { width: 100px; height: auto; }
+
+/* The adventure picture picker (Adventure page, Presentation). */
+.ed-icon-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-icon-pick button { padding: 2px; line-height: 0; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; }
+.ed-icon-pick button:hover { border-color: var(--line); }
+.ed-icon-pick button.on { border-color: var(--accent); }

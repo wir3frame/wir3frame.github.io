@@ -3,6 +3,7 @@
 import "@fontsource/cinzel/700.css";
 import "@fontsource/nunito/400.css";
 import "@fontsource/nunito/700.css";
+import { adventureIcon, adventureIconId } from "../art/adventure-icons";
 import { titleBanner } from "../art/backdrops";
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
@@ -10,7 +11,7 @@ import { CreateScreen } from "./create";
 import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
-import { createSampleParty, installBundledAdventures } from "./setup";
+import { createSampleParty, installBundledAdventures, isBundled } from "./setup";
 import { Game } from "./store";
 
 import { ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
@@ -50,6 +51,13 @@ async function boot() {
   } catch (e) {
     status.textContent = e instanceof EngineInUseError ? e.message : `The rules engine didn't start: ${problem(e)}`;
     status.className = "engine bad";
+    $("adventures").replaceChildren(
+      h("p", {
+        class: "hint",
+        textContent: "The adventures can't load until the rules engine starts.",
+      }),
+    );
+    $("adventures").removeAttribute("aria-busy");
     return;
   }
   const last = localStorage.getItem("bx.game.session");
@@ -77,14 +85,38 @@ async function openGame(sessionId: string) {
 async function drawSessions() {
   const list = await player.call("list_sessions", { query: { limit: 50 } });
   const live = list.items.filter((s: SessionInfo) => !s.ended);
-  $("continue-card").hidden = !live.length;
   $("sessions").replaceChildren(
+    ...(live.length
+      ? []
+      : [
+          h(
+            "li",
+            { class: "empty" },
+            h("span", {
+              class: "grow hint",
+              textContent: "No games in progress. Choose an adventure and a party to begin one.",
+            }),
+          ),
+        ]),
     ...live.map((s) =>
       h(
         "li",
         {},
-        h("div", { class: "grow" }, s.name, h("small", { textContent: `${s.mode} · ${new Date(s.updated_at ?? s.created_at ?? Date.now()).toLocaleString()}` })),
-        h("button", { type: "button", class: "primary", textContent: "Continue", onclick: () => void openGame(s.id) }),
+        iconFor(s.adventure_name, 40),
+        h(
+          "div",
+          { class: "grow" },
+          s.name,
+          h("small", {
+            textContent: `${s.mode} · ${new Date(s.updated_at ?? s.created_at ?? Date.now()).toLocaleString()}`,
+          }),
+        ),
+        h("button", {
+          type: "button",
+          class: "primary",
+          textContent: "Continue",
+          onclick: () => void openGame(s.id),
+        }),
         h("button", {
           type: "button",
           class: "quiet",
@@ -102,20 +134,88 @@ async function drawSessions() {
   );
 }
 
+/** The adventure chosen in the picker: what Begin starts and Export writes. */
+let chosen: { id: string; name: string } | null = null;
+
+/** An adventure's picture: its sidecar's choice, or a default. */
+function iconFor(name: string, size: number): HTMLElement {
+  return h("span", {
+    class: "adv-icon",
+    "aria-hidden": "true",
+    innerHTML: adventureIcon(adventureIconId(sidecarFor(name)?.title?.icon), size),
+  });
+}
+
 async function drawAdventures() {
-  const list = await player.call("list_adventures", { query: { limit: 200 } });
-  const sel = $<HTMLSelectElement>("adventure");
-  const prev = sel.value || localStorage.getItem("bx.game.adventure") || "builtin-barrow";
-  sel.replaceChildren(...list.items.map((a) => h("option", { value: a.id, textContent: a.name })));
-  if (list.items.some((a) => a.id === prev)) sel.value = prev;
-  const about = () => {
-    const a = list.items.find((x) => x.id === sel.value);
-    const t = a ? sidecarFor(a.name)?.title : undefined;
-    $("adventure-about").textContent = [t?.subtitle, a?.description, t?.credits].filter(Boolean).join(" · ");
-    localStorage.setItem("bx.game.adventure", sel.value);
+  const all = await player.call("list_adventures", { query: { limit: 200 } });
+  // bxapi's built-in adventures (the Barrow) are left out: the title screen offers modules only.
+  const list = {
+    items: all.items.filter((a): a is typeof a & { id: string } => !!a.id && !a.id.startsWith("builtin-")),
   };
-  sel.onchange = about;
-  about();
+  const prev = chosen?.id ?? localStorage.getItem("bx.game.adventure");
+  const pick = list.items.find((a) => a.id === prev) ?? list.items[0];
+  chosen = pick ? { id: pick.id, name: pick.name } : null;
+  if (chosen) localStorage.setItem("bx.game.adventure", chosen.id);
+  const tiles = list.items.map((a) =>
+    h(
+      "button",
+      {
+        type: "button",
+        role: "radio",
+        class: a.id === chosen?.id ? "adventure-tile on" : "adventure-tile",
+        "aria-checked": String(a.id === chosen?.id),
+        onclick: () => {
+          chosen = { id: a.id, name: a.name };
+          localStorage.setItem("bx.game.adventure", a.id);
+          void drawAdventures();
+        },
+      },
+      iconFor(a.name, 88),
+      h("span", { class: "adventure-name", textContent: a.name }),
+    ),
+  );
+  $("adventures").replaceChildren(...tiles);
+  $("adventures").removeAttribute("aria-busy");
+  const a = list.items.find((x) => x.id === chosen?.id);
+  const t = a ? sidecarFor(a.name)?.title : undefined;
+  $("adventure-about").textContent = [t?.subtitle, a?.description, t?.credits].filter(Boolean).join(" · ");
+  $("chosen").replaceChildren(
+    ...(a
+      ? [
+          iconFor(a.name, 48),
+          h(
+            "span",
+            {},
+            h("strong", { textContent: a.name }),
+            h("small", {
+              textContent: t?.subtitle ?? "Tick the party to take.",
+            }),
+          ),
+        ]
+      : [
+          h("span", {
+            class: "hint",
+            textContent: "Choose an adventure above.",
+          }),
+        ]),
+  );
+  $<HTMLButtonElement>("begin").disabled = !partyOrder.length || !chosen;
+  $<HTMLButtonElement>("export-module").disabled = !chosen;
+  // BX reinstalls the adventures it ships on every boot, so those can't be deleted.
+  const del = $<HTMLButtonElement>("delete-module");
+  del.disabled = !chosen || isBundled(chosen.name);
+  del.title = chosen && isBundled(chosen.name) ? "BX ships this adventure, so it can't be deleted" : "Delete the chosen adventure from this browser";
+}
+
+/** Delete an installed adventure, and the games in progress that play it. Saved games are kept. */
+async function deleteAdventure(id: string, name: string) {
+  const sessions = (await player.call("list_sessions", { query: { limit: 200 } })).items.filter((s) => !s.ended && s.adventure_name === name);
+  const games = sessions.length ? ` Its ${sessions.length === 1 ? "game" : `${sessions.length} games`} in progress will be deleted too.` : "";
+  if (!confirm(`Delete "${name}" from this browser?${games} Saved games are kept. A module you made stays in the module editor.`)) return;
+  for (const s of sessions) await player.call("delete_session", { path: { session_id: s.id } });
+  await referee.call("delete_adventure", { path: { adventure_id: id } });
+  if (chosen?.id === id) chosen = null;
+  await Promise.all([drawAdventures(), drawSessions()]);
 }
 
 async function drawRoster() {
@@ -138,11 +238,23 @@ async function drawRoster() {
         });
         return h(
           "li",
-          { onclick: (e: Event) => e.target === e.currentTarget && box.click() },
-          h("span", { class: "order", textContent: pos >= 0 ? String(pos + 1) : "" }),
+          {
+            onclick: (e: Event) => e.target === e.currentTarget && box.click(),
+          },
+          h("span", {
+            class: "order",
+            textContent: pos >= 0 ? String(pos + 1) : "",
+          }),
           box,
           svgEl(portraitSvg(lookFor(c.name, c.id), 36, c.class_id)),
-          h("div", { class: "grow" }, c.name, h("small", { textContent: `${c.class_id} ${c.level} · ${c.max_hp} hp` })),
+          h(
+            "div",
+            { class: "grow" },
+            c.name,
+            h("small", {
+              textContent: `${c.class_id} ${c.level} · ${c.max_hp} hp`,
+            }),
+          ),
           h("button", {
             type: "button",
             class: "quiet",
@@ -152,7 +264,9 @@ async function drawRoster() {
             onclick: async (e: Event) => {
               e.stopPropagation();
               if (!confirm(`Delete ${c.name}? Games already started keep their copy.`)) return;
-              await player.call("delete_character", { path: { character_id: c.id } });
+              await player.call("delete_character", {
+                path: { character_id: c.id },
+              });
               partyOrder = partyOrder.filter((id) => id !== c.id);
               await drawRoster();
             },
@@ -160,8 +274,18 @@ async function drawRoster() {
         );
       }),
     );
-    if (!list.items.length) $("roster-pick").append(h("li", {}, h("span", { class: "grow hint", textContent: "No characters yet. Create the sample party to start." })));
-    $<HTMLButtonElement>("begin").disabled = !partyOrder.length;
+    if (!list.items.length)
+      $("roster-pick").append(
+        h(
+          "li",
+          {},
+          h("span", {
+            class: "grow hint",
+            textContent: "No characters yet. Create the sample party to start.",
+          }),
+        ),
+      );
+    $<HTMLButtonElement>("begin").disabled = !partyOrder.length || !chosen;
     drawParties(list.items.map((c) => c.id));
   };
   draw();
@@ -222,12 +346,23 @@ async function drawSaves() {
       h(
         "li",
         {},
-        h("div", { class: "grow" }, s.label ?? "Saved game", h("small", { textContent: `${s.adventure_name} · ${s.mode} · ${new Date(s.created_at).toLocaleString()}` })),
+        iconFor(s.adventure_name, 40),
+        h(
+          "div",
+          { class: "grow" },
+          s.label ?? "Saved game",
+          h("small", {
+            textContent: `${s.adventure_name} · ${s.mode} · ${new Date(s.created_at).toLocaleString()}`,
+          }),
+        ),
         h("button", {
           type: "button",
           textContent: "Load",
           onclick: async () => {
-            const restored = await player.call("restore_save", { path: { save_id: s.id }, body: {} });
+            const restored = await player.call("restore_save", {
+              path: { save_id: s.id },
+              body: {},
+            });
             await openGame(restored.id);
           },
         }),
@@ -255,7 +390,12 @@ function showIssues(issues: Issue[], heading: string) {
   ul.hidden = !issues.length && !heading;
   ul.replaceChildren(
     ...(heading ? [h("li", { class: "head", textContent: heading })] : []),
-    ...issues.map((i) => h("li", { class: i.level, textContent: `${i.level === "error" ? "Error" : "Warning"} · ${i.path || "module"}: ${i.message}` })),
+    ...issues.map((i) =>
+      h("li", {
+        class: i.level,
+        textContent: `${i.level === "error" ? "Error" : "Warning"} · ${i.path || "module"}: ${i.message}`,
+      }),
+    ),
   );
 }
 
@@ -269,7 +409,7 @@ $("module-file").addEventListener("change", async (e) => {
     const r = await importModule(referee, await file.text());
     showIssues(r.issues, `Installed "${r.name}"${r.hasSidecar ? " with its BX events" : " (rules only, default presentation)"}.`);
     localStorage.setItem("bx.game.adventure", r.adventureId);
-    $<HTMLSelectElement>("adventure").value = r.adventureId;
+    chosen = { id: r.adventureId, name: r.name };
     await drawAdventures();
   } catch (err) {
     if (err instanceof ModuleError) showIssues(err.issues, `"${file.name}" wasn't installed:`);
@@ -277,10 +417,18 @@ $("module-file").addEventListener("change", async (e) => {
   }
 });
 
+$("delete-module").addEventListener("click", () => {
+  if (chosen && !isBundled(chosen.name)) void deleteAdventure(chosen.id, chosen.name).catch((err) => showIssues([], `Couldn't delete: ${problem(err)}`));
+});
+
 $("export-module").addEventListener("click", async () => {
   try {
-    const { name, text } = await exportModule(referee, $<HTMLSelectElement>("adventure").value);
-    const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: `${name.replace(/[^\w-]+/g, "-").toLowerCase()}.bxmod` }) as HTMLAnchorElement;
+    if (!chosen) return;
+    const { name, text } = await exportModule(referee, chosen.id);
+    const a = h("a", {
+      href: URL.createObjectURL(new Blob([text], { type: "application/json" })),
+      download: `${name.replace(/[^\w-]+/g, "-").toLowerCase()}.bxmod`,
+    }) as HTMLAnchorElement;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   } catch (err) {
@@ -291,11 +439,13 @@ $("export-module").addEventListener("click", async () => {
 $("new-character").addEventListener("click", () => void create.open().catch((e) => alert(`Couldn't open character creation: ${problem(e)}`)));
 
 $("begin").addEventListener("click", async () => {
-  const sel = $<HTMLSelectElement>("adventure");
-  const adventure_id = sel.value;
-  const ruleset = sidecarFor(sel.selectedOptions[0]?.textContent ?? "")?.ruleset ?? null;
+  if (!chosen) return;
+  const adventure_id = chosen.id;
+  const ruleset = sidecarFor(chosen.name)?.ruleset ?? null;
   try {
-    const s = await player.call("create_session", { body: { adventure_id, character_ids: partyOrder, ruleset } });
+    const s = await player.call("create_session", {
+      body: { adventure_id, character_ids: partyOrder, ruleset },
+    });
     await openGame(s.id);
   } catch (err) {
     alert(`Couldn't start: ${problem(err)}`);

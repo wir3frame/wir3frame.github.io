@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-TmXBcDG5.js"></script>
+  <script type="module" crossorigin src="./assets/main-BuvZMtoE.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="./assets/scenes-DA73cjgl.js">
+  <link rel="modulepreload" crossorigin href="./assets/scenes-D_ZyCgXi.js">
   <link rel="modulepreload" crossorigin href="./assets/local-engine-BEjfvO17.js">
   <link rel="modulepreload" crossorigin href="./assets/wall-looks-BuwfgWPu.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-BE6YJBc1.js">
-  <link rel="modulepreload" crossorigin href="./assets/setup-yKBKxJZG.js">
-  <link rel="stylesheet" crossorigin href="./assets/scenes-CZlcjxQ_.css">
+  <link rel="modulepreload" crossorigin href="./assets/setup-iUL1Iuoh.js">
+  <link rel="stylesheet" crossorigin href="./assets/scenes-Dy1e6KfB.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -29,32 +29,39 @@
         <span class="editor-cta-text"><strong>Module Editor</strong><small>Build your own adventures: maps, monsters, events, quests and art</small></span>
         <span class="editor-cta-go" aria-hidden="true">→</span>
       </a>
-      <section class="card" id="continue-card" hidden>
-        <h2>Continue</h2>
-        <ul id="sessions" class="choices"></ul>
-      </section>
-      <section class="card">
-        <h2>New adventure</h2>
-        <label class="field">Adventure <select id="adventure"></select></label>
+      <section class="card adventure-pick" aria-labelledby="pick-head">
+        <h2 id="pick-head">Choose an adventure</h2>
+        <div id="adventures" class="adventure-tiles" role="radiogroup" aria-labelledby="pick-head" aria-busy="true"><p class="loading">Loading adventures…</p></div>
         <p id="adventure-about" class="about"></p>
         <div class="row module-row">
           <button id="import-module" type="button" class="quiet small">Import module…</button>
-          <button id="export-module" type="button" class="quiet small">Export as .bxmod</button>
+          <button id="export-module" type="button" class="quiet small" disabled>Export as .bxmod</button>
+          <button id="delete-module" type="button" class="quiet small" disabled>Delete</button>
           <input id="module-file" type="file" accept=".bxmod,.json,application/json" hidden>
         </div>
         <ul id="module-issues" class="issues" hidden></ul>
+      </section>
+      <div class="title-col">
+        <section class="card" id="continue-card">
+          <h2>Continue</h2>
+          <ul id="sessions" class="choices"><li class="empty"><span class="grow loading">Loading games…</span></li></ul>
+        </section>
+        <section class="card" id="saves-card" hidden>
+          <h2>Saved games</h2>
+          <ul id="saves" class="choices"></ul>
+        </section>
+      </div>
+      <section class="card" id="new-card">
+        <h2>New adventure</h2>
+        <p id="chosen" class="chosen"></p>
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
-        <ul id="roster-pick" class="choices pick"></ul>
+        <ul id="roster-pick" class="choices pick"><li class="empty"><span class="grow loading">Loading characters…</span></li></ul>
         <div id="parties" class="parties"></div>
         <div class="row">
           <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
           <button id="begin" type="button" class="primary" disabled>Begin</button>
         </div>
-      </section>
-      <section class="card" id="saves-card" hidden>
-        <h2>Saved games</h2>
-        <ul id="saves" class="choices"></ul>
       </section>
     </div>
     <footer class="credits">

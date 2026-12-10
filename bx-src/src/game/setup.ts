@@ -2,20 +2,23 @@
 import type { BxApi } from "../engine/api";
 import { registerBundled } from "../module/bxmod";
 import type { Sidecar } from "../module/sidecar";
-import chapel from "./adventures/chapel.json";
-import greyfen from "./adventures/greyfen.bxmod.json";
 import sunstone from "./adventures/sunstone.bxmod.json";
 
-/** Adventures BX ships besides bxapi's built-in Barrow, with their sidecars. Installed once, matched by name. */
+/** The adventures BX ships, with their sidecars: just the Sunstone. Installed once, matched by name. */
 const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [
   { doc: sunstone.adventure, bx: sunstone.bx as unknown as Sidecar },
-  { doc: chapel },
-  { doc: greyfen.adventure, bx: greyfen.bx as unknown as Sidecar },
 ];
+
+/** Adventures earlier versions of BX installed on first boot and no longer ship: removed on boot. */
+const RETIRED = new Set(["The Chapel Under the Hill", "The Bell of Greyfen"]);
+
+/** Is this one of the adventures BX installs itself (so deleting it only lasts until the next boot)? */
+export const isBundled = (name: string) => BUNDLED.some((b) => b.doc.payload.name === name);
 
 export async function installBundledAdventures(api: BxApi) {
   for (const b of BUNDLED) if (b.bx) registerBundled(b.bx);
   const have = await api.call("list_adventures", { query: { limit: 200 } });
+  for (const a of have.items) if (a.id && RETIRED.has(a.name)) await api.call("delete_adventure", { path: { adventure_id: a.id } });
   const names = new Set(have.items.map((a) => a.name));
   for (const { doc } of BUNDLED) {
     if (names.has(doc.payload.name)) continue;

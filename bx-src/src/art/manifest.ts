@@ -1,6 +1,7 @@
 // The art manifest (PLAN §2.6): every asset BX draws, with its id, category, size and source. The
 // gallery at /bx/lab/art.html and the editor's art browser read this list, and a test keeps
 // art/manifest.json in step with it.
+import { ADVENTURE_ICONS, adventureIcon } from "./adventure-icons";
 import { SCENES, SCENE_IDS, sceneArt } from "./scenes";
 import { WALLSETS } from "../view3d/wallset";
 import { battleBackdrop, compass, skyAt, titleBanner, townScene } from "./backdrops";
@@ -106,7 +107,12 @@ function placeAssets(): Asset[] {
 }
 
 export function assets(): Asset[] {
-  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets()];
+  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets(), ...adventureIconAssets()];
+}
+
+/** The pictures an adventure can choose for the title screen. */
+function adventureIconAssets(): Asset[] {
+  return ADVENTURE_ICONS.map((i) => ({ id: `adventure.${i.id}`, category: "adventure icons", name: i.name, size: [96, 96], author: AUTHOR, source: "Adventure icons (src/art/adventure-icons.ts)", render: () => adventureIcon(i.id, 96) }));
 }
 
 /** The manifest as written to art/manifest.json: everything but the drawing. */

@@ -13,6 +13,7 @@ import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module
 import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import { type Dir, edgeKey } from "../view3d/map";
 import { applyArt, areaArtPicker, artPage } from "./art";
+import { ADVENTURE_ICONS, adventureIcon, adventureIconId } from "../art/adventure-icons";
 import type { Ctx } from "./commands";
 import { databasesPage } from "./databases";
 import { cellEventsPanel, eventCells, eventsPage, openEvent } from "./events";
@@ -1554,6 +1555,7 @@ function drawSettings() {
     section(
       "Presentation (BX)",
       true,
+      field("Picture", adventureIconPicker(b.title.icon, (v) => change(() => void (b.title!.icon = v))), "Shown on the title screen, where players choose an adventure."),
       field("Subtitle", text(b.title.subtitle ?? "", (v) => change(() => void (b.title!.subtitle = v || undefined)))),
       field("Credits", text(b.title.credits ?? "", (v) => change(() => void (b.title!.credits = v || undefined)))),
       field("Opening text", area(b.start_text ?? "", (v) => change(() => void (b.start_text = v || undefined))), "Shown when a new game starts."),
@@ -1566,6 +1568,27 @@ function drawSettings() {
       field("Encumbrance", select<string>([["", "osrlib's default"], ["none", "None"], ["basic", "Basic"], ["detailed", "Detailed"]], (rules.encumbrance as string) ?? "", (v) => setRule("encumbrance", v))),
       field("Experience", select<string>([["", "osrlib's default"], ["on_return", "Awarded on returning to town"], ["immediate", "Awarded at once"]], (rules.xp_award_timing as string) ?? "", (v) => setRule("xp_award_timing", v))),
       ...RULE_BOOLS.map(([k, label]) => field(label, tri(k))),
+    ),
+  );
+}
+
+/** A row of the adventure pictures to choose from, the chosen one ringed. */
+function adventureIconPicker(value: string | undefined, set: (v: string) => void): HTMLElement {
+  const current = adventureIconId(value);
+  return h(
+    "div",
+    { class: "ed-icon-pick", role: "radiogroup", "aria-label": "Adventure picture" },
+    ...ADVENTURE_ICONS.map((i) =>
+      h("button", {
+        type: "button",
+        role: "radio",
+        "aria-checked": String(i.id === current),
+        title: i.name,
+        "aria-label": i.name,
+        class: i.id === current ? "on" : "",
+        innerHTML: adventureIcon(i.id, 52),
+        onclick: () => set(i.id),
+      }),
     ),
   );
 }
