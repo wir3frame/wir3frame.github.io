@@ -221,11 +221,39 @@ async function deleteAdventure(id: string, name: string) {
 async function drawRoster() {
   const list = await player.call("list_characters", { query: { limit: 200 } });
   partyOrder = partyOrder.filter((id) => list.items.some((c) => c.id === id));
+  /** Move a ticked member to another place in the marching order. */
+  const move = (id: string, to: number) => {
+    const rest = partyOrder.filter((x) => x !== id);
+    rest.splice(Math.max(0, Math.min(to, rest.length)), 0, id);
+    partyOrder = rest;
+    draw();
+    (document.querySelector(`#roster-pick [data-id="${id}"] .grip`) as HTMLElement | null)?.focus();
+  };
   const draw = () => {
     localStorage.setItem("bx.game.party", JSON.stringify(partyOrder));
+    // The party first, in marching order from 1 down, then everyone else.
+    const byId = new Map(list.items.map((c) => [c.id, c]));
+    const shown = [...partyOrder.map((id) => byId.get(id)!), ...list.items.filter((c) => !partyOrder.includes(c.id))];
     $("roster-pick").replaceChildren(
-      ...list.items.map((c) => {
+      ...shown.map((c) => {
         const pos = partyOrder.indexOf(c.id);
+        const grip =
+          pos >= 0
+            ? h("button", {
+                type: "button",
+                class: "quiet grip",
+                textContent: "⠿",
+                title: "Drag to change the marching order (or use the arrow keys)",
+                "aria-label": `${c.name}, number ${pos + 1} in the marching order. Use the up and down arrow keys to move.`,
+                onclick: (e: Event) => e.stopPropagation(),
+                onkeydown: (e: KeyboardEvent) => {
+                  if (e.key === "ArrowUp" && pos > 0) move(c.id, pos - 1);
+                  else if (e.key === "ArrowDown" && pos < partyOrder.length - 1) move(c.id, pos + 1);
+                  else return;
+                  e.preventDefault();
+                },
+              })
+            : h("span", { class: "grip-space" });
         const box = h("input", {
           type: "checkbox",
           checked: pos >= 0,
@@ -236,11 +264,14 @@ async function drawRoster() {
             draw();
           },
         });
-        return h(
+        const li = h(
           "li",
           {
+            "data-id": c.id,
+            class: pos >= 0 ? "member" : "",
             onclick: (e: Event) => e.target === e.currentTarget && box.click(),
           },
+          grip,
           h("span", {
             class: "order",
             textContent: pos >= 0 ? String(pos + 1) : "",
@@ -272,6 +303,8 @@ async function drawRoster() {
             },
           }),
         );
+        if (pos >= 0) dragToReorder(li, c.id, move);
+        return li;
       }),
     );
     if (!list.items.length)
@@ -289,6 +322,61 @@ async function drawRoster() {
     drawParties(list.items.map((c) => c.id));
   };
   draw();
+}
+
+/**
+ * Drag a party member up or down to change the marching order: by the row with a mouse, by its grip with a finger. The drag
+ * starts once the pointer has moved a few pixels, so a click still ticks the box; a line shows where it
+ * will land among the other members.
+ */
+function dragToReorder(li: HTMLElement, id: string, move: (id: string, to: number) => void) {
+  li.addEventListener("pointerdown", (down) => {
+    const target = down.target as HTMLElement;
+    if (down.button !== 0 || target.closest("input, button:not(.grip)")) return;
+    // A finger drags from the grip, so swiping elsewhere on the list still scrolls the page.
+    if (down.pointerType !== "mouse" && !target.closest(".grip")) return;
+    const list = li.parentElement!;
+    const rows = () => [...list.querySelectorAll<HTMLElement>("li.member")].filter((r) => r !== li);
+    let started = false;
+    let landing = 0;
+    const mark = (y: number) => {
+      const others = rows();
+      landing = others.filter((r) => {
+        const b = r.getBoundingClientRect();
+        return y > b.top + b.height / 2;
+      }).length;
+      others.forEach((r, i) => {
+        r.classList.toggle("above", i === landing);
+        r.classList.toggle("below", i === landing - 1 && landing === others.length);
+      });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!started) {
+        if (Math.abs(e.clientY - down.clientY) < 6) return;
+        started = true;
+        li.classList.add("dragging");
+      }
+      e.preventDefault();
+      li.style.transform = `translateY(${e.clientY - down.clientY}px)`;
+      mark(e.clientY);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      if (!started) return;
+      // Swallow the click that follows the drop, so it doesn't tick or untick a box where the pointer let go.
+      const swallow = (e: Event) => e.stopPropagation();
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => {
+        window.removeEventListener("click", swallow, { capture: true });
+        move(id, landing);
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  });
 }
 
 /** Saved parties: named lists of characters to tick in one go. */
