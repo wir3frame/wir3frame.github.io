@@ -1,7 +1,8 @@
 // The pictures a module shows: NPC portraits, event pictures and area art, as SVG strings. The
 // game's dialogs and the editor's previews both draw through here, so they look the same.
 import { itemIcon } from "../art/items";
-import { monsterSmallpic } from "../art/monsters";
+import { monsterPortrait, monsterSmallpic, speaks } from "../art/monsters";
+import { npcPresetPortrait } from "../art/npcs";
 import { type PcLook, pcPortrait } from "../art/pcs";
 import { cleanSvg } from "../art/sanitize";
 import { setModuleArt, sizedSvg } from "../art/registry";
@@ -16,12 +17,13 @@ function framed(markup: string, w: number, h: number): string {
 export function npcPortrait(sidecar: Sidecar | null, npcId: string, size = 96): string {
   const npc = sidecar?.npcs?.[npcId];
   const portrait = npc?.portrait;
-  if (portrait && "monster" in portrait) return monsterSmallpic(portrait.monster, "", size + 24, size + 24);
+  if (portrait && "monster" in portrait) return speaks(portrait.monster) ? monsterPortrait(portrait.monster, size) : monsterSmallpic(portrait.monster, "", size + 24, size + 24);
+  if (portrait && "preset" in portrait) return npcPresetPortrait(portrait.preset, size, { skin: portrait.skin, hair: portrait.hair, garb: portrait.garb });
   if (portrait && "svg" in portrait) {
     const svg = sidecar?.svgs?.[portrait.svg];
     if (svg) return framed(svg, size, size);
   }
-  const p = portrait && !("svg" in portrait) ? portrait : undefined;
+  const p = portrait && !("svg" in portrait) && !("preset" in portrait) ? portrait : undefined;
   const base = lookFor(npc?.name ?? npcId);
   const look: PcLook = {
     skin: p?.skin ?? SKINS[base.skin]!,

@@ -295,12 +295,55 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
   - The step tree is an indented tree, not a free-form node graph.
   - The game remembers which rumours a party has heard only until the page reloads.
 
-### Phase 9: Art production II (full coverage)
-- Every monster family in the 233 templates, prioritised by encounter-table level. Disguised monsters (`appears_as`) get an apparent icon and a revealed icon.
-- Magic item icons by category, spell FX for every spell level, and extra wallsets (temple, sewer, crypt, castle, ice or lava), NPC portraits and smallpic or bigpic scenes.
-- **Checkpoint:** no monster, item or spell is left without art.
+### Phase 9: Art production II (dungeon levels 1 to 3) ✅
+The art phases now follow the dungeon levels: Phase 9 finishes the art for levels 1 to 3, Phase 10 does levels 4 to 6, and levels 7 and up come later (Phase 12).
+- ✅ Monsters (`src/art/monsters.ts`): every family on osrlib's encounter tables for levels 1 to 3 has a figure of its own. Gecko, draco and black widow had been drawn under other names and fell back to guessed figures, and now match osrlib's ids. 14 families that modules often place on these levels but the tables don't roll also got figures: normal rat, giant ferret, giant toad, normal and giant bats, giant centipede, giant leech, cave locust, insect swarm, yellow mould, shrieker, normal human, merchant and brigand. That makes 81 families, with new body kinds (toad, ferret, bat, centipede, leech, locust, swarm, mould and a giant mushroom). Humanoid families also get a head-and-shoulders **monster portrait** (44 of them), used when an NPC is drawn as a monster.
+- ✅ NPC portraits (`src/art/npcs.ts`): 24 presets for townsfolk and dungeon folk: innkeeper, barmaid, priest, priestess, acolyte, guard, captain, merchant, smith, sage, hedge witch, farmer, lord, lady, beggar, fence, hermit, minstrel, dwarf smith, elf scout, halfling cook, prisoner, lost adventurer and cult leader. The PC bust gained three NPC outfits (commoner, noble, priest) and 17 extras (hats, mitre, crown, veil, beards, eyepatch, scar, spectacles, apron, pipe and more). A sidecar NPC can name one (`portrait: { preset, skin?, hair?, garb? }`), the validator checks the name, and the editor's NPC panel has "a townsperson" with a picker and colours.
+- ✅ Magic item icons (`src/art/items.ts`, `src/art/emblems.ts`): a set of 52 emblems, and a look per magic item built from them: every potion (a coloured liquid and a labelled emblem), scroll (a seal, a spell level, or a numbered treasure map), ring, wand, staff and the rod, every magic weapon and armour (its weapon or armour with a +N badge and, for special swords, its power), cursed items marked in purple, and drawings of their own for the bag of holding, elven cloak and boots, rope of climbing, boots of levitation, gauntlets of ogre power, helm of reading, medallions of ESP, scarab and crystal ball. Items that differ only by bonus share a drawing, so the +2 and +3 versions came free. The game finds the look by template id or by shown name.
+- ✅ Spell FX: every spell of levels 1 to 3 already had an effect. Each now has its own emblem on its icon too (`SPELL_EMBLEMS`), so spells of the same kind no longer look alike.
+- ✅ Wallsets (`src/view3d/wallset.ts`), four new sets that modules can pick per level:
+  - **temple:** pale dressed stone on a dark plinth, fluted pilasters, a gilt frieze and a chequered floor;
+  - **sewer:** brick over a slimy waterline with drain grates, and walkways beside a channel of foul water;
+  - **castle:** big squared blocks, hanging banners with a shield device, and large floor slabs;
+  - **crypt:** rows of burial niches holding skulls, bones or sealed slabs, and grave slabs in the floor.
 
-### Phase 10: Showcase campaign, polish and release
+  To support them, wallsets gained `accent` and `liquid` colours, and floor blocks can now use a material of their own. The 3D lab takes `?wallset=<id>`.
+- ✅ The gallery (`/bx/lab/art.html`) shows any asset large on a click. The manifest now lists 610 assets (it was 375).
+- **Checkpoint:** ✅ `test/art-levels.test.ts` asks the engine for the level 1 to 3 encounter tables, the spell list and the magic item catalog. It checks that:
+  - every monster family on those tables has its own figure (59 families, none guessed);
+  - every spell of levels 1 to 3 has an effect and an emblem;
+  - every magic item has a look except the 21 wondrous items listed for Phase 10;
+  - the four wallsets lay out inside their walls;
+  - every NPC preset draws and validates.
+
+  In the browser:
+  - the four wallsets were walked in the 3D lab;
+  - a level was set to the crypt in the editor and test-played (lit by a torch);
+  - an NPC was given the innkeeper preset in the editor;
+  - the gallery was checked page by page.
+- Not done:
+  - **Monster quality:** the level 1 to 3 monsters are the parametric figures of Phase 5, not hand-tuned art.
+  - **Unseen in play:** the NPC presets weren't seen in a dialog during play, only in the editor and the gallery.
+  - **Disguised monsters:** no monster on these tables uses `appears_as`, so their apparent and revealed icons move to Phase 10.
+
+### Phase 10: Art production III (dungeon levels 4 to 6)
+- Monsters of osrlib's level 4–5 and 6–7 encounter tables, each with a figure of its own: cave bear, blink dog, caecilia, cockatrice, hellhound, tuatara, wereboar, minotaur, owl bear, rhagodessa, rust monster, spectre, troll, giant weasel, wraith, basilisk, black pudding, white dragon, gorgon, hydra, weretiger, mummy, flame salamander, giant scorpion and warp beast (werewolf is already drawn). That will need new body plans: bears, a dragon, a many-headed hydra, a winged bull and spectral undead. Disguised monsters (`appears_as`) get an apparent icon and a revealed icon.
+- The 21 wondrous items that still use the generic icon:
+  - the amulet against scrying;
+  - the bag of devouring, the displacer cloak and the efreeti bottle;
+  - the boots of speed and of travelling and leaping;
+  - the broom, the flying carpet and the drums;
+  - the two crystal balls with powers;
+  - the four elemental devices;
+  - the girdle and the three remaining helms;
+  - the horn of blasting and the mirror of life trapping.
+- Spell FX and emblems for spell levels 4 to 6.
+- More NPC presets for these levels (wizards' apprentices, cultists, knights and so on) and humanoid monster portraits for the new families.
+- More wallsets: ice and lava.
+- Smallpic or bigpic scenes for events.
+- **Checkpoint:** `test/art-levels.test.ts` extends to the level 4–5 and 6–7 tables, spell levels 4 to 6 and every magic item.
+
+### Phase 11: Showcase campaign, polish and release
 - A bundled showcase module: town, outdoor approach (`open_sky`), and a 3-level dungeon with quests and dialogs.
 - Sound: synthesized WebAudio effects modelled on the Dungeon Craft sound categories (step, bump, hit, miss, cast, death).
 - Settings: key rebinding, text speed, an option to show dice detail, and accessibility (scaling, high contrast, screen-reader text log).
@@ -310,11 +353,15 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - Documentation (player guide, editor guide, module format), the OGL page and credits.
 - **Checkpoint:** v1.0 is public at `wir3frame.github.io/bx/`.
 
+### Phase 12: Art production IV (dungeon levels 7 and up, later)
+- Every remaining monster family (osrlib has 207; the wilderness and level 8+ ones include giants, dragons, golems, elementals, sea creatures and dinosaurs), spell FX for spell levels 7 to 9 where osrlib has them, and the last NPC and scene art.
+- **Checkpoint:** no monster, item or spell is left without art.
+
 ---
 
 ## 4. Dependency order and parallel work
 - Phases **0 → 1 → 2 → 3 → 4** form the critical path: the engine, then exploration, then the party, then combat.
-- **Art (5, 9)** can start once Spike 2 sets the slot geometry and the palette, and then runs alongside Phases 2 to 4.
+- **Art (5, 9, 10, 12)** can start once Spike 2 sets the slot geometry and the palette, and then runs alongside the other phases; from Phase 9 the art phases follow the dungeon levels (1–3, 4–6, 7 and up).
 - **Module format (6)** must come before **Editor (7, 8)**. The level editor can start after Phase 2, because it reuses the map renderer.
 
 ## 5. Risks

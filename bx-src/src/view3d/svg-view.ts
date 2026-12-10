@@ -267,7 +267,7 @@ export class SvgView {
             const q = this.quadPts(cam, pts);
             if (!q) continue;
             const Lb = light(x + (b.u0 + b.u1) / 2, y + (b.v0 + b.v1) / 2, V);
-            const c = lit(ws, tone(base, b.tone, ws.style === "forest" ? 0.18 : 0.1), Lb);
+            const c = lit(ws, tone(b.mat ? matColour(ws, b.mat) : base, b.tone, ws.style === "forest" ? 0.18 : b.mat === "liquid" ? 0.08 : 0.1), Lb);
             const r = (0.012 * this.vp.f) / Math.max(q.depth, 0.3);
             floorPrims.push({ depth: q.depth, svg: `<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>` });
           }

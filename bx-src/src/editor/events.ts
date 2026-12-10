@@ -5,6 +5,7 @@
 // the game will draw them. Also the cast: the NPCs events show and quote.
 import { CLASS_IDS } from "../art/pcs";
 import { FAMILIES } from "../art/monsters";
+import { NPC_PRESETS } from "../art/npcs";
 import { h } from "../game/dom";
 import { npcPortrait, picMarkup } from "../game/pictures";
 import { ABILITIES, type BxEvent, type Condition, EVENT_COMMANDS, type FlagValue, type Npc, type Pic, type Step, type Trigger } from "../module/sidecar";
@@ -428,8 +429,8 @@ function stepList(ctx: Ctx, steps: Step[], path: string): HTMLElement {
 function npcPanel(ctx: Ctx, id: string, n: Npc): HTMLElement {
   const b = ctx.bx();
   const p = n.portrait;
-  const kind = !p ? "look" : "monster" in p ? "monster" : "svg" in p ? "svg" : "look";
-  const look = p && !("monster" in p) && !("svg" in p) ? p : {};
+  const kind = !p ? "look" : "monster" in p ? "monster" : "svg" in p ? "svg" : "preset" in p ? "preset" : "look";
+  const look = p && !("monster" in p) && !("svg" in p) && !("preset" in p) ? p : {};
   const setPortrait = (next: Npc["portrait"]) => ctx.change(() => void (n.portrait = next));
   const used = JSON.stringify(b.events ?? []).split(`"npc":"${id}"`).length - 1;
   return h(
@@ -448,8 +449,8 @@ function npcPanel(ctx: Ctx, id: string, n: Npc): HTMLElement {
     ),
     field(
       "Portrait",
-      select<string>([["look", "a person"], ["monster", "a monster"], ["svg", "an imported picture"]], kind, (k) =>
-        setPortrait(k === "look" ? undefined : k === "monster" ? { monster: familyNames()[0]! } : { svg: Object.keys(b.svgs ?? {})[0] ?? "" }),
+      select<string>([["preset", "a townsperson"], ["look", "a person (class)"], ["monster", "a monster"], ["svg", "an imported picture"]], kind, (k) =>
+        setPortrait(k === "look" ? undefined : k === "preset" ? { preset: "innkeeper" } : k === "monster" ? { monster: familyNames()[0]! } : { svg: Object.keys(b.svgs ?? {})[0] ?? "" }),
       ),
     ),
     kind === "look"
@@ -460,6 +461,14 @@ function npcPanel(ctx: Ctx, id: string, n: Npc): HTMLElement {
         )
       : null,
     kind === "look" ? row(...(["skin", "hair", "garb"] as const).map((k) => field(k, colour(look[k], (v) => setPortrait({ ...look, [k]: v }))))) : null,
+    p && "preset" in p
+      ? h(
+          "div",
+          {},
+          field("Who", select<string>(Object.entries(NPC_PRESETS).map(([id, n]) => [id, `${n.name} · ${n.role}`] as [string, string]), p.preset, (v) => setPortrait({ ...p, preset: v }))),
+          row(...(["skin", "hair", "garb"] as const).map((k) => field(k, colour(p[k], (v) => setPortrait({ ...p, [k]: v }))))),
+        )
+      : null,
     p && "monster" in p ? field("Monster", select<string>(familyNames().map((f) => [f, f.replace(/_/g, " ")] as [string, string]), p.monster, (v) => setPortrait({ monster: v }))) : null,
     p && "svg" in p ? field("Picture", select<string>(Object.keys(b.svgs ?? {}).map((s) => [s, s] as [string, string]), p.svg, (v) => setPortrait({ svg: v })), "Import pictures on the Art page.") : null,
     button("Delete NPC", () => {

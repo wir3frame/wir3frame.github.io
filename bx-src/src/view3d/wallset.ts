@@ -3,7 +3,7 @@
 
 export type RGB = readonly [number, number, number];
 
-export type WallStyle = "stone" | "brick" | "wood" | "cave" | "forest" | "town";
+export type WallStyle = "stone" | "brick" | "wood" | "cave" | "forest" | "town" | "temple" | "sewer" | "castle" | "crypt";
 
 export interface Wallset {
   id: string;
@@ -16,6 +16,10 @@ export interface Wallset {
   decor?: boolean;
   /** Leaves, for the forest's walls. */
   leaf?: RGB;
+  /** A trim colour: a temple's gilt frieze, a castle's banners, a sewer's slime line, a crypt's bones. */
+  accent?: RGB;
+  /** Standing liquid on the floor: a sewer's channel. */
+  liquid?: RGB;
   stone: RGB;
   stoneVariance: number;
   mortar: RGB;
@@ -139,7 +143,83 @@ export const TOWN: Wallset = {
   warm: [1, 1, 1],
 };
 
-export const WALLSETS: Wallset[] = [GREY_STONE, RED_DUNGEON, WOOD, CAVE, FOREST, TOWN];
+export const TEMPLE: Wallset = {
+  id: "temple",
+  name: "Temple",
+  style: "temple",
+  decor: true,
+  stone: [176, 168, 152],
+  stoneVariance: 0.09,
+  mortar: [78, 72, 64],
+  accent: [178, 136, 58],
+  floor: [150, 142, 130],
+  floorGap: [70, 64, 58],
+  ceiling: [84, 78, 72],
+  wood: [140, 92, 50],
+  woodDark: [92, 58, 32],
+  iron: [150, 120, 60],
+  fog: [14, 11, 16],
+  warm: [1.06, 0.97, 0.84],
+};
+
+export const SEWER: Wallset = {
+  id: "sewer",
+  name: "Sewer",
+  style: "sewer",
+  stone: [118, 100, 80],
+  stoneVariance: 0.16,
+  mortar: [46, 42, 34],
+  accent: [66, 80, 46],
+  liquid: [40, 66, 58],
+  floor: [92, 86, 74],
+  floorGap: [34, 34, 28],
+  ceiling: [44, 42, 36],
+  wood: [104, 78, 52],
+  woodDark: [62, 46, 30],
+  iron: [72, 74, 70],
+  fog: [6, 9, 7],
+  warm: [1.02, 1, 0.86],
+};
+
+export const CASTLE: Wallset = {
+  id: "castle",
+  name: "Castle",
+  style: "castle",
+  decor: true,
+  stone: [146, 140, 130],
+  stoneVariance: 0.1,
+  mortar: [70, 66, 62],
+  accent: [150, 40, 44],
+  floor: [112, 104, 96],
+  floorGap: [52, 48, 46],
+  ceiling: [58, 54, 52],
+  wood: [130, 86, 48],
+  woodDark: [82, 52, 28],
+  iron: [86, 90, 100],
+  fog: [10, 9, 14],
+  warm: [1.08, 0.96, 0.8],
+};
+
+export const CRYPT: Wallset = {
+  id: "crypt",
+  name: "Crypt",
+  style: "crypt",
+  decor: true,
+  stone: [104, 108, 104],
+  stoneVariance: 0.12,
+  mortar: [42, 44, 44],
+  accent: [214, 204, 180],
+  floor: [86, 88, 84],
+  floorGap: [34, 36, 36],
+  ceiling: [40, 42, 42],
+  wood: [96, 76, 56],
+  woodDark: [30, 28, 32],
+  iron: [70, 74, 80],
+  fog: [6, 8, 10],
+  warm: [0.98, 0.98, 0.96],
+};
+
+export const WALLSETS: Wallset[] = [GREY_STONE, RED_DUNGEON, WOOD, CAVE, FOREST, TOWN, TEMPLE, SEWER, CASTLE, CRYPT];
 
 /** A small deterministic PRNG, so every wall keeps the same stones from frame to frame. */
 export function rng(seed: number) {
@@ -160,7 +240,7 @@ export function hash(text: string): number {
   return h >>> 0;
 }
 
-export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron";
+export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron" | "accent" | "liquid";
 
 export interface Block {
   u0: number;
@@ -367,6 +447,103 @@ export function townLayout(seed: number): Block[] {
   return out;
 }
 
+/** Courses of stones between v0 and v1, staggered, for the styles built on plain masonry. */
+function courses(r: () => number, v0: number, v1: number, rows: number, minW: number, spread: number, gap = GAP): Block[] {
+  const out: Block[] = [];
+  const h = (v1 - v0) / rows;
+  for (let c = 0; c < rows; c++) {
+    let u = c % 2 ? -(minW / 2 + r() * 0.08) : 0;
+    while (u < 1) {
+      const w = minW + r() * spread;
+      const a = Math.max(0, u);
+      const b = Math.min(1, u + w);
+      if (b - a > 0.04) out.push({ u0: a + gap / 2, u1: b - gap / 2, v0: v0 + c * h + gap / 2, v1: v0 + (c + 1) * h - gap / 2, tone: r() * 2 - 1 });
+      u += w;
+    }
+  }
+  return out;
+}
+
+/** Tall dressed blocks over a dark plinth, a fluted pilaster and a gilt frieze: a temple. */
+export function templeLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out = courses(r, 0.1, 0.84, 3, 0.36, 0.2, 0.02).map((b) => ({ ...b, tone: b.tone * 0.6 }));
+  out.push({ u0: 0, u1: 1, v0: 0, v1: 0.09, tone: -0.6 });
+  out.push({ u0: 0, u1: 1, v0: 0.85, v1: 0.92, tone: 0, mat: "accent" });
+  out.push({ u0: 0, u1: 1, v0: 0.93, v1: 1, tone: 0.3 });
+  // A pilaster at the wall's middle, with three flutes.
+  out.push({ u0: 0.44, u1: 0.56, v0: 0.09, v1: 0.85, tone: 0.5 });
+  for (const u of [0.465, 0.495, 0.525]) out.push({ u0: u, u1: u + 0.012, v0: 0.13, v1: 0.8, tone: -0.9 });
+  out.push({ u0: 0.42, u1: 0.58, v0: 0.8, v1: 0.85, tone: 0.8 });
+  return out;
+}
+
+/** Brick over a slimy waterline, with a drain mouth now and then: a sewer. */
+export function sewerLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out = brickLayout(seed).map((b) => (b.v1 < 0.3 ? { ...b, mat: "accent" as Mat, tone: b.tone * 0.6 } : b));
+  // Dribbles of slime below the line.
+  for (let i = 0; i < 4; i++) {
+    const u = 0.08 + r() * 0.84;
+    out.push({ u0: u, u1: u + 0.025, v0: 0.18 + r() * 0.1, v1: 0.34 + r() * 0.06, tone: -0.4, mat: "accent" });
+  }
+  if (r() > 0.45) {
+    const poly: [number, number][] = [];
+    for (let k = 0; k <= 10; k++) {
+      const a = (k / 10) * Math.PI;
+      poly.push([0.5 + Math.cos(a) * 0.14, 0.12 + Math.sin(a) * 0.2]);
+    }
+    out.push({ u0: 0.36, u1: 0.64, v0: 0.12, v1: 0.32, tone: 0, mat: "dark", poly });
+    for (const u of [0.41, 0.47, 0.53, 0.59]) out.push({ u0: u - 0.008, u1: u + 0.008, v0: 0.12, v1: 0.3, tone: 0, mat: "iron" });
+  }
+  return out;
+}
+
+/** Big squared blocks, and on some walls a hanging banner: a castle. */
+export function castleLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out = courses(r, 0, 1, 3, 0.3, 0.16, 0.02);
+  if (r() > 0.5) {
+    const u = 0.3 + r() * 0.2;
+    const w = 0.2;
+    out.push({ u0: u - 0.02, u1: u + w + 0.02, v0: 0.86, v1: 0.89, tone: 0, mat: "dark" });
+    out.push({ u0: u, u1: u + w, v0: 0.3, v1: 0.86, tone: 0, mat: "accent", poly: [[u, 0.86], [u + w, 0.86], [u + w, 0.36], [u + w / 2, 0.28], [u, 0.36]] });
+    out.push({ u0: u + 0.015, u1: u + w - 0.015, v0: 0.78, v1: 0.8, tone: 0, mat: "iron" });
+    const cx = u + w / 2;
+    out.push({ u0: cx - 0.05, u1: cx + 0.05, v0: 0.5, v1: 0.66, tone: 0.9, mat: "iron", poly: [[cx - 0.05, 0.66], [cx + 0.05, 0.66], [cx + 0.05, 0.56], [cx, 0.49], [cx - 0.05, 0.56]] });
+  }
+  return out;
+}
+
+/** Stone courses cut by rows of burial niches, some with bones showing: a crypt. */
+export function cryptLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out = courses(r, 0, 1, 5, 0.22, 0.18);
+  for (const [v0, v1] of [[0.18, 0.4], [0.56, 0.78]] as const) {
+    // Two columns, leaving the middle clear for a torch or a niche of the wallset's decor.
+    for (const u of [0.05, 0.69]) {
+      const w = 0.26;
+      out.push({ u0: u - 0.015, u1: u + w + 0.015, v0: v0 - 0.025, v1: v1 + 0.025, tone: 0.5 });
+      out.push({ u0: u, u1: u + w, v0, v1, tone: 0, mat: "dark" });
+      const k = r();
+      if (k < 0.4) {
+        // A skull at the niche's mouth.
+        const cx = u + w * (0.3 + r() * 0.4);
+        out.push({ u0: cx - 0.04, u1: cx + 0.04, v0, v1: v0 + 0.1, tone: 0, mat: "accent", poly: [[cx - 0.022, v0 + 0.01], [cx + 0.022, v0 + 0.01], [cx + 0.028, v0 + 0.04], [cx + 0.042, v0 + 0.06], [cx + 0.038, v0 + 0.1], [cx, v0 + 0.12], [cx - 0.038, v0 + 0.1], [cx - 0.042, v0 + 0.06], [cx - 0.028, v0 + 0.04]] });
+        out.push({ u0: cx - 0.028, u1: cx - 0.006, v0: v0 + 0.055, v1: v0 + 0.08, tone: 0, mat: "dark" });
+        out.push({ u0: cx + 0.006, u1: cx + 0.028, v0: v0 + 0.055, v1: v0 + 0.08, tone: 0, mat: "dark" });
+      } else if (k < 0.7) {
+        // Long bones stacked in the niche.
+        for (let i = 0; i < 3; i++) out.push({ u0: u + 0.02, u1: u + w - 0.03, v0: v0 + 0.015 + i * 0.03, v1: v0 + 0.035 + i * 0.03, tone: r() - 0.5, mat: "accent" });
+      } else {
+        // Sealed with a slab.
+        out.push({ u0: u + 0.01, u1: u + w - 0.01, v0: v0 + 0.01, v1: v1 - 0.01, tone: -0.3 });
+      }
+    }
+  }
+  return out;
+}
+
 export function wallLayout(style: WallStyle, seed: number): Block[] {
   switch (style) {
     case "brick":
@@ -379,6 +556,14 @@ export function wallLayout(style: WallStyle, seed: number): Block[] {
       return forestLayout(seed);
     case "town":
       return townLayout(seed);
+    case "temple":
+      return templeLayout(seed);
+    case "sewer":
+      return sewerLayout(seed);
+    case "castle":
+      return castleLayout(seed);
+    case "crypt":
+      return cryptLayout(seed);
     default:
       return stoneLayout(seed);
   }
@@ -425,6 +610,48 @@ export function grassLayout(seed: number): Block[] {
   return out;
 }
 
+/** Squares of two tones, four by four: a temple's chequered floor. */
+export function checkerLayout(_seed: number): Block[] {
+  const out: Block[] = [];
+  const n = 4;
+  const g = 0.006;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out.push({ u0: x / n + g, u1: (x + 1) / n - g, v0: y / n + g, v1: (y + 1) / n - g, tone: (x + y) % 2 ? 0.9 : -0.9 });
+  return out;
+}
+
+/** Walkways of flagstones beside a channel of foul water running north to south. */
+export function channelLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out: Block[] = [];
+  for (const [u0, u1] of [[0, 0.3], [0.7, 1]] as const) for (let y = 0; y < 3; y++) out.push({ u0: u0 + 0.015, u1: u1 - 0.015, v0: y / 3 + 0.015, v1: (y + 1) / 3 - 0.015, tone: r() * 2 - 1 });
+  out.push({ u0: 0.3, u1: 0.33, v0: 0, v1: 1, tone: -0.5, mat: "accent" });
+  out.push({ u0: 0.67, u1: 0.7, v0: 0, v1: 1, tone: -0.5, mat: "accent" });
+  out.push({ u0: 0.33, u1: 0.67, v0: 0, v1: 1, tone: 0, mat: "liquid" });
+  // Ripples.
+  for (let i = 0; i < 3; i++) {
+    const v = 0.15 + i * 0.3 + r() * 0.1;
+    out.push({ u0: 0.4 + r() * 0.08, u1: 0.55 + r() * 0.08, v0: v, v1: v + 0.015, tone: 0.9, mat: "liquid" });
+  }
+  return out;
+}
+
+/** Large square slabs, two by two. */
+export function slabLayout(seed: number): Block[] {
+  const r = rng(seed);
+  const out: Block[] = [];
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) out.push({ u0: x / 2 + 0.02, u1: (x + 1) / 2 - 0.02, v0: y / 2 + 0.02, v1: (y + 1) / 2 - 0.02, tone: r() * 2 - 1 });
+  return out;
+}
+
+/** Flagstones, and now and then a grave slab with a carved cross. */
+export function graveLayout(seed: number): Block[] {
+  const r = rng(seed);
+  if (r() > 0.25) return flagstones(seed);
+  const out: Block[] = [{ u0: 0.04, u1: 0.96, v0: 0.04, v1: 0.96, tone: -0.6 }, { u0: 0.22, u1: 0.78, v0: 0.12, v1: 0.88, tone: 0.5 }];
+  out.push({ u0: 0.475, u1: 0.525, v0: 0.24, v1: 0.76, tone: -0.9 }, { u0: 0.34, u1: 0.66, v0: 0.56, v1: 0.6, tone: -0.9 });
+  return out;
+}
+
 export function floorLayout(style: WallStyle, seed: number): Block[] {
   switch (style) {
     case "wood":
@@ -435,6 +662,14 @@ export function floorLayout(style: WallStyle, seed: number): Block[] {
       return grassLayout(seed);
     case "cave":
       return caveLayout(seed).map((b) => ({ ...b, poly: b.poly }));
+    case "temple":
+      return checkerLayout(seed);
+    case "sewer":
+      return channelLayout(seed);
+    case "castle":
+      return slabLayout(seed);
+    case "crypt":
+      return graveLayout(seed);
     default:
       return flagstones(seed);
   }
@@ -451,6 +686,10 @@ export function matColour(ws: Wallset, mat: Mat | undefined): RGB {
       return ws.leaf ?? ws.stone;
     case "iron":
       return ws.iron;
+    case "accent":
+      return ws.accent ?? ws.stone;
+    case "liquid":
+      return ws.liquid ?? ws.floor;
     default:
       return ws.stone;
   }

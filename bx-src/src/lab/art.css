@@ -8,3 +8,9 @@
 .art-cell small { color: var(--dim); text-align: center; }
 .art-cell svg { display: block; }
 .art-wide { grid-column: span 2; }
+.art-cell { cursor: zoom-in; }
+.art-cell > svg:not([width]) { width: 160px; height: auto; }
+.art-zoom { position: fixed; inset: 0; background: rgb(8 7 14 / .88); display: grid; place-items: center; z-index: 10; cursor: zoom-out; }
+.art-zoom figure { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.art-zoom svg { width: min(80vw, 70vh * var(--ar, 1.33)); height: min(70vh, 80vw); }
+.art-zoom figcaption { color: var(--dim); text-align: center; }

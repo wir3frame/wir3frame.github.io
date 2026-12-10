@@ -1,5 +1,6 @@
 // Item icons: the equipment catalog's weapons, armour, gear and ammunition, a generic set for magic
 // items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
+import { emblem } from "./emblems";
 import { type Hex, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
 import { itemRef, sizedSvg } from "./registry";
 
@@ -104,6 +105,14 @@ const ART: Record<string, () => string> = {
   magic_staff: () => `${haft(10, 42, 34, 10, 3.4)}<circle cx="35" cy="9" r="5" fill="__C__"/><circle cx="35" cy="9" r="9" fill="__C__" opacity="0.3"/>`,
   amulet: () => `<path d="M12 6 Q24 26 36 6" fill="none" stroke="${GOLD}" stroke-width="1.6"/><circle cx="24" cy="30" r="10" fill="${GOLD}" stroke="${o(GOLD)}" stroke-width="1"/><circle cx="24" cy="30" r="6" fill="__C__"/><circle cx="22" cy="28" r="1.6" fill="#fff" opacity="0.7"/>`,
   misc_magic: () => `<path d="M24 6 L28 18 L40 18 L30 26 L34 38 L24 30 L14 38 L18 26 L8 18 L20 18 Z" fill="__C__" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>`,
+  // Magic items with drawings of their own (the rest are built from the shapes above).
+  treasure_map: () => `<path d="M7 11 L18 8 L30 11 L41 8 L41 38 L30 41 L18 38 L7 41 Z" fill="#efe0b8" stroke="#a8946a" stroke-width="1" stroke-linejoin="round"/><path d="M18 8 L18 38 M30 11 L30 41" stroke="#c8b488" stroke-width="0.9"/><path d="M11 34 Q16 26 22 30 Q28 34 30 24 Q32 18 36 16" fill="none" stroke="#b03a3a" stroke-width="1.4" stroke-dasharray="2 2"/><path d="M33 13 L39 19 M39 13 L33 19" stroke="#b03a3a" stroke-width="2" stroke-linecap="round"/><path d="M10 14 Q13 12 15 15 M22 20 l2 -3 l2 3 Z" stroke="#6a5a3a" stroke-width="0.9" fill="none"/>`,
+  bag_of_holding: () => `<path d="M14 16 Q9 30 12 40 Q24 45 36 40 Q39 30 34 16 Z" fill="#6a4a8a" stroke="#3a2a4e" stroke-width="1.1"/><path d="M14 16 Q24 12 34 16 L32 9 Q24 13 16 9 Z" fill="#7e5aa0" stroke="#3a2a4e" stroke-width="1"/><path d="M15 17 Q24 21 33 17" stroke="${GOLD}" stroke-width="2" fill="none"/><path d="M24 24 L25.8 28.6 L30.6 28.8 L26.9 31.8 L28.2 36.5 L24 33.8 L19.8 36.5 L21.1 31.8 L17.4 28.8 L22.2 28.6 Z" fill="__C__"/>`,
+  elven_cloak: () => `<path d="M24 6 Q15 7 13 16 L9 42 Q24 46 39 42 L35 16 Q33 7 24 6 Z" fill="#3f7a46" stroke="#1f4a26" stroke-width="1.1"/><path d="M17 15 Q24 4 31 15 Q24 22 17 15 Z" fill="#2e5e34"/><path d="M16 22 Q15 32 14 42 M32 22 Q33 32 34 42 M24 22 L24 44" stroke="#2e5e34" stroke-width="1" fill="none"/><path d="M24 17 Q27 20 24 24 Q21 20 24 17 Z" fill="#9be37d" stroke="${GOLD}" stroke-width="0.8"/>`,
+  boots: () => `<path d="M10 10 L20 10 L20 32 L28 34 Q31 36 29 40 L10 40 Z" fill="${LEATHER}" stroke="${o(LEATHER)}" stroke-width="1.1" stroke-linejoin="round"/><path d="M22 8 L32 8 L32 30 L40 32 Q43 34 41 38 L30 38" fill="${shade(LEATHER, -0.15)}" stroke="${o(LEATHER)}" stroke-width="1.1" stroke-linejoin="round"/><path d="M10 14 L20 14 M22 12 L32 12" stroke="${GOLD}" stroke-width="1.6"/>`,
+  gauntlet: () => `<path d="M14 42 L14 26 Q12 20 15 18 L16 10 Q17 7 19 9 L20 16 L21 7 Q23 5 24 8 L25 16 L26 8 Q28 6 29 9 L29 17 L31 11 Q33 10 33 13 L32 26 L32 42 Z" fill="${IRON}" stroke="${o(IRON)}" stroke-width="1.1" stroke-linejoin="round"/><path d="M14 34 L32 34 M14 38 L32 38" stroke="${o(IRON)}" stroke-width="1"/><path d="M16 22 Q23 20 31 22" stroke="#ffffff" stroke-width="1" opacity="0.5" fill="none"/>`,
+  helm: () => `<path d="M10 32 Q10 10 24 9 Q38 10 38 32 L33 34 L33 26 L15 26 L15 34 Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1.1" stroke-linejoin="round"/><path d="M15 26 L33 26 L33 30 L26 30 L26 40 L22 40 L22 30 L15 30 Z" fill="#26223a"/><path d="M24 9 L24 25" stroke="${o(STEEL)}" stroke-width="1.6"/><path d="M14 18 Q18 12 24 11" stroke="#ffffff" stroke-width="1.2" opacity="0.6" fill="none"/>`,
+  crystal_ball: () => `<path d="M14 42 L34 42 L31 36 L17 36 Z" fill="${GOLD}" stroke="${o(GOLD)}" stroke-width="1"/><circle cx="24" cy="22" r="14" fill="__C__" fill-opacity="0.45" stroke="#e8f0ff" stroke-width="1.2"/><circle cx="24" cy="22" r="8" fill="__C__" opacity="0.5"/><ellipse cx="19" cy="16" rx="4" ry="2.6" fill="#fff" opacity="0.6" transform="rotate(-30 19 16)"/>`,
   unknown: () => `<rect x="12" y="12" width="24" height="24" rx="6" fill="#6a6480" stroke="#3e3a50" stroke-width="1.2"/><path d="M20 21 Q20 16 24 16 Q28 16 28 20 Q28 23 24 25 L24 28" stroke="#ece8da" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="32" r="1.6" fill="#ece8da"/>`,
 };
 
@@ -147,6 +156,132 @@ export function itemArtId(idOrName: string, kind = ""): string {
   return "unknown";
 }
 
+// Magic items by template id -------------------------------------------------------------------
+
+export interface MagicLook {
+  /** The drawing it's built on. */
+  art: string;
+  /** The liquid, gem or glow colour. */
+  colour: Hex;
+  /** An emblem: on a potion's label, a scroll's seal, or a badge in the corner. */
+  emblem?: string;
+  /** A short tag in the corner: "+1", "−2", a spell level or a map number. */
+  badge?: string;
+  cursed?: boolean;
+}
+
+const POTIONS: Record<string, [Hex, string]> = {
+  clairaudience: ["#7ac0e0", "ear"], clairvoyance: ["#c6a6ff", "eye"], control_animal: ["#b08a5a", "paw"], control_dragon: ["#d04a3a", "dragon"],
+  control_giant: ["#a08a6a", "giant"], control_human: ["#e8a888", "person"], control_plant: ["#5aa04a", "plant"], control_undead: ["#9aa39a", "ghost"],
+  delusion: ["#e0a0d0", "question"], diminution: ["#7ab0d0", "down"], esp: ["#f6a6d6", "eye"], fire_resistance: ["#ff8a4a", "flame"],
+  flying: ["#bff0ff", "wing"], gaseous_form: ["#c8c8d8", "cloud"], giant_strength: ["#c88a4a", "fist"], growth: ["#7be39a", "up"],
+  healing: ["#e04a5a", "heart"], heroism: ["#ffd166", "lion"], invisibility: ["#e6f0ff", "mask"], invulnerability: ["#b9c2d3", "shield"],
+  levitation: ["#9cc3ff", "feather"], longevity: ["#e8d88a", "hourglass"], poison: ["#7a9a3a", "poison"], polymorph_self: ["#a06ad0", "spiral"],
+  speed: ["#ffb35c", "speed"], treasure_finding: ["#e0b84e", "coin"],
+};
+const RINGS: Record<string, [Hex, string, boolean?]> = {
+  controlling_animals: ["#b08a5a", "paw"], controlling_humans: ["#e8a888", "person"], controlling_plants: ["#5aa04a", "plant"], delusion: ["#e0a0d0", "question", true],
+  djinni_summoning: ["#7ac0ff", "cloud"], fire_resistance: ["#ff6a3a", "flame"], invisibility: ["#e6f0ff", "mask"], protection: ["#4a8ae0", "shield"],
+  protection_5_radius: ["#4a8ae0", "shield"], regeneration: ["#e04a5a", "heart"], spell_storing: ["#c6a6ff", "book"], spell_turning: ["#9cc3ff", "mirror"],
+  telekinesis: ["#ffd166", "hand"], water_walking: ["#3aa0e0", "drop"], weakness: ["#7a5a9a", "down", true], wishes: ["#ffe08a", "star"], x_ray_vision: ["#bfe6ff", "eye"],
+};
+const WANDS: Record<string, [Hex, string]> = {
+  cold: ["#9ce0ff", "snowflake"], enemy_detection: ["#e05a5a", "eye"], fear: ["#9a4ae0", "skull"], fire_balls: ["#ff8a3a", "flame"], illusion: ["#f6a6d6", "mask"],
+  lightning_bolts: ["#bfe6ff", "lightning"], magic_detection: ["#c6a6ff", "star"], metal_detection: ["#b9c2d3", "metal"], negation: ["#e6f0ff", "rune"],
+  paralysation: ["#9cc3ff", "chain"], polymorph: ["#a06ad0", "spiral"], secret_door_detection: ["#e0b84e", "door"], trap_detection: ["#ffb35c", "trap"],
+};
+const STAVES: Record<string, [Hex, string]> = {
+  commanding: ["#ffd166", "crown"], healing: ["#7be39a", "heart"], power: ["#bfe6ff", "lightning"], snakes: ["#7ab04a", "spiral"],
+  striking: ["#ffb35c", "fist"], withering: ["#9a8a6a", "hourglass"], wizardry: ["#c6a6ff", "star"],
+};
+const PROTECTION: Record<string, [Hex, string]> = { elementals: ["#ff8a4a", "flame"], lycanthropes: ["#c0c0c8", "wolf"], magic: ["#c6a6ff", "star"], undead: ["#e8e0c8", "skull"] };
+/** The one-off wondrous items with a look of their own; the rest wait for later art phases. */
+const MISC: Record<string, MagicLook> = {
+  bag_of_holding: { art: "bag_of_holding", colour: "#ffe08a" },
+  elven_cloak_and_boots: { art: "elven_cloak", colour: "#9be37d", emblem: "leaf" },
+  rope_of_climbing: { art: "rope", colour: "#ffd166", emblem: "up" },
+  boots_of_levitation: { art: "boots", colour: "#9cc3ff", emblem: "feather" },
+  gauntlets_of_ogre_power: { art: "gauntlet", colour: "#c88a4a", emblem: "fist" },
+  helm_of_reading_languages_and_magic: { art: "helm", colour: "#c6a6ff", emblem: "book" },
+  medallion_of_esp_30: { art: "amulet", colour: "#f6a6d6", emblem: "eye", badge: "30" },
+  medallion_of_esp_90: { art: "amulet", colour: "#f6a6d6", emblem: "eye", badge: "90" },
+  scarab_of_protection: { art: "amulet", colour: "#3aa07a", emblem: "shield" },
+  crystal_ball: { art: "crystal_ball", colour: "#9cc3ff" },
+};
+const WEAPON_ART: Record<string, string> = { arrows: "arrows", axe: "battle_axe", bow: "long_bow", crossbow_bolts: "crossbow_bolts", dagger: "dagger", mace: "mace", sling: "sling", spear: "spear", war_hammer: "war_hammer", sword: "sword" };
+const SWORD_POWERS: [RegExp, string][] = [
+  [/flaming/, "flame"], [/_light$/, "sun"], [/locate_objects/, "eye"], [/lycanthropes/, "wolf"], [/spell_users/, "star"], [/dragons/, "dragon"],
+  [/enchanted/, "rune"], [/regenerating/, "heart"], [/undead/, "skull"], [/energy_drain/, "ghost"], [/wishes/, "star"], [/charm_person/, "heart"], [/orcs/, "sword"], [/thrower/, "arrow"],
+];
+const ROMAN = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
+
+/** A magic item's look, from its template id (osrlib's magic item catalog), or null. */
+export function magicLook(id: string): MagicLook | null {
+  let m: RegExpExecArray | null;
+  if ((m = /^potion_of_(\w+)$/.exec(id)) && POTIONS[m[1]!]) return { art: "potion", colour: POTIONS[m[1]!]![0], emblem: POTIONS[m[1]!]![1] };
+  if ((m = /^ring_of_(\w+)$/.exec(id)) && RINGS[m[1]!]) return { art: "ring", colour: RINGS[m[1]!]![0], emblem: RINGS[m[1]!]![1], cursed: RINGS[m[1]!]![2] };
+  if ((m = /^wand_of_(\w+)$/.exec(id)) && WANDS[m[1]!]) return { art: "wand", colour: WANDS[m[1]!]![0], emblem: WANDS[m[1]!]![1] };
+  if ((m = /^staff_of_(\w+)$/.exec(id)) && STAVES[m[1]!]) return { art: "magic_staff", colour: STAVES[m[1]!]![0], emblem: STAVES[m[1]!]![1] };
+  if (id === "rod_of_cancellation") return { art: "rod", colour: "#e6f0ff", emblem: "rune" };
+  if ((m = /^scroll_of_protection_from_(\w+)$/.exec(id)) && PROTECTION[m[1]!]) return { art: "scroll", colour: PROTECTION[m[1]!]![0], emblem: PROTECTION[m[1]!]![1] };
+  if ((m = /^spell_scroll_(\d+)$/.exec(id))) return { art: "scroll", colour: "#6a5aa8", emblem: "rune", badge: m[1] };
+  if ((m = /^treasure_map_([ivx]+)$/.exec(id))) return { art: "treasure_map", colour: "#b03a3a", badge: m[1]!.toUpperCase() };
+  if (id === "cursed_scroll") return { art: "scroll", colour: "#7a3a9a", emblem: "skull", cursed: true };
+  if ((m = /^(cursed_)?(armour|shield)_(plus|minus)_(\d)$/.exec(id))) return { art: m[2] === "shield" ? "shield" : "chainmail", colour: m[1] ? "#9a4ae0" : "#9cc3ff", badge: `${m[3] === "plus" ? "+" : "−"}${m[4]}`, cursed: !!m[1] };
+  if ((m = /^cursed_(armour|shield)_ac_(\d)$/.exec(id))) return { art: m[1] === "shield" ? "shield" : "chainmail", colour: "#9a4ae0", badge: `AC${m[2]}`, cursed: true };
+  if ((m = /^(sword|arrows|axe|bow|crossbow_bolts|dagger|mace|sling|spear|war_hammer)_(plus|minus)_(\d)(.*)$/.exec(id))) {
+    const cursed = m[2] === "minus";
+    const power = SWORD_POWERS.find(([re]) => re.test(m![4]!))?.[1];
+    return { art: WEAPON_ART[m[1]!]!, colour: cursed ? "#9a4ae0" : power === "flame" ? "#ff8a3a" : "#9cc3ff", emblem: power, badge: `${cursed ? "−" : "+"}${m[3]}`, cursed };
+  }
+  return MISC[id] ?? null;
+}
+
+/** Turn a shown name ("Potion of Healing", "Sword +1") into a template-style id. */
+function idFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\+(\d)/g, " plus $1")
+    .replace(/[−-](\d)/g, " minus $1")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+}
+
+/** The magic item drawn with a look of its own, if there is one: by id, by name, or by seed. */
+function magicFor(idOrName: string, seed?: string): MagicLook | null {
+  return magicLook(idOrName) ?? magicLook(idFromName(idOrName)) ?? (seed ? magicLook(seed) : null);
+}
+
+/** Every magic item id the table gives a look of its own, for the manifest and tests. */
+export const MAGIC_ART_IDS: string[] = [
+  ...Object.keys(POTIONS).map((k) => `potion_of_${k}`),
+  ...Object.keys(RINGS).map((k) => `ring_of_${k}`),
+  ...Object.keys(WANDS).map((k) => `wand_of_${k}`),
+  ...Object.keys(STAVES).map((k) => `staff_of_${k}`),
+  "rod_of_cancellation",
+  ...Object.keys(PROTECTION).map((k) => `scroll_of_protection_from_${k}`),
+  "spell_scroll_1", "spell_scroll_2", "spell_scroll_3", "cursed_scroll",
+  ...ROMAN.slice(1).map((r) => `treasure_map_${r}`),
+  "armour_plus_1", "shield_plus_1", "cursed_armour_ac_9", "cursed_armour_minus_1", "cursed_shield_ac_9",
+  "sword_plus_1", "dagger_plus_1", "mace_plus_1", "axe_plus_1", "spear_plus_1", "war_hammer_plus_1", "bow_plus_1", "arrows_plus_1", "crossbow_bolts_plus_1", "sling_plus_1",
+  "sword_minus_1_cursed", "sword_plus_1_light", "sword_plus_1_locate_objects", "sword_plus_1_flaming", "sword_plus_1_plus_3_vs_undead", "sword_plus_1_plus_2_vs_lycanthropes", "sword_plus_1_plus_2_vs_spell_users", "dagger_plus_2_plus_3_vs_orcs_goblins_and_kobolds",
+  ...Object.keys(MISC),
+];
+
+/** The parts drawn over a magic item's base: a potion's label, a badge, a cursed mark. */
+function magicMarks(m: MagicLook): string {
+  let out = "";
+  if (m.emblem && m.art === "potion") out += `<circle cx="24" cy="33" r="6.6" fill="#f2e6c4" stroke="#a8946a" stroke-width="0.8"/>${emblem(m.emblem, 19, 28, 10, "#3a2a1e")}`;
+  else if (m.emblem && m.art === "scroll") out += `<circle cx="24" cy="39" r="5.6" fill="${m.cursed ? "#4a1a3a" : "#b03a3a"}" stroke="#5a1a1a" stroke-width="0.8"/>${emblem(m.emblem, 20, 35, 8, "#f2e6c4")}`;
+  else if (m.emblem) out += `<circle cx="38" cy="38" r="8" fill="#1b1826" stroke="${m.colour}" stroke-width="1.4"/>${emblem(m.emblem, 32.5, 32.5, 11, m.colour)}`;
+  if (m.badge) {
+    const x = m.emblem && m.art !== "potion" && m.art !== "scroll" ? 10 : 38;
+    const w = Math.max(14, m.badge.length * 6 + 4);
+    out += `<rect x="${x - w / 2}" y="32" width="${w}" height="12" rx="6" fill="${m.cursed ? "#4a1a3a" : "#1b1826"}" stroke="${m.cursed ? "#e05a8a" : "#e0b84e"}" stroke-width="1"/><text x="${x}" y="41" text-anchor="middle" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif" fill="${m.cursed ? "#ffb0c8" : "#ffe08a"}">${esc(m.badge)}</text>`;
+  }
+  return out;
+}
+
 /** The glow colour of a magic item, stable per item. */
 function magicColour(seed: string): Hex {
   return hsl(hash(seed) % 360, 70, 62);
@@ -162,12 +297,13 @@ export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolea
   if (ref.svg) {
     return svg("0 0 48 48", `<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${sizedSvg(ref.svg, 40, 40, 'x="4" y="4"')}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
   }
-  const art = ref.id && ART[ref.id] ? ref.id : itemArtId(idOrName, opts.kind);
-  const colour = magicColour(opts.seed ?? idOrName);
-  const magicShape = ["potion", "scroll", "ring", "wand", "rod", "magic_staff", "amulet", "misc_magic"].includes(art);
-  const body = ART[art]!().replace(/__C__/g, colour);
+  const look = ref.id && ART[ref.id] ? null : magicFor(ref.id ?? idOrName, opts.seed);
+  const art = ref.id && ART[ref.id] ? ref.id : (look?.art ?? itemArtId(idOrName, opts.kind));
+  const colour = look?.colour ?? magicColour(opts.seed ?? idOrName);
+  const magicShape = !!look || ["potion", "scroll", "ring", "wand", "rod", "magic_staff", "amulet", "misc_magic"].includes(art);
+  const body = ART[art]!().replace(/__C__/g, colour) + (look ? magicMarks(look) : "");
   const gid = uniq(`ig-${art}`);
   const glow = opts.magic || magicShape ? `<circle cx="24" cy="24" r="20" fill="url(#${gid})" />` : "";
-  const defs = glow ? `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
+  const defs = glow ? `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
   return svg("0 0 48 48", `${defs}<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${glow}${body}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
 }

@@ -4,8 +4,9 @@
 import { WALLSETS } from "../view3d/wallset";
 import { battleBackdrop, compass, skyAt, titleBanner, townScene } from "./backdrops";
 import { SPELL_FX, spellIcon } from "./fx";
-import { ITEM_IDS, itemIcon } from "./items";
-import { FAMILIES, monsterIcon, monsterSmallpic, monsterSprite } from "./monsters";
+import { ITEM_IDS, MAGIC_ART_IDS, itemIcon } from "./items";
+import { FAMILIES, monsterIcon, monsterPortrait, monsterSmallpic, monsterSprite, speaks } from "./monsters";
+import { NPC_PRESETS, npcPresetPortrait } from "./npcs";
 import { svg } from "./paint";
 import { CLASS_IDS, type PcLook, pcIcon, pcPortrait } from "./pcs";
 import { wallsetSwatch } from "./walls";
@@ -41,6 +42,7 @@ function monsterAssets(): Asset[] {
       render: () => svg("0 0 100 100", monsterSprite(id).markup, 120),
     });
     out.push({ id: `monster.${id}.smallpic`, category: "monster smallpics", name: title(id), size: [160, 120], author: AUTHOR, source: src, render: () => monsterSmallpic(id, title(id)) });
+    if (speaks(id)) out.push({ id: `monster.${id}.portrait`, category: "monster portraits", name: title(id), size: [96, 96], author: AUTHOR, source: src, render: () => monsterPortrait(id, 96) });
   }
   return out;
 }
@@ -63,8 +65,16 @@ function pcAssets(): Asset[] {
   return out;
 }
 
+function npcAssets(): Asset[] {
+  return Object.entries(NPC_PRESETS).map(([id, p]) => ({ id: `npc.${id}`, category: "npc portraits", name: `${p.name} (${p.role})`, size: [96, 96], author: AUTHOR, source: "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)", render: () => npcPresetPortrait(id, 96) }));
+}
+
 function itemAssets(): Asset[] {
   return ITEM_IDS.map((id) => ({ id: `item.${id}`, category: "items", name: title(id), size: [48, 48], author: AUTHOR, source: "Item icons (src/art/items.ts)", render: () => itemIcon(id, { size: 48 }) }));
+}
+
+function magicAssets(): Asset[] {
+  return MAGIC_ART_IDS.map((id) => ({ id: `magic.${id}`, category: "magic items", name: title(id), size: [48, 48], author: AUTHOR, source: "Magic item icons (src/art/items.ts, src/art/emblems.ts)", render: () => itemIcon(id, { size: 48, magic: true }) }));
 }
 
 function fxAssets(): Asset[] {
@@ -87,7 +97,7 @@ function placeAssets(): Asset[] {
 }
 
 export function assets(): Asset[] {
-  return [...pcAssets(), ...monsterAssets(), ...itemAssets(), ...fxAssets(), ...placeAssets()];
+  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...placeAssets()];
 }
 
 /** The manifest as written to art/manifest.json: everything but the drawing. */

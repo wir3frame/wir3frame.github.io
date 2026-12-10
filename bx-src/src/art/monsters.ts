@@ -61,6 +61,9 @@ export const FAMILIES: Record<string, MonsterSpec> = {
   trader: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "tunic", cloth: "#2f7d6d", weapon: "staff", hair: "#3b2a1e", beard: "#3b2a1e" },
   noble: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "tunic", cloth: "#7c3fa0", weapon: "sword", hair: "#d9b45a", helm: undefined },
   medium: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "robe", cloth: "#3a4fa0", weapon: "staff", hair: "#222", glow: "#9cc3ff" },
+  normal_human: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "tunic", cloth: "#7a6a4a", weapon: "club", hair: "#5a3b22" },
+  merchant: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "robe", cloth: "#8a5a2a", weapon: "staff", hair: "#2e2418", beard: "#2e2418", bulk: 1.15 },
+  brigand: { body: "humanoid", scale: 1, skin: "#c99670", head: "human", garb: "leather", cloth: "#5a3a3a", hood: "#4a2a2a", weapon: "axe", shield: "#4a3a2a" },
   veteran: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "mail", helm: STEEL, weapon: "sword", shield: "#a83a3a" },
   adventurer: { body: "humanoid", scale: 1, skin: HUMAN, head: "human", garb: "mail", cloth: "#3c6e9e", helm: IRON, weapon: "sword", shield: "#3c6e9e" },
   dwarf_monster: { body: "humanoid", scale: 0.72, skin: "#d29a74", head: "human", bulk: 1.3, garb: "mail", helm: STEEL, beard: "#8a5a2b", weapon: "axe" },
@@ -104,7 +107,17 @@ export const FAMILIES: Record<string, MonsterSpec> = {
   lion: { body: "quadruped", kind: "cat", scale: 1, skin: "#d4a560", mane: "#8a5a2a", eyes: "#ffd166" },
   shrew_giant: { body: "quadruped", kind: "rodent", scale: 0.45, skin: "#7a5a46", eyes: "#ff4a4a" },
   giant_rat: { body: "quadruped", kind: "rodent", scale: 0.42, skin: "#6e6258", eyes: "#ff4a4a" },
-  rat: { body: "quadruped", kind: "rodent", scale: 0.35, skin: "#6e6258", eyes: "#ff4a4a" },
+  normal_rat: { body: "quadruped", kind: "rodent", scale: 0.3, skin: "#6e6258", eyes: "#ff4a4a" },
+  ferret_giant: { body: "quadruped", kind: "ferret", scale: 0.55, skin: "#c8b08a", pattern: "#5a4632", eyes: "#2a2230" },
+  toad_giant: { body: "quadruped", kind: "toad", scale: 0.6, skin: "#7a8a4a", pattern: "#4a5a2a", eyes: "#ffb04a" },
+  normal_bat: { body: "flyer", kind: "bat", scale: 0.3, skin: "#5a4a4a", eyes: "#ff8a6a" },
+  giant_bat: { body: "flyer", kind: "bat", scale: 0.6, skin: "#4a3e46", eyes: "#ff6b4a" },
+  centipede_giant: { body: "worm", kind: "centipede", scale: 0.55, skin: "#9a4a2a", pattern: "#e0a040", eyes: "#2a2a2a" },
+  leech_giant: { body: "worm", kind: "leech", scale: 0.7, skin: "#4a3e36", pattern: "#8a7a3a", eyes: "#2a2a2a" },
+  cave_locust: { body: "insect", kind: "locust", scale: 0.6, skin: "#8a8a5a", pattern: "#5a5a3a" },
+  insect_swarm: { body: "blob", kind: "swarm", scale: 1, skin: "#3a3428" },
+  yellow_mould: { body: "blob", kind: "mould", scale: 0.6, skin: "#d8c040" },
+  shrieker: { body: "blob", kind: "mushroom", scale: 0.8, skin: "#a88ac8", pattern: "#e8dcf0" },
   // Vermin.
   fire_beetle: { body: "insect", kind: "beetle", scale: 0.7, skin: "#8a2e22", glow: "#ffb04a" },
   oil_beetle: { body: "insect", kind: "beetle", scale: 0.75, skin: "#3c3a46", pattern: "#6b6a2a" },
@@ -113,13 +126,13 @@ export const FAMILIES: Record<string, MonsterSpec> = {
   killer_bee: { body: "insect", kind: "bee", scale: 0.4, skin: "#e0b030", pattern: "#2a2018" },
   robber_fly: { body: "insect", kind: "fly", scale: 0.6, skin: "#4a4436", pattern: "#d0b040" },
   crab_spider: { body: "spider", kind: "crab", scale: 0.7, skin: "#e8e0b0", eyes: "#ff4a4a" },
-  black_widow_spider: { body: "spider", kind: "widow", scale: 0.8, skin: "#26222c", pattern: "#e03a3a", eyes: "#ff4a4a" },
+  black_widow: { body: "spider", kind: "widow", scale: 0.8, skin: "#26222c", pattern: "#e03a3a", eyes: "#ff4a4a" },
   tarantella: { body: "spider", kind: "hairy", scale: 0.85, skin: "#6b4a32", pattern: "#c89a5e", eyes: "#ffd166" },
   spitting_cobra: { body: "serpent", kind: "cobra", scale: 0.7, skin: "#8a7a3a", pattern: "#3a3020", eyes: "#ffd166" },
   pit_viper: { body: "serpent", kind: "viper", scale: 0.65, skin: "#5a7a3a", pattern: "#2e3e1e", eyes: "#ffd166" },
   sea_snake: { body: "serpent", kind: "viper", scale: 0.7, skin: "#3a6a8a", pattern: "#e0e0d0", eyes: "#ffd166" },
-  gecko_lizard: { body: "lizard", kind: "gecko", scale: 0.6, skin: "#6aa0a0", pattern: "#e0a040", eyes: "#ffd166" },
-  draco_lizard: { body: "lizard", kind: "draco", scale: 0.75, skin: "#6a7a3a", pattern: "#c0a040", eyes: "#ffd166" },
+  gecko: { body: "lizard", kind: "gecko", scale: 0.6, skin: "#6aa0a0", pattern: "#e0a040", eyes: "#ffd166" },
+  draco: { body: "lizard", kind: "draco", scale: 0.75, skin: "#6a7a3a", pattern: "#c0a040", eyes: "#ffd166" },
   stirge: { body: "flyer", kind: "stirge", scale: 0.45, skin: "#8a4a4a", eyes: "#ffd166" },
   carcass_crawler: { body: "worm", scale: 0.95, skin: "#8aa070", pattern: "#c0d090", eyes: "#2a2a2a" },
   // Oozes.
@@ -149,14 +162,21 @@ export function specFor(family: string): MonsterSpec {
     [/ant\b|_ant/, { ...FAMILIES.driver_ant!, skin: tint }],
     [/bee|wasp|fly|hornet/, { ...FAMILIES.killer_bee!, skin: tint }],
     [/snake|cobra|viper|serpent|python/, { ...FAMILIES.pit_viper!, skin: tint }],
-    [/lizard|gecko|draco|croc|dragon/, { ...FAMILIES.draco_lizard!, skin: tint }],
+    [/lizard|gecko|draco|croc|dragon/, { ...FAMILIES.draco!, skin: tint }],
     [/wolf|dog|jackal|hound/, { ...FAMILIES.normal_wolf!, skin: tint }],
     [/lion|cat|tiger|panther|leopard/, { ...FAMILIES.mountain_lion!, skin: tint }],
     [/rat|shrew|mouse|weasel/, { ...FAMILIES.giant_rat!, skin: tint }],
-    [/bat|stirge|bird|hawk|owl/, { ...FAMILIES.stirge!, skin: tint }],
-    [/slime|ooze|jelly|pudding|mold|mould/, { ...FAMILIES.grey_ooze!, skin: tint }],
+    [/swarm/, FAMILIES.insect_swarm!],
+    [/\bbat\b|_bat\b|^bat/, { ...FAMILIES.giant_bat!, skin: tint }],
+    [/stirge|bird|hawk|owl/, { ...FAMILIES.stirge!, skin: tint }],
+    [/mold|mould|fungus|shroom/, { ...FAMILIES.yellow_mould!, skin: tint }],
+    [/slime|ooze|jelly|pudding/, { ...FAMILIES.grey_ooze!, skin: tint }],
     [/cube/, FAMILIES.gelatinous_cube!],
-    [/worm|crawler|centipede/, { ...FAMILIES.carcass_crawler!, skin: tint }],
+    [/centipede|millipede/, { ...FAMILIES.centipede_giant!, skin: tint }],
+    [/leech/, { ...FAMILIES.leech_giant!, skin: tint }],
+    [/toad|frog/, { ...FAMILIES.toad_giant!, skin: tint }],
+    [/locust|grasshopper|cricket/, { ...FAMILIES.cave_locust!, skin: tint }],
+    [/worm|crawler/, { ...FAMILIES.carcass_crawler!, skin: tint }],
     [/statue|golem/, FAMILIES.rock_living_statue!],
     [/ape|baboon|gorilla/, { ...FAMILIES.rock_baboon!, skin: tint }],
     [/giant|ogre|troll/, { ...FAMILIES.ogre!, skin: mix("#b38e62", tint, 0.4) }],
@@ -437,19 +457,41 @@ function skeleton(s: MonsterSpec, c: Ctx): string {
   return out;
 }
 
-function quadruped(s: MonsterSpec, c: Ctx): string {
+/** A squat toad, mouth wide, warts on its back. */
+function toad(s: MonsterSpec, c: Ctx): string {
   const skin = s.skin;
   const ol = line(skin);
   const fill = c.g(skin, "skin");
-  const rodent = s.kind === "rodent";
+  const eye = s.eyes ?? "#ffb04a";
+  let out = "";
+  // Hind legs folded at the sides.
+  out += `<path d="M66 90 Q90 92 88 76 Q84 64 70 70 Z" fill="${c.g(shade(skin, -0.15), "legb")}" stroke="${ol}" stroke-width="1.1"/><path d="M72 92 l12 1 l-2 3 l-12 0 Z" fill="${shade(skin, -0.15)}" stroke="${ol}" stroke-width="0.8"/>`;
+  out += `<path d="M18 74 Q14 46 46 42 Q78 40 84 70 Q86 92 52 93 Q20 94 18 74 Z" fill="${fill}" stroke="${ol}" stroke-width="1.2"/>`;
+  out += `<path d="M24 78 Q50 92 80 78 Q70 92 50 92 Q30 92 24 78 Z" fill="${shade(skin, 0.35)}"/>`;
+  out += `<path d="M20 66 Q40 74 62 64" stroke="${ol}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  if (s.pattern) for (const [x, y, r] of [[52, 52, 3], [64, 56, 2.4], [44, 58, 2], [72, 66, 2.6], [58, 46, 1.8]] as const) out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${s.pattern}"/>`;
+  // Front legs and eyes on top of the head.
+  out += capsule(32, 78, 26, 92, 5, fill, ol) + capsule(48, 80, 48, 93, 5, fill, ol);
+  for (const x of [28, 44]) out += `<circle cx="${x}" cy="46" r="6.5" fill="${fill}" stroke="${ol}" stroke-width="1.1"/><circle cx="${x}" cy="45" r="4" fill="${eye}"/><path d="M${x - 3} 45 L${x + 3} 45" stroke="#1e1a22" stroke-width="1.4" stroke-linecap="round"/>`;
+  return out;
+}
+
+function quadruped(s: MonsterSpec, c: Ctx): string {
+  if (s.kind === "toad") return toad(s, c);
+  const skin = s.skin;
+  const ol = line(skin);
+  const fill = c.g(skin, "skin");
+  const ferret = s.kind === "ferret";
+  const rodent = s.kind === "rodent" || ferret;
   const cat = s.kind === "cat";
   const eye = s.eyes ?? "#ffd166";
   const bodyY = rodent ? 74 : 62;
-  const bodyRx = rodent ? 22 : 27;
+  const bodyRx = ferret ? 30 : rodent ? 22 : 27;
   const bodyRy = rodent ? 12 : 14;
   let out = "";
   // Tail.
-  if (rodent) out += `<path d="M76 ${bodyY} Q94 ${bodyY - 4} 96 ${bodyY + 12} Q97 ${bodyY + 20} 88 ${bodyY + 18}" fill="none" stroke="#c89a94" stroke-width="2.2" stroke-linecap="round"/>`;
+  if (ferret) out += `<path d="M82 ${bodyY - 2} Q98 ${bodyY - 6} 97 ${bodyY + 10}" fill="none" stroke="${ol}" stroke-width="8" stroke-linecap="round"/><path d="M82 ${bodyY - 2} Q98 ${bodyY - 6} 97 ${bodyY + 10}" fill="none" stroke="${s.pattern ?? skin}" stroke-width="6" stroke-linecap="round"/>`;
+  else if (rodent) out += `<path d="M76 ${bodyY} Q94 ${bodyY - 4} 96 ${bodyY + 12} Q97 ${bodyY + 20} 88 ${bodyY + 18}" fill="none" stroke="#c89a94" stroke-width="2.2" stroke-linecap="round"/>`;
   else if (cat) out += `<path d="M78 ${bodyY - 4} Q96 ${bodyY} 92 ${bodyY - 22}" fill="none" stroke="${ol}" stroke-width="5" stroke-linecap="round"/><path d="M78 ${bodyY - 4} Q96 ${bodyY} 92 ${bodyY - 22}" fill="none" stroke="${skin}" stroke-width="3.2" stroke-linecap="round"/><circle cx="92" cy="${bodyY - 22}" r="3.2" fill="${shade(skin, -0.35)}"/>`;
   else out += `<path d="M78 ${bodyY - 6} Q95 ${bodyY - 10} 96 ${bodyY + 8} Q90 ${bodyY + 2} 79 ${bodyY + 2} Z" fill="${fill}" stroke="${ol}" stroke-width="1" stroke-linejoin="round"/>`;
   // Far legs, body, near legs.
@@ -475,6 +517,7 @@ function quadruped(s: MonsterSpec, c: Ctx): string {
     out += `<path d="M${hx + 12} ${hy - 6} Q${hx + 6} ${hy - 10} ${hx - 4} ${hy + 2} Q${hx - 10} ${hy + 6} ${hx - 14} ${hy + 6} Q${hx - 8} ${hy + 10} ${hx + 2} ${hy + 10} Q${hx + 14} ${hy + 10} ${hx + 12} ${hy - 6} Z" fill="${fill}" stroke="${ol}" stroke-width="1.1" stroke-linejoin="round"/>`;
     out += `<circle cx="${hx - 14}" cy="${hy + 6}" r="1.8" fill="#e08a8a"/><circle cx="${hx - 1}" cy="${hy + 1}" r="1.8" fill="${eye}"/><circle cx="${hx - 1}" cy="${hy + 1}" r="3.6" fill="${eye}" opacity="0.25"/>`;
     out += `<path d="M${hx - 12} ${hy + 6} l-6 -2 M${hx - 12} ${hy + 7} l-6 2" stroke="${shade(skin, 0.5)}" stroke-width="0.5"/>`;
+    if (ferret && s.pattern) out += `<path d="M${hx - 6} ${hy - 2} Q${hx - 1} ${hy - 4} ${hx + 4} ${hy - 1} Q${hx} ${hy + 4} ${hx - 6} ${hy + 2} Z" fill="${s.pattern}" opacity="0.85"/><circle cx="${hx - 1}" cy="${hy + 1}" r="1.6" fill="#e8dcc8"/>`;
   } else {
     // A wolf: long muzzle, tall ears.
     out += `<path d="M${hx - 2} ${hy - 6} L${hx} ${hy - 18} L${hx + 6} ${hy - 8} Z M${hx + 6} ${hy - 8} L${hx + 11} ${hy - 18} L${hx + 13} ${hy - 5} Z" fill="${fill}" stroke="${ol}" stroke-width="0.9" stroke-linejoin="round"/>`;
@@ -510,6 +553,18 @@ function insect(s: MonsterSpec, c: Ctx): string {
     return out;
   }
   // Flying bugs: a bee or a fly, side on and hovering.
+  if (s.kind === "locust") {
+    let out = "";
+    const fill = c.g(skin, "skin");
+    // Big folded hind legs, a long body and wings laid along it.
+    out += `<path d="M70 76 L82 58 L92 92" fill="none" stroke="${ol}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 76 L82 58 L92 92" fill="none" stroke="${skin}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    out += `<path d="M24 74 Q40 62 78 70 Q84 78 74 84 Q44 86 24 80 Z" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
+    out += `<path d="M34 70 Q60 56 90 66 Q64 74 34 74 Z" fill="${s.pattern ?? shade(skin, -0.2)}" opacity="0.8" stroke="${ol}" stroke-width="0.8"/>`;
+    out += `<ellipse cx="22" cy="74" rx="9" ry="8" fill="${fill}" stroke="${ol}" stroke-width="1.1"/><circle cx="19" cy="71" r="2.6" fill="#2a2a1a"/>`;
+    out += `<path d="M18 68 Q10 52 4 50 M22 67 Q18 50 12 46" stroke="${ol}" stroke-width="1" fill="none"/>`;
+    for (const x of [30, 40, 50]) out += `<path d="M${x} 82 l-3 10" stroke="${ol}" stroke-width="1.4" stroke-linecap="round"/>`;
+    return out;
+  }
   const bee = s.kind === "bee";
   out += `<ellipse cx="50" cy="96" rx="18" ry="2.6" fill="#000" opacity="0.25"/>`;
   out += `<ellipse cx="44" cy="40" rx="16" ry="8" transform="rotate(-25 44 40)" fill="#e6f6ff" opacity="0.5" stroke="#ffffff" stroke-width="0.6"/><ellipse cx="56" cy="38" rx="16" ry="8" transform="rotate(-50 56 38)" fill="#e6f6ff" opacity="0.4" stroke="#ffffff" stroke-width="0.6"/>`;
@@ -590,6 +645,19 @@ function flyer(s: MonsterSpec, c: Ctx): string {
   const ol = line(skin);
   const fill = c.g(skin, "skin");
   const eye = s.eyes ?? "#ffd166";
+  if (s.kind === "bat") {
+    const wing = c.g(shade(skin, -0.1), "wing");
+    let bat = `<ellipse cx="50" cy="96" rx="18" ry="2.6" fill="#000" opacity="0.25"/>`;
+    for (const d of [-1, 1]) {
+      const x = (v: number) => f1(50 + d * v);
+      bat += `<path d="M${x(6)} 50 Q${x(22)} 30 ${x(46)} 34 Q${x(40)} 42 ${x(44)} 50 Q${x(34)} 48 ${x(32)} 58 Q${x(24)} 52 ${x(18)} 62 Q${x(14)} 56 ${x(6)} 60 Z" fill="${wing}" stroke="${ol}" stroke-width="1" stroke-linejoin="round"/><path d="M${x(8)} 52 L${x(44)} 36 M${x(10)} 54 L${x(32)} 56 M${x(10)} 56 L${x(18)} 60" stroke="${ol}" stroke-width="0.8" opacity="0.7"/>`;
+    }
+    bat += `<ellipse cx="50" cy="56" rx="8" ry="10" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
+    bat += `<path d="M44 44 L42 34 L48 41 Z M56 44 L58 34 L52 41 Z" fill="${fill}" stroke="${ol}" stroke-width="0.9" stroke-linejoin="round"/><circle cx="50" cy="46" r="6.5" fill="${fill}" stroke="${ol}" stroke-width="1"/>`;
+    bat += eyesAt(50, 45, 2.6, 1.3, eye, true);
+    bat += `<path d="M48 49.5 l0.8 2 l0.8 -2 M50.4 49.5 l0.8 2 l0.8 -2" stroke="#f4eedc" stroke-width="0.6" fill="none"/>`;
+    return bat;
+  }
   let out = `<ellipse cx="50" cy="96" rx="16" ry="2.6" fill="#000" opacity="0.25"/>`;
   out += `<path d="M44 52 L18 34 L22 46 L12 48 L24 56 L20 64 L42 60 Z M56 52 L82 34 L78 46 L88 48 L76 56 L80 64 L58 60 Z" fill="${c.g(shade(skin, -0.2), "wing")}" stroke="${ol}" stroke-width="1" stroke-linejoin="round"/>`;
   out += `<ellipse cx="50" cy="58" rx="12" ry="11" fill="${fill}" stroke="${ol}" stroke-width="1.2"/>`;
@@ -604,6 +672,35 @@ function blob(s: MonsterSpec, c: Ctx): string {
   const ol = shade(skin, -0.45);
   const fill = c.g(skin, "skin");
   let out = "";
+  if (s.kind === "swarm") {
+    // A cloud of buzzing insects, thicker at the middle.
+    const r = (n: number) => ((hash(`sw${n}`) % 1000) / 1000) * 2 - 1;
+    out += `<ellipse cx="50" cy="56" rx="40" ry="30" fill="${skin}" opacity="0.12"/>`;
+    for (let i = 0; i < 70; i++) {
+      const k = Math.abs(r(i * 3)) ** 0.7;
+      const a = r(i * 3 + 1) * Math.PI;
+      const x = 50 + Math.cos(a) * 40 * k;
+      const y = 56 + Math.sin(a) * 30 * k;
+      out += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="1.6" ry="1.1" fill="${skin}"/><path d="M${f1(x - 1.6)} ${f1(y - 1.4)} l1.2 1 M${f1(x + 1.6)} ${f1(y - 1.4)} l-1.2 1" stroke="#e8eef8" stroke-width="0.7" opacity="0.6"/>`;
+    }
+    return out;
+  }
+  if (s.kind === "mould") {
+    // A furry patch on the floor, giving off spores.
+    out += `<path d="M10 94 Q8 84 22 84 Q26 74 42 78 Q50 70 62 76 Q78 72 82 82 Q94 84 92 94 Z" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
+    for (let i = 0; i < 18; i++) out += `<circle cx="${14 + i * 4.4}" cy="${86 + (i % 3) * 2}" r="${1.6 + (i % 2)}" fill="${shade(skin, 0.3)}"/>`;
+    for (const [x, y, r] of [[30, 60, 2], [50, 50, 2.6], [64, 62, 1.8], [42, 40, 1.6], [58, 34, 1.4], [36, 26, 1.2]] as const) out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${shade(skin, 0.2)}" opacity="0.7"/>`;
+    return out;
+  }
+  if (s.kind === "mushroom") {
+    // A fungus taller than a man: stalk, gills and a spotted cap.
+    out += `<path d="M42 94 Q40 70 44 52 L56 52 Q60 70 58 94 Z" fill="${c.g(s.pattern ?? "#e8dcf0", "stalk")}" stroke="${shade(s.pattern ?? "#e8dcf0", -0.4)}" stroke-width="1.1"/>`;
+    out += `<path d="M14 54 Q14 20 50 18 Q86 20 86 54 Q50 62 14 54 Z" fill="${fill}" stroke="${ol}" stroke-width="1.2"/>`;
+    out += `<path d="M20 54 Q50 64 80 54" stroke="${shade(skin, -0.3)}" stroke-width="2" fill="none"/>`;
+    for (const [x, y, r] of [[34, 34, 4], [56, 28, 5], [70, 42, 3.4], [46, 46, 2.6], [26, 46, 2.4]] as const) out += `<circle cx="${x}" cy="${y}" r="${r}" fill="${s.pattern ?? "#fff"}" opacity="0.85"/>`;
+    out += `<ellipse cx="50" cy="95" rx="18" ry="2.4" fill="#000" opacity="0.3"/>`;
+    return out;
+  }
   if (s.kind === "slime") {
     out += `<path d="M14 94 Q10 70 28 62 Q30 46 46 48 Q58 38 70 50 Q88 54 86 74 Q92 88 86 94 Z" fill="${fill}" stroke="${ol}" stroke-width="1.2" opacity="0.88"/>`;
     out += `<path d="M30 30 Q30 44 34 52 M58 22 Q56 34 58 44 M74 30 Q72 42 74 50" stroke="${skin}" stroke-width="4" stroke-linecap="round" opacity="0.7"/><circle cx="58" cy="20" r="3" fill="${skin}" opacity="0.8"/>`;
@@ -632,6 +729,25 @@ function worm(s: MonsterSpec, c: Ctx): string {
   const skin = s.skin;
   const ol = line(skin);
   let out = "";
+  if (s.kind === "centipede") {
+    // Low along the floor, rearing its head: many segments, a pair of legs on each.
+    const segs: [number, number][] = [];
+    for (let i = 0; i < 11; i++) segs.push([90 - i * 6.6, i < 8 ? 86 : 86 - (i - 7) * 9]);
+    for (const [x, y] of segs.slice(0, 9)) out += `<path d="M${x} ${y + 3} l-3 8 M${x} ${y + 3} l3 8" stroke="${ol}" stroke-width="1.5" stroke-linecap="round"/>`;
+    for (const [x, y] of segs) out += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="5.4" ry="4.6" fill="${c.g(skin, "skin")}" stroke="${ol}" stroke-width="1"/>${s.pattern ? `<path d="M${f1(x - 3)} ${f1(y - 2.4)} L${f1(x + 3)} ${f1(y - 2.4)}" stroke="${s.pattern}" stroke-width="1.2"/>` : ""}`;
+    const [hx, hy] = segs[segs.length - 1]!;
+    out += `<path d="M${hx - 2} ${hy - 4} Q${hx - 10} ${hy - 16} ${hx - 16} ${hy - 14} M${hx + 2} ${hy - 4} Q${hx + 2} ${hy - 18} ${hx - 4} ${hy - 22}" stroke="${ol}" stroke-width="1.2" fill="none"/><path d="M${hx - 5} ${hy + 3} q-4 3 -2 6 M${hx + 1} ${hy + 4} q-1 4 2 6" stroke="#2a1a14" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    out += eyesAt(hx, hy - 1, 2, 1, "#ffd166", false);
+    return out;
+  }
+  if (s.kind === "leech") {
+    const path = "M8 90 Q10 74 30 76 Q46 78 54 64 Q62 48 76 50 Q92 54 90 70 Q86 82 74 80 Q64 78 60 86 Q52 96 30 94 Q12 94 8 90 Z";
+    out += `<path d="${path}" fill="${c.g(skin, "skin")}" stroke="${ol}" stroke-width="1.2"/>`;
+    for (let i = 0; i < 6; i++) out += `<path d="M${18 + i * 11} ${84 - i * 5} q3 6 0 10" stroke="${shade(skin, 0.2)}" stroke-width="1" fill="none" opacity="0.6"/>`;
+    if (s.pattern) out += `<path d="M16 86 Q34 82 52 72 Q64 58 80 58" stroke="${s.pattern}" stroke-width="2" fill="none" stroke-dasharray="4 3"/>`;
+    out += `<circle cx="84" cy="62" r="6" fill="${shade(skin, -0.4)}" stroke="${ol}" stroke-width="1"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${f1(84 + Math.cos(i * 1.26) * 3)} ${f1(62 + Math.sin(i * 1.26) * 3)} l${f1(Math.cos(i * 1.26) * 2)} ${f1(Math.sin(i * 1.26) * 2)}" stroke="#e8dcc8" stroke-width="0.8"/>`).join("")}`;
+    return out;
+  }
   const segs: [number, number, number][] = [[64, 86, 11], [56, 78, 11], [50, 68, 11], [48, 57, 11], [50, 46, 11], [54, 36, 10]];
   for (const [x, y] of segs.slice(0, 5)) out += `<path d="M${x - 9} ${y + 4} l-5 6 M${x + 9} ${y + 4} l5 6" stroke="${ol}" stroke-width="1.6" stroke-linecap="round"/>`;
   for (const [x, y, r] of segs) out += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.72}" fill="${c.g(skin, "skin")}" stroke="${ol}" stroke-width="1.1"/>`;
@@ -713,6 +829,29 @@ function iconBox(spec: MonsterSpec): [number, number, number] {
   if (spec.body === "serpent") return [14, 8, 76];
   if (spec.body === "lizard") return [0, 40, 70];
   return [4, 14, 92];
+}
+
+/** Whether a family has a face to talk to: a humanoid or a skeleton, drawn as a bust. */
+export function speaks(family: string): boolean {
+  const b = specFor(monsterRef(family).id ?? family).body;
+  return b === "humanoid" || b === "skeleton";
+}
+
+/** A square head-and-shoulders portrait of a monster, for NPC dialogs: humanoids close up. */
+export function monsterPortrait(family: string, size = 96): string {
+  const { markup, spec } = figureMarkup(family);
+  const humanish = spec.body === "humanoid" || spec.body === "skeleton";
+  const drop = spec.hunch ? 6 : 0;
+  const [x, y, w] = humanish ? [22, Math.max(-6, drop - 4 - (spec.horns || spec.snakes || spec.crest ? 6 : 0)), 56] : iconBox(spec);
+  const bg = mix(spec.skin, "#1b1826", 0.75);
+  const id = uniq(`mp-${family}`);
+  return svg(
+    "0 0 96 96",
+    `<defs><radialGradient id="${id}-bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${shade(bg, 0.25)}"/><stop offset="1" stop-color="${shade(bg, -0.35)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
+    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>`,
+    size,
+    ` class="portrait" aria-hidden="true"`,
+  );
 }
 
 /** A round combat token for a monster family. */
