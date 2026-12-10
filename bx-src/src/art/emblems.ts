@@ -60,6 +60,20 @@ export const EMBLEMS: Record<string, Draw> = {
   lock: (c) => `<rect x="4" y="9" width="12" height="9" rx="2" fill="${c}"/><path d="M6.5 9 L6.5 6 Q6.5 2.5 10 2.5 Q13.5 2.5 13.5 6 L13.5 9" fill="none" stroke="${c}" stroke-width="1.8"/>`,
   mirror: (c) => `<ellipse cx="7" cy="8" rx="4" ry="5.5" fill="none" stroke="${c}" stroke-width="1.6"/><ellipse cx="13" cy="12" rx="4" ry="5.5" fill="${c}" opacity="0.6"/>`,
   rune: S("M6 2 L6 18 M6 6 L14 2 M6 10 L14 14 L14 18", 1.8),
+  cross: F("M7.5 2 L12.5 2 L12.5 7.5 L18 7.5 L18 12.5 L12.5 12.5 L12.5 18 L7.5 18 L7.5 12.5 L2 12.5 L2 7.5 L7.5 7.5 Z"),
+  snake: (c) => `<path d="M4 17 Q2 13 6 12 Q12 11 12 8 Q12 5 8 6" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="9.5" cy="4.5" rx="3.6" ry="2.6" fill="${c}"/><path d="M13 4.5 L16 3.5 M16 3.5 l1.5 -1 M16 3.5 l1.5 1" stroke="${c}" stroke-width="0.8"/>`,
+  bread: (c) => `<path d="M2 13 Q2 6 10 6 Q18 6 18 13 L18 16 L2 16 Z" fill="${c}"/><path d="M6 8 L5 12 M10 7 L10 11 M14 8 L15 12" stroke="#1b1826" stroke-width="1" opacity="0.5"/>`,
+  bug: (c) => `<ellipse cx="10" cy="12" rx="4.5" ry="6" fill="${c}"/><circle cx="10" cy="5" r="2.6" fill="${c}"/><path d="M5 9 L2 7 M5 12 L1.5 12 M5 15 L2 17 M15 9 L18 7 M15 12 L18.5 12 M15 15 L18 17 M9 3 L7 1 M11 3 L13 1" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/><path d="M10 7 L10 17.5" stroke="#1b1826" stroke-width="0.8" opacity="0.5"/>`,
+  scroll: (c) => `<path d="M5 3 L16 3 L16 15 Q16 17 14 17 L4 17 Q2 17 2 15 L5 15 Z" fill="${c}"/><path d="M7 7 L13 7 M7 10 L13 10 M7 13 L11 13" stroke="#1b1826" stroke-width="1" opacity="0.55"/>`,
+  ankh: (c) => `<ellipse cx="10" cy="5.5" rx="3.4" ry="4" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M10 9.5 L10 19 M4 11 L16 11" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  mountain: F("M1 17 L7 6 L10 10 L13 4 L19 17 Z"),
+  brain: (c) => `<path d="M10 4 Q6 2 4 5 Q1 6 2 10 Q1 14 5 15 Q7 18 10 16 Q13 18 15 15 Q19 14 18 10 Q19 6 16 5 Q14 2 10 4 Z" fill="${c}"/><path d="M10 4 L10 16 M6 7 Q8 9 6 11 M14 7 Q12 9 14 11" stroke="#1b1826" stroke-width="0.9" fill="none" opacity="0.55"/>`,
+  hole: (c) => `<ellipse cx="10" cy="12" rx="8" ry="4.5" fill="${c}"/><ellipse cx="10" cy="12" rx="5.5" ry="2.8" fill="#1b1826"/><path d="M10 2 L10 8 M7 5 L10 8 L13 5" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  portal: (c) => `<ellipse cx="10" cy="10" rx="6" ry="8.5" fill="none" stroke="${c}" stroke-width="2"/><path d="M10 10 Q12 9 11.5 7 Q10 5 8 6.5 Q6 9 8 12.5 Q10.5 15 13 12" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`,
+  wall: (c) => `<path d="M2 4 L18 4 L18 17 L2 17 Z" fill="${c}"/><path d="M2 8.5 L18 8.5 M2 13 L18 13 M8 4 L8 8.5 M14 4 L14 8.5 M5 8.5 L5 13 M11 8.5 L11 13 M17 8.5 L17 13 M8 13 L8 17 M14 13 L14 17" stroke="#1b1826" stroke-width="0.9" opacity="0.6"/>`,
+  wave: S("M1 8 Q4 4 7 8 T13 8 T19 8 M1 14 Q4 10 7 14 T13 14 T19 14", 1.8),
+  shell: (c) => `<circle cx="10" cy="10" r="8" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2 1.6"/><path d="M4.5 4.5 L15.5 15.5" stroke="${c}" stroke-width="1.8"/>`,
+  tornado: S("M2 4 L18 4 M4 8 L16 8 M6 12 L13 12 M8 16 L11 16 M10 18.5 L10.5 18.5", 2),
 };
 
 export type EmblemId = keyof typeof EMBLEMS;

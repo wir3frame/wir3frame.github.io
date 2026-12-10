@@ -1,6 +1,7 @@
 // The art manifest (PLAN §2.6): every asset BX draws, with its id, category, size and source. The
 // gallery at /bx/lab/art.html and the editor's art browser read this list, and a test keeps
 // art/manifest.json in step with it.
+import { SCENES, SCENE_IDS, sceneArt } from "./scenes";
 import { WALLSETS } from "../view3d/wallset";
 import { battleBackdrop, compass, skyAt, titleBanner, townScene } from "./backdrops";
 import { SPELL_FX, spellIcon } from "./fx";
@@ -81,6 +82,10 @@ function fxAssets(): Asset[] {
   return Object.keys(SPELL_FX).map((id) => ({ id: `fx.${id}`, category: "spell fx", name: title(id), size: [48, 48], author: AUTHOR, source: "Spell effects (src/art/fx.ts)", render: () => spellIcon(id, 48) }));
 }
 
+function sceneAssets(): Asset[] {
+  return SCENE_IDS.map((id) => ({ id: `scene.${id}`, category: "scenes", name: SCENES[id]!.name, size: [160, 120], author: AUTHOR, source: "Event scenes (src/art/scenes.ts)", render: () => sceneArt(id) }));
+}
+
 function placeAssets(): Asset[] {
   const out: Asset[] = WALLSETS.map((ws) => ({ id: `wallset.${ws.id}`, category: "wallsets", name: ws.name, size: [360, 200], author: AUTHOR, source: "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)", render: () => wallsetSwatch(ws) }));
   for (const hour of [0, 6, 9, 12, 18, 21]) {
@@ -97,7 +102,7 @@ function placeAssets(): Asset[] {
 }
 
 export function assets(): Asset[] {
-  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...placeAssets()];
+  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets()];
 }
 
 /** The manifest as written to art/manifest.json: everything but the drawing. */

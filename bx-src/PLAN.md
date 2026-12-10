@@ -326,22 +326,48 @@ The art phases now follow the dungeon levels: Phase 9 finishes the art for level
   - **Unseen in play:** the NPC presets weren't seen in a dialog during play, only in the editor and the gallery.
   - **Disguised monsters:** no monster on these tables uses `appears_as`, so their apparent and revealed icons move to Phase 10.
 
-### Phase 10: Art production III (dungeon levels 4 to 6)
-- Monsters of osrlib's level 4–5 and 6–7 encounter tables, each with a figure of its own: cave bear, blink dog, caecilia, cockatrice, hellhound, tuatara, wereboar, minotaur, owl bear, rhagodessa, rust monster, spectre, troll, giant weasel, wraith, basilisk, black pudding, white dragon, gorgon, hydra, weretiger, mummy, flame salamander, giant scorpion and warp beast (werewolf is already drawn). That will need new body plans: bears, a dragon, a many-headed hydra, a winged bull and spectral undead. Disguised monsters (`appears_as`) get an apparent icon and a revealed icon.
-- The 21 wondrous items that still use the generic icon:
-  - the amulet against scrying;
-  - the bag of devouring, the displacer cloak and the efreeti bottle;
-  - the boots of speed and of travelling and leaping;
-  - the broom, the flying carpet and the drums;
-  - the two crystal balls with powers;
-  - the four elemental devices;
-  - the girdle and the three remaining helms;
-  - the horn of blasting and the mirror of life trapping.
-- Spell FX and emblems for spell levels 4 to 6.
-- More NPC presets for these levels (wizards' apprentices, cultists, knights and so on) and humanoid monster portraits for the new families.
-- More wallsets: ice and lava.
-- Smallpic or bigpic scenes for events.
-- **Checkpoint:** `test/art-levels.test.ts` extends to the level 4–5 and 6–7 tables, spell levels 4 to 6 and every magic item.
+### Phase 10: Art production III (dungeon levels 4 to 6) ✅
+- ✅ Monsters (`src/art/monsters.ts`): the 25 new families of osrlib's level 4–5 and 6–7 encounter tables each have a figure of their own. That makes 106 families in all.
+  - The builder gained:
+    - **heads:** bull, owl, boar, cat, troll and mummy;
+    - **garb:** mummy wrappings, and a ghost's shroud that trails off with no legs;
+    - **bodies:** a heavy beast (cave bear; the gorgon as an iron-plated bull), a dragon (long neck, horns, raised wings) and a hydra (a fan of necks, five heads by default);
+    - **new kinds:** spiny and eight-legged lizards (tuatara, basilisk), a burning salamander, the caecilia, a rhagodessa, a rust monster, a giant scorpion, a cockatrice and a black pudding;
+    - **extras:** breath weapons (fire, frost, the gorgon's cloud), an afterimage for the blink dog and warp beast, and the warp beast's tentacles.
+  - The humanoid newcomers (minotaur, troll, owl bear, wereboar, weretiger, mummy, wraith, spectre) get monster portraits (52 in all).
+  - The guesser knows dragons, hydras, bears, bulls, scorpions and the rest, so a module's own monsters of these kinds look right too.
+- ✅ Spell FX (`src/art/fx.ts`): every cleric spell of levels 4 and 5 and every magic-user spell of levels 4 to 6 has an effect and an emblem. That covers all of osrlib's 106 spells with 104 effects, since two spells are on both lists.
+  - New effect kinds: cloud, wall, warp, earth, water, death, summoning and change.
+  - 14 new emblems in `src/art/emblems.ts`, 66 in all.
+- ✅ Magic items (`src/art/items.ts`): the 21 wondrous items left from Phase 9 have looks of their own, so every one of osrlib's 164 magic items has one.
+  - New drawings: the bag of devouring (a bag with teeth), a broom, a displacer cloak with its double, the drums, the efreeti's brass bottle, the four elemental devices (censer, stone, brazier and bowl), the flying carpet, the girdle, the horn and the mirror.
+  - The boots, helms and crystal balls with powers are told apart by colour and emblem. The cursed ones (the bag, the helm of alignment changing) are marked in purple.
+- ✅ NPC presets (`src/art/npcs.ts`): ten more for an Expert party's dealings, 34 in all: knight, mercenary, wizard's apprentice, alchemist, necromancer, cultist, jailer, huntsman, dwarf lord and elf mage.
+- ✅ Wallsets (`src/view3d/wallset.ts`), 12 in all:
+  - **ice cave:** glassy blue rock, icicles along the top, streaks of frost, cracked ice underfoot;
+  - **lava caves:** black rock split by glowing seams, basalt floors and channels of molten rock.
+- ✅ Event scenes (`src/art/scenes.ts`): 13 framed pictures an event step can show (`pic: { scene }`) and an area can show on entering (`scene:<id>`):
+  - tavern, shrine, dungeon gate, treasure hoard, dark altar, throne room, prison cell, campfire;
+  - library, underground lake, chasm bridge, magic portal, graveyard.
+
+  The validator checks the names, and the editor's picture pickers list the scenes.
+- ✅ The manifest lists 798 assets (it was 610).
+- **Checkpoint:** ✅ `test/art-levels.test.ts` now checks levels 1 to 6. It asks the engine for the encounter tables, the spell list and the magic item catalog, and checks that:
+  - every family on the level 1–3 and 4–7 tables has a figure of its own, and each draws cleanly;
+  - every spell of levels 1 to 6 has an effect and an emblem;
+  - every magic item has a look;
+  - the ice and lava sets, like the Phase 9 sets, lay out inside their walls, polygons included;
+  - every scene draws, and the validator accepts a scene and rejects an unknown one.
+
+  In the browser:
+  - every new monster, item, spell icon and scene was checked in the gallery, and some were fixed (the gorgon's horns, the breath clouds, the salamander's glow);
+  - the ice and lava sets were walked in the 3D lab;
+  - the editor's picture picker offers the scenes.
+- Not done:
+  - **Monster quality:** the new monsters are parametric figures, not hand-tuned art.
+  - **Unseen in play:** they weren't met in play, only in the gallery and the tests; they draw through the same sprite, icon and smallpic paths as the level 1–3 monsters.
+  - **Disguised monsters:** osrlib's catalog has none (no monster sets `appears_as`), so there is no apparent icon to draw. The test adds an `appears_as` family to the families it checks, so one added later must be drawn.
+  - **Automatic wallsets:** the default wallsets for levels without a sidecar choice still cycle grey, red, cave and wood; ice and lava are only used when a module picks them.
 
 ### Phase 11: Showcase campaign, polish and release
 - A bundled showcase module: town, outdoor approach (`open_sky`), and a 3-level dungeon with quests and dialogs.

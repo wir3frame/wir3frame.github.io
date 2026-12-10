@@ -6,6 +6,7 @@
 import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
 import { NPC_PRESETS } from "../art/npcs";
+import { SCENES, SCENE_IDS } from "../art/scenes";
 
 export const SIDECAR_KIND = "bx-sidecar";
 export const SIDECAR_VERSION = 1;
@@ -13,7 +14,7 @@ export const SIDECAR_VERSION = 1;
 export type FlagValue = string | number | boolean;
 export type Ability = "str" | "int" | "wis" | "dex" | "con" | "cha";
 export const ABILITIES: Ability[] = ["str", "int", "wis", "dex", "con", "cha"];
-export const WALLSET_IDS = ["grey-stone", "red-dungeon", "wood", "cave", "forest", "town", "temple", "sewer", "castle", "crypt"] as const;
+export const WALLSET_IDS = ["grey-stone", "red-dungeon", "wood", "cave", "forest", "town", "temple", "sewer", "castle", "crypt", "ice", "lava"] as const;
 export type WallsetId = (typeof WALLSET_IDS)[number];
 
 export interface Sidecar {
@@ -75,7 +76,7 @@ export type Condition =
   | { flag: string; set: true; not?: boolean };
 
 /** A picture beside an event's text. */
-export type Pic = { npc: string } | { monster: string } | { item: string } | { svg: string };
+export type Pic = { npc: string } | { monster: string } | { item: string } | { svg: string } | { scene: string };
 
 /** Who a referee command acts on: a member id, or the event's chosen, first or every living member. */
 export type Who = "@chosen" | "@first" | "@party" | string;
@@ -255,7 +256,9 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       if (catalogs.items && !items.has(p.item)) warn(path, `Item "${p.item}" isn't in the adventure or the catalog.`);
     } else if (typeof p.svg === "string") {
       if (!svgs.has(p.svg)) err(path, `No imported picture "${p.svg}".`);
-    } else if (typeof p.monster !== "string") err(path, "A picture is an npc, a monster, an item or an imported picture.");
+    } else if (typeof p.scene === "string") {
+      if (!SCENES[p.scene]) err(path, `No scene "${p.scene}": the scenes are ${SCENE_IDS.join(", ")}.`);
+    } else if (typeof p.monster !== "string") err(path, "A picture is an npc, a monster, an item, a scene or an imported picture.");
   };
   const checkCommand = (path: string, cmd: unknown) => {
     const c = cmd as Record<string, unknown> | null;
@@ -365,6 +368,8 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     const id = rest.join(":");
     if (kind === "svg") {
       if (!svgs.has(id)) err(path, `No imported picture "${id}".`);
+    } else if (kind === "scene" && kinds.includes("scene")) {
+      if (!SCENES[id]) err(path, `No scene "${id}".`);
     } else if (kind && !kinds.includes(kind)) err(path, `A picture here is ${kinds.map((k) => `"${k}:…"`).join(", ")} or "svg:…".`);
   };
   for (const [fam, ref] of Object.entries(s.art?.monsters ?? {})) checkRef(`art.monsters.${fam}`, ref, []);
@@ -375,8 +380,8 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   for (const [key, ref] of Object.entries(s.art?.areas ?? {})) {
     const [d, n, a] = key.split(":");
     checkPlace(`art.areas.${key}`, d, Number(n), a);
-    checkRef(`art.areas.${key}`, ref, ["monster", "item"]);
-    if (!String(ref).includes(":")) err(`art.areas.${key}`, 'Use "monster:…", "item:…" or "svg:…".');
+    checkRef(`art.areas.${key}`, ref, ["monster", "item", "scene"]);
+    if (!String(ref).includes(":")) err(`art.areas.${key}`, 'Use "monster:…", "item:…", "scene:…" or "svg:…".');
   }
   if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
   for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {

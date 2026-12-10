@@ -6,6 +6,7 @@
 import { CLASS_IDS } from "../art/pcs";
 import { FAMILIES } from "../art/monsters";
 import { NPC_PRESETS } from "../art/npcs";
+import { SCENES, SCENE_IDS } from "../art/scenes";
 import { h } from "../game/dom";
 import { npcPortrait, picMarkup } from "../game/pictures";
 import { ABILITIES, type BxEvent, type Condition, EVENT_COMMANDS, type FlagValue, type Npc, type Pic, type Step, type Trigger } from "../module/sidecar";
@@ -120,14 +121,15 @@ function npcSelect(ctx: Ctx, value: string | undefined, set: (v: string | undefi
   return select<string>([...(optional ? [["", "nobody"] as [string, string]] : []), ...npcs], value ?? "", (v) => set(v || undefined));
 }
 
-/** A picture: none, an NPC, a monster family, an item or an imported SVG, with its preview. */
+/** A picture: none, an NPC, a monster family, an item, a scene or an imported SVG, with its preview. */
 export function picPicker(ctx: Ctx, pic: Pic | undefined, set: (p: Pic | undefined) => void): HTMLElement {
-  const kind = !pic ? "" : "npc" in pic ? "npc" : "monster" in pic ? "monster" : "item" in pic ? "item" : "svg";
+  const kind = !pic ? "" : "npc" in pic ? "npc" : "monster" in pic ? "monster" : "item" in pic ? "item" : "scene" in pic ? "scene" : "svg";
   const b = ctx.bx();
   const ids: Record<string, [string, string][]> = {
     npc: Object.entries(b.npcs ?? {}).map(([id, n]) => [id, n.name || id]),
     monster: familyNames().map((f) => [f, f.replace(/_/g, " ")]),
     item: [...payloadOf(ctx.doc()).items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...ctx.equipment.map((i) => [i.id, i.name] as [string, string])],
+    scene: SCENE_IDS.map((id) => [id, `${SCENES[id]!.name}: ${SCENES[id]!.about.toLowerCase()}`]),
     svg: Object.keys(b.svgs ?? {}).map((id) => [id, id]),
   };
   const current = pic ? (Object.values(pic)[0] as string) : "";
@@ -136,7 +138,7 @@ export function picPicker(ctx: Ctx, pic: Pic | undefined, set: (p: Pic | undefin
     "div",
     { class: "ed-pic" },
     row(
-      select<string>([["", "no picture"], ["npc", "an NPC"], ["monster", "a monster"], ["item", "an item"], ["svg", "an imported picture"]], kind, (k) => set(make(k, ids[k]?.[0]?.[0] ?? ""))),
+      select<string>([["", "no picture"], ["npc", "an NPC"], ["monster", "a monster"], ["item", "an item"], ["scene", "a scene"], ["svg", "an imported picture"]], kind, (k) => set(make(k, ids[k]?.[0]?.[0] ?? ""))),
       kind ? select<string>(ids[kind]!.length ? ids[kind]! : [["", "(none yet)"]], current, (id) => set(make(kind, id))) : null,
     ),
     pic ? preview(picMarkup(b, pic)) : null,
