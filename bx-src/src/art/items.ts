@@ -1,6 +1,7 @@
 // Item icons: the equipment catalog's weapons, armour, gear and ammunition, a generic set for magic
 // items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
 import { type Hex, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
+import { itemRef, sizedSvg } from "./registry";
 
 const WOOD = "#9a6a3e";
 const DARKWOOD = "#6b4527";
@@ -156,7 +157,12 @@ function magicColour(seed: string): Hex {
  * magic shapes; `seed` picks that colour, so each potion keeps its own.
  */
 export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolean; seed?: string; kind?: string; title?: string } = {}): string {
-  const art = itemArtId(idOrName, opts.kind);
+  // A module may draw this item with another drawing, or with a picture it imported.
+  const ref = itemRef(idOrName);
+  if (ref.svg) {
+    return svg("0 0 48 48", `<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${sizedSvg(ref.svg, 40, 40, 'x="4" y="4"')}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
+  }
+  const art = ref.id && ART[ref.id] ? ref.id : itemArtId(idOrName, opts.kind);
   const colour = magicColour(opts.seed ?? idOrName);
   const magicShape = ["potion", "scroll", "ring", "wand", "rod", "magic_staff", "amulet", "misc_magic"].includes(art);
   const body = ART[art]!().replace(/__C__/g, colour);

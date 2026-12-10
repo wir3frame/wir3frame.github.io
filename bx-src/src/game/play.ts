@@ -20,6 +20,7 @@ import { DIR_WORD, firstReason, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
 import { EventRuntime } from "../module/runtime";
 import { DialogUI } from "./events";
+import { areaArtMarkup, useModuleArt } from "./pictures";
 
 type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "orders" | "journal" | "shop" | "temple" | "sell" | "tavern" | "inn";
 /** Town services: opened from the town scene, not the menu bar. */
@@ -77,7 +78,8 @@ export class PlayScreen {
     this.menu = null;
     this.shown = 0;
     $("text").replaceChildren();
-    const bx = this.game.view ? sidecarFor(this.game.view.adventure_name) : null;
+    // The module's pictures are cleaned again here, and its art choices go to the drawers.
+    const bx = useModuleArt(this.game.view ? sidecarFor(this.game.view.adventure_name) : null);
     this.dialog.sidecar = bx;
     this.events = bx?.events?.length || bx?.start_text
       ? new EventRuntime(
@@ -333,11 +335,22 @@ export class PlayScreen {
         return;
       }
       default:
-        // Exploring: the module's actions here (talking to someone, using something), if any.
-        if (actions.length) {
-          el.className = "scene top actions-only";
-          el.replaceChildren(h("div", { class: "actions" }, ...actions));
-        } else el.hidden = true;
+        // Exploring: the area's picture, if the module gives it one, and the module's actions here
+        // (talking to someone, using something), if any.
+        {
+          const area = v.mode === "exploring" ? this.game.areaHere() : null;
+          const loc = v.location;
+          const art = area && this.dialog.sidecar?.art?.areas?.[`${loc.dungeon_id}:${loc.level_number}:${area.id}`];
+          const picture = art ? areaArtMarkup(this.dialog.sidecar, art) : "";
+          if (!actions.length && !picture) {
+            el.hidden = true;
+            break;
+          }
+          el.className = `scene top actions-only${picture ? " with-art" : ""}`;
+          const pic = h("div", { class: "area-art" });
+          pic.innerHTML = picture;
+          el.replaceChildren(...(picture ? [h("div", { class: "event-body" }, pic, h("div", { class: "grow" }, h("h2", { textContent: area!.name || area!.id })))] : []), ...(actions.length ? [h("div", { class: "actions" }, ...actions)] : []));
+        }
     }
   }
 
@@ -513,7 +526,7 @@ export class PlayScreen {
       shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
       temple: () => templeSheet(this.game),
       sell: () => sellSheet(this.game),
-      tavern: () => tavernSheet(this.game),
+      tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
       inn: () => innSheet(this.game),
       move: () => [],
     }[this.menu]();

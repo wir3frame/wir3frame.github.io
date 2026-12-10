@@ -64,7 +64,11 @@ export function button(label: string, run: () => unknown, cls = "small"): HTMLBu
 const opened = new Map<string, boolean>();
 
 export function section(title: string, open: boolean, ...children: (HTMLElement | null | false)[]): HTMLDetailsElement {
-  const key = title.replace(/:.*/, "");
+  return keyedSection(title.replace(/:.*/, ""), title, open, ...children);
+}
+
+/** A section whose open state is remembered under its own key, not its title. */
+export function keyedSection(key: string, title: string, open: boolean, ...children: (HTMLElement | null | false)[]): HTMLDetailsElement {
   const el = h("details", { class: "ed-section", open: opened.get(key) ?? open }, h("summary", { textContent: title }), ...children) as HTMLDetailsElement;
   el.addEventListener("toggle", () => opened.set(key, el.open));
   return el;

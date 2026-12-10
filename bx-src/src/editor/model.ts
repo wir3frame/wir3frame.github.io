@@ -369,3 +369,17 @@ export function locate(doc: AdventureDocument, loc: (string | number)[]): Spot {
   spot.label = words.filter(Boolean).join(" › ") || "adventure";
   return spot;
 }
+
+/** Bundle a copy of a built-in template, with a fresh id and name. */
+export function customCopy(kind: "monsters" | "items" | "spells", doc: AdventureDocument, t: Record<string, unknown>, name: string): Record<string, unknown> {
+  const p = payloadOf(doc);
+  const list = (kind === "monsters" ? p.monsters : kind === "items" ? p.items : p.spells) as unknown as { id: string }[];
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "custom";
+  const id = freshId(base, list.map((x) => x.id));
+  const copy: Record<string, unknown> = { ...JSON.parse(JSON.stringify(t)), id, name, overrides_applied: [] };
+  // Display names stay the original's ("gnoll", "gnolls") until the author renames the copy.
+  // A custom monster is its own family, so the module can choose how it's drawn.
+  if (kind === "monsters") copy.family_id = id;
+  list.push(copy as { id: string });
+  return copy;
+}

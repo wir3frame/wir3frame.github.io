@@ -20,6 +20,8 @@ export interface GridMarks {
   hover?: Hit | null;
   /** Cells a validation error points at. */
   flagged?: Cell[];
+  /** Cells where a BX event is placed. */
+  events?: Cell[];
 }
 
 /** A stable colour for an area, from its id. */
@@ -112,6 +114,7 @@ export function drawLevel(l: LevelSpec, marks: GridMarks = {}): string {
     if (a.encounter) out.push(`<text x="${a.cells[0][0] + 0.92}" y="${a.cells[0][1] + 0.3}" class="mark monster">☠</text>`);
     if (a.trap) out.push(`<text x="${a.cells[0][0] + 0.92}" y="${a.cells[0][1] + 0.62}" class="mark trap">!</text>`);
   }
+  for (const [x, y] of marks.events ?? []) out.push(`<text x="${x + 0.1}" y="${y + 0.32}" class="mark event">✦</text>`);
   for (const [x, y] of marks.flagged ?? []) out.push(`<rect x="${x + 0.04}" y="${y + 0.04}" width="0.92" height="0.92" class="flagged"/>`);
   if (marks.drag) {
     const { from, to } = marks.drag;

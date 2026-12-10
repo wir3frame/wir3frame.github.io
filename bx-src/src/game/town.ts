@@ -6,6 +6,7 @@ import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
 import { act, h } from "./dom";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
+import type { Rumour } from "../module/sidecar";
 import type { Game } from "./store";
 import { firstReason } from "./words";
 
@@ -160,7 +161,30 @@ export function overloaded(game: Game): MemberView[] {
   return game.view!.party.filter((m) => !m.conditions.includes("dead") && m.movement_rate_feet === 0);
 }
 
-export function tavernSheet(game: Game): HTMLElement[] {
+/** Rumours the party has heard this game, by session, so the tables don't repeat themselves at once. */
+const heard = new Map<string, Set<number>>();
+/** The rumour just told, by session: the sheet redraws when its flag is set, and keeps showing it. */
+const lastTold = new Map<string, string>();
+
+/** Hear a rumour: one the party hasn't heard lately, at random. Setting its flag is the referee's. */
+async function hearRumour(game: Game, rumours: Rumour[], out: HTMLElement) {
+  const sid = game.session?.id ?? "";
+  const seen = heard.get(sid) ?? new Set<number>();
+  heard.set(sid, seen);
+  let fresh = rumours.map((_, i) => i).filter((i) => !seen.has(i));
+  if (!fresh.length) {
+    seen.clear();
+    fresh = rumours.map((_, i) => i);
+  }
+  const i = fresh[Math.floor(Math.random() * fresh.length)]!;
+  seen.add(i);
+  const r = rumours[i]!;
+  lastTold.set(sid, r.text);
+  out.replaceChildren(h("p", { class: "read rumour", textContent: `“${r.text}”` }));
+  if (r.flag) await game.referee({ command_type: "set_flag", source: null, key: r.flag.key, value: r.flag.value } as AnyCommand);
+}
+
+export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
   const v = game.view!;
   const quests = v.quests.map((q) =>
     h(
@@ -172,8 +196,15 @@ export function tavernSheet(game: Game): HTMLElement[] {
     ),
   );
   const journal = v.journal.slice(-8).map((j) => h("p", { class: "read" }, j.speaker ? h("strong", { textContent: `${j.speaker}: ` }) : null, j.text));
+  const told = lastTold.get(game.session?.id ?? "");
+  const said = h("div", { class: "item wide rumours" }, told ? h("p", { class: "read rumour", textContent: `“${told}”` }) : null);
+  const listen = rumours.length
+    ? h("div", { class: "acts" }, act("Listen for rumours", null, () => hearRumour(game, rumours, said), "small primary"))
+    : null;
   return [
     h("p", { class: "read", textContent: "Smoke, noise and cheap ale. Talk at the tables turns to the party's business." }),
+    listen,
+    rumours.length ? said : null,
     quests.length ? h("div", { class: "grid" }, ...quests) : h("p", { class: "hint", textContent: "Nobody has work for the party." }),
     journal.length ? h("div", { class: "item wide" }, h("strong", { textContent: "The party's journal" }), ...journal) : null,
   ].filter(Boolean) as HTMLElement[];

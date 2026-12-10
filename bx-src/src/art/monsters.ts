@@ -4,6 +4,7 @@
 // a sprite for the 3D view and a smallpic. Families the table doesn't know are guessed from their
 // id, so any monster an adventure bundles still gets a sensible figure.
 import { type Hex, bodyGrad, capsule, esc, f1, hash, hsl, mix, radial, shade, svg, uid as uniq } from "./paint";
+import { monsterRef, sizedSvg } from "./registry";
 
 export type Body = "humanoid" | "skeleton" | "quadruped" | "insect" | "spider" | "serpent" | "lizard" | "flyer" | "blob" | "cube" | "worm";
 type Head = "human" | "pig" | "dog" | "hyena" | "bear" | "lizard" | "ape" | "blank" | "hag" | "fey" | "gargoyle";
@@ -645,6 +646,14 @@ function worm(s: MonsterSpec, c: Ctx): string {
 
 /** The figure in a 100 × 100 box, feet on y = 96, with its own gradients. */
 export function figureMarkup(family: string, opts: { fleeing?: boolean } = {}): { markup: string; spec: MonsterSpec } {
+  // A module may draw this family as another family, or with a picture it imported.
+  const ref = monsterRef(family);
+  if (ref.svg) {
+    const spec = { ...specFor(family), body: "blob" as Body, scale: 1 };
+    const flip = opts.fleeing ? ` transform="translate(100 0) scale(-1 1)"` : "";
+    return { spec, markup: `<g${flip}>${sizedSvg(ref.svg, 100, 100)}</g>` };
+  }
+  if (ref.id) family = ref.id;
   const spec = specFor(family);
   const c = ctx(uniq(`m-${family}`));
   let body: string;

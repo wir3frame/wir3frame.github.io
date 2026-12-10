@@ -1,14 +1,12 @@
 // The play screen's side of a module's events: pages of text and dialog drawn over the viewport,
 // with the speaker's portrait or a picture, buttons for choices, a text box for passwords, and a
 // member picker for Who Tries. The event runtime waits on each until the player answers.
-import { itemIcon } from "../art/items";
-import { monsterSmallpic } from "../art/monsters";
-import { type PcLook, pcPortrait } from "../art/pcs";
 import type { MemberView } from "../engine/api";
 import type { EventUI, Page } from "../module/runtime";
 import type { Pic, Sidecar } from "../module/sidecar";
 import { h } from "./dom";
-import { GARBS, HAIRS, HAIR_COLOURS, ICON_COLOURS, SKINS, iconSvg, lookFor } from "./looks";
+import { iconSvg, lookFor } from "./looks";
+import { picMarkup } from "./pictures";
 
 type Pending =
   | { kind: "page"; page: Page; done: (i: number) => void }
@@ -98,25 +96,7 @@ export class DialogUI implements EventUI {
 
   private picture(pic: Pic): HTMLElement | null {
     const el = h("div", { class: "event-pic" });
-    if ("npc" in pic) {
-      const npc = this.sidecar?.npcs?.[pic.npc];
-      const portrait = npc?.portrait;
-      if (portrait && "monster" in portrait) el.innerHTML = monsterSmallpic(portrait.monster, "", 120, 120);
-      else {
-        const base = lookFor(npc?.name ?? pic.npc);
-        const look: PcLook = {
-          skin: portrait?.skin ?? SKINS[base.skin]!,
-          hair: portrait?.hair ?? HAIR_COLOURS[base.hairColour]!,
-          garb: portrait?.garb ?? GARBS[base.garb]!,
-          icon: ICON_COLOURS[base.icon]!,
-          style: (portrait?.style as PcLook["style"]) ?? HAIRS[base.hair]!,
-          female: portrait?.female ?? !!base.female,
-          classId: portrait?.class_id ?? "fighter",
-        };
-        el.innerHTML = pcPortrait(look, 96);
-      }
-    } else if ("monster" in pic) el.innerHTML = monsterSmallpic(pic.monster, "", 140, 105);
-    else el.innerHTML = itemIcon(pic.item, { size: 72 });
-    return el;
+    el.innerHTML = picMarkup(this.sidecar, pic);
+    return el.innerHTML ? el : null;
   }
 }
