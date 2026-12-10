@@ -50,6 +50,13 @@
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"><li class="empty"><span class="grow loading">Loading characters…</span></li></ul>
         <div id="parties" class="parties"></div>
+        <label class="battle-style">Battles in dungeons
+          <select id="battle-style">
+            <option value="">The adventure's choice</option>
+            <option value="tactical">On a grid (tactical)</option>
+            <option value="abstract">On the board (quick)</option>
+          </select>
+        </label>
         <div class="row">
           <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
@@ -80,6 +87,7 @@
         <div id="viewport" class="viewport"></div>
         <div id="mapview" class="mapview" hidden></div>
         <div id="board" class="boardwrap" hidden></div>
+        <div id="grid" class="gridwrap" hidden></div>
         <div id="hud" class="hud">
           <span id="where"></span>
           <span id="compass" class="compass"></span>

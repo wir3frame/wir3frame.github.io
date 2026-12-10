@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-FTWEiOFI.js"></script>
+  <script type="module" crossorigin src="./assets/main-C_7_BPUw.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="./assets/scenes-Bd245NQO.js">
+  <link rel="modulepreload" crossorigin href="./assets/scenes-D1jWg_2W.js">
   <link rel="modulepreload" crossorigin href="./assets/local-engine-aT_sSdyI.js">
   <link rel="modulepreload" crossorigin href="./assets/wall-looks-BuwfgWPu.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-BE6YJBc1.js">
-  <link rel="modulepreload" crossorigin href="./assets/setup-Dw6WalZV.js">
-  <link rel="stylesheet" crossorigin href="./assets/scenes-B7_P8gZx.css">
+  <link rel="modulepreload" crossorigin href="./assets/setup-ClnScmLs.js">
+  <link rel="stylesheet" crossorigin href="./assets/scenes-D6zD-xSF.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -57,6 +57,13 @@
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"><li class="empty"><span class="grow loading">Loading characters…</span></li></ul>
         <div id="parties" class="parties"></div>
+        <label class="battle-style">Battles in dungeons
+          <select id="battle-style">
+            <option value="">The adventure's choice</option>
+            <option value="tactical">On a grid (tactical)</option>
+            <option value="abstract">On the board (quick)</option>
+          </select>
+        </label>
         <div class="row">
           <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
@@ -87,6 +94,7 @@
         <div id="viewport" class="viewport"></div>
         <div id="mapview" class="mapview" hidden></div>
         <div id="board" class="boardwrap" hidden></div>
+        <div id="grid" class="gridwrap" hidden></div>
         <div id="hud" class="hud">
           <span id="where"></span>
           <span id="compass" class="compass"></span>

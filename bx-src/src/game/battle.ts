@@ -288,6 +288,15 @@ export class Battle {
     const v = this.game.view;
     if (!v) return;
     const events = (c?.outcome?.events ?? []) as GameEvent[];
+    // A battle on the grid has its own screen; this one shows only what the battle left behind.
+    if (v.mode === "tactical" || c?.viewBefore?.mode === "tactical") {
+      if (events.some((e) => e.event_type === "battle_ended")) {
+        this.state = stateFrom(null);
+        this.collectSummary(events, c?.names ?? this.game.names);
+      }
+      this.drawBoard();
+      return;
+    }
     const fought = events.some((e) => e.event_type === "battle_round" || e.event_type === "battle_started" || e.event_type === "battle_ended");
     if (fought && c?.viewBefore) {
       this.collectSummary(events, c.names ?? this.game.names);

@@ -7627,6 +7627,10 @@
     }
    }
   },
+  "ruleset": {
+   "combat_mode": "tactical",
+   "tactical_side_turns": "combatants"
+  },
   "title": {
    "subtitle": "A three-level adventure for characters of levels 1 to 3",
    "credits": "Written for BX as its showcase module.",

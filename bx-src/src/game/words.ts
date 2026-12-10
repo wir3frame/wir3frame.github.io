@@ -35,6 +35,11 @@ function plain(text: string, names: Map<string, string>): string {
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)
     .replace(/ begins casting ([a-z_]+)/g, (_, spell: string) => ` begins casting ${spell.replace(/_/g, " ")}`)
     .replace(/ casts ([a-z_]+) \[([^\]]+)\]/g, (_, spell: string, mode: string) => ` casts ${spell.replace(/_/g, " ")} (${mode.toLowerCase()})`)
+    // "the goblin monster-0003": the name already says goblin ("goblin 1"), so say it once.
+    .replace(/\b([Tt]he) ((?:[a-z'-]+ ){1,3})(monster-\d{4})\b/g, (all, the: string, label: string, id: string) => {
+      const name = names.get(id);
+      return name && name.toLowerCase().startsWith(label.trim().toLowerCase()) ? `${the} ${name}` : all;
+    })
     .replace(ID, (id) => names.get(id) ?? id);
 }
 

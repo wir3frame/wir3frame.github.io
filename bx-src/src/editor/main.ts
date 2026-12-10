@@ -1567,6 +1567,9 @@ function drawSettings() {
       field("Ability scores", select<string>([["", "osrlib's default"], ["3d6", "3d6 in order"], ["4d6_drop_lowest", "4d6, drop the lowest"]], (rules.ability_score_method as string) ?? "", (v) => setRule("ability_score_method", v))),
       field("Encumbrance", select<string>([["", "osrlib's default"], ["none", "None"], ["basic", "Basic"], ["detailed", "Detailed"]], (rules.encumbrance as string) ?? "", (v) => setRule("encumbrance", v))),
       field("Experience", select<string>([["", "osrlib's default"], ["on_return", "Awarded on returning to town"], ["immediate", "Awarded at once"]], (rules.xp_award_timing as string) ?? "", (v) => setRule("xp_award_timing", v))),
+      field("Battles in dungeons", select<string>([["", "osrlib's default (the board)"], ["abstract", "On the board: ranks and distances"], ["tactical", "On a grid of 5-foot squares"]], (rules.combat_mode as string) ?? "", (v) => setRule("combat_mode", v)), "Players can change this when they start a game. Battles outdoors are always on the board."),
+      field("Turns on the grid", select<string>([["", "BX's choice (one member at a time)"], ["combatants", "One member at a time, Gold Box style"], ["phases", "By phases: move, missiles, spells, melee"]], (rules.tactical_side_turns as string) ?? "", (v) => setRule("tactical_side_turns", v)), "How the party shares its turn under side initiative."),
+      field("A thief back-stabs a foe someone else is fighting, from behind (grid only)", tri("back_stab_engaged_foe")),
       ...RULE_BOOLS.map(([k, label]) => field(label, tri(k))),
     ),
   );

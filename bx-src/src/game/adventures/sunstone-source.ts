@@ -907,6 +907,8 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   p.quests.push(...quests);
 
   // ---- The sidecar: people, events, rumours ------------------------------------------------------
+  // The showcase fights its battles on the grid (TACTICAL-PLAN.md).
+  bx.ruleset = { combat_mode: "tactical", tactical_side_turns: "combatants" };
   bx.title = { subtitle: "A three-level adventure for characters of levels 1 to 3", credits: "Written for BX as its showcase module.", icon: "sunstone" };
   bx.start_text =
     "Wickhollow, on a grey morning. For a hundred years the great lantern on the chapel tower burned every night. Three nights ago thieves climbed the tower and took the Sunstone from it, and the lantern has stood dark since. Now the wolves come right up to the fences. Elder Maren is looking for anyone brave enough to go up to Greymantle Keep.";

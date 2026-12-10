@@ -9,6 +9,7 @@ import type { Dir } from "../view3d/map";
 import { turned } from "../view3d/camera";
 import { areaMap } from "./areamap";
 import { Battle } from "./battle";
+import { TacticalScreen } from "./grid";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
@@ -38,6 +39,8 @@ export class PlayScreen {
   private adventureDungeons: { id: string; name: string }[] = [];
   private catalog: CatalogItem[] | null = null;
   private battle: Battle;
+  /** A battle on the grid, when the ruleset fights in dungeons that way. */
+  private grid: TacticalScreen;
   private textCap: number | null = null;
   private roundStart = 0;
   /** The module's events, when its adventure has a sidecar with any. */
@@ -60,6 +63,7 @@ export class PlayScreen {
         this.drawText();
       },
     );
+    this.grid = new TacticalScreen(game, $("grid"), () => this.render(null));
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
   }
@@ -120,6 +124,7 @@ export class PlayScreen {
   private update(c: Change) {
     if (!this.game.view) return;
     this.battle.update(c);
+    this.grid.update(c);
     this.render(c);
     // A command the player sent may trigger the module's events; their own referee commands don't re-enter.
     if (this.events && c.cmd && !this.events.busy) void this.events.afterChange().then(() => this.render(null));
@@ -141,6 +146,7 @@ export class PlayScreen {
     // In battle the orders stay open unless the sheet is showing a character.
     if (v.mode === "battle" && !this.battle.busy && !this.menu) this.menu = "orders";
     this.battle.drawBoard();
+    this.grid.draw();
     this.drawMenubar();
     this.drawSheet();
   }
@@ -319,7 +325,8 @@ export class PlayScreen {
         return;
       }
       case "battle":
-        // The board is the battle screen.
+      case "tactical":
+        // The board, or the grid, is the battle screen.
         el.hidden = true;
         return;
       case "victory":
@@ -371,6 +378,8 @@ export class PlayScreen {
         return ["area", "view", "journal"];
       case "battle":
         return ["orders", "view"];
+      case "tactical":
+        return ["view"];
       default:
         return ["view"];
     }
@@ -402,6 +411,8 @@ export class PlayScreen {
         labels[m][1] ? h("kbd", { textContent: labels[m][1] }) : null,
       ),
     );
+    // A battle on the grid: its commands come first.
+    if (this.grid.active) items.unshift(...this.grid.menuItems(), h("span", { class: "sep" }));
     if (this.view.mode === "exploring") {
       items.unshift(
         h(
@@ -463,6 +474,10 @@ export class PlayScreen {
     if (!this.game.view || $("play").hidden) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
+    if (!this.menu && this.grid.key(e)) {
+      e.preventDefault();
+      return;
+    }
     if (k === "escape" && this.menu) {
       this.toggle(this.menu);
       e.preventDefault();
@@ -503,7 +518,7 @@ export class PlayScreen {
     // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
     $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
     $("play").classList.toggle("in-town", this.game.view?.mode === "town");
-    $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.battle.busy);
+    $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.game.view?.mode === "tactical" || this.battle.busy);
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
     if (this.menu === "area") mapview.replaceChildren(...this.areaSheet());
