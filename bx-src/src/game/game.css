@@ -61,6 +61,12 @@ select, input[type="text"] {
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .brand p { margin: 4px 0; color: var(--dim); }
+/* The title screen's banner, tagline and engine line, centred over the cards. */
+#title .brand { text-align: center; }
+#title .brand h1.has-banner svg { display: block; margin: 0 auto; }
+/* A link back to the title screen, drawn as a quiet button (the lab pages). */
+.to-title { display: inline-block; margin-bottom: 12px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--fg); font-size: 13px; text-decoration: none; }
+.to-title:hover { border-color: var(--accent); }
 .engine { font-size: 13px; }
 .engine.ok { color: var(--good); }
 .engine.bad { color: var(--bad); }

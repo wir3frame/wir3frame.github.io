@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX editor</title>
-  <script type="module" crossorigin src="../assets/edit-BUBQKzj6.js"></script>
+  <script type="module" crossorigin src="../assets/edit-B2N1e2kZ.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="../assets/scenes-CAry77Ng.js">
+  <link rel="modulepreload" crossorigin href="../assets/scenes-DA73cjgl.js">
   <link rel="modulepreload" crossorigin href="../assets/local-engine-BEjfvO17.js">
   <link rel="modulepreload" crossorigin href="../assets/wall-looks-BuwfgWPu.js">
   <link rel="modulepreload" crossorigin href="../assets/svg-view-BE6YJBc1.js">
-  <link rel="modulepreload" crossorigin href="../assets/setup-BY37LNQ0.js">
-  <link rel="modulepreload" crossorigin href="../assets/manifest-CDpw3GbG.js">
-  <link rel="stylesheet" crossorigin href="../assets/scenes-BX_t2oxv.css">
-  <link rel="stylesheet" crossorigin href="../assets/edit-DXNcmSKp.css">
+  <link rel="modulepreload" crossorigin href="../assets/setup-CGjCa7qa.js">
+  <link rel="modulepreload" crossorigin href="../assets/manifest-BToRl4cf.js">
+  <link rel="stylesheet" crossorigin href="../assets/scenes-CZlcjxQ_.css">
+  <link rel="stylesheet" crossorigin href="../assets/edit-DDCIL8uR.css">
 </head>
 <body class="editor">
   <header class="ed-top">
@@ -30,7 +30,7 @@
     <button id="undo" type="button" class="small quiet" title="Undo (Ctrl+Z)" disabled>Undo</button>
     <button id="redo" type="button" class="small quiet" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
     <button id="testplay" type="button" class="primary small">Test play from town</button>
-    <a class="small" href="../">Play</a>
+    <button id="to-title" type="button" class="small quiet" title="Back to BX's title screen: play, or start an adventure">← Title screen</button>
   </header>
   <p id="engine" class="engine ed-engine">Starting the rules engine…</p>
 
@@ -49,6 +49,7 @@
         </div>
       </section>
       <nav id="tree" class="ed-tree" aria-label="Adventure"></nav>
+      <section id="level-box" class="ed-levelbox" aria-label="Level" hidden></section>
     </div>
     <section class="ed-center">
       <div id="tools" class="ed-tools" role="toolbar" aria-label="Tools"></div>
