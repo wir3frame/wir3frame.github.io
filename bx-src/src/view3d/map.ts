@@ -59,6 +59,8 @@ export interface LevelDress {
   doors?: Record<string, string>;
   /** Fixture ids by wall side ("x,y:dir": the wall on that side of the cell, seen from the cell). */
   fixtures?: Record<string, string>;
+  /** Wall sides whose switch is on: their fixture is drawn switched (a lever pulled down). */
+  on?: Set<string>;
 }
 
 export function edgeKey(x: number, y: number, dir: Dir): string {

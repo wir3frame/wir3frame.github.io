@@ -14,6 +14,7 @@ import { characterSheet } from "./sheet";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
 import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./map";
+import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
@@ -157,7 +158,9 @@ export class PlayScreen {
     }
     const level = levelFromView(ex, this.game.lore);
     const dressing = this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`];
-    level.dress = { seed: `${h0.dungeon}:${h0.level}`, walls: dressing?.walls, doors: dressing?.doors, fixtures: dressing?.fixtures };
+    // A switch's fixture shows its state: the flag the switch keeps, true when it's on.
+    const on = new Set(Object.keys(dressing?.fixtures ?? {}).filter((side) => this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true));
+    level.dress = { seed: `${h0.dungeon}:${h0.level}`, walls: dressing?.walls, doors: dressing?.doors, fixtures: dressing?.fixtures, on };
     // Opening a game jumps to the party; commands animate.
     const place = `${this.game.session?.id}:${h0.dungeon}:${h0.level}`;
     this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd, { light: ex.light, levelNumber: h0.level, hour: v.hour, wallset: this.wallsetOf(h0.dungeon, h0.level) });

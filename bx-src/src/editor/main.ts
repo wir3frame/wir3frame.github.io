@@ -16,7 +16,7 @@ import { applyArt, areaArtPicker, artPage } from "./art";
 import type { Ctx } from "./commands";
 import { databasesPage } from "./databases";
 import { cellEventsPanel, eventCells, eventsPage, openEvent } from "./events";
-import { DOOR_LOOKS, FIXTURES, WALL_LOOKS, doorLookOf, fixtureOf, sideEdge, sideKey, wallLookOf } from "../view3d/wall-looks";
+import { DOOR_LOOKS, FIXTURES, WALL_LOOKS, doorLookOf, fixtureOf, sideEdge, sideKey, switchFlag, wallLookOf } from "../view3d/wall-looks";
 import { wallsetForLevel } from "../view3d/wallset";
 import { EditorView } from "./preview3d";
 import type { Action } from "../view3d/camera";
@@ -1224,7 +1224,7 @@ function wallPanel(l: LevelSpec, x: number, y: number, dir: Dir): HTMLElement {
       : h("p", { class: "dim", textContent: "Nothing yet. A switch or a hidden item adds a button the party sees when it faces this wall; edit it like any event." }),
     row(
       button("+ Switch", () => {
-        const flag = `switch.${dungeon().id}.${l.number}.${x}_${y}_${dir}`;
+        const flag = switchFlag(dungeon().id, l.number, side);
         const verb = fixture === "button" ? "Press the stone" : "Pull the lever";
         addWallEvent(
           {

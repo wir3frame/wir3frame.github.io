@@ -44,6 +44,8 @@ interface Fixed {
   /** The edge's segment, as a face. */
   face: Face;
   side: 1 | -1;
+  /** Switched on: drawn with the fixture's `on` parts. */
+  on: boolean;
 }
 
 export interface Sky {
@@ -143,7 +145,7 @@ export class SvgView {
       const x = Number(m[1]);
       const y = Number(m[2]);
       const face: Face = m[3] === "north" ? { key: edge, kind: "wall", x0: x, y0: y, x1: x + 1, y1: y, ew: true } : { key: edge, kind: "wall", x0: x, y0: y, x1: x, y1: y + 1, ew: false };
-      this.fixed.push({ fixture, face, side: facing });
+      this.fixed.push({ fixture, face, side: facing, on: !!this.level.dress?.on?.has(key) });
     }
   }
 
@@ -486,7 +488,7 @@ export class SvgView {
     };
     const shade = f.ew ? 1 : 0.84;
     const out: string[] = [];
-    for (const part of x.fixture.parts) {
+    for (const part of (x.on && x.fixture.on) || x.fixture.parts) {
       const q = this.quadPts(cam, part.poly.map(P));
       if (!q) continue;
       const mu = part.poly.reduce((a, p) => a + p[0], 0) / part.poly.length;
