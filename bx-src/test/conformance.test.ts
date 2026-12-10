@@ -1,5 +1,5 @@
 // Conformance: bxapi running in Pyodide (BX's LocalEngine) answers every request in bxapi's recorded
-// examples exactly as a real bxapi server did. bxapi records these 188 exchanges from a CPython server
+// examples exactly as a real bxapi server did. bxapi records these 223 exchanges from a CPython server
 // with its locked dependencies; replaying them here checks everything BX changes: Pyodide, pydantic
 // 2.12.5 instead of 2.14.4, inline handlers instead of a thread pool, and BX's in-process transport.
 // It ports bxapi's tests/test_openapi_examples.py and uses its helpers.
@@ -87,7 +87,7 @@ interface Result {
 }
 
 describe("conformance with bxapi's recorded examples", () => {
-  it("answers all 188 recorded requests the way a bxapi server did", async () => {
+  it("answers all 223 recorded requests the way a bxapi server did", async () => {
     // bxapi's own party limit (20): the recordings were made against it. BX lowers it to 6 in play.
     const engine = await bootNodeEngine(":memory:", "my-game", 20);
     await engine.py.runPythonAsync(REPLAY);
@@ -97,7 +97,7 @@ describe("conformance with bxapi's recorded examples", () => {
       console.log(`--- ${d.name}\nlive:     ${JSON.stringify(d.live).slice(0, 1500)}\nrecorded: ${JSON.stringify(d.recorded).slice(0, 1500)}`);
     }
     console.log(`${results.length - differ.length}/${results.length} match; differ: ${differ.map((d) => d.name).join(", ")}`);
-    expect(results.length).toBe(188);
+    expect(results.length).toBe(223);
     expect(differ.map((d) => d.name)).toEqual([]);
   }, 300_000);
 });

@@ -295,7 +295,7 @@ export class PlayScreen {
         const enc = v.encounter!;
         const groups = enc.groups.filter((g) => !g.fled);
         const who = groups.map((g) => `${g.count} ${g.count === 1 ? g.label : g.label_plural}`).join(" and ");
-        const near = Math.min(...groups.map((g) => g.distance_feet));
+        const near = Math.min(...groups.map((g) => g.distance_feet ?? Infinity));
         const lines: HTMLElement[] = [h("h2", { textContent: "Encounter!" })];
         lines.push(h("div", { class: "smallpics" }, ...groups.slice(0, 3).map((g) => pic(monsterSmallpic(g.family_id ?? g.label, g.count === 1 ? g.label : g.label_plural, 150, 112), "smallpic"))));
         lines.push(h("p", { textContent: `${capital(who)}, ${near} feet away.` }));

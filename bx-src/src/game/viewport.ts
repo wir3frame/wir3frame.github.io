@@ -152,11 +152,13 @@ export class Viewport {
     const visible = this.groups.filter((g) => !g.fled && g.count > 0);
     let out = "";
     // Far groups first, so near ones overlap them.
-    const sorted = [...visible].sort((a, b) => b.distance_feet - a.distance_feet);
+    // A group nobody sees (a tactical battle only) has no distance: draw it at 30 feet.
+    const feet = (g: EncounterGroupView) => g.distance_feet ?? 30;
+    const sorted = [...visible].sort((a, b) => feet(b) - feet(a));
     sorted.forEach((g) => {
       const slot = visible.indexOf(g);
       // Even a monster in melee stands a little ahead of the party's eye, so it fits the view.
-      const z = Math.max(1.5, g.distance_feet / 10 + 1);
+      const z = Math.max(1.5, feet(g) / 10 + 1);
       const scale = vp.f / z;
       const floor = vp.h / 2 + (vp.eye / z) * vp.f;
       const n = Math.min(g.count, 5);

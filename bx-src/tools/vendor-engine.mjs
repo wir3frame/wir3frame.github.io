@@ -16,11 +16,11 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { crc32, gunzipSync } from "node:zlib";
 
-const OSRLIB_VERSION = "2.22.0";
+const OSRLIB_VERSION = "2.25.0";
 const BXAPI = {
-  version: "0.13.0",
-  commit: "bf511aa57b3aebe76c3a89cad4c3e38a5a6acbe6",
-  sha256: "65a588d2affa6c0fb46ffdd6b6fa13c327bd935c9855ede9116554f7f8336273",
+  version: "0.15.0",
+  commit: "a76c7214841f833c3a3e72aab1a6ec2149b0a97a",
+  sha256: "fdafe226e6d7bd43fb4921b200f8676a09bfc5f44007a424d10158d380ec9298",
 };
 /** bxapi's runtime dependencies, at the versions in its uv.lock (uvicorn is left out: only its CLI uses it).
  * typing-extensions replaces Pyodide's 4.15, which is too old for anyio 4.16. */

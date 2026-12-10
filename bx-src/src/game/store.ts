@@ -42,7 +42,7 @@ const STANCE_NOW: Record<string, string> = {
 /** What to tell the players when a command succeeds without a message of its own. */
 const QUIET: Record<string, (cmd: AnyCommand, view: PlayerView | null, names: Map<string, string>) => string> = {
   parley: (cmd, view, names) => {
-    const who = "character_id" in cmd ? (names.get(cmd.character_id) ?? "The party") : "The party";
+    const who = (cmd.command_type === "parley" ? names.get(cmd.character_id) : undefined) ?? "The party";
     const stance = view?.encounter?.stance;
     return `${who} calls out to them. ${stance ? (STANCE_NOW[stance] ?? "") : "No answer."}`.trim();
   },

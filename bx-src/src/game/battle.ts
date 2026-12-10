@@ -69,7 +69,7 @@ function flasksOf(m: MemberView): Weapon[] {
 }
 
 function nearest(groups: EncounterGroupView[]): EncounterGroupView | undefined {
-  return [...groups].filter((g) => !g.fled && g.members.some((x) => x.status === "alive")).sort((a, b) => a.distance_feet - b.distance_feet)[0];
+  return [...groups].filter((g) => !g.fled && g.members.some((x) => x.status === "alive")).sort((a, b) => (a.distance_feet ?? Infinity) - (b.distance_feet ?? Infinity))[0];
 }
 
 /** Sensible orders for a member, best first: the first the preview accepts is the default. */
@@ -124,7 +124,7 @@ function stateFrom(v: PlayerView | null): BoardState {
       label: g.label,
       plural: g.label_plural,
       family: g.family_id ?? g.label,
-      distance: g.distance_feet,
+      distance: g.distance_feet ?? 0,
       members: g.members.filter((x) => x.status === "alive").map((x) => ({ id: x.id, helpless: !!(x as { helpless?: boolean }).helpless })),
     });
   }
