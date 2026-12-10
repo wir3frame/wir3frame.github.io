@@ -143,6 +143,8 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 - Target highlighting comes from the preview `candidates`.
 - When a round resolves, its events play back in order with animation: missiles, hits, spell effects, deaths, flight and morale.
 
+**Update (2026-12-10):** bxapi 0.14 added tactical battles on a grid of 5-foot squares, so the grid is now a rule osrlib has. [TACTICAL-PLAN.md](TACTICAL-PLAN.md) plans Gold Box-style tactical combat (Phase 13). Outdoor battles stay on this board.
+
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
 - **Types:** generated from bxapi's OpenAPI document, which the vendored engine produces under Node (`npm run types` writes `src/engine/bxapi.ts`): 588 types (osrlib's models included) and an `Operations` map giving each of the 68 operations its path parameters, query, body and response. Every response field is required, because bxapi writes them all; a schema used by both requests and responses gets an `…Input` copy for the request side. Rerun it after every bxapi or osrlib upgrade.
@@ -417,6 +419,10 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
 ### Phase 12: Art production IV (dungeon levels 7 and up, later)
 - Every remaining monster family (osrlib has 207; the wilderness and level 8+ ones include giants, dragons, golems, elementals, sea creatures and dinosaurs), spell FX for spell levels 7 to 9 where osrlib has them, and the last NPC and scene art.
 - **Checkpoint:** no monster, item or spell is left without art.
+
+### Phase 13: Tactical combat
+- Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a command bar and an aiming cursor, areas of effect, thrown flasks, and items on the floor. Planned in [TACTICAL-PLAN.md](TACTICAL-PLAN.md), phases T0 to T7, starting with the upgrade to bxapi 0.15.0 and osrlib 2.25.0.
+- **Checkpoint:** the Sunstone's dungeon, Gorrash included, can be fought on the grid.
 
 ---
 

@@ -35,7 +35,7 @@ export function battleDeclarations(view: PlayerView): BattleDeclarationInput[] {
   const rates = Object.fromEntries(view.party.map((m) => [m.id, m.encounter_rate_feet]));
   const target = encounter.groups.find((g) => !g.fled);
   return encounter.declarers.map((id): BattleDeclarationInput => {
-    const distance = target ? (target.member_distance_feet[id] ?? target.distance_feet) : 0;
+    const distance = target ? (target.member_distance_feet[id] ?? target.distance_feet ?? 0) : 0;
     if (!target || !encounter.front_rank.includes(id) || distance > (rates[id] ?? 0) + 5) {
       return { character_id: id, action: "hold" };
     }

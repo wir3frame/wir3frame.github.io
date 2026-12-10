@@ -1,14 +1,14 @@
 {
   "pyodide": "314.0.8",
-  "osrlib": "2.22.0",
-  "bxapi": "0.13.0",
-  "bxapiCommit": "bf511aa57b3aebe76c3a89cad4c3e38a5a6acbe6",
+  "osrlib": "2.25.0",
+  "bxapi": "0.15.0",
+  "bxapiCommit": "a76c7214841f833c3a3e72aab1a6ec2149b0a97a",
   "pyodidePackages": [
     "pydantic"
   ],
   "wheels": [
     "typing_extensions-4.16.0-py3-none-any.whl",
-    "osrlib-2.22.0-py3-none-any.whl",
+    "osrlib-2.25.0-py3-none-any.whl",
     "fastapi-0.165.0-py3-none-any.whl",
     "starlette-1.10.0-py3-none-any.whl",
     "anyio-4.16.0-py3-none-any.whl",
@@ -17,6 +17,6 @@
     "opentelemetry_api-1.45.2-py3-none-any.whl",
     "pydantic_settings-2.16.3-py3-none-any.whl",
     "python_dotenv-1.2.4-py3-none-any.whl",
-    "bxapi-0.13.0-py3-none-any.whl"
+    "bxapi-0.15.0-py3-none-any.whl"
   ]
 }
