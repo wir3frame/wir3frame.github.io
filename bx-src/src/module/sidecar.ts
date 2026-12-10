@@ -30,12 +30,26 @@ export interface Sidecar {
   events?: BxEvent[];
   /** osrlib's optional rules for games of this module, sent when a session starts. */
   ruleset?: RulesetInput;
+  /** What the tavern's tables talk about. A rumour may set a flag when the party hears it. */
+  rumours?: Rumour[];
+  /**
+   * The module's art choices. Monsters by family, items by id: a BX drawing id or "svg:<id>".
+   * Areas, keyed "dungeon_id:level_number:area_id": "monster:<family>", "item:<id>" or "svg:<id>".
+   */
+  art?: { monsters?: Record<string, string>; items?: Record<string, string>; areas?: Record<string, string> };
+  /** SVGs the author imported, sanitized, by id. */
+  svgs?: Record<string, string>;
+}
+
+export interface Rumour {
+  text: string;
+  flag?: { key: string; value: FlagValue };
 }
 
 export interface Npc {
   name: string;
   /** Portrait: a class picture with these looks, or a monster family's picture. */
-  portrait?: { class_id?: string; female?: boolean; skin?: string; hair?: string; garb?: string; style?: string } | { monster: string };
+  portrait?: { class_id?: string; female?: boolean; skin?: string; hair?: string; garb?: string; style?: string } | { monster: string } | { svg: string };
 }
 
 /** What starts an event. */
@@ -60,7 +74,7 @@ export type Condition =
   | { flag: string; set: true; not?: boolean };
 
 /** A picture beside an event's text. */
-export type Pic = { npc: string } | { monster: string } | { item: string };
+export type Pic = { npc: string } | { monster: string } | { item: string } | { svg: string };
 
 /** Who a referee command acts on: a member id, or the event's chosen, first or every living member. */
 export type Who = "@chosen" | "@first" | "@party" | string;
@@ -189,6 +203,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   const monsters = new Set([...(adv?.monsters ?? []).map((m) => (m as { id: string }).id), ...(catalogs.monsters ?? [])]);
   const quests = new Map((adv?.quests ?? []).map((q) => [q.id, new Set(q.objectives.map((o) => o.id))]));
   const npcs = new Set(Object.keys(s.npcs ?? {}));
+  const svgs = new Set(Object.keys(s.svgs ?? {}));
   const events = new Map<string, number>();
   for (const [i, e] of (s.events ?? []).entries()) {
     if (!e?.id) continue;
@@ -237,7 +252,9 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       if (!npcs.has(p.npc)) err(path, `No NPC "${p.npc}".`);
     } else if (typeof p.item === "string") {
       if (catalogs.items && !items.has(p.item)) warn(path, `Item "${p.item}" isn't in the adventure or the catalog.`);
-    } else if (typeof p.monster !== "string") err(path, "A picture is an npc, a monster or an item.");
+    } else if (typeof p.svg === "string") {
+      if (!svgs.has(p.svg)) err(path, `No imported picture "${p.svg}".`);
+    } else if (typeof p.monster !== "string") err(path, "A picture is an npc, a monster, an item or an imported picture.");
   };
   const checkCommand = (path: string, cmd: unknown) => {
     const c = cmd as Record<string, unknown> | null;
@@ -334,7 +351,39 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     checkPlace(`levels.${key}`, d, Number(n));
     if (l?.wallset && !WALLSET_IDS.includes(l.wallset)) err(`levels.${key}.wallset`, `Must be one of ${WALLSET_IDS.join(", ")}.`);
   }
-  for (const [id, npc] of Object.entries(s.npcs ?? {})) if (!npc?.name) err(`npcs.${id}.name`, "An NPC needs a name.");
+  for (const [id, npc] of Object.entries(s.npcs ?? {})) {
+    if (!npc?.name) err(`npcs.${id}.name`, "An NPC needs a name.");
+    const portrait = npc?.portrait as Record<string, unknown> | undefined;
+    if (portrait && typeof portrait.svg === "string" && !svgs.has(portrait.svg)) err(`npcs.${id}.portrait`, `No imported picture "${portrait.svg}".`);
+  }
+  for (const [id, markup] of Object.entries(s.svgs ?? {})) if (typeof markup !== "string" || !/^<svg[\s>]/.test(markup)) err(`svgs.${id}`, "Must be an SVG picture.");
+  const checkRef = (path: string, ref: unknown, kinds: string[]) => {
+    if (typeof ref !== "string" || !ref) return err(path, "Must name a picture.");
+    const [kind, ...rest] = ref.includes(":") ? ref.split(":") : ["", ref];
+    const id = rest.join(":");
+    if (kind === "svg") {
+      if (!svgs.has(id)) err(path, `No imported picture "${id}".`);
+    } else if (kind && !kinds.includes(kind)) err(path, `A picture here is ${kinds.map((k) => `"${k}:…"`).join(", ")} or "svg:…".`);
+  };
+  for (const [fam, ref] of Object.entries(s.art?.monsters ?? {})) checkRef(`art.monsters.${fam}`, ref, []);
+  for (const [item, ref] of Object.entries(s.art?.items ?? {})) {
+    checkRef(`art.items.${item}`, ref, []);
+    if ((adv || catalogs.items) && !items.has(item)) warn(`art.items.${item}`, `No item "${item}" in the adventure or the catalog.`);
+  }
+  for (const [key, ref] of Object.entries(s.art?.areas ?? {})) {
+    const [d, n, a] = key.split(":");
+    checkPlace(`art.areas.${key}`, d, Number(n), a);
+    checkRef(`art.areas.${key}`, ref, ["monster", "item"]);
+    if (!String(ref).includes(":")) err(`art.areas.${key}`, 'Use "monster:…", "item:…" or "svg:…".');
+  }
+  if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
+  for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {
+    if (!r || typeof r.text !== "string" || !r.text.trim()) err(`rumours[${i}].text`, "A rumour needs text.");
+    if (r?.flag) {
+      if (typeof r.flag.key !== "string" || !r.flag.key) err(`rumours[${i}].flag`, "A rumour's flag needs a key.");
+      else setFlags.add(r.flag.key);
+    }
+  }
   if (!Array.isArray(s.events ?? [])) err("events", "Events must be a list.");
   for (const [i, e] of (s.events ?? []).entries()) {
     const p = `events[${i}]`;

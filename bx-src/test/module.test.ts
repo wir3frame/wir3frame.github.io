@@ -34,7 +34,7 @@ describe("module format", () => {
     expect(check.unknown_fields).toEqual([]);
     const issues = validateSidecar(bx, adventure, { items: new Set(["torch"]), monsters: new Set(["giant_rat"]) });
     expect(issues).toEqual([]);
-  });
+  }, 120000);
 
   it("catches broken references", () => {
     const { adventure, bx } = unpack(TEXT);

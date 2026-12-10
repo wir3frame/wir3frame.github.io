@@ -12,7 +12,13 @@ import { createSampleParty } from "../game/setup";
 import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module/bxmod";
 import { type Issue, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import type { Dir } from "../view3d/map";
+import { applyArt, areaArtPicker, artPage } from "./art";
+import type { Ctx } from "./commands";
+import { databasesPage } from "./databases";
+import { cellEventsPanel, eventCells, eventsPage } from "./events";
 import { area, button, check, field, num, row, section, select, text } from "./form";
+import { questsPage } from "./quests";
+import { townPage } from "./town";
 import { drawLevel, hitAt, type Hit, rectCells, sharedSide } from "./grid";
 import {
   type Cell,
@@ -80,7 +86,8 @@ interface MonsterInfo {
 }
 
 let project: Project | null = null;
-let view: "settings" | "level" | "dungeon" = "level";
+type View = "settings" | "level" | "dungeon" | "town" | "events" | "quests" | "databases" | "art";
+let view: View = "level";
 let cur = { dungeon: "", level: 1 };
 let tool: Tool = "select";
 let selected: Cell | null = null;
@@ -323,6 +330,15 @@ $("file").addEventListener("change", async (e) => {
     status(`Couldn't import ${file.name}: ${problem(err)}`, "bad");
   }
 });
+// The adventure alone, as osrlib stores it: osr-editor and bxapi read it as it is.
+$("export-adventure").addEventListener("click", () => {
+  if (!project) return;
+  const name = payloadOf(doc()).name;
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(doc(), null, 2)], { type: "application/json" })), download: `${freshId(name, [])}.adventure.json` }) as HTMLAnchorElement;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  status("Exported the adventure alone: no BX events, NPCs, art or rumours. Use .bxmod to keep those.", "ok");
+});
 $("export").addEventListener("click", () => {
   if (!project) return;
   const name = payloadOf(doc()).name;
@@ -385,17 +401,62 @@ $("testplay").addEventListener("click", () => void testPlay());
 
 // ---- Layout ----------------------------------------------------------------------------------
 
+/** What the Phase 8 pages share with the editor. */
+const ctx: Ctx = {
+  api,
+  doc,
+  bx,
+  change,
+  status,
+  render: () => render(),
+  get monsters() {
+    return monsters;
+  },
+  get equipment() {
+    return equipment;
+  },
+  goTo(d, l, cell) {
+    cur = { dungeon: d, level: l };
+    view = "level";
+    selected = cell ?? null;
+    render();
+  },
+};
+
+function show(v: View) {
+  view = v;
+  render();
+}
+
+const PAGES: Partial<Record<View, () => HTMLElement[]>> = {
+  town: () => townPage(ctx, () => show("events")),
+  events: () => eventsPage(ctx),
+  quests: () => questsPage(ctx),
+  databases: () => databasesPage(ctx),
+  art: () => artPage(ctx),
+};
+
 function render() {
   if (!project) return;
+  applyArt(bx());
   drawTree();
   drawTools();
   const map = view === "level";
   $("map-wrap").hidden = !map;
   $("tools").hidden = !map;
   $("settings").hidden = map;
+  $("settings").classList.toggle("wide", !!PAGES[view]);
+  // The Phase 8 pages keep their own detail panel, so they take the inspector's room too.
+  $("inspector").hidden = !!PAGES[view];
+  $("ed").classList.toggle("no-side", !!PAGES[view]);
   if (map) drawMap();
   else if (view === "settings") drawSettings();
-  else drawDungeonForm();
+  else if (PAGES[view]) {
+    const el = $("settings");
+    const top = el.scrollTop;
+    el.replaceChildren(...PAGES[view]!());
+    el.scrollTop = top;
+  } else drawDungeonForm();
   drawInspector();
   $<HTMLButtonElement>("testplay").textContent = view === "level" && selected ? `Test play from ${selected[0]},${selected[1]}` : "Test play from town";
 }
@@ -404,10 +465,12 @@ function drawTree() {
   const p = payloadOf(doc());
   const item = (label: string, active: boolean, onclick: () => void, cls = "") => h("button", { type: "button", class: `tree-item ${cls}${active ? " active" : ""}`, textContent: label, onclick });
   $("tree").replaceChildren(
-    item("Adventure settings", view === "settings", () => {
-      view = "settings";
-      render();
-    }),
+    item("Adventure settings", view === "settings", () => show("settings")),
+    item("Town", view === "town", () => show("town")),
+    item(`Events & people (${bx().events?.length ?? 0})`, view === "events", () => show("events")),
+    item(`Quests & triggers (${p.quests.length + p.triggers.length})`, view === "quests", () => show("quests")),
+    item("Databases", view === "databases", () => show("databases")),
+    item(`Art${bx().svgs ? ` (${Object.keys(bx().svgs!).length})` : ""}`, view === "art", () => show("art")),
     ...p.dungeons.map((d) =>
       h(
         "div",
@@ -478,7 +541,7 @@ function drawMap() {
   const pad = 0.3;
   svg.setAttribute("viewBox", `${-pad} ${-pad} ${l.width + pad * 2} ${l.height + pad * 2}`);
   svg.style.aspectRatio = `${l.width + pad * 2} / ${l.height + pad * 2}`;
-  svg.innerHTML = drawLevel(l, { selected, area: paintArea, drag, hover, flagged: flaggedCells() });
+  svg.innerHTML = drawLevel(l, { selected, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
 }
 
 function pointAt(e: PointerEvent): Hit | null {
@@ -655,7 +718,15 @@ document.addEventListener("keydown", (e) => {
 function drawInspector() {
   const el = $("inspector");
   if (view !== "level") {
-    el.replaceChildren(h("p", { class: "dim", textContent: view === "settings" ? "Settings for the whole adventure and its presentation." : "Pick a level to edit its map." }));
+    const notes: Partial<Record<View, string>> = {
+      settings: "Settings for the whole adventure and its presentation.",
+      town: "The town's services, temple prices, travel and tavern rumours.",
+      events: "BX events: text, pictures, dialog and choices. Steps are nodes; choices and rolls branch. Fold a node with ▾.",
+      quests: "osrlib's own triggers and quests, run by the rules engine. They travel with the adventure to osr-editor and bxapi.",
+      databases: "Built-in monsters, equipment, spells and magic items, and this adventure's custom ones.",
+      art: "BX's drawings, your imported SVGs, and how this module draws its monsters, items and areas.",
+    };
+    el.replaceChildren(h("p", { class: "dim", textContent: notes[view] ?? "Pick a level to edit its map." }));
     return;
   }
   const l = level();
@@ -685,6 +756,7 @@ function cellPanels(l: LevelSpec, [x, y]: Cell): HTMLElement[] {
       transitionsAt(l, x, y).length ? null : button("Add stairs", () => change(() => stairsAt(x, y))),
     ),
   );
+  out.push(cellEventsPanel(ctx, dungeon().id, l.number, x, y, () => show("events")));
   if (a) out.push(areaPanel(l, a));
   for (const f of featuresAt(l, x, y)) out.push(featurePanel(l, f));
   for (const t of transitionsAt(l, x, y)) out.push(transitionPanel(l, t));
@@ -711,6 +783,7 @@ function areaPanel(l: LevelSpec, a: AreaSpec): HTMLElement {
       }),
       button("Delete area", () => change(() => removeArea(l, a.id)), "quiet small danger"),
     ),
+    areaArtPicker(ctx, dungeon().id, l.number, a.id),
     encounterPanel(a),
     trapPanel(a.trap, (t) => change(() => void (a.trap = t)), "room"),
     treasurePanel(a),
@@ -1142,7 +1215,7 @@ function drawSettings() {
       true,
       field("Name", text(p.town.name, (v) => change(() => void (p.town.name = v)))),
       field("Description", area(p.town.description, (v) => change(() => void (p.town.description = v)))),
-      h("p", { class: "dim small", textContent: "Services, healing prices and rumours come with the town editor (Phase 8)." }),
+      button("Services, temple prices, travel and rumours…", () => show("town"), "quiet small"),
     ),
     section(
       "Presentation (BX)",

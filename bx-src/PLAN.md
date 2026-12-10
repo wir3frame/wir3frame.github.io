@@ -259,13 +259,41 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
   - checks that the player may start a game with a module's ruleset.
 - Not done: per-edge wallsets and styles. osrlib's edges carry no style, and the sidecar has a wallset per level only. Moving or deleting stairs at one end leaves the other end as it is. Town services, healing prices and rumours belong to Phase 8.
 
-### Phase 8: Editor II, events, town and databases
-- Event editor: place events on cells or areas, edit trigger patterns and conditions, chain events, and build dialog trees in a node view. Preview the art.
-- Town editor: services, healing prices, travel turns, and tavern rumours.
-- Databases: browse the built-in monsters, items and spells (read-only), and create custom ones bundled into the adventure (`monsters`, `items`, `spells`). Assign art to each.
-- Art browser over the manifest: choose art per level, area, NPC or monster, and import user SVGs (sanitized).
-- Round-trip compatibility with osr-editor and bxapi upload.
-- **Checkpoint:** a module comparable to a short UA adventure can be built entirely in BX.
+### Phase 8: Editor II, events, town and databases ✅
+- ✅ **Event editor** (`src/editor/events.ts`, the Events & people page). Events are placed from the map's cell panel: on the cell, on entering its area, or as a button in the area. The map marks cells that have events (✦). An event can also start in town, at the start of a game, or when a flag is set. Each event has conditions, a chance in six, and a repeatable option. **Steps are drawn as a tree of nodes.** A question's choices, a password's answers, Who Tries and Chance results, and If/Else are branches, each with its own steps. Nodes can be folded, moved, copied and deleted. Step types: Text, NPC says, Question (with choices that show only when their conditions hold), Password, Who tries, Chance, If flags, Chain (with "Chained from" back links), Set flag, Add to flag, Journal, Referee command and End. Pictures and NPC portraits preview as the game draws them (`src/game/pictures.ts` is shared by both). The **cast** is on the same page: NPCs with a person portrait (class, sex, hair, skin, hair and garb colours), a monster's picture, or an imported SVG.
+- ✅ **osrlib's own triggers and quests** (`quests.ts`, the Quests & triggers page). Each has forms for:
+  - the `when` pattern: area, level, dungeon or town entered, item acquired, monster defeated, flag set, dawn or dusk;
+  - conditions: flag equals, flag at least, has item (optionally used up), time of day, with "not";
+  - consequences and rewards, through a shared referee-command form (`commands.ts`) with member, item, monster, quest, coin and place pickers, and JSON for anything else;
+  - quest activation, objectives (hidden, with a reveal clause), all/any completion, "ends the adventure", and narrative.
+  The narrative fields are the ones osrlib reads, labelled with who sees them. A trigger's `fired` line is the referee's alone, and players see its `journal` line.
+- ✅ **Town editor** (`town.ts`): name, description and referee notes; the services BX's town opens (shop, temple, treasure buyers) and free-form ones; temple prices per healing service (blank for osrlib's standard price, 0 for unavailable); travel turns per dungeon; tavern rumours; and the town's events. **Rumours** are in the sidecar. The game's tavern has "Listen for rumours", which tells one at random, not repeating until all have been heard, and can set a flag through the referee. The rumour stays shown when the game redraws.
+- ✅ **Databases** (`databases.ts`). Built-in monsters, equipment, spells and magic items can be searched and read (key stats). "Make a custom copy" bundles a copy into `payload.monsters`, `items` or `spells`, with every field osrlib needs. A custom monster is its own family, so the module can choose how it's drawn. Its form edits the fields authors change most: names (renaming updates the names players read), AC, hit dice, morale, XP, movement, number appearing, cost, weight, damage, spell list, level, duration and range. A JSON box edits the whole template, and the checker reports what osrlib refuses. osrlib can't bundle magic items, so those stay read-only.
+- ✅ **Art** (`art.ts`, `src/art/registry.ts`, `src/art/sanitize.ts`):
+  - the manifest's drawings, by category;
+  - imported SVGs, kept in the sidecar's `svgs`, with rename (references follow), delete (uses are listed) and the places each is used;
+  - the module's art choices, in the sidecar's `art`: a monster family drawn as another family or an imported picture, an item drawn as another drawing or a picture, and a picture per area, shown in the scene panel while the party is in it.
+  The game hands these to the monster and item drawers when a game opens, so icons, smallpics, 3D sprites and item icons all follow them. Per-level art is the wallset (Phase 7). **The sanitizer** works from an allowlist, on the text, with no DOM:
+  - it keeps SVG drawing elements and presentation attributes;
+  - it drops scripts, `foreignObject`, HTML, `on*` handlers, `<a>`, `<image>`, outside `href`s and `url()`s, `javascript:` and `data:` values, `@import` and CSS `expression()`, comments, doctypes and processing instructions;
+  - it prefixes ids so pictures can't clash, and caps a picture at 200 KB.
+  Imports are cleaned, and the game cleans a module's pictures again when it opens one, since a `.bxmod` file could carry anything. The sidecar validator checks every picture reference.
+- ✅ **osr-editor and bxapi.** BX keeps the adventure as osrlib's own stamped `adventure.json` and adds nothing to it. Everything BX-only is in the sidecar. "Export adventure.json" saves the document alone for osr-editor or bxapi; "Export .bxmod" keeps the sidecar too. Import reads either. `test/checkpoint.test.ts` uploads the checkpoint module to bxapi, downloads it with `get_adventure_document`, and gets the same payload back field for field, with no unknown fields. The download validates again and packs into a `.bxmod` unchanged. **osr-editor itself was not run.** It's a Python 3.14 desktop app that isn't installed here, so compatibility rests on the shared document format and bxapi's round trip, not on opening the file in osr-editor.
+- **Checkpoint:** ✅ *The Sunken Shrine*, a short adventure in the shape of a UA module. It was built with the functions and data the editor's panels use: the model functions, `customCopy`, and the sidecar fields the Events, Town and Art pages write. It has:
+  - a town with services, temple prices, two turns of travel and two rumours (one sets a flag);
+  - an abbess whose dialog opens a choice only if you've heard that rumour, and whose answer starts an osrlib quest;
+  - a nave with an osrlib trigger, a ghost with an imported SVG portrait, and a password that unlocks a door through `set_door_state`;
+  - a crypt down the stairs with a custom monster;
+  - a Who Tries that awards XP;
+  - an osrlib trigger that gives the custom reliquary when the guardian falls;
+  - a quest that ends the adventure when the reliquary reaches town;
+  - a custom spell, and module art for the guardian, the reliquary and two areas.
+  It validates against osrlib and the sidecar checker, round-trips as above, and plays to victory in Node. In the browser, each new page was used with the mouse: an event placed on an area from the map, an NPC, a question with branches and an "NPC says" and a Chance inside them, a quest and a trigger, a rumour, a custom copy of a gnoll, and an SVG imported with a script in it, which was removed, then assigned to the custom monster. The text was then filled in with the editor's own `change()` from the page. Test play showed the temple, the rumour (which set its flag and completed a quest objective), the event's imported picture, the NPC's portrait and question, the chosen branch, and the area's picture. The whole Sunken Shrine was not clicked together by hand.
+- Not done:
+  - Deleting a custom monster or item, or an NPC, warns with how many times it's named but doesn't fix the references (the checker reports them). Custom entries keep the id they're made with.
+  - Spells have no per-spell art; they're drawn by their effect.
+  - The step tree is an indented tree, not a free-form node graph.
+  - The game remembers which rumours a party has heard only until the page reloads.
 
 ### Phase 9: Art production II (full coverage)
 - Every monster family in the 233 templates, prioritised by encounter-table level. Disguised monsters (`appears_as`) get an apparent icon and a revealed icon.

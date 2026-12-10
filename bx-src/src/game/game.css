@@ -364,3 +364,10 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 .issues li.head { font-weight: bold; }
 .issues li.error { color: var(--bad, #e57373); }
 .issues li.warning { color: var(--warn, #e0a458); }
+.rumours:empty { display: none; }
+.rumour { font-style: italic; }
+.scene.with-art { width: max-content; max-width: calc(100% - 28px); }
+.scene.with-art .event-body { display: flex; gap: 12px; align-items: center; }
+.scene.with-art .event-body h2 { margin: 0; }
+.scene.with-art .area-art svg { display: block; border-radius: 10px; max-width: 120px; height: auto; }
+.scene.with-art .actions { margin-top: 8px; }
