@@ -4,6 +4,7 @@
 // choices and act through referee commands and flags, so the rules engine still decides every
 // outcome and the session's save keeps every result.
 import type { AdventureDocument } from "../engine/api";
+import type { RulesetInput } from "../engine/bxapi";
 
 export const SIDECAR_KIND = "bx-sidecar";
 export const SIDECAR_VERSION = 1;
@@ -27,6 +28,8 @@ export interface Sidecar {
   /** People events can show and quote, by id. */
   npcs?: Record<string, Npc>;
   events?: BxEvent[];
+  /** osrlib's optional rules for games of this module, sent when a session starts. */
+  ruleset?: RulesetInput;
 }
 
 export interface Npc {
@@ -325,6 +328,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     });
   };
 
+  if (s.ruleset !== undefined && (typeof s.ruleset !== "object" || s.ruleset === null || Array.isArray(s.ruleset))) err("ruleset", "Must be an object of osrlib ruleset options.");
   for (const [key, l] of Object.entries(s.levels ?? {})) {
     const [d, n] = key.split(":");
     checkPlace(`levels.${key}`, d, Number(n));

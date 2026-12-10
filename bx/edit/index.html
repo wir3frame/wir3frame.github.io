@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BX editor</title>
+  <script type="module" crossorigin src="../assets/edit-CZKrhA4g.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="../assets/local-engine-BEjfvO17.js">
+  <link rel="modulepreload" crossorigin href="../assets/setup-CVsGjGlg.js">
+  <link rel="modulepreload" crossorigin href="../assets/map-DzTtOtBn.js">
+  <link rel="stylesheet" crossorigin href="../assets/edit-DhZmRwOf.css">
+  <link rel="stylesheet" crossorigin href="../assets/700-BZ7-StRZ.css">
+</head>
+<body class="editor">
+  <header class="ed-top">
+    <h1>BX <span>Editor</span></h1>
+    <label class="ed-project">Module <select id="project" aria-label="Module"></select></label>
+    <button id="new" type="button" class="small">New…</button>
+    <button id="import" type="button" class="small">Import…</button>
+    <input id="file" type="file" accept=".bxmod,.json,application/json" hidden>
+    <button id="export" type="button" class="small">Export .bxmod</button>
+    <button id="delete" type="button" class="small quiet">Delete</button>
+    <span id="saved" class="dim small"></span>
+    <span class="grow"></span>
+    <button id="undo" type="button" class="small quiet" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button id="redo" type="button" class="small quiet" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+    <button id="testplay" type="button" class="primary small">Test play from town</button>
+    <a class="small" href="../">Play</a>
+  </header>
+  <p id="engine" class="engine ed-engine">Starting the rules engine…</p>
+
+  <main id="ed" class="ed" hidden>
+    <nav id="tree" class="ed-tree" aria-label="Adventure"></nav>
+    <section class="ed-center">
+      <div id="tools" class="ed-tools" role="toolbar" aria-label="Tools"></div>
+      <div id="map-wrap" class="ed-map"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Level map"></svg></div>
+      <div id="settings" class="ed-settings" hidden></div>
+      <p id="status" class="ed-status"></p>
+      <section class="ed-issues" aria-live="polite">
+        <h3 id="issues-head">Checking…</h3>
+        <ul id="issue-list"></ul>
+      </section>
+    </section>
+    <aside id="inspector" class="ed-side" aria-label="Inspector"></aside>
+  </main>
+
+  <dialog id="new-dialog" class="ed-dialog">
+    <form id="new-form" method="dialog">
+      <h2>New module</h2>
+      <label class="ed-field"><span class="ed-label">Name</span><input id="new-name" type="text" placeholder="A new adventure" autofocus></label>
+      <label class="ed-field"><span class="ed-label">Start from</span><select id="new-from"></select></label>
+      <div class="ed-row end">
+        <button type="submit" value="cancel" class="quiet small">Cancel</button>
+        <button type="submit" value="ok" class="primary small">Create</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

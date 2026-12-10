@@ -1,0 +1,1202 @@
+// The BX module editor at /bx/edit/ (PLAN Phase 7): a module manager, the adventure's global
+// settings, a grid level editor with keying panels, live validation through osrlib, the level
+// generator, and test play from the cursor.
+import "@fontsource/cinzel/700.css";
+import "@fontsource/nunito/400.css";
+import "@fontsource/nunito/700.css";
+import { ApiError, type AdventureDocument, BxApi } from "../engine/api";
+import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, LevelSpec, RulesetInput, TransitionSpec, TrapSpec } from "../engine/bxapi";
+import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { $, h } from "../game/dom";
+import { createSampleParty } from "../game/setup";
+import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module/bxmod";
+import { type Issue, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
+import type { Dir } from "../view3d/map";
+import { area, button, check, field, num, row, section, select, text } from "./form";
+import { drawLevel, hitAt, type Hit, rectCells, sharedSide } from "./grid";
+import {
+  type Cell,
+  type EdgePaint,
+  MAX_SIZE,
+  addDungeon,
+  addFeature,
+  addLevel,
+  addStairs,
+  areaAt,
+  assign,
+  blankAdventure,
+  carve,
+  edgeAt,
+  featuresAt,
+  fill,
+  freshId,
+  isFloor,
+  levelOf,
+  locate,
+  locateText,
+  newArea,
+  paintEdge,
+  payloadOf,
+  removeArea,
+  removeDungeon,
+  removeFeature,
+  removeLevel,
+  resize,
+  setDoor,
+  setGuarded,
+  type Spot,
+  transitionsAt,
+  unassign,
+} from "./model";
+import { type Project, deleteProject, getProject, listProjects, newProjectId, putProject } from "./projects";
+
+// The engine's files sit beside the game, one folder up.
+const transport = new LocalTransport(new URL("../engine/", document.baseURI).href);
+const api = new BxApi(transport, "referee");
+
+// ---- State -----------------------------------------------------------------------------------
+
+type Tool = "select" | "room" | "paint" | "open" | "wall" | "door" | "secret" | "locked" | "stuck" | "rock" | "entrance" | "stairs" | "feature";
+const TOOLS: { id: Tool; label: string; key: string; tip: string }[] = [
+  { id: "select", label: "Select", key: "v", tip: "Click a cell to key it in the panel." },
+  { id: "room", label: "Room", key: "r", tip: "Drag a rectangle to make a room (an area)." },
+  { id: "paint", label: "Area", key: "a", tip: "Click or drag to add cells to the chosen area; Shift removes them." },
+  { id: "open", label: "Passage", key: "p", tip: "Drag from cell to cell to open the way, or click an edge." },
+  { id: "wall", label: "Wall", key: "w", tip: "Click an edge, or drag across cells, to wall it." },
+  { id: "door", label: "Door", key: "d", tip: "Click an edge for a door." },
+  { id: "secret", label: "Secret", key: "s", tip: "Click an edge for a secret door." },
+  { id: "locked", label: "Locked", key: "l", tip: "Click an edge for a locked door." },
+  { id: "stuck", label: "Stuck", key: "k", tip: "Click an edge for a stuck door." },
+  { id: "rock", label: "Rock", key: "x", tip: "Click or drag to fill cells with rock." },
+  { id: "entrance", label: "Entrance", key: "e", tip: "Click the cell the party arrives on from town." },
+  { id: "stairs", label: "Stairs", key: "t", tip: "Click a cell for stairs to the next level (made if needed)." },
+  { id: "feature", label: "Feature", key: "f", tip: "Click a cell to add a feature." },
+];
+const EDGE_TOOLS: Partial<Record<Tool, EdgePaint>> = { open: "open", wall: "wall", door: "door", secret: "secret", locked: "locked", stuck: "stuck" };
+
+interface MonsterInfo {
+  id: string;
+  name: string;
+}
+
+let project: Project | null = null;
+let view: "settings" | "level" | "dungeon" = "level";
+let cur = { dungeon: "", level: 1 };
+let tool: Tool = "select";
+let selected: Cell | null = null;
+let paintArea: string | null = null;
+let issues: (Issue & { loc?: (string | number)[]; spot?: Spot })[] = [];
+const undo: string[] = [];
+const redo: string[] = [];
+let monsters: MonsterInfo[] = [];
+let equipment: MonsterInfo[] = [];
+let saveTimer = 0;
+let checkTimer = 0;
+let checkRun = 0;
+
+const doc = () => project!.doc;
+const bx = () => project!.bx;
+const dungeon = () => payloadOf(doc()).dungeons.find((d) => d.id === cur.dungeon) ?? payloadOf(doc()).dungeons[0]!;
+const level = () => levelOf(doc(), dungeon().id, cur.level) ?? dungeon().levels[0]!;
+
+function problem(e: unknown) {
+  if (!(e instanceof ApiError)) return e instanceof Error ? e.message : String(e);
+  const fields = (e.problem as { errors?: { loc?: (string | number)[]; msg?: string }[] }).errors ?? [];
+  const why = fields.map((f) => `${(f.loc ?? []).filter((x) => x !== "body").join(".")}: ${f.msg}`).join("; ");
+  return why || e.problem.detail || e.problem.title || e.message;
+}
+
+function status(msg: string, kind: "" | "bad" | "ok" = "") {
+  const el = $("status");
+  el.textContent = msg;
+  el.className = `ed-status ${kind}`;
+}
+
+// ---- Changes, undo, saving and validation ----------------------------------------------------
+
+const snapshot = () => JSON.stringify({ doc: project!.doc, bx: project!.bx });
+
+/** Make a change to the module: one undo step, then save, validate and redraw. */
+function change(fn: () => void, redraw: "map" | "all" = "all") {
+  if (!project) return;
+  const before = snapshot();
+  try {
+    fn();
+  } catch (e) {
+    status(problem(e), "bad");
+    return;
+  }
+  if (snapshot() === before) return;
+  undo.push(before);
+  if (undo.length > 200) undo.shift();
+  redo.length = 0;
+  changed(redraw);
+}
+
+function changed(redraw: "map" | "all") {
+  bx().adventure = payloadOf(doc()).name;
+  document.title = `${payloadOf(doc()).name} · BX editor`;
+  clearTimeout(saveTimer);
+  $("saved").textContent = "Saving…";
+  saveTimer = window.setTimeout(() => void save(), 400);
+  clearTimeout(checkTimer);
+  checkTimer = window.setTimeout(() => void validate(), 700);
+  if (redraw === "all") render();
+  else drawMap();
+  drawUndo();
+}
+
+function restore(from: string[], to: string[]) {
+  const s = from.pop();
+  if (!s || !project) return;
+  to.push(snapshot());
+  const { doc: d, bx: b } = JSON.parse(s) as { doc: AdventureDocument; bx: Sidecar };
+  project.doc = d;
+  project.bx = b;
+  changed("all");
+}
+
+function drawUndo() {
+  ($("undo") as HTMLButtonElement).disabled = !undo.length;
+  ($("redo") as HTMLButtonElement).disabled = !redo.length;
+}
+
+async function save() {
+  if (!project) return;
+  await putProject(project);
+  localStorage.setItem("bx.editor.project", project.id);
+  $("saved").textContent = `Saved ${new Date(project.updated).toLocaleTimeString()}`;
+  await drawProjects();
+}
+
+async function validate() {
+  if (!project) return;
+  const run = ++checkRun;
+  const out: typeof issues = [];
+  try {
+    const r = await api.call("validate_adventure", { body: doc() as unknown as Record<string, unknown> });
+    if (!r.valid) {
+      for (const e of r.errors) out.push({ level: "error", path: locate(doc(), e.loc as (string | number)[]).label, message: e.msg, loc: e.loc as (string | number)[] });
+      // Content errors come as lines of text after a heading line.
+      if (!r.errors.length) {
+        const lines = (r.detail ?? r.code).split("\n").slice(1).filter(Boolean);
+        for (const line of lines.length ? lines : [r.detail ?? r.code]) {
+          const spot = locateText(doc(), line);
+          out.push({ level: "error", path: spot.label, message: line, spot });
+        }
+      }
+    }
+    for (const u of r.unknown_fields) {
+      const loc = u.path as (string | number)[];
+      out.push({ level: "warning", path: locate(doc(), loc).label, message: `osrlib doesn't know this field (${u.model}).`, loc });
+    }
+  } catch (e) {
+    out.push({ level: "error", path: "adventure", message: problem(e) });
+  }
+  const cats = { monsters: new Set(monsters.map((m) => m.id)), items: new Set(equipment.map((m) => m.id)) };
+  for (const i of validateSidecar(bx(), doc(), cats)) out.push({ ...i, path: `BX: ${i.path}` });
+  if (run !== checkRun) return;
+  issues = out;
+  drawIssues();
+  drawMap();
+}
+
+function drawIssues() {
+  const errors = issues.filter((i) => i.level === "error").length;
+  const warnings = issues.length - errors;
+  $("issues-head").textContent = issues.length ? `${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}` : "No problems: osrlib accepts this adventure.";
+  $("issues-head").className = errors ? "bad" : issues.length ? "warn" : "ok";
+  $("issue-list").replaceChildren(
+    ...issues.map((i) => {
+      const spot = i.spot ?? (i.loc ? locate(doc(), i.loc) : null);
+      return h(
+        "li",
+        { class: i.level },
+        h("button", {
+          type: "button",
+          class: "quiet small",
+          textContent: spot?.cell ? `Go to ${spot.cell[0]},${spot.cell[1]}` : "Show",
+          disabled: !spot?.dungeon,
+          onclick: () => {
+            if (!spot?.dungeon) return;
+            cur = { dungeon: spot.dungeon, level: spot.level ?? 1 };
+            view = "level";
+            selected = spot.cell ?? null;
+            render();
+          },
+        }),
+        h("span", { class: "where", textContent: i.path }),
+        h("span", { textContent: i.message }),
+      );
+    }),
+  );
+}
+
+/** Cells on the current level that an error points at. */
+function flaggedCells(): Cell[] {
+  const out: Cell[] = [];
+  for (const i of issues) {
+    if (!i.loc && !i.spot) continue;
+    const s = i.spot ?? locate(doc(), i.loc!);
+    if (s.dungeon === dungeon().id && s.level === level().number && s.cell) out.push(s.cell);
+  }
+  return out;
+}
+
+// ---- Projects --------------------------------------------------------------------------------
+
+async function drawProjects() {
+  const list = await listProjects();
+  const sel = $<HTMLSelectElement>("project");
+  sel.replaceChildren(...list.map((p) => h("option", { value: p.id, textContent: p.name, selected: p.id === project?.id })));
+  if (!list.length) sel.append(h("option", { value: "", textContent: "No modules yet" }));
+}
+
+async function openProject(p: Project) {
+  project = p;
+  if (!project.bx) project.bx = emptySidecar(payloadOf(p.doc).name);
+  undo.length = 0;
+  redo.length = 0;
+  issues = [];
+  const d = payloadOf(p.doc).dungeons[0]!;
+  cur = { dungeon: d.id, level: d.levels[0]!.number };
+  view = "level";
+  selected = null;
+  paintArea = null;
+  localStorage.setItem("bx.editor.project", p.id);
+  document.title = `${payloadOf(p.doc).name} · BX editor`;
+  await drawProjects();
+  render();
+  drawUndo();
+  $("saved").textContent = `Saved ${new Date(p.updated).toLocaleTimeString()}`;
+  void validate();
+}
+
+async function createProject(d: AdventureDocument, b: Sidecar | null) {
+  const p: Project = { id: newProjectId(), doc: d, bx: b ?? emptySidecar(payloadOf(d).name), updated: Date.now() };
+  await putProject(p);
+  await openProject(p);
+}
+
+async function newModule() {
+  const dlg = $<HTMLDialogElement>("new-dialog");
+  const from = $<HTMLSelectElement>("new-from");
+  const list = await api.call("list_adventures", { query: { limit: 200 } });
+  from.replaceChildren(h("option", { value: "", textContent: "A blank adventure" }), ...list.items.map((a) => h("option", { value: a.id ?? "", textContent: `A copy of ${a.name}` })));
+  $<HTMLInputElement>("new-name").value = "";
+  dlg.showModal();
+}
+
+$("new-form").addEventListener("submit", async (e) => {
+  const dlg = $<HTMLDialogElement>("new-dialog");
+  if ((e as SubmitEvent).submitter?.getAttribute("value") === "cancel") return;
+  const name = $<HTMLInputElement>("new-name").value.trim() || "A new adventure";
+  const from = $<HTMLSelectElement>("new-from").value;
+  dlg.close();
+  try {
+    if (!from) return void (await createProject(blankAdventure(name), null));
+    const d = (await api.call("get_adventure_document", { path: { adventure_id: from } })) as unknown as AdventureDocument;
+    payloadOf(d).name = name;
+    await createProject(d, null);
+  } catch (err) {
+    status(`Couldn't make the module: ${problem(err)}`, "bad");
+  }
+});
+
+$("new").addEventListener("click", () => void newModule());
+$("project").addEventListener("change", async (e) => {
+  const id = (e.currentTarget as HTMLSelectElement).value;
+  const p = id ? await getProject(id) : undefined;
+  if (p) await openProject(p);
+});
+$("import").addEventListener("click", () => $<HTMLInputElement>("file").click());
+$("file").addEventListener("change", async (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    const { adventure, bx: b } = unpack(await file.text());
+    await createProject(adventure, b);
+    status(`Imported ${file.name}.`, "ok");
+  } catch (err) {
+    status(`Couldn't import ${file.name}: ${problem(err)}`, "bad");
+  }
+});
+$("export").addEventListener("click", () => {
+  if (!project) return;
+  const name = payloadOf(doc()).name;
+  const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(pack(doc(), bx()), null, 2)], { type: "application/json" })), download: `${freshId(name, [])}.bxmod` }) as HTMLAnchorElement;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("delete").addEventListener("click", async () => {
+  if (!project || !confirm(`Delete the module "${payloadOf(doc()).name}" from this browser? Export it first to keep a copy.`)) return;
+  await deleteProject(project.id);
+  project = null;
+  const list = await listProjects();
+  const next = list[0] ? await getProject(list[0].id) : undefined;
+  if (next) await openProject(next);
+  else await createProject(blankAdventure("A new adventure"), null);
+});
+$("undo").addEventListener("click", () => restore(undo, redo));
+$("redo").addEventListener("click", () => restore(redo, undo));
+
+// ---- Test play -------------------------------------------------------------------------------
+
+async function testPlay() {
+  if (!project) return;
+  const b = $<HTMLButtonElement>("testplay");
+  b.disabled = true;
+  try {
+    await save();
+    status("Installing the module…");
+    const r = await importModule(api, JSON.stringify(pack(doc(), bx())));
+    const roster = await api.call("list_characters", { query: { limit: 200 } });
+    const have = new Set(roster.items.map((c) => c.id));
+    let party = (JSON.parse(localStorage.getItem("bx.game.party") ?? "[]") as string[]).filter((id) => have.has(id));
+    if (!party.length) {
+      status("Making a sample party…");
+      party = await createSampleParty(api);
+      localStorage.setItem("bx.game.party", JSON.stringify(party));
+    }
+    const s = await api.call("create_session", { body: { adventure_id: r.adventureId, character_ids: party.slice(0, 6), name: `Test: ${r.name}`, ruleset: bx().ruleset ?? null } });
+    if (view === "level" && selected) {
+      const placed = await api.call("send_command", {
+        path: { session_id: s.id },
+        body: { command_type: "place_party", source: null, location: { kind: "dungeon", dungeon_id: dungeon().id, level_number: level().number, position: selected, facing: "north" } },
+      });
+      if (!placed.accepted) throw new Error(`The party can't stand there: ${placed.rejections.map((x) => x.code).join(", ")}`);
+    }
+    localStorage.setItem("bx.game.session", s.id);
+    localStorage.setItem("bx.game.adventure", r.adventureId);
+    location.href = "../?continue";
+  } catch (err) {
+    if (err instanceof ModuleError) {
+      issues = err.issues;
+      drawIssues();
+      status("Fix the errors below before test play.", "bad");
+    } else status(`Test play failed: ${problem(err)}`, "bad");
+  } finally {
+    b.disabled = false;
+  }
+}
+$("testplay").addEventListener("click", () => void testPlay());
+
+// ---- Layout ----------------------------------------------------------------------------------
+
+function render() {
+  if (!project) return;
+  drawTree();
+  drawTools();
+  const map = view === "level";
+  $("map-wrap").hidden = !map;
+  $("tools").hidden = !map;
+  $("settings").hidden = map;
+  if (map) drawMap();
+  else if (view === "settings") drawSettings();
+  else drawDungeonForm();
+  drawInspector();
+  $<HTMLButtonElement>("testplay").textContent = view === "level" && selected ? `Test play from ${selected[0]},${selected[1]}` : "Test play from town";
+}
+
+function drawTree() {
+  const p = payloadOf(doc());
+  const item = (label: string, active: boolean, onclick: () => void, cls = "") => h("button", { type: "button", class: `tree-item ${cls}${active ? " active" : ""}`, textContent: label, onclick });
+  $("tree").replaceChildren(
+    item("Adventure settings", view === "settings", () => {
+      view = "settings";
+      render();
+    }),
+    ...p.dungeons.map((d) =>
+      h(
+        "div",
+        { class: "tree-dungeon" },
+        item(d.name || d.id, view === "dungeon" && cur.dungeon === d.id, () => {
+          cur = { dungeon: d.id, level: d.levels[0]!.number };
+          view = "dungeon";
+          render();
+        }, "dungeon"),
+        ...d.levels.map((l) =>
+          item(`${l.number}. ${l.name || `Level ${l.number}`}`, view === "level" && cur.dungeon === d.id && cur.level === l.number, () => {
+            cur = { dungeon: d.id, level: l.number };
+            view = "level";
+            selected = null;
+            paintArea = null;
+            render();
+          }, "level"),
+        ),
+        button("+ Level", () =>
+          change(() => {
+            const l = addLevel(d);
+            cur = { dungeon: d.id, level: l.number };
+            view = "level";
+            selected = null;
+          }), "quiet small add"),
+      ),
+    ),
+    button("+ Dungeon", () =>
+      change(() => {
+        const d = addDungeon(doc(), "New dungeon");
+        cur = { dungeon: d.id, level: 1 };
+        view = "dungeon";
+      }), "quiet small add"),
+  );
+}
+
+function drawTools() {
+  $("tools").replaceChildren(
+    ...TOOLS.map((t) =>
+      h("button", {
+        type: "button",
+        class: `tool${tool === t.id ? " active" : ""}`,
+        title: `${t.tip} (${t.key.toUpperCase()})`,
+        textContent: t.label,
+        onclick: () => setTool(t.id),
+      }),
+    ),
+  );
+}
+
+function setTool(t: Tool) {
+  tool = t;
+  drawTools();
+  const tip = TOOLS.find((x) => x.id === t)?.tip ?? "";
+  status(t === "paint" && !paintArea ? "Pick an area first: select a cell in one, or make a room." : tip);
+}
+
+// ---- The map ---------------------------------------------------------------------------------
+
+let hover: Hit | null = null;
+let drag: { from: Cell; to: Cell } | null = null;
+let stroke: { last: Cell | null; before: string } | null = null;
+
+function drawMap() {
+  if (!project || view !== "level") return;
+  const l = level();
+  const svg = $("map") as unknown as SVGSVGElement;
+  const pad = 0.3;
+  svg.setAttribute("viewBox", `${-pad} ${-pad} ${l.width + pad * 2} ${l.height + pad * 2}`);
+  svg.style.aspectRatio = `${l.width + pad * 2} / ${l.height + pad * 2}`;
+  svg.innerHTML = drawLevel(l, { selected, area: paintArea, drag, hover, flagged: flaggedCells() });
+}
+
+function pointAt(e: PointerEvent): Hit | null {
+  const svg = $("map") as unknown as SVGSVGElement;
+  const m = svg.getScreenCTM();
+  if (!m) return null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return hitAt(level(), p.x, p.y);
+}
+
+/** Start a drag stroke: every change until the pointer lifts is one undo step. */
+function beginStroke() {
+  stroke = { last: null, before: snapshot() };
+}
+
+function endStroke() {
+  if (!stroke) return;
+  const before = stroke.before;
+  stroke = null;
+  if (snapshot() !== before) {
+    undo.push(before);
+    redo.length = 0;
+    changed("all");
+  }
+}
+
+/** Apply the current tool at a hit, inside a stroke (no undo step of its own). */
+function applyAt(hit: Hit, e: PointerEvent, first: boolean) {
+  const l = level();
+  const [x, y] = hit.cell;
+  const last = stroke?.last ?? null;
+  const paint = EDGE_TOOLS[tool];
+  if (paint) {
+    if (first && hit.side) paintEdge(l, x, y, hit.side, paint);
+    else if (last && (last[0] !== x || last[1] !== y)) {
+      const side = sharedSide(last, hit.cell);
+      if (side) paintEdge(l, last[0], last[1], side, paint);
+    }
+  } else if (tool === "paint") {
+    if (e.shiftKey) unassign(l, x, y);
+    else if (paintArea) assign(l, paintArea, x, y);
+  } else if (tool === "rock") {
+    unassign(l, x, y);
+    fill(l, x, y);
+    if (l.entrance && l.entrance[0] === x && l.entrance[1] === y && l.number !== 1) l.entrance = null;
+  }
+  if (stroke) stroke.last = hit.cell;
+  drawMap();
+}
+
+const svgEl = () => $("map") as unknown as SVGSVGElement;
+
+svgEl().addEventListener("pointerdown", (e) => {
+  if (!project || e.button !== 0) return;
+  const hit = pointAt(e);
+  if (!hit) return;
+  svgEl().setPointerCapture(e.pointerId);
+  const l = level();
+  const [x, y] = hit.cell;
+  switch (tool) {
+    case "select":
+      selected = hit.cell;
+      paintArea = areaAt(l, x, y)?.id ?? paintArea;
+      render();
+      return;
+    case "room":
+      drag = { from: hit.cell, to: hit.cell };
+      drawMap();
+      return;
+    case "entrance":
+      change(() => {
+        l.entrance = [x, y];
+        selected = hit.cell;
+      });
+      return;
+    case "stairs":
+      change(() => stairsAt(x, y));
+      return;
+    case "feature":
+      change(() => {
+        addFeature(l, x, y, "custom");
+        selected = hit.cell;
+        tool = "select";
+      });
+      return;
+    default:
+      beginStroke();
+      applyAt(hit, e, true);
+  }
+});
+
+svgEl().addEventListener("pointermove", (e) => {
+  if (!project) return;
+  const hit = pointAt(e);
+  const edgeTool = !!EDGE_TOOLS[tool];
+  const shown = hit && (edgeTool ? hit : { cell: hit.cell, side: null });
+  if (JSON.stringify(shown) !== JSON.stringify(hover)) {
+    hover = shown;
+    if (!stroke && !drag) drawMap();
+  }
+  if (!hit) return;
+  if (drag) {
+    if (drag.to[0] !== hit.cell[0] || drag.to[1] !== hit.cell[1]) {
+      drag.to = hit.cell;
+      drawMap();
+    }
+  } else if (stroke && (stroke.last?.[0] !== hit.cell[0] || stroke.last?.[1] !== hit.cell[1])) applyAt(hit, e, false);
+});
+
+function pointerUp() {
+  if (drag) {
+    const cells = rectCells(drag.from, drag.to);
+    drag = null;
+    change(() => {
+      const l = level();
+      const a = newArea(l, `Room ${l.areas.length + 1}`, cells);
+      paintArea = a.id;
+      selected = cells[0]!;
+    });
+    return;
+  }
+  endStroke();
+}
+svgEl().addEventListener("pointerup", pointerUp);
+svgEl().addEventListener("pointercancel", pointerUp);
+svgEl().addEventListener("pointerleave", () => {
+  hover = null;
+  if (!stroke && !drag) drawMap();
+});
+
+/** Stairs from this cell to the next level down, made if there isn't one. */
+function stairsAt(x: number, y: number) {
+  const d = dungeon();
+  const l = level();
+  if (transitionsAt(l, x, y).length) throw new Error("There are stairs here already: select the cell to change them.");
+  let below = d.levels.find((z) => z.number === l.number + 1);
+  if (!below) below = addLevel(d, l.width, l.height);
+  const tx = Math.min(x, below.width - 1);
+  const ty = Math.min(y, below.height - 1);
+  addStairs(d, l.number, x, y, below.number, tx, ty);
+  selected = [x, y];
+  status(`Stairs down to level ${below.number} at ${tx},${ty}, and back up.`, "ok");
+}
+
+// ---- Keyboard --------------------------------------------------------------------------------
+
+document.addEventListener("keydown", (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest("input, textarea, select, dialog")) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    if (e.shiftKey) restore(redo, undo);
+    else restore(undo, redo);
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey || view !== "level") return;
+  const found = TOOLS.find((x) => x.key === e.key.toLowerCase());
+  if (found) {
+    setTool(found.id);
+    e.preventDefault();
+    return;
+  }
+  if (selected && e.key.startsWith("Arrow")) {
+    const l = level();
+    const [dx, dy] = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key] ?? [0, 0];
+    selected = [Math.max(0, Math.min(l.width - 1, selected[0] + dx!)), Math.max(0, Math.min(l.height - 1, selected[1] + dy!))];
+    render();
+    e.preventDefault();
+  }
+});
+
+// ---- Inspector -------------------------------------------------------------------------------
+
+function drawInspector() {
+  const el = $("inspector");
+  if (view !== "level") {
+    el.replaceChildren(h("p", { class: "dim", textContent: view === "settings" ? "Settings for the whole adventure and its presentation." : "Pick a level to edit its map." }));
+    return;
+  }
+  const l = level();
+  el.replaceChildren(...(selected ? cellPanels(l, selected) : [h("p", { class: "dim", textContent: "Select a cell (V) to key it: its area, encounter, trap, treasure, features, doors and stairs." })]), levelPanel(l));
+}
+
+function cellPanels(l: LevelSpec, [x, y]: Cell): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const a = areaAt(l, x, y);
+  const floor = isFloor(l, x, y);
+  out.push(
+    h(
+      "div",
+      { class: "ed-cellhead" },
+      h("h3", { textContent: `Cell ${x},${y}` }),
+      h("span", { class: "dim", textContent: a ? `in ${a.name || a.id}` : floor ? "passage" : "solid rock" }),
+    ),
+  );
+  const isEntrance = !!l.entrance && l.entrance[0] === x && l.entrance[1] === y;
+  out.push(
+    row(
+      isEntrance ? h("span", { class: "tag", textContent: "Entrance" }) : button("Make the entrance", () => change(() => void (l.entrance = [x, y]))),
+      a ? null : button("Make a room here", () => change(() => void (paintArea = newArea(l, `Room ${l.areas.length + 1}`, [[x, y]]).id))),
+      l.areas.length && !a ? select<string>([["", "Add to area…"], ...l.areas.map((z) => [z.id, z.name || z.id] as [string, string])], "", (id) => change(() => void (id && (assign(l, id, x, y), (paintArea = id))))) : null,
+      button("Add feature", () => change(() => void addFeature(l, x, y, "custom"))),
+      button("Add treasure", () => change(() => void addFeature(l, x, y, "treasure_cache"))),
+      transitionsAt(l, x, y).length ? null : button("Add stairs", () => change(() => stairsAt(x, y))),
+    ),
+  );
+  if (a) out.push(areaPanel(l, a));
+  for (const f of featuresAt(l, x, y)) out.push(featurePanel(l, f));
+  for (const t of transitionsAt(l, x, y)) out.push(transitionPanel(l, t));
+  for (const dir of ["north", "east", "south", "west"] as Dir[]) {
+    const at = edgeAt(l, x, y, dir);
+    if (at?.edge?.kind === "door" && at.edge.door) out.push(doorPanel(l, at.key, dir, at.edge.door));
+  }
+  return out;
+}
+
+function areaPanel(l: LevelSpec, a: AreaSpec): HTMLElement {
+  return section(
+    `Area: ${a.name || a.id}`,
+    true,
+    field("Name", text(a.name, (v) => change(() => void (a.name = v)))),
+    field("Read-aloud text", area(a.description, (v) => change(() => void (a.description = v), "map"))),
+    field("Referee notes", area(a.referee_notes, (v) => change(() => void (a.referee_notes = v), "map"), 2)),
+    h("p", { class: "dim small", textContent: `id ${a.id} · ${a.cells.length} cell${a.cells.length === 1 ? "" : "s"}` }),
+    row(
+      button(paintArea === a.id && tool === "paint" ? "Painting this area" : "Paint cells into it", () => {
+        paintArea = a.id;
+        setTool("paint");
+        drawMap();
+      }),
+      button("Delete area", () => change(() => removeArea(l, a.id)), "quiet small danger"),
+    ),
+    encounterPanel(a),
+    trapPanel(a.trap, (t) => change(() => void (a.trap = t)), "room"),
+    treasurePanel(a),
+  );
+}
+
+const STANCES = ["", "attacks", "hostile", "uncertain", "indifferent", "friendly"] as const;
+
+function encounterPanel(a: AreaSpec): HTMLElement {
+  const e = a.encounter;
+  if (!e) {
+    return section("Encounter", false, button("Add an encounter", () => change(() => void (a.encounter = blankEncounter()))));
+  }
+  const monsterOptions = (): [string, string][] => [...payloadOf(doc()).monsters.map((m) => [m.id, `${m.name} (this adventure)`] as [string, string]), ...monsters.map((m) => [m.id, m.name] as [string, string])];
+  return section(
+    "Encounter",
+    true,
+    ...e.monsters.map((m, i) =>
+      row(
+        select<string>(monsterOptions(), m.template_id, (v) => change(() => void (m.template_id = v))),
+        text(m.count_fixed !== null ? String(m.count_fixed) : (m.count_dice ?? "1"), (v) =>
+          change(() => {
+            const n = v.trim();
+            if (/^\d+$/.test(n)) {
+              m.count_fixed = Number(n);
+              m.count_dice = null;
+            } else {
+              m.count_dice = n || "1d4";
+              m.count_fixed = null;
+            }
+            m.hit_points = null;
+          }), "count, e.g. 2 or 1d6"),
+        e.monsters.length > 1 ? button("✕", () => change(() => void e.monsters.splice(i, 1)), "quiet small") : null,
+      ),
+    ),
+    button("+ Monster", () => change(() => void e.monsters.push({ template_id: monsters[0]?.id ?? "giant_rat", count_dice: "1d4", count_fixed: null, hit_points: null, leader_line: null }))),
+    field("Reaction", select<string>(STANCES.map((s) => [s, s || "rolled"] as [string, string]), e.stance ?? "", (v) => change(() => void (e.stance = (v || null) as KeyedEncounter["stance"])))),
+    row(
+      check("Aware of the party", e.aware, (v) => change(() => void (e.aware = v))),
+      check("Party aware of them", e.party_aware, (v) => change(() => void (e.party_aware = v))),
+      check("Reaction fixed", e.stance_fixed, (v) => change(() => void (e.stance_fixed = v))),
+    ),
+    row(check("In their lair", e.in_lair, (v) => change(() => void (e.in_lair = v))), check("Hoard", e.hoard, (v) => change(() => void (e.hoard = v))), check("Carried treasure", e.carried_treasure, (v) => change(() => void (e.carried_treasure = v)))),
+    field("Distance (feet)", num(e.distance_feet, (v) => change(() => void (e.distance_feet = v)), { min: 0, max: 300, step: 10, blank: true }), "Blank: rolled."),
+    button("Remove encounter", () => change(() => void (a.encounter = null)), "quiet small danger"),
+  );
+}
+
+function blankEncounter(): KeyedEncounter {
+  return {
+    monsters: [{ template_id: monsters.find((m) => m.id === "giant_rat")?.id ?? monsters[0]?.id ?? "giant_rat", count_dice: "1d4", count_fixed: null, hit_points: null, leader_line: null }],
+    alignment: null,
+    aware: false,
+    stance: null,
+    hoard: false,
+    carried_treasure: false,
+    requires: null,
+    party_aware: false,
+    stance_fixed: false,
+    distance_feet: null,
+    in_lair: false,
+  };
+}
+
+const SAVES = ["", "death", "wands", "paralysis", "breath", "spells"] as const;
+
+function trapPanel(trap: TrapSpec | null, set: (t: TrapSpec | null) => void, kind: TrapSpec["kind"]): HTMLElement {
+  if (!trap) {
+    return section("Trap", false, button("Add a trap", () => set({ kind, trigger: kind === "room" ? "enter" : "open", effect: { damage_dice: "1d6", volley_dice: null, save: null, kills: false, poison: false, condition: null, condition_duration_dice: null, condition_duration_amount: null, condition_duration_unit: null, fall_feet: null, transition: null, manual: null }, affects: "triggerer", chance_in_six: 2, resets: false })));
+  }
+  const t = trap;
+  const ef = t.effect;
+  const upd = (fn: () => void) => {
+    fn();
+    set(t);
+  };
+  return section(
+    "Trap",
+    true,
+    row(
+      field("Springs on", select<TrapSpec["trigger"]>(kind === "room" ? ["enter", "leave"] : ["open"], t.trigger, (v) => upd(() => void (t.trigger = v)))),
+      field("Affects", select<TrapSpec["affects"]>([["triggerer", "who sets it off"], ["party", "the party"]], t.affects, (v) => upd(() => void (t.affects = v)))),
+    ),
+    row(field("Chance in six", num(t.chance_in_six, (v) => upd(() => void (t.chance_in_six = v ?? 2)), { min: 1, max: 6 })), check("Resets", t.resets, (v) => upd(() => void (t.resets = v)))),
+    row(field("Damage", text(ef.damage_dice ?? "", (v) => upd(() => void (ef.damage_dice = v.trim() || null)), "e.g. 1d6")), field("Fall (feet)", num(ef.fall_feet, (v) => upd(() => void (ef.fall_feet = v)), { min: 0, max: 200, step: 10, blank: true }))),
+    row(
+      field("Save", select<string>(SAVES.map((s) => [s, s || "none"] as [string, string]), ef.save?.category ?? "", (v) => upd(() => void (ef.save = v ? { category: v as NonNullable<typeof ef.save>["category"], modifier: ef.save?.modifier ?? 0, on_save: ef.save?.on_save ?? "negates" } : null)))),
+      ef.save ? field("On a save", select<"negates" | "half">(["negates", "half"], ef.save.on_save, (v) => upd(() => void (ef.save!.on_save = v)))) : null,
+    ),
+    row(check("Poison", ef.poison, (v) => upd(() => void (ef.poison = v))), check("Kills", ef.kills, (v) => upd(() => void (ef.kills = v)))),
+    button("Remove trap", () => set(null), "quiet small danger"),
+  );
+}
+
+function treasurePanel(a: AreaSpec): HTMLElement {
+  const t = a.treasure;
+  return section(
+    "Treasure type",
+    !!t,
+    field("Letters", text(t?.letters.join(", ") ?? "", (v) =>
+      change(() => {
+        const letters = v.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
+        a.treasure = letters.length ? { letters, unguarded: t?.unguarded ?? false } : null;
+      }), "e.g. C or A, J"), "Rolled from the treasure tables when the game starts. Blank: none."),
+    t ? check("Unguarded treasure", t.unguarded, (v) => change(() => void (t.unguarded = v))) : null,
+  );
+}
+
+const COINS = ["pp", "gp", "ep", "sp", "cp"] as const;
+
+function featurePanel(l: LevelSpec, f: FeatureSpec): HTMLElement {
+  const itemOptions = (): [string, string][] => [["", "Add an item…"], ...payloadOf(doc()).items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])];
+  const nameOf = (id: string) => payloadOf(doc()).items.find((i) => i.id === id)?.name ?? equipment.find((i) => i.id === id)?.name ?? id;
+  return section(
+    `${f.kind === "treasure_cache" ? "Treasure" : "Feature"}: ${f.id}`,
+    true,
+    field("Kind", select<FeatureSpec["kind"]>([["custom", "Feature"], ["treasure_cache", "Treasure cache"], ["construction_trick", "Trick or construction"]], f.kind, (v) =>
+      change(() => {
+        f.kind = v;
+        setGuarded(f, null);
+      }))),
+    field("Description", area(f.description, (v) => change(() => void (f.description = v), "map"), 2)),
+    field("Referee notes", area(f.referee_notes, (v) => change(() => void (f.referee_notes = v), "map"), 2)),
+    row(
+      check("Hidden", f.hidden, (v) => change(() => void (f.hidden = v)), "Found only by searching."),
+      f.kind === "treasure_cache" ? check("Guarded", (f as { guarded?: boolean }).guarded ?? false, (v) => change(() => setGuarded(f, v ? true : null)), "Unticked: osrlib decides from the area's monsters.") : null,
+    ),
+    h("div", { class: "ed-coins" }, ...COINS.map((c) => field(c, num(f.coins[c], (v) => change(() => void (f.coins[c] = v ?? 0)), { min: 0, max: 1000000 })))),
+    h("ul", { class: "ed-items" }, ...f.item_ids.map((id, i) => h("li", {}, h("span", { textContent: nameOf(id) }), button("✕", () => change(() => void f.item_ids.splice(i, 1)), "quiet small")))),
+    select<string>(itemOptions(), "", (v) => change(() => void (v && f.item_ids.push(v)))),
+    trapPanel(f.trap, (t) => change(() => void (f.trap = t)), "treasure"),
+    button("Delete", () => change(() => removeFeature(l, f.id)), "quiet small danger"),
+  );
+}
+
+function transitionPanel(l: LevelSpec, t: TransitionSpec): HTMLElement {
+  const p = payloadOf(doc());
+  const target = p.dungeons.find((d) => d.id === t.to_dungeon_id);
+  const tl = target?.levels.find((z) => z.number === t.to_level_number);
+  return section(
+    t.kind.replace("_", " "),
+    true,
+    field("Kind", select<TransitionSpec["kind"]>(["stairs_down", "stairs_up", "trapdoor", "chute", "passage"], t.kind, (v) => change(() => void (t.kind = v)))),
+    row(
+      field("To dungeon", select<string>(p.dungeons.map((d) => [d.id, d.name || d.id] as [string, string]), t.to_dungeon_id, (v) => change(() => void (t.to_dungeon_id = v)))),
+      field("Level", select<string>((target?.levels ?? []).map((z) => [String(z.number), `${z.number}. ${z.name}`] as [string, string]), String(t.to_level_number), (v) => change(() => void (t.to_level_number = Number(v))))),
+    ),
+    row(
+      field("x", num(t.to_position[0], (v) => change(() => void (t.to_position = [v ?? 0, t.to_position[1]])), { min: 0, max: (tl?.width ?? MAX_SIZE) - 1 })),
+      field("y", num(t.to_position[1], (v) => change(() => void (t.to_position = [t.to_position[0], v ?? 0])), { min: 0, max: (tl?.height ?? MAX_SIZE) - 1 })),
+      field("Facing", select<TransitionSpec["to_facing"]>(["north", "east", "south", "west"], t.to_facing, (v) => change(() => void (t.to_facing = v)))),
+    ),
+    check("Hidden", t.hidden, (v) => change(() => void (t.hidden = v)), "Found only by searching."),
+    row(
+      button("Go to the other end", () => {
+        cur = { dungeon: t.to_dungeon_id, level: t.to_level_number };
+        selected = [t.to_position[0], t.to_position[1]];
+        render();
+      }),
+      button("Delete", () => change(() => void (l.transitions = l.transitions.filter((z) => z !== t))), "quiet small danger"),
+    ),
+  );
+}
+
+function doorPanel(l: LevelSpec, key: string, dir: Dir, d: DoorSpec): HTMLElement {
+  const items = (): [string, string][] => [["", "no key"], ...payloadOf(doc()).items.map((i) => [i.id, i.name] as [string, string]), ...equipment.map((i) => [i.id, i.name] as [string, string])];
+  return section(
+    `Door, ${dir} side`,
+    true,
+    field("Kind", select<DoorSpec["kind"]>([["normal", "Normal"], ["secret", "Secret"]], d.kind, (v) => change(() => setDoor(l, key, { kind: v }), "all"))),
+    row(
+      check("Locked", d.locked, (v) => change(() => setDoor(l, key, { locked: v }))),
+      check("Stuck", d.stuck, (v) => change(() => setDoor(l, key, { stuck: v }))),
+      check("Starts open", d.starts_open, (v) => change(() => setDoor(l, key, { starts_open: v }))),
+    ),
+    field("Key", select<string>(items(), d.key_item_id ?? "", (v) => change(() => setDoor(l, key, { key_item_id: v || null })))),
+    button("Make it a wall", () => change(() => void delete l.edges[key]), "quiet small danger"),
+  );
+}
+
+// ---- Level panel: settings, wandering monsters, generator -----------------------------------
+
+function levelPanel(l: LevelSpec): HTMLElement {
+  const d = dungeon();
+  const key = `${d.id}:${l.number}`;
+  const wallset = bx().levels?.[key]?.wallset ?? "";
+  // osrlib's generator lays out at least 12 by 12.
+  const gen = { width: Math.max(12, l.width), height: Math.max(12, l.height), rooms: Math.max(1, Math.floor((Math.max(12, l.width) * Math.max(12, l.height)) / 36)), seed: null as number | null };
+  return section(
+    `Level ${l.number}: ${l.name}`,
+    !selected,
+    field("Name", text(l.name, (v) => change(() => void (l.name = v)))),
+    field("Description", area(l.description, (v) => change(() => void (l.description = v), "map"), 2)),
+    field("Referee notes", area(l.referee_notes, (v) => change(() => void (l.referee_notes = v), "map"), 2)),
+    row(
+      field("Width", num(l.width, (v) => change(() => resize(l, v ?? l.width, l.height)), { min: 1, max: MAX_SIZE })),
+      field("Height", num(l.height, (v) => change(() => resize(l, l.width, v ?? l.height)), { min: 1, max: MAX_SIZE })),
+    ),
+    row(
+      field("Light", select<LevelSpec["light"]>([["dark", "Dark"], ["daylight", "Daylight"], ["open_sky", "Open sky"]], l.light, (v) => change(() => void (l.light = v)))),
+      field(
+        "Wallset",
+        select<string>([["", "Default"], ...WALLSET_IDS.map((w) => [w, w] as [string, string])], wallset, (v) =>
+          change(() => {
+            const levels = (bx().levels ??= {});
+            if (v) levels[key] = { ...levels[key], wallset: v as WallsetId };
+            else delete levels[key];
+          }),
+        ),
+      ),
+    ),
+    wanderingPanel(l),
+    section(
+      "Generate",
+      false,
+      h("p", { class: "dim small", textContent: "Lay out this level with osrlib's generator, then edit it by hand. This replaces the level's map, areas, features and stairs." }),
+      row(
+        field("Width", num(gen.width, (v) => void (gen.width = v ?? gen.width), { min: 12, max: MAX_SIZE })),
+        field("Height", num(gen.height, (v) => void (gen.height = v ?? gen.height), { min: 12, max: MAX_SIZE })),
+        field("Rooms", num(gen.rooms, (v) => void (gen.rooms = v ?? gen.rooms), { min: 1, max: 40 })),
+        field("Seed", num(gen.seed, (v) => void (gen.seed = v), { min: 0, blank: true })),
+      ),
+      row(
+        button("Generate layout", () => void generateLevel(l, gen)),
+        button("Stock the rooms", () => void stockLevel(l), "small"),
+      ),
+    ),
+    row(
+      button("Delete level", () => {
+        if (!confirm(`Delete ${l.name}?`)) return;
+        change(() => {
+          removeLevel(d, l.number);
+          cur.level = d.levels[0]!.number;
+          selected = null;
+        });
+      }, "quiet small danger"),
+    ),
+  );
+}
+
+function wanderingPanel(l: LevelSpec): HTMLElement {
+  const w = l.wandering;
+  const table = w.table;
+  const monsterOptions = (): [string, string][] => [...payloadOf(doc()).monsters.map((m) => [m.id, m.name] as [string, string]), ...monsters.map((m) => [m.id, m.name] as [string, string])];
+  return section(
+    "Wandering monsters",
+    false,
+    row(
+      check("Wandering monsters", w.enabled, (v) => change(() => void (w.enabled = v))),
+      field("Chance in six", num(w.chance_in_six, (v) => change(() => void (w.chance_in_six = v ?? 1)), { min: 0, max: 6 })),
+      field("Every (turns)", num(w.interval_turns, (v) => change(() => void (w.interval_turns = v ?? 2)), { min: 1, max: 12 })),
+    ),
+    field(
+      "Table",
+      select<string>([["", `osrlib's table for level ${l.number}`], ["custom", "This level's own table"]], table ? "custom" : "", (v) =>
+        void (async () => {
+          if (!v) return change(() => void (w.table = null));
+          try {
+            const std = await api.call("get_encounter_table", { query: { level_number: l.number } });
+            change(() => void (w.table = { ...std, id: `${dungeon().id}-${l.number}-wandering`, label: `${l.name} wandering monsters`, overrides_applied: [] } as NonNullable<typeof w.table>));
+          } catch (e) {
+            status(`Couldn't read osrlib's table: ${problem(e)}`, "bad");
+          }
+        })(),
+      ),
+      "A custom table starts as a copy of osrlib's.",
+    ),
+    table
+      ? h(
+          "div",
+          { class: "ed-table" },
+          field("Dice", text(table.dice, (v) => change(() => void (table.dice = v.trim() || "1d20")))),
+          ...table.rows.map((r, i) => {
+            const entry = r.entry;
+            return row(
+              num(r.roll, (v) => change(() => void (r.roll = v ?? 1)), { min: 1, max: 100 }),
+              num(r.roll_max, (v) => change(() => void (r.roll_max = v)), { min: 1, max: 100, blank: true }),
+              entry.kind === "monster"
+                ? select<string>(monsterOptions(), entry.monster_ids[0], (v) =>
+                    change(() => {
+                      entry.monster_ids = [v];
+                      r.name = monsters.find((m) => m.id === v)?.name ?? v;
+                    }),
+                  )
+                : h("span", { class: "dim", textContent: r.name }),
+              text(r.count_fixed !== null ? String(r.count_fixed) : (r.count_dice ?? ""), (v) =>
+                change(() => {
+                  if (/^\d+$/.test(v.trim())) {
+                    r.count_fixed = Number(v);
+                    r.count_dice = null;
+                  } else {
+                    r.count_dice = v.trim() || null;
+                    r.count_fixed = null;
+                  }
+                }), "count"),
+              button("✕", () => change(() => void table.rows.splice(i, 1)), "quiet small"),
+            );
+          }),
+          button("+ Row", () =>
+            change(() => {
+              const last = Math.max(0, ...table.rows.map((r) => r.roll_max ?? r.roll));
+              const m = monsters[0];
+              table.rows.push({ roll: last + 1, roll_max: null, name: m?.name ?? "giant rat", entry: { kind: "monster", monster_ids: [m?.id ?? "giant_rat"], variant_dice: null }, count_dice: "1d4", count_fixed: null });
+            }),
+          ),
+        )
+      : null,
+  );
+}
+
+async function generateLevel(l: LevelSpec, gen: { width: number; height: number; rooms: number; seed: number | null }) {
+  if ((l.areas.length || Object.keys(l.edges).length) && !confirm(`Replace the map of ${l.name}?`)) return;
+  try {
+    status("Generating…");
+    // The layout needs 36 cells per room.
+    const rooms = Math.max(1, Math.min(gen.rooms, Math.floor((gen.width * gen.height) / 36)));
+    const r = await api.call("generate_level", { body: { number: l.number, arrival: l.number === 1 ? "edge" : "anywhere", layout: { width: gen.width, height: gen.height, room_count: rooms }, seed: gen.seed } });
+    const g = r.generated;
+    change(() => {
+      const keep = { number: l.number, name: l.name, description: l.description, referee_notes: l.referee_notes, light: l.light, wandering: l.wandering };
+      Object.assign(l, g.level, keep);
+      if (l.number !== 1) l.entrance = null;
+      selected = g.stairs_down;
+    });
+    const arrival = g.level.entrance;
+    status(`Generated with seed ${r.seed}. ${arrival ? `The party arrives at ${arrival[0]},${arrival[1]}. ` : ""}osrlib suggests stairs down at ${g.stairs_down[0]},${g.stairs_down[1]} (selected): add them with Stairs.`, "ok");
+  } catch (e) {
+    status(`Couldn't generate: ${problem(e)}`, "bad");
+  }
+}
+
+async function stockLevel(l: LevelSpec) {
+  if (!l.areas.length) return status("Make some rooms first, or generate a layout: stocking fills empty rooms.", "bad");
+  try {
+    status("Stocking…");
+    const r = await api.call("generate_stocked_level", { body: { level: l as unknown as Parameters<typeof api.call<"generate_stocked_level">>[1]["body"]["level"] } });
+    const s = r.stocked;
+    change(() => {
+      const keep = { name: l.name, description: l.description, referee_notes: l.referee_notes, transitions: l.transitions, entrance: l.entrance };
+      Object.assign(l, s.level, keep);
+    });
+    status(`Stocked ${s.rooms.length} room${s.rooms.length === 1 ? "" : "s"} (seed ${r.seed}).`, "ok");
+  } catch (e) {
+    status(`Couldn't stock the level: ${problem(e)}`, "bad");
+  }
+}
+
+// ---- Dungeon form and adventure settings -----------------------------------------------------
+
+function drawDungeonForm() {
+  const d: DungeonSpec = dungeon();
+  const p = payloadOf(doc());
+  $("settings").replaceChildren(
+    h("h2", { textContent: d.name || d.id }),
+    field("Name", text(d.name, (v) => change(() => void (d.name = v)))),
+    field("Description", area(d.description, (v) => change(() => void (d.description = v)))),
+    field("Referee notes", area(d.referee_notes, (v) => change(() => void (d.referee_notes = v)))),
+    field("Travel from town (turns)", num(p.town.travel_turns[d.id] ?? 1, (v) => change(() => void (p.town.travel_turns[d.id] = v ?? 1)), { min: 0, max: 144 })),
+    h("p", { class: "dim small", textContent: `id ${d.id} · ${d.levels.length} level${d.levels.length === 1 ? "" : "s"}` }),
+    button("Delete dungeon", () => {
+      if (!confirm(`Delete ${d.name} and all its levels?`)) return;
+      change(() => {
+        removeDungeon(doc(), d.id);
+        cur = { dungeon: payloadOf(doc()).dungeons[0]!.id, level: 1 };
+        view = "settings";
+      });
+    }, "quiet small danger"),
+  );
+}
+
+type RuleKey = keyof RulesetInput;
+const RULE_BOOLS: [RuleKey, string][] = [
+  ["hp_reroll_at_first_level", "Reroll 1s and 2s for first-level hit points"],
+  ["max_hp_at_first_level", "Maximum hit points at first level"],
+  ["variable_weapon_damage", "Weapon damage by weapon (off: every weapon 1d6)"],
+  ["individual_initiative", "Initiative by combatant, not by side"],
+  ["weapon_reload", "Crossbows take a round to reload"],
+  ["magic_item_death_save", "Magic items save when their owner dies"],
+  ["deprivation_penalties", "Hunger and thirst penalties"],
+  ["aoe_friendly_fire", "Area spells hit friends too"],
+  ["formation_width_limit", "Limit how many fight abreast"],
+  ["failed_trap_removal_springs", "A failed trap removal springs the trap"],
+  ["back_stab_needs_both_skills", "Back-stab needs both move silently and hide"],
+];
+
+function drawSettings() {
+  const p = payloadOf(doc());
+  const b = bx();
+  const party = (p.party ??= { min_level: 1, max_level: 3, min_size: 1, max_size: 6 });
+  const rules = b.ruleset ?? {};
+  const setRule = (k: RuleKey, v: unknown) =>
+    change(() => {
+      const r = { ...(b.ruleset ?? {}) } as Record<string, unknown>;
+      if (v === "" || v === undefined) delete r[k];
+      else r[k] = v;
+      b.ruleset = Object.keys(r).length ? (r as RulesetInput) : undefined;
+      if (!b.ruleset) delete b.ruleset;
+    });
+  const tri = (k: RuleKey) => select<string>([["", "osrlib's default"], ["on", "on"], ["off", "off"]], rules[k] === undefined ? "" : rules[k] ? "on" : "off", (v) => setRule(k, v === "" ? "" : v === "on"));
+  b.title ??= {};
+  $("settings").replaceChildren(
+    h("h2", { textContent: "Adventure settings" }),
+    section(
+      "The adventure",
+      true,
+      field("Name", text(p.name, (v) => change(() => void (p.name = v.trim() || p.name)))),
+      field("Description", area(p.description, (v) => change(() => void (p.description = v)))),
+      field("Hooks", area(p.hooks.join("\n"), (v) => change(() => void (p.hooks = v.split("\n").map((x) => x.trim()).filter(Boolean)))), "One rumour or reason to go per line."),
+      row(
+        field("Start hour", num(p.start_hour, (v) => change(() => void (p.start_hour = v ?? 8)), { min: 0, max: 23 })),
+        field("Dawn", num(p.dawn_hour, (v) => change(() => void (p.dawn_hour = v ?? 6)), { min: 0, max: 23 })),
+        field("Dusk", num(p.dusk_hour, (v) => change(() => void (p.dusk_hour = v ?? 18)), { min: 0, max: 23 })),
+      ),
+    ),
+    section(
+      "The party",
+      true,
+      row(
+        field("Lowest level", num(party.min_level, (v) => change(() => void (party.min_level = v ?? 1)), { min: 1, max: 14 })),
+        field("Highest level", num(party.max_level, (v) => change(() => void (party.max_level = v ?? party.min_level)), { min: 1, max: 14 })),
+      ),
+      row(
+        field("Fewest members", num(party.min_size, (v) => change(() => void (party.min_size = v)), { min: 1, max: 6, blank: true })),
+        field("Most members", num(party.max_size, (v) => change(() => void (party.max_size = v)), { min: 1, max: 6, blank: true }), "BX parties have at most six."),
+      ),
+    ),
+    section(
+      "Town",
+      true,
+      field("Name", text(p.town.name, (v) => change(() => void (p.town.name = v)))),
+      field("Description", area(p.town.description, (v) => change(() => void (p.town.description = v)))),
+      h("p", { class: "dim small", textContent: "Services, healing prices and rumours come with the town editor (Phase 8)." }),
+    ),
+    section(
+      "Presentation (BX)",
+      true,
+      field("Subtitle", text(b.title.subtitle ?? "", (v) => change(() => void (b.title!.subtitle = v || undefined)))),
+      field("Credits", text(b.title.credits ?? "", (v) => change(() => void (b.title!.credits = v || undefined)))),
+      field("Opening text", area(b.start_text ?? "", (v) => change(() => void (b.start_text = v || undefined))), "Shown when a new game starts."),
+    ),
+    section(
+      "Rules options",
+      false,
+      h("p", { class: "dim small", textContent: "osrlib's optional rules for games of this module. BX sends them when a game starts." }),
+      field("Ability scores", select<string>([["", "osrlib's default"], ["3d6", "3d6 in order"], ["4d6_drop_lowest", "4d6, drop the lowest"]], (rules.ability_score_method as string) ?? "", (v) => setRule("ability_score_method", v))),
+      field("Encumbrance", select<string>([["", "osrlib's default"], ["none", "None"], ["basic", "Basic"], ["detailed", "Detailed"]], (rules.encumbrance as string) ?? "", (v) => setRule("encumbrance", v))),
+      field("Experience", select<string>([["", "osrlib's default"], ["on_return", "Awarded on returning to town"], ["immediate", "Awarded at once"]], (rules.xp_award_timing as string) ?? "", (v) => setRule("xp_award_timing", v))),
+      ...RULE_BOOLS.map(([k, label]) => field(label, tri(k))),
+    ),
+  );
+}
+
+// ---- Boot ------------------------------------------------------------------------------------
+
+async function loadCatalogs() {
+  const all = async (op: "list_monsters" | "list_equipment") => {
+    const out: MonsterInfo[] = [];
+    for (let offset = 0; ; offset += 200) {
+      const page = await api.call(op, { query: { limit: 200, offset } });
+      out.push(...(page.items as { id: string; name: string }[]).map((x) => ({ id: x.id, name: x.name })));
+      if (page.items.length < 200) break;
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  };
+  [monsters, equipment] = await Promise.all([all("list_monsters"), all("list_equipment")]);
+}
+
+async function boot() {
+  const el = $("engine");
+  try {
+    const info = await transport.boot();
+    el.textContent = `bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
+    el.className = "engine ok";
+  } catch (e) {
+    el.textContent = e instanceof EngineInUseError ? e.message : `The rules engine didn't start: ${problem(e)}`;
+    el.className = "engine bad";
+    return;
+  }
+  await loadCatalogs();
+  const want = new URLSearchParams(location.search).get("project") ?? localStorage.getItem("bx.editor.project");
+  const p = (want ? await getProject(want) : undefined) ?? (await listProjects().then((l) => (l[0] ? getProject(l[0].id) : undefined)));
+  if (p) await openProject(p);
+  else await createProject(blankAdventure("A new adventure"), null);
+  $("ed").hidden = false;
+  setTool("select");
+}
+
+Object.assign(window, { bxEditor: { api, get project() { return project; }, change, render, payloadOf, levelOf, carve, newArea } });
+void boot();
