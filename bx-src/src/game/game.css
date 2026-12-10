@@ -65,6 +65,13 @@ select, input[type="text"] {
 .engine.ok { color: var(--good); }
 .engine.bad { color: var(--bad); }
 .title-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 24px; align-items: start; }
+.editor-cta { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: var(--radius); background: linear-gradient(135deg, #3a2f4c, #2a2238); border: 1px solid var(--accent); box-shadow: var(--shadow); color: var(--fg); text-decoration: none; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s; }
+.editor-cta:hover, .editor-cta:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 28px rgb(0 0 0 / 0.45), 0 0 0 1px var(--accent); }
+.editor-cta-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: #1b1325; flex: none; }
+.editor-cta-text { display: grid; gap: 3px; flex: 1; }
+.editor-cta-text strong { font-family: Cinzel, serif; font-size: 22px; letter-spacing: 0.02em; }
+.editor-cta-text small { color: var(--dim); font-size: 14px; }
+.editor-cta-go { font-size: 26px; color: var(--accent); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .card h2 { margin: 0 0 12px; font-size: 18px; }
 .card h3 { margin: 16px 0 8px; font-size: 15px; }
