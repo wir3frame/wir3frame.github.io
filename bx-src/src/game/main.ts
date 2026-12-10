@@ -13,6 +13,9 @@ import { PlayScreen } from "./play";
 import { createSampleParty, installBundledAdventures } from "./setup";
 import { Game } from "./store";
 
+import { ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
+import type { Issue } from "../module/sidecar";
+
 const transport = new LocalTransport();
 const player = new BxApi(transport, "player");
 const referee = new BxApi(transport, "referee");
@@ -107,7 +110,8 @@ async function drawAdventures() {
   if (list.items.some((a) => a.id === prev)) sel.value = prev;
   const about = () => {
     const a = list.items.find((x) => x.id === sel.value);
-    $("adventure-about").textContent = a?.description ?? "";
+    const t = a ? sidecarFor(a.name)?.title : undefined;
+    $("adventure-about").textContent = [t?.subtitle, a?.description, t?.credits].filter(Boolean).join(" · ");
     localStorage.setItem("bx.game.adventure", sel.value);
   };
   sel.onchange = about;
@@ -242,6 +246,45 @@ $("sample-party").addEventListener("click", async (e) => {
     alert(`Couldn't create the party: ${problem(err)}`);
   } finally {
     b.disabled = false;
+  }
+});
+
+// Modules: import a .bxmod (or a plain osrlib adventure document), export the chosen adventure.
+function showIssues(issues: Issue[], heading: string) {
+  const ul = $("module-issues");
+  ul.hidden = !issues.length && !heading;
+  ul.replaceChildren(
+    ...(heading ? [h("li", { class: "head", textContent: heading })] : []),
+    ...issues.map((i) => h("li", { class: i.level, textContent: `${i.level === "error" ? "Error" : "Warning"} · ${i.path || "module"}: ${i.message}` })),
+  );
+}
+
+$("import-module").addEventListener("click", () => $<HTMLInputElement>("module-file").click());
+$("module-file").addEventListener("change", async (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    const r = await importModule(referee, await file.text());
+    showIssues(r.issues, `Installed "${r.name}"${r.hasSidecar ? " with its BX events" : " (rules only, default presentation)"}.`);
+    localStorage.setItem("bx.game.adventure", r.adventureId);
+    $<HTMLSelectElement>("adventure").value = r.adventureId;
+    await drawAdventures();
+  } catch (err) {
+    if (err instanceof ModuleError) showIssues(err.issues, `"${file.name}" wasn't installed:`);
+    else showIssues([], `"${file.name}" wasn't installed: ${problem(err)}`);
+  }
+});
+
+$("export-module").addEventListener("click", async () => {
+  try {
+    const { name, text } = await exportModule(referee, $<HTMLSelectElement>("adventure").value);
+    const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: `${name.replace(/[^\w-]+/g, "-").toLowerCase()}.bxmod` }) as HTMLAnchorElement;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (err) {
+    showIssues([], `Couldn't export: ${problem(err)}`);
   }
 });
 

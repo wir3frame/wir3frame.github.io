@@ -1,0 +1,351 @@
+{
+  "kind": "bxmod",
+  "format_version": 1,
+  "adventure": {
+    "kind": "adventure",
+    "schema_version": 4,
+    "engine_version": "2.4.0",
+    "payload": {
+      "name": "The Bell of Greyfen",
+      "description": "A drowned cellar under the fen, a hermit who won't leave it, and a bell that once called a choir.",
+      "hooks": ["Greyfen's reeve wants to know what the old hermit is guarding under the mere."],
+      "town": {
+        "name": "Greyfen",
+        "description": "Reed roofs on stilts above the fen, and a reeve's house with a lantern always lit.",
+        "services": ["equipment", "temple healing", "treasure buyers"],
+        "travel_turns": { "cellar": 1 }
+      },
+      "items": [
+        { "item_type": "gear", "id": "silver-bell", "name": "Silver Bell of the Choir", "cost_gp": 0, "lot_size": 1, "capacity_coins": null, "combat": null, "params": {}, "overrides_applied": [] }
+      ],
+      "dungeons": [
+        {
+          "id": "cellar",
+          "name": "The Drowned Cellar",
+          "levels": [
+            {
+              "number": 1,
+              "width": 4,
+              "height": 3,
+              "name": "The Drowned Cellar",
+              "description": "Brick steps go down into cold, still air. Water laps somewhere ahead.",
+              "entrance": [0, 1],
+              "edges": {
+                "1,1:west": { "kind": "open", "door": null },
+                "2,1:west": { "kind": "open", "door": null },
+                "2,1:north": { "kind": "open", "door": null },
+                "3,1:west": { "kind": "door", "door": { "kind": "normal", "locked": true } },
+                "1,2:north": { "kind": "open", "door": null },
+                "2,2:north": { "kind": "open", "door": null },
+                "3,2:west": { "kind": "open", "door": null }
+              },
+              "areas": [
+                { "id": "landing", "name": "Landing", "description": "Wet brick, a mooring ring, and footprints that go both ways.", "cells": [[0, 1]] },
+                { "id": "grate_hall", "name": "Grate hall", "description": "A rusted iron grate bars the east door; the bars are bent as if someone tried before.", "cells": [[1, 1], [2, 1]] },
+                { "id": "hermit_cell", "name": "The hermit's nook", "description": "A cot, a brazier, and shelves of salt fish. Someone lives here.", "cells": [[2, 0]] },
+                {
+                  "id": "rat_nest",
+                  "name": "Rat nest",
+                  "description": "Gnawed reeds and a smell like wet fur.",
+                  "cells": [[1, 2]],
+                  "encounter": { "monsters": [{ "template_id": "giant_rat", "count_fixed": 2 }], "aware": false }
+                },
+                {
+                  "id": "reliquary",
+                  "name": "Reliquary",
+                  "description": "A dry stone room. Letters cut over the inner lintel spell VESPER.",
+                  "cells": [[3, 1]],
+                  "features": [
+                    { "id": "bell_niche", "kind": "treasure_cache", "description": "A silver bell lies wrapped in oilcloth in a niche.", "cell": [3, 1], "item_ids": ["silver-bell"], "coins": { "pp": 0, "gp": 0, "ep": 0, "sp": 30, "cp": 0 } }
+                  ]
+                },
+                { "id": "mere_shore", "name": "Mere shore", "description": "Black water fills the far end of the cellar. Something pale moves under it.", "cells": [[2, 2], [3, 2]] }
+              ],
+              "wandering": { "chance_in_six": 0, "interval_turns": 2, "table": null }
+            }
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "id": "bell-found",
+          "name": "The bell is found",
+          "when": { "pattern_type": "item_acquired", "item_id": "silver-bell" },
+          "conditions": [],
+          "repeatable": false,
+          "chance_in_six": null,
+          "consequences": [{ "command_type": "set_flag", "source": null, "key": "bell.found", "value": true }],
+          "narrative": null
+        }
+      ],
+      "quests": [
+        {
+          "id": "hermit-bell",
+          "name": "The Hermit's Bell",
+          "activation": { "pattern": { "pattern_type": "flag_set", "key": "hermit.asked", "value": true }, "conditions": [] },
+          "objectives": [
+            {
+              "id": "find-bell",
+              "name": "Find the silver bell in the reliquary",
+              "when": { "pattern": { "pattern_type": "item_acquired", "item_id": "silver-bell" }, "conditions": [] },
+              "hidden": false,
+              "reveal_when": null,
+              "narrative": null
+            },
+            {
+              "id": "show-hermit",
+              "name": "Show the bell to the hermit",
+              "when": { "pattern": { "pattern_type": "flag_set", "key": "bell.shown", "value": true }, "conditions": [] },
+              "hidden": false,
+              "reveal_when": null,
+              "narrative": null
+            }
+          ],
+          "rewards": [
+            { "command_type": "award_xp", "source": null, "character_id": "@party", "amount": 100 },
+            { "command_type": "set_flag", "source": null, "key": "quest.bell", "value": "done" }
+          ],
+          "completion": "all",
+          "concludes_adventure": false,
+          "narrative": {
+            "refusal": "",
+            "success": "",
+            "fired": "",
+            "offer": "The hermit wants his bell back from the locked reliquary.",
+            "progress": "",
+            "completion": "The hermit turns the bell over in his hands and gives it back. 'Not for me to ring. For you.'",
+            "journal": "",
+            "guidance": "",
+            "speaker": "Old Ansel"
+          }
+        },
+        {
+          "id": "drowned-choir",
+          "name": "The Drowned Choir",
+          "activation": { "pattern": { "pattern_type": "flag_set", "key": "quest.bell", "value": "done" }, "conditions": [] },
+          "objectives": [
+            {
+              "id": "ring-bell",
+              "name": "Ring the bell at the mere",
+              "when": { "pattern": { "pattern_type": "flag_set", "key": "bell.rung", "value": true }, "conditions": [] },
+              "hidden": false,
+              "reveal_when": null,
+              "narrative": null
+            }
+          ],
+          "rewards": [
+            { "command_type": "grant_coins", "source": null, "character_id": "@first", "coins": { "pp": 0, "gp": 100, "ep": 0, "sp": 0, "cp": 0 } },
+            { "command_type": "award_xp", "source": null, "character_id": "@party", "amount": 200 }
+          ],
+          "completion": "all",
+          "concludes_adventure": true,
+          "narrative": {
+            "refusal": "",
+            "success": "",
+            "fired": "",
+            "offer": "Ring the silver bell where the black water meets the cellar floor.",
+            "progress": "",
+            "completion": "Voices rise out of the mere, faint and sweet, and fall quiet for good. Greyfen's reeve pays for the news.",
+            "journal": "",
+            "guidance": "",
+            "speaker": "Old Ansel"
+          }
+        }
+      ]
+    }
+  },
+  "bx": {
+    "kind": "bx-sidecar",
+    "schema_version": 1,
+    "adventure": "The Bell of Greyfen",
+    "title": { "subtitle": "A demo of BX events", "credits": "Written for BX as a test of dialog, flags and quest chains." },
+    "start_text": "Mist hangs over Greyfen. The reeve has asked around for anyone willing to go down into the drowned cellar, where old Ansel the hermit has lived alone for twenty years.",
+    "levels": { "cellar:1": { "wallset": "cave" } },
+    "npcs": {
+      "reeve": { "name": "Reeve Maud", "portrait": { "class_id": "cleric", "female": true, "skin": "#d9a27e", "hair": "#8a8a8a", "garb": "#5a7a4a", "style": "long" } },
+      "hermit": { "name": "Old Ansel", "portrait": { "class_id": "magic_user", "female": false, "skin": "#c98e6a", "hair": "#d8d8d0", "garb": "#5a4a6a", "style": "hood" } }
+    },
+    "events": [
+      {
+        "id": "reeve",
+        "name": "The reeve's errand",
+        "trigger": { "on": "action", "label": "Visit the reeve", "where": "town" },
+        "repeatable": true,
+        "steps": [
+          {
+            "do": "if",
+            "when": [{ "flag": "reeve.met", "set": true }],
+            "then": [{ "do": "say", "npc": "reeve", "text": "Back already? Ansel's in the cellar, past the landing. Mind the rats." }],
+            "else": [
+              { "do": "say", "npc": "reeve", "text": "Ansel won't come up, and he won't say why. Folk hear singing from the mere at night." },
+              {
+                "do": "ask",
+                "npc": "reeve",
+                "text": "Will you go down and see what he's guarding?",
+                "choices": [
+                  {
+                    "label": "We'll go.",
+                    "steps": [
+                      { "do": "flag", "key": "reeve.met", "value": true },
+                      { "do": "journal", "npc": "reeve", "text": "Find out what old Ansel guards in the drowned cellar." },
+                      { "do": "say", "npc": "reeve", "text": "Good. Take a light. He hates the dark more than anyone." }
+                    ]
+                  },
+                  { "label": "Not today.", "steps": [{ "do": "say", "npc": "reeve", "text": "Suit yourselves. The cellar's not going anywhere." }] }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "landing",
+        "name": "Arriving at the landing",
+        "trigger": { "on": "area", "dungeon": "cellar", "level": 1, "area": "landing" },
+        "steps": [{ "do": "text", "title": "The Drowned Cellar", "text": "Your light shakes on wet brick. From somewhere north and east comes the smell of a brazier, and an old man humming." }]
+      },
+      {
+        "id": "nook",
+        "name": "First sight of the hermit",
+        "trigger": { "on": "area", "dungeon": "cellar", "level": 1, "area": "hermit_cell" },
+        "steps": [{ "do": "say", "npc": "hermit", "text": "Visitors! Sit, sit. Mind the fish." }]
+      },
+      {
+        "id": "talk-hermit",
+        "name": "Talking to the hermit",
+        "trigger": { "on": "action", "label": "Talk to the hermit", "where": { "dungeon": "cellar", "level": 1, "area": "hermit_cell" } },
+        "repeatable": true,
+        "steps": [
+          {
+            "do": "ask",
+            "npc": "hermit",
+            "text": "What do you want of an old man?",
+            "choices": [
+              {
+                "label": "What are you guarding down here?",
+                "if": [{ "flag": "hermit.asked", "set": true, "not": true }],
+                "steps": [
+                  { "do": "say", "npc": "hermit", "text": "A bell. The choir's bell. I locked it away when the choir drowned, and now I can't bear to fetch it." },
+                  {
+                    "do": "ask",
+                    "npc": "hermit",
+                    "text": "Would you bring it to me? The reliquary is past the grate.",
+                    "choices": [
+                      { "label": "We'll bring it.", "steps": [{ "do": "flag", "key": "hermit.mood", "value": "glad" }, { "do": "flag", "key": "hermit.asked", "value": true }] },
+                      {
+                        "label": "What's it worth to you?",
+                        "steps": [
+                          {
+                            "do": "who_tries",
+                            "text": "Who haggles with the hermit? (Charisma)",
+                            "ability": "cha",
+                            "success": [
+                              { "do": "say", "npc": "hermit", "text": "Hah! A fair point. Here's what I have." },
+                              { "do": "referee", "command": { "command_type": "grant_coins", "character_id": "@chosen", "coins": { "pp": 0, "gp": 15, "ep": 0, "sp": 0, "cp": 0 } } },
+                              { "do": "flag", "key": "hermit.mood", "value": "bargained" }
+                            ],
+                            "failure": [
+                              { "do": "say", "npc": "hermit", "text": "Worth? It's worth doing. Go on." },
+                              { "do": "flag", "key": "hermit.mood", "value": "sour" }
+                            ]
+                          },
+                          { "do": "flag", "key": "hermit.asked", "value": true }
+                        ]
+                      },
+                      { "label": "Not yet.", "steps": [{ "do": "say", "npc": "hermit", "text": "Then sit, and stay away from the water." }] }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "What's the word on the reliquary door?",
+                "if": [{ "flag": "hermit.asked", "set": true }, { "flag": "hermit.trusts", "set": true, "not": true }],
+                "steps": [
+                  {
+                    "do": "input",
+                    "npc": "hermit",
+                    "text": "You tell me. What does the lintel say?",
+                    "answers": [
+                      {
+                        "match": ["vesper", "vespers"],
+                        "steps": [
+                          { "do": "say", "npc": "hermit", "text": "Vesper. Evening prayer. So you've been inside." },
+                          { "do": "flag", "key": "hermit.trusts", "value": true },
+                          { "do": "referee", "command": { "command_type": "award_xp", "character_id": "@party", "amount": 25 } }
+                        ]
+                      }
+                    ],
+                    "otherwise": [{ "do": "say", "npc": "hermit", "text": "No. Go and read it properly." }]
+                  }
+                ]
+              },
+              {
+                "label": "Here's your bell.",
+                "if": [{ "flag": "bell.found", "set": true }, { "flag": "bell.shown", "set": true, "not": true }],
+                "steps": [
+                  {
+                    "do": "if",
+                    "when": [{ "flag": "hermit.mood", "equals": "sour" }],
+                    "then": [{ "do": "say", "npc": "hermit", "text": "So you did fetch it. I was unkind. I'm sorry." }],
+                    "else": [{ "do": "say", "npc": "hermit", "text": "Oh. Oh, it's not even tarnished." }]
+                  },
+                  { "do": "flag", "key": "bell.shown", "value": true }
+                ]
+              },
+              { "label": "Goodbye.", "steps": [{ "do": "end" }] }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grate",
+        "name": "The rusted grate",
+        "trigger": { "on": "action", "label": "Force the rusted grate", "where": { "dungeon": "cellar", "level": 1, "area": "grate_hall" } },
+        "conditions": [{ "flag": "grate.open", "set": true, "not": true }],
+        "repeatable": true,
+        "steps": [
+          {
+            "do": "who_tries",
+            "text": "Who heaves on the grate? (Strength)",
+            "ability": "str",
+            "modifier": 2,
+            "success": [
+              { "do": "text", "text": "The grate shrieks and folds back. The door behind it was only latched." },
+              { "do": "referee", "command": { "command_type": "set_door_state", "dungeon_id": "cellar", "level_number": 1, "x": 3, "y": 1, "direction": "west", "unlocked": true, "open": true } },
+              { "do": "flag", "key": "grate.open", "value": true }
+            ],
+            "failure": [
+              { "do": "text", "text": "The bars bite into your palms and don't move." },
+              { "do": "referee", "command": { "command_type": "damage_member", "character_id": "@chosen", "amount": 1, "destructive": false } }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ring",
+        "name": "Ringing the bell",
+        "trigger": { "on": "action", "label": "Ring the silver bell", "where": { "dungeon": "cellar", "level": 1, "area": "mere_shore" } },
+        "conditions": [{ "flag": "quest.bell", "equals": "done" }, { "flag": "bell.rung", "set": true, "not": true }],
+        "repeatable": true,
+        "steps": [
+          { "do": "text", "text": "You ring the bell over the black water." },
+          {
+            "do": "random",
+            "chance_in_six": 4,
+            "success": [{ "do": "flag", "key": "bell.rung", "value": true }],
+            "failure": [
+              { "do": "text", "text": "Only rats answer, splashing out of the reeds." },
+              { "do": "referee", "command": { "command_type": "spawn_monsters", "template_id": "giant_rat", "count_fixed": 2, "distance_feet": 20, "aware": true, "party_aware": true, "stance_fixed": false } }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "choir",
+        "name": "The choir answers",
+        "trigger": { "on": "flag", "key": "bell.rung", "value": true },
+        "steps": [{ "do": "text", "title": "The Drowned Choir", "text": "Voices rise out of the mere, faint and sweet, singing vespers. Then the water is still." }]
+      }
+    ]
+  }
+}

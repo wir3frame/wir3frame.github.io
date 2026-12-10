@@ -39,5 +39,7 @@ export async function bootNodeEngine(database = ":memory:", client = "bx", maxPa
     },
   };
   const api = new BxApi(transport, "referee");
-  return { py, manifest, timings, request, api };
+  /** The game's own client: commands go as the player unless they ask for the referee. */
+  const player = new BxApi(transport, "player");
+  return { py, manifest, timings, request, api, player };
 }

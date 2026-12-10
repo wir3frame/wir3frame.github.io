@@ -23,6 +23,12 @@
         <h2>New adventure</h2>
         <label class="field">Adventure <select id="adventure"></select></label>
         <p id="adventure-about" class="about"></p>
+        <div class="row module-row">
+          <button id="import-module" type="button" class="quiet small">Import module…</button>
+          <button id="export-module" type="button" class="quiet small">Export as .bxmod</button>
+          <input id="module-file" type="file" accept=".bxmod,.json,application/json" hidden>
+        </div>
+        <ul id="module-issues" class="issues" hidden></ul>
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"></ul>
         <div id="parties" class="parties"></div>
