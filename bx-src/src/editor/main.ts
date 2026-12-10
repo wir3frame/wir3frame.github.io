@@ -68,7 +68,7 @@ const TOOLS: { id: Tool; label: string; key: string; tip: string }[] = [
   { id: "room", label: "Room", key: "r", tip: "Drag a rectangle to make a room (an area)." },
   { id: "paint", label: "Area", key: "a", tip: "Click or drag to add cells to the chosen area; Shift removes them." },
   { id: "open", label: "Passage", key: "p", tip: "Drag from cell to cell to open the way, or click an edge." },
-  { id: "wall", label: "Wall", key: "w", tip: "Click an edge, or drag across cells, to wall it." },
+  { id: "wall", label: "Wall", key: "w", tip: "Click an edge, or drag along grid lines, to wall it. A drag that starts mid-cell walls the edges between the cells it crosses." },
   { id: "door", label: "Door", key: "d", tip: "Click an edge for a door." },
   { id: "secret", label: "Secret", key: "s", tip: "Click an edge for a secret door." },
   { id: "locked", label: "Locked", key: "l", tip: "Click an edge for a locked door." },
@@ -532,7 +532,10 @@ function setTool(t: Tool) {
 
 let hover: Hit | null = null;
 let drag: { from: Cell; to: Cell } | null = null;
-let stroke: { last: Cell | null; before: string } | null = null;
+/** A drag in progress. An edge tool's stroke that starts on an edge traces edges under the pointer
+ * (drawing a wall along a grid line); one that starts mid-cell paints the edges between the cells it
+ * crosses (cutting a passage). */
+let stroke: { last: Cell | null; lastSide: Dir | null; trace: "h" | "v" | null; before: string } | null = null;
 
 function drawMap() {
   if (!project || view !== "level") return;
@@ -549,12 +552,12 @@ function pointAt(e: PointerEvent): Hit | null {
   const m = svg.getScreenCTM();
   if (!m) return null;
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return hitAt(level(), p.x, p.y);
+  return hitAt(level(), p.x, p.y, 0.22, stroke?.trace ?? undefined);
 }
 
 /** Start a drag stroke: every change until the pointer lifts is one undo step. */
-function beginStroke() {
-  stroke = { last: null, before: snapshot() };
+function beginStroke(trace: "h" | "v" | null = null) {
+  stroke = { last: null, lastSide: null, trace, before: snapshot() };
 }
 
 function endStroke() {
@@ -575,8 +578,9 @@ function applyAt(hit: Hit, e: PointerEvent, first: boolean) {
   const last = stroke?.last ?? null;
   const paint = EDGE_TOOLS[tool];
   if (paint) {
-    if (first && hit.side) paintEdge(l, x, y, hit.side, paint);
-    else if (last && (last[0] !== x || last[1] !== y)) {
+    if (first || stroke?.trace) {
+      if (hit.side) paintEdge(l, x, y, hit.side, paint);
+    } else if (last && (last[0] !== x || last[1] !== y)) {
       const side = sharedSide(last, hit.cell);
       if (side) paintEdge(l, last[0], last[1], side, paint);
     }
@@ -588,7 +592,10 @@ function applyAt(hit: Hit, e: PointerEvent, first: boolean) {
     fill(l, x, y);
     if (l.entrance && l.entrance[0] === x && l.entrance[1] === y && l.number !== 1) l.entrance = null;
   }
-  if (stroke) stroke.last = hit.cell;
+  if (stroke) {
+    stroke.last = hit.cell;
+    stroke.lastSide = hit.side;
+  }
   drawMap();
 }
 
@@ -628,7 +635,7 @@ svgEl().addEventListener("pointerdown", (e) => {
       });
       return;
     default:
-      beginStroke();
+      beginStroke(EDGE_TOOLS[tool] && hit.side ? (hit.side === "north" || hit.side === "south" ? "h" : "v") : null);
       applyAt(hit, e, true);
   }
 });
@@ -648,7 +655,7 @@ svgEl().addEventListener("pointermove", (e) => {
       drag.to = hit.cell;
       drawMap();
     }
-  } else if (stroke && (stroke.last?.[0] !== hit.cell[0] || stroke.last?.[1] !== hit.cell[1])) applyAt(hit, e, false);
+  } else if (stroke && (stroke.last?.[0] !== hit.cell[0] || stroke.last?.[1] !== hit.cell[1] || (stroke.trace && stroke.lastSide !== hit.side))) applyAt(hit, e, false);
 });
 
 function pointerUp() {

@@ -12,6 +12,7 @@ import {
   addStairs,
   assign,
   blankAdventure,
+  blankLevel,
   carve,
   edgeAt,
   isFloor,
@@ -25,6 +26,7 @@ import {
   setGuarded,
   unassign,
 } from "../src/editor/model";
+import { hitAt } from "../src/editor/grid";
 import type { AdventureDocument } from "../src/module/sidecar";
 import { bootNodeEngine } from "./node-engine";
 
@@ -69,6 +71,16 @@ describe("the editor's model", () => {
     expect(edgeAt(l, 0, 0, "east")?.edge?.door).toMatchObject({ kind: "secret" });
     paintEdge(l, 0, 0, "east", "wall");
     expect(l.edges).toEqual({});
+  });
+
+  it("finds the edge under the pointer, held to one axis while a wall is traced", () => {
+    const l = blankLevel(1);
+    expect(hitAt(l, 3.5, 2.05)).toEqual({ cell: [3, 2], side: "north" });
+    expect(hitAt(l, 3.5, 2.5)).toEqual({ cell: [3, 2], side: null });
+    // Near a corner the nearest side is the west one, unless the stroke runs along a horizontal line.
+    expect(hitAt(l, 3.04, 2.1)?.side).toBe("west");
+    expect(hitAt(l, 3.04, 2.1, 0.22, "h")?.side).toBe("north");
+    expect(hitAt(l, 3.04, 2.1, 0.22, "v")?.side).toBe("west");
   });
 
   it("moves cells between areas and drops empty ones", () => {
