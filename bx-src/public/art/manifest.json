@@ -9834,6 +9834,204 @@
       ],
       "author": "BX (procedural SVG)",
       "source": "Backdrops (src/art/backdrops.ts)"
+    },
+    {
+      "id": "adventure.door",
+      "category": "adventure icons",
+      "name": "Dungeon door",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.keep",
+      "category": "adventure icons",
+      "name": "Ruined keep",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.sunstone",
+      "category": "adventure icons",
+      "name": "Sunstone",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.bell",
+      "category": "adventure icons",
+      "name": "Bell",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.chapel",
+      "category": "adventure icons",
+      "name": "Chapel on a hill",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.barrow",
+      "category": "adventure icons",
+      "name": "Barrow mound",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.cave",
+      "category": "adventure icons",
+      "name": "Cave mouth",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.tower",
+      "category": "adventure icons",
+      "name": "Wizard's tower",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.crown",
+      "category": "adventure icons",
+      "name": "Crown",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.dragon",
+      "category": "adventure icons",
+      "name": "Dragon",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.skull",
+      "category": "adventure icons",
+      "name": "Skull and candles",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.sword",
+      "category": "adventure icons",
+      "name": "Sword in the stone",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.ship",
+      "category": "adventure icons",
+      "name": "Ship at sea",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.forest",
+      "category": "adventure icons",
+      "name": "Dark forest",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.mountain",
+      "category": "adventure icons",
+      "name": "Mountain pass",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.chest",
+      "category": "adventure icons",
+      "name": "Treasure chest",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.eye",
+      "category": "adventure icons",
+      "name": "Watching eye",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.ruins",
+      "category": "adventure icons",
+      "name": "Ruined temple",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
     }
   ]
 }

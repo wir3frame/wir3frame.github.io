@@ -158,7 +158,7 @@
     "kind": "bx-sidecar",
     "schema_version": 1,
     "adventure": "The Bell of Greyfen",
-    "title": { "subtitle": "A demo of BX events", "credits": "Written for BX as a test of dialog, flags and quest chains." },
+    "title": { "subtitle": "A demo of BX events", "credits": "Written for BX as a test of dialog, flags and quest chains.", "icon": "bell" },
     "start_text": "Mist hangs over Greyfen. The reeve has asked around for anyone willing to go down into the drowned cellar, where old Ansel the hermit has lived alone for twenty years.",
     "levels": { "cellar:1": { "wallset": "cave" } },
     "npcs": {
