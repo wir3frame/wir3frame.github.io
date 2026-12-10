@@ -1,0 +1,488 @@
+// The isometric renderer (TACTICAL-PLAN.md T2): a field of 5-foot squares drawn in 2:1 dimetric SVG.
+//
+// - Art: each wallset's own stone, brick, plank or rock layouts (the ones the first-person view draws)
+//   become floor tiles and wall faces, defined once per wallset and light level in <defs> and placed
+//   with an affine <use>, so a wall is one element however many stones it has.
+// - Depth: floors go down first; then walls, blocks and figures in painter's order by the sum of their
+//   centre's coordinates, which is exact for things one square or one edge long.
+// - Cutaway: a wall between a room and the viewer is drawn low, so nothing hides behind it.
+// - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
+//   inside a margin changes nothing but the viewBox.
+import { type Block, type RGB, type Wallset, floorLayout, lit, matColour, tone, wallLayout } from "../view3d/wallset";
+
+export type Square = readonly [number, number];
+export type Side = "north" | "east" | "south" | "west";
+
+/** What the renderer draws. Squares are in the field's own coordinates: x east, y south. */
+export interface IsoField {
+  floor: Square[];
+  blocked?: Square[];
+  /** Walls on the sides of squares. A wall shared by two squares may be listed from either. */
+  walls?: { square: Square; side: Side }[];
+  doors?: { square: Square; side: Side; open: boolean }[];
+  exits?: { square: Square; side: Side }[];
+  effects?: { kind: string; squares: Square[] }[];
+}
+
+/** Something standing on a square: drawn with its feet at the square's centre, in depth order. */
+export interface IsoToken {
+  id: string;
+  square: Square;
+  /** SVG markup with its origin at the feet; up is -y. */
+  markup: string;
+  cls?: string;
+}
+
+/** A tinted square on the floor (reach, targets, the cursor). */
+export interface IsoMark {
+  square: Square;
+  cls: string;
+}
+
+export const TW = 64; // a square's width on screen
+export const TH = 32; // and its height
+const FULL = 46; // a wall's height
+const MID = 24; // a wall between two rooms
+const LOW = 9; // a wall cut away: between a room and the viewer
+const LIGHTS = [0.32, 0.5, 0.68, 0.84, 1];
+const VARIANTS = 4;
+
+/** Which light level (an index into LIGHTS) a brightness falls in. */
+const lightIndex = (l: number) => LIGHTS.reduce((best, v, i) => (Math.abs(v - l) < Math.abs(LIGHTS[best]! - l) ? i : best), 0);
+const sideOff: Record<Side, [number, number]> = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
+const k = (x: number, y: number) => `${x},${y}`;
+
+/** A grid point turned a quarter clockwise `q` times about the origin. */
+function rotPoint(x: number, y: number, q: number): [number, number] {
+  let [a, b] = [x, y];
+  for (let i = 0; i < q; i++) [a, b] = [-b, a];
+  return [a, b];
+}
+
+/** A square turned: the square holding its turned centre. */
+export function rotSquare(s: Square, q: number): [number, number] {
+  const [cx, cy] = rotPoint(s[0] + 0.5, s[1] + 0.5, q);
+  return [Math.floor(cx), Math.floor(cy)];
+}
+
+/** A direction (dx, dy) turned. */
+export function rotVec(dx: number, dy: number, q: number): [number, number] {
+  return rotPoint(dx, dy, q);
+}
+
+/** The screen point of a grid point (in the turned frame). */
+export const project = (x: number, y: number): [number, number] => [((x - y) * TW) / 2, ((x + y) * TH) / 2];
+
+/** The square (field coordinates) under a screen point, with the view turned `q` quarters. */
+export function unproject(sx: number, sy: number, q: number): Square {
+  const x = sy / TH + sx / TW;
+  const y = sy / TH - sx / TW;
+  return rotSquare([Math.floor(x), Math.floor(y)], (4 - q) % 4);
+}
+
+/**
+ * An edge in the turned frame, as one of the two sides a square's back has: "n" (the line y, from x to
+ * x + 1) or "w" (the line x, from y to y + 1). The square is the one in front of the edge.
+ */
+interface EdgeRef {
+  x: number;
+  y: number;
+  axis: "n" | "w";
+}
+
+export function turnEdge(s: Square, side: Side, q: number): EdgeRef {
+  // The edge's two ends, turned; then which back edge of which square that is.
+  const [x, y] = s;
+  const ends: Record<Side, [number, number, number, number]> = {
+    north: [x, y, x + 1, y],
+    south: [x, y + 1, x + 1, y + 1],
+    west: [x, y, x, y + 1],
+    east: [x + 1, y, x + 1, y + 1],
+  };
+  const [x0, y0, x1, y1] = ends[side];
+  const [a, b] = rotPoint(x0, y0, q);
+  const [c, d] = rotPoint(x1, y1, q);
+  return b === d ? { x: Math.min(a, c), y: b, axis: "n" } : { x: a, y: Math.min(b, d), axis: "w" };
+}
+
+interface Drawable {
+  depth: number;
+  /** Its anchor on screen, for culling. */
+  sx: number;
+  sy: number;
+  markup: string;
+}
+
+/** The art for one wallset, as <defs>: floor tiles, wall faces, doors and block tops at each light level. */
+function wallsetDefs(ws: Wallset): string {
+  const id = ws.id;
+  const out: string[] = [];
+  const blocks = (list: Block[], base: (b: Block) => RGB, light: number, shade: number, flipV: boolean) =>
+    list
+      .map((b) => {
+        const c = lit(ws, tone(base(b), b.tone, ws.stoneVariance), light, shade);
+        const op = b.alpha !== undefined ? ` fill-opacity="${b.alpha}"` : "";
+        const fv = (v: number) => (flipV ? 1 - v : v);
+        if (b.poly) return `<polygon points="${b.poly.map(([u, v]) => `${u.toFixed(3)},${fv(v).toFixed(3)}`).join(" ")}" fill="${c}"${op}/>`;
+        const y0 = Math.min(fv(b.v0), fv(b.v1));
+        return `<rect x="${b.u0.toFixed(3)}" y="${y0.toFixed(3)}" width="${(b.u1 - b.u0).toFixed(3)}" height="${Math.abs(b.v1 - b.v0).toFixed(3)}" fill="${c}"${op}/>`;
+      })
+      .join("");
+  for (let L = 0; L < LIGHTS.length; L++) {
+    const light = LIGHTS[L]!;
+    for (let v = 0; v < VARIANTS; v++) {
+      const seed = 9001 + v * 131;
+      out.push(`<g id="iso-f-${id}-${v}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>${blocks(floorLayout(ws.style, seed), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false)}</g>`);
+      for (const [o, shade] of [
+        ["x", 0.9],
+        ["y", 0.72],
+      ] as const) {
+        // The wall's top edge, lit from above, is part of the face: one element per wall.
+        out.push(`<g id="iso-w-${id}-${v}-${o}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, shade)}"/>${blocks(wallLayout(ws.style, seed + 7), (b) => matColour(ws, b.mat), light, shade, true)}<rect width="1" height=".045" fill="${lit(ws, ws.stone, light, 1.25)}"/></g>`);
+      }
+    }
+    for (const [o, shade] of [
+      ["x", 0.9],
+      ["y", 0.72],
+    ] as const) {
+      const wood = lit(ws, ws.wood, light, shade);
+      const dark = lit(ws, ws.woodDark, light, shade);
+      const iron = lit(ws, ws.iron, light, shade);
+      const post = lit(ws, ws.stone, light, shade * 0.85);
+      // A shut door: planks in a stone frame, with iron bands. An open one: the frame round a dark way.
+      out.push(
+        `<g id="iso-d-${id}-${o}-0-${L}"><rect width="1" height="1" fill="${post}"/><rect x=".1" y=".12" width=".8" height=".88" fill="${dark}"/>${[0.12, 0.33, 0.54, 0.75].map((u) => `<rect x="${u.toFixed(2)}" y=".14" width=".19" height=".86" fill="${wood}"/>`).join("")}<rect x=".1" y=".3" width=".8" height=".06" fill="${iron}"/><rect x=".1" y=".74" width=".8" height=".06" fill="${iron}"/><circle cx=".72" cy=".58" r=".04" fill="${iron}"/></g>`,
+      );
+      out.push(`<g id="iso-d-${id}-${o}-1-${L}"><rect width="1" height=".12" fill="${post}"/><rect width=".1" height="1" fill="${post}"/><rect x=".9" width=".1" height="1" fill="${post}"/><rect x=".1" y=".12" width=".8" height=".88" fill="${lit(ws, ws.fog, 1)}" fill-opacity=".55"/></g>`);
+    }
+    out.push(`<g id="iso-t-${id}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, 0.62)}"/></g>`);
+  }
+  return out.join("");
+}
+
+export interface IsoOptions {
+  /** Brightness 0..1 of a square, for torchlight; 1 everywhere by default. */
+  light?: (s: Square) => number;
+}
+
+export class IsoView {
+  readonly svg: SVGSVGElement;
+  private ws: Wallset | null = null;
+  private field: IsoField = { floor: [] };
+  private opts: IsoOptions = {};
+  /** Quarter turns clockwise. */
+  turn = 0;
+  zoom = 1;
+  /** The camera's centre, in screen units of the turned frame. */
+  private cx = 0;
+  private cy = 0;
+  private floors: Drawable[] = [];
+  private statics: Drawable[] = [];
+  private tokens: IsoToken[] = [];
+  private marks: IsoMark[] = [];
+  private path: Square[] | null = null;
+  private label: { square: Square; text: string } | null = null;
+  /** The screen box now in the DOM; panning inside it needs no redraw. */
+  private drawn: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  /** How long the last full draw took, in ms. */
+  lastDrawMs = 0;
+  onView?: () => void;
+
+  constructor(private host: HTMLElement) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "iso");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.innerHTML = `<defs class="iso-defs"></defs><g class="iso-floor"></g><g class="iso-depth"></g><g class="iso-top"></g>`;
+    host.append(svg);
+    this.svg = svg;
+    new ResizeObserver(() => this.place()).observe(host);
+    this.bindPan();
+  }
+
+  setWallset(ws: Wallset) {
+    if (this.ws?.id === ws.id) return;
+    this.ws = ws;
+    this.svg.querySelector(".iso-defs")!.innerHTML = wallsetDefs(ws);
+    this.svg.style.background = `rgb(${ws.fog.join(",")})`;
+    this.rebuild();
+  }
+
+  setField(field: IsoField, opts: IsoOptions = {}) {
+    this.field = field;
+    this.opts = opts;
+    this.rebuild();
+  }
+
+  /** The things that change every command: figures, tinted squares, a path and its label. */
+  setDynamic(tokens: IsoToken[], marks: IsoMark[] = [], path: Square[] | null = null, label: { square: Square; text: string } | null = null) {
+    this.tokens = tokens;
+    this.marks = marks;
+    this.path = path;
+    this.label = label;
+    this.drawn = null;
+    this.place();
+  }
+
+  rotate(by: number) {
+    // Keep the square at the centre of the view where it is.
+    const centre = this.squareAtScreen(this.cx, this.cy);
+    this.turn = (((this.turn + by) % 4) + 4) % 4;
+    this.rebuild();
+    if (centre) this.centreOn(centre);
+  }
+
+  /** Put a square (field coordinates) at the centre of the view. */
+  centreOn(s: Square) {
+    const [x, y] = rotSquare(s, this.turn);
+    [this.cx, this.cy] = project(x + 0.5, y + 0.5);
+    this.place();
+  }
+
+  /** Centre the view on the whole field, and zoom so it fits (within limits). */
+  fit(maxZoom = 1.4) {
+    const pts = this.field.floor.map((s) => rotSquare(s, this.turn)).map(([x, y]) => project(x + 0.5, y + 0.5));
+    if (!pts.length) return;
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    this.cx = (x0 + x1) / 2;
+    this.cy = (y0 + y1) / 2 - FULL / 2;
+    const { width, height } = this.size();
+    this.zoom = Math.max(0.25, Math.min(maxZoom, width / (x1 - x0 + TW * 2), height / (y1 - y0 + TH * 2 + FULL)));
+    this.place();
+  }
+
+  pan(dx: number, dy: number) {
+    this.cx += dx / this.zoom;
+    this.cy += dy / this.zoom;
+    this.place();
+  }
+
+  zoomBy(f: number) {
+    this.zoom = Math.max(0.2, Math.min(3, this.zoom * f));
+    this.place();
+  }
+
+  /** The square (field coordinates) under a point on the page. */
+  squareAt(clientX: number, clientY: number): Square | null {
+    const m = this.svg.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
+    return this.squareAtScreen(p.x, p.y);
+  }
+
+  private squareAtScreen(sx: number, sy: number): Square | null {
+    return unproject(sx, sy, this.turn);
+  }
+
+  /** Where a square's centre is on screen (in the SVG's units), for effects drawn over the view. */
+  screenOf(s: Square): [number, number] {
+    const [x, y] = rotSquare(s, this.turn);
+    return project(x + 0.5, y + 0.5);
+  }
+
+  private size() {
+    const r = this.host.getBoundingClientRect();
+    return { width: Math.max(1, r.width), height: Math.max(1, r.height) };
+  }
+
+  // Building -------------------------------------------------------------------------------------
+
+  /** Work out every floor tile, wall and block once per field, turn or wallset. */
+  private rebuild() {
+    const ws = this.ws;
+    this.drawn = null;
+    if (!ws) return;
+    const q = this.turn;
+    const id = ws.id;
+    const light = this.opts.light ?? (() => 1);
+    const floorSet = new Set<string>();
+    const turnedFloor = this.field.floor.map((s) => {
+      const t = rotSquare(s, q);
+      floorSet.add(k(t[0], t[1]));
+      return { s, t };
+    });
+    const blockedSet = new Set((this.field.blocked ?? []).map((s) => k(...rotSquare(s, q))));
+    const isFloor = (x: number, y: number) => floorSet.has(k(x, y));
+    const L = (s: Square) => lightIndex(light(s));
+    const variant = (x: number, y: number) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % VARIANTS;
+
+    // A whole 10-foot cell of floor at one light is one tile (its flagstones laid 2 × 2, as in the
+    // first-person view); a cell only partly known, or lit unevenly, is drawn square by square.
+    const byCell = new Map<string, { s: Square; t: [number, number] }[]>();
+    for (const f of turnedFloor) {
+      const c = k(Math.floor(f.t[0] / 2), Math.floor(f.t[1] / 2));
+      const list = byCell.get(c) ?? [];
+      list.push(f);
+      byCell.set(c, list);
+    }
+    const tile = (x: number, y: number, size: number, Li: number): Drawable => {
+      const [sx, sy] = project(x, y);
+      const a = (TW / 2) * size;
+      const b = (TH / 2) * size;
+      return { depth: x + y, sx: sx, sy: sy + b, markup: `<use href="#iso-f-${id}-${variant(x, y)}-${Li}" transform="matrix(${a} ${b} ${-a} ${b} ${sx} ${sy})"/>` };
+    };
+    this.floors = [];
+    for (const [c, list] of byCell) {
+      const lights = list.map((f) => L(f.s));
+      if (list.length === 4 && lights.every((l) => l === lights[0])) {
+        const [cx, cy] = c.split(",").map(Number) as [number, number];
+        this.floors.push(tile(cx * 2, cy * 2, 2, lights[0]!));
+      } else list.forEach((f, i) => this.floors.push(tile(f.t[0], f.t[1], 1, lights[i]!)));
+    }
+
+    // Every wall once: by its turned edge.
+    const walls = new Map<string, { e: EdgeRef; s: Square; door?: boolean; open?: boolean }>();
+    for (const w of this.field.walls ?? []) {
+      const e = turnEdge(w.square, w.side, q);
+      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: w.square });
+    }
+    for (const d of this.field.doors ?? []) {
+      const e = turnEdge(d.square, d.side, q);
+      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: d.square, door: true, open: d.open });
+    }
+    const statics: Drawable[] = [];
+    for (const { e, s, door, open } of walls.values()) {
+      const back: [number, number] = e.axis === "n" ? [e.x, e.y - 1] : [e.x - 1, e.y];
+      const frontFloor = isFloor(e.x, e.y) || blockedSet.has(k(e.x, e.y));
+      const backFloor = isFloor(...back);
+      // A room's far wall faces the viewer: full height. Its near wall would hide the room: cut away.
+      const h = frontFloor && !backFloor ? FULL : backFloor && !frontFloor ? LOW : frontFloor && backFloor ? MID : LOW;
+      const [x0, y0] = project(e.x, e.y);
+      const [x1, y1] = e.axis === "n" ? project(e.x + 1, e.y) : project(e.x, e.y + 1);
+      const o = e.axis === "n" ? "x" : "y";
+      const ref = door ? `iso-d-${id}-${o}-${open ? 1 : 0}-${L(s)}` : `iso-w-${id}-${variant(e.x, e.y)}-${o}-${L(s)}`;
+      // Unit square → the wall's face: u along the edge, v down from its top.
+      const face = `<use href="#${ref}" transform="matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})"/>`;
+      statics.push({ depth: e.x + e.y + 0.5, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: face });
+    }
+    // Solid rock: its two faces toward the viewer and its top, low unless a room lies in front of it.
+    for (const b of this.field.blocked ?? []) {
+      const [x, y] = rotSquare(b, q);
+      const front = isFloor(x + 1, y) || isFloor(x, y + 1);
+      const h = front ? FULL : LOW;
+      const Lb = L(b);
+      const [ax, ay] = project(x, y + 1);
+      const [bx, by] = project(x + 1, y + 1);
+      const [cx, cy] = project(x + 1, y);
+      const [tx, ty] = project(x, y);
+      let m = "";
+      if (!blockedSet.has(k(x, y + 1))) m += `<use href="#iso-w-${id}-${variant(x, y)}-x-${Lb}" transform="matrix(${bx - ax} ${by - ay} 0 ${h} ${ax} ${ay - h})"/>`;
+      if (!blockedSet.has(k(x + 1, y))) m += `<use href="#iso-w-${id}-${variant(x, y)}-y-${Lb}" transform="matrix(${bx - cx} ${by - cy} 0 ${h} ${cx} ${cy - h})"/>`;
+      m += `<use href="#iso-t-${id}-${Lb}" transform="matrix(${TW / 2} ${TH / 2} ${-TW / 2} ${TH / 2} ${tx} ${ty - h})"/>`;
+      statics.push({ depth: x + y + 1, sx: (tx + bx) / 2, sy: (ty + by) / 2, markup: m });
+    }
+    this.statics = statics.sort((a, b) => a.depth - b.depth);
+    this.floors.sort((a, b) => a.depth - b.depth);
+  }
+
+  // Drawing --------------------------------------------------------------------------------------
+
+  /** Set the viewBox from the camera, and redraw if the view has left the drawn box. */
+  private place() {
+    const { width, height } = this.size();
+    const w = width / this.zoom;
+    const h = height / this.zoom;
+    const x0 = this.cx - w / 2;
+    const y0 = this.cy - h / 2;
+    this.svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+    const d = this.drawn;
+    // Redraw when the view leaves the drawn box, or has zoomed in so far that most of the box is waste.
+    const waste = d ? ((d.x1 - d.x0) * (d.y1 - d.y0)) / (w * h) > 8 : false;
+    if (!d || waste || x0 < d.x0 || y0 < d.y0 || x0 + w > d.x1 || y0 + h > d.y1) this.draw({ x0: x0 - w * 0.4, y0: y0 - h * 0.4, x1: x0 + w * 1.4, y1: y0 + h * 1.4 });
+    this.onView?.();
+  }
+
+  private draw(box: { x0: number; y0: number; x1: number; y1: number }) {
+    const t0 = performance.now();
+    this.drawn = box;
+    const q = this.turn;
+    const pad = TW;
+    const inBox = (sx: number, sy: number) => sx > box.x0 - pad && sx < box.x1 + pad && sy > box.y0 - pad && sy < box.y1 + pad;
+    const diamond = (s: Square, inset = 0) => {
+      const [x, y] = rotSquare(s, q);
+      const a = inset;
+      const pts = [project(x + a, y + a), project(x + 1 - a, y + a), project(x + 1 - a, y + 1 - a), project(x + a, y + 1 - a)];
+      return pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
+    };
+
+    // The floor layer: tiles, effects, exits and the caller's marks.
+    let floor = "";
+    for (const f of this.floors) if (inBox(f.sx, f.sy)) floor += f.markup;
+    for (const fx of this.field.effects ?? []) for (const s of fx.squares) floor += `<polygon class="iso-effect ${fx.kind}" points="${diamond(s)}"/>`;
+    for (const x of this.field.exits ?? []) {
+      const [ox, oy] = sideOff[x.side];
+      const [dx, dy] = rotVec(ox, oy, q);
+      const [cx, cy] = this.screenOf(x.square);
+      const [px, py] = project(dx * 0.42, dy * 0.42);
+      const [ux, uy] = project(dx * 0.18, dy * 0.18);
+      const [nx, ny] = project(-dy * 0.16, dx * 0.16);
+      const tip = [cx + px + ux, cy + py + uy];
+      floor += `<polygon class="iso-exit" points="${tip.join(",")} ${cx + px + nx},${cy + py + ny} ${cx + px - nx},${cy + py - ny}"/>`;
+    }
+    for (const m of this.marks) floor += `<polygon class="iso-mark ${m.cls}" points="${diamond(m.square, 0.06)}"/>`;
+
+    // The depth layer: walls and rock merged with the figures, back to front.
+    const toks = this.tokens
+      .map((t) => {
+        const [x, y] = rotSquare(t.square, q);
+        const [sx, sy] = project(x + 0.5, y + 0.5);
+        return { depth: x + y + 1, sx, sy, markup: `<g class="iso-tok ${t.cls ?? ""}" data-id="${t.id}" transform="translate(${sx} ${sy})">${t.markup}</g>` };
+      })
+      .sort((a, b) => a.depth - b.depth);
+    let depth = "";
+    let i = 0;
+    for (const s of this.statics) {
+      while (i < toks.length && toks[i]!.depth < s.depth) depth += toks[i++]!.markup;
+      if (inBox(s.sx, s.sy)) depth += s.markup;
+    }
+    while (i < toks.length) depth += toks[i++]!.markup;
+
+    // On top: the path and its label.
+    let top = "";
+    if (this.path && this.path.length > 1) top += `<polyline class="iso-path" points="${this.path.map((s) => this.screenOf(s).map((n) => n.toFixed(1)).join(",")).join(" ")}"/>`;
+    if (this.label) {
+      const [lx, ly] = this.screenOf(this.label.square);
+      top += `<text class="iso-label" x="${lx}" y="${ly + 5}">${this.label.text}</text>`;
+    }
+    this.svg.querySelector(".iso-floor")!.innerHTML = floor;
+    this.svg.querySelector(".iso-depth")!.innerHTML = depth;
+    this.svg.querySelector(".iso-top")!.innerHTML = top;
+    this.lastDrawMs = performance.now() - t0;
+  }
+
+  // Input ----------------------------------------------------------------------------------------
+
+  /** True while a drag is panning: the click that ends it is not a click on a square. */
+  dragged = false;
+
+  private bindPan() {
+    let start: { x: number; y: number; id: number } | null = null;
+    this.svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.button !== 1) return;
+      start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      this.dragged = false;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (!this.dragged && Math.hypot(dx, dy) < 6) return;
+      this.dragged = true;
+      start = { ...start, x: e.clientX, y: e.clientY };
+      this.pan(-dx, -dy);
+    });
+    window.addEventListener("pointerup", () => {
+      start = null;
+      // Leave `dragged` set for the click that follows; the next pointerdown clears it.
+    });
+    this.svg.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+      },
+      { passive: false },
+    );
+  }
+}

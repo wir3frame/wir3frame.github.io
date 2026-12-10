@@ -270,7 +270,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Checkpoint:** the Sunstone's watch-post goblins can be beaten on the flat grid.
 - ✅ **Done (2026-12-10):** `src/game/tactical.ts` (paths from `via`, Quick, the battle style) and `src/game/grid.ts` (the flat grid: click a square to move, a ringed foe to attack; Quick, Done, End turn, Quick round). The Sunstone now fights on the grid, and the title screen's "Battles in dungeons" overrides a module's choice. A party of six beat the watch-post goblins in four rounds. **Found:** the turn preview offers only squares the party has mapped, so in a dark room the party can't advance into unmapped ground and waits for the foe; T4 should offer "walk until blocked" moves over unseen ground, which osrlib 2.25 allows.
 
-### T2: The isometric renderer
+### T2: The isometric renderer ✅
 - **Rendering:**
   - projection and inverse picking (screen to square);
   - depth sorting (walls, features, figures and FX by row);
@@ -281,6 +281,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Art:** iso floors, walls and blocked squares for all 12 wallsets; doors and exits.
 - **A lab page,** `bx/lab/iso.html`, renders any level of any installed module in iso, with a frame-time readout.
 - **Checkpoint:** all three Sunstone levels draw in iso in their own wallsets, panning at 60 fps on the 128×128 worst case.
+- ✅ **Done (2026-12-10):** `src/iso/iso.ts` (projection, picking, painter's order, cutaway, quarter turns, culling), `src/iso/fields.ts` (ground from a level, a battle's view, and the worst case), and `bx/lab/iso.html`. Every wallset's own floor and wall layouts are drawn once per light level as `<defs>` and placed with one affine `<use>` per wall or 10-foot floor cell. Battles draw in iso by default, lit by the party's torches in the dark, with ⟲ ⟳ ([ and ]), Fit, and a Map toggle back to the T1 grid. Measured: the 128 × 128 worst case pans at 113 fps (p95 frame 9.4 ms), with about 700 elements in the DOM and redraws under 5 ms; the Sunstone's levels draw as castle, cave and temple. Not yet: an iso tab in the art kit, and dungeon features (stairs, fixtures, caches) on the ground, which go with T3's figures and T7's editor preview.
 
 ### T3: Figures and animation
 - **Figures:** PC and monster figures as described in §4, with overlays.
