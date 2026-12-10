@@ -344,3 +344,23 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 .brand h1.has-banner svg { width: 100%; max-width: 720px; height: auto; }
 .title-banner .title-text { font-family: var(--display); font-weight: 700; letter-spacing: 6px; }
 .title-banner .title-sub { font-family: var(--ui); }
+
+/* Module events: dialog pages over the viewport, and the actions a module offers here. */
+.scene.event { max-width: 560px; }
+.scene.event .event-body { display: flex; gap: 12px; align-items: flex-start; }
+.scene.event .event-pic { flex: none; border: 1px solid var(--line, #444); border-radius: 6px; padding: 4px; background: rgba(0, 0, 0, .25); }
+.scene.event .event-pic svg { display: block; }
+.scene.event .speaker { font-family: var(--display); font-weight: bold; color: var(--accent, #e0a458); margin: 0 0 2px; }
+.scene.event .actions input[type="text"] { flex: 1; min-width: 160px; }
+.scene.event .actions.pick button { display: inline-flex; align-items: center; gap: 6px; }
+.scene.actions-only { padding: 6px 10px; }
+.scene.actions-only .actions { margin-top: 0; }
+.event-action::before { content: "✦ "; }
+.objectives { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+.objectives li.completed, .objectives li.done, .quest.done strong { opacity: .7; }
+.journal p { margin: 4px 0; }
+.module-row { margin: 4px 0 8px; gap: 6px; }
+.issues { list-style: none; margin: 0 0 10px; padding: 6px 10px; font-size: 13px; border: 1px solid var(--line, #444); border-radius: 6px; max-height: 160px; overflow: auto; }
+.issues li.head { font-weight: bold; }
+.issues li.error { color: var(--bad, #e57373); }
+.issues li.warning { color: var(--warn, #e0a458); }

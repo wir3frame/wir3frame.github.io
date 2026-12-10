@@ -1,14 +1,18 @@
 // What a new player needs on first visit: the sample adventures installed, and a sample party.
 import type { BxApi } from "../engine/api";
+import { registerBundled } from "../module/bxmod";
+import type { Sidecar } from "../module/sidecar";
 import chapel from "./adventures/chapel.json";
+import greyfen from "./adventures/greyfen.bxmod.json";
 
-/** Adventures BX ships besides bxapi's built-in Barrow. Installed once, matched by name. */
-const BUNDLED = [chapel];
+/** Adventures BX ships besides bxapi's built-in Barrow, with their sidecars. Installed once, matched by name. */
+const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [{ doc: chapel }, { doc: greyfen.adventure, bx: greyfen.bx as unknown as Sidecar }];
 
 export async function installBundledAdventures(api: BxApi) {
+  for (const b of BUNDLED) if (b.bx) registerBundled(b.bx);
   const have = await api.call("list_adventures", { query: { limit: 200 } });
   const names = new Set(have.items.map((a) => a.name));
-  for (const doc of BUNDLED) {
+  for (const { doc } of BUNDLED) {
     if (names.has(doc.payload.name)) continue;
     await api.call("upload_adventure", { body: doc as unknown as Record<string, unknown> });
   }

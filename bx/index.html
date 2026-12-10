@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-DCe382AE.js"></script>
+  <script type="module" crossorigin src="./assets/main-DMjOMyEK.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="./assets/fx-DX-1JWr-.js">
+  <link rel="modulepreload" crossorigin href="./assets/fx-AsKoLjNT.js">
   <link rel="modulepreload" crossorigin href="./assets/local-engine-BEjfvO17.js">
   <link rel="modulepreload" crossorigin href="./assets/wallset-B61CpFZT.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-DlJfVtFS.js">
-  <link rel="stylesheet" crossorigin href="./assets/fx-Bz5hFOgf.css">
+  <link rel="stylesheet" crossorigin href="./assets/fx-BZ7-StRZ.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -29,6 +29,12 @@
         <h2>New adventure</h2>
         <label class="field">Adventure <select id="adventure"></select></label>
         <p id="adventure-about" class="about"></p>
+        <div class="row module-row">
+          <button id="import-module" type="button" class="quiet small">Import module…</button>
+          <button id="export-module" type="button" class="quiet small">Export as .bxmod</button>
+          <input id="module-file" type="file" accept=".bxmod,.json,application/json" hidden>
+        </div>
+        <ul id="module-issues" class="issues" hidden></ul>
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"></ul>
         <div id="parties" class="parties"></div>

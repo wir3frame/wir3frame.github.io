@@ -8,6 +8,7 @@ import {
   type PlayerView,
   type SessionInfo,
 } from "../engine/api";
+import { sendAsReferee } from "../module/runtime";
 import { type Here, type LoreBook, currentLevel, here, learnDoors } from "./map";
 import { named, namesOf, reason } from "./words";
 
@@ -173,6 +174,32 @@ export class Game {
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * Send a command as the referee, for a module's events: say what the players would see (never
+   * the referee's own notes), then refresh the view.
+   */
+  async referee(cmd: AnyCommand): Promise<CommandOutcome | null> {
+    if (!this.session) return null;
+    const before = this.view ? here(this.view) : null;
+    const viewBefore = this.view;
+    const { outcome, messages } = await sendAsReferee(this.api, this.session.id, cmd);
+    const oldNames = this.names;
+    const sid = { session_id: this.session.id };
+    const [view, legal, session] = await Promise.all([
+      this.api.call("get_player_view", { path: sid }),
+      this.api.call("list_session_commands", { path: sid }),
+      this.api.call("get_session", { path: sid }),
+    ]);
+    this.view = view;
+    this.legal = new Set(legal.commands.map((c) => c.command_type));
+    this.session = session;
+    const names = new Map([...oldNames, ...this.names]);
+    for (const m of messages) this.say(named(m, names), "msg");
+    for (const e of outcome.events) if (e.event_type === "encounter_started") this.surprise = { party: e.party_surprised, monsters: e.monsters_surprised };
+    this.emit({ before, cmd, outcome: { ...outcome, view }, viewBefore, names });
+    return outcome;
   }
 
   /** The area the party stands in, if it has walked into one. */

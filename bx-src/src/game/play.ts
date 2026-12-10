@@ -17,8 +17,11 @@ import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
+import { sidecarFor } from "../module/bxmod";
+import { EventRuntime } from "../module/runtime";
+import { DialogUI } from "./events";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "orders" | "shop" | "temple" | "sell" | "tavern" | "inn";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "orders" | "journal" | "shop" | "temple" | "sell" | "tavern" | "inn";
 /** Town services: opened from the town scene, not the menu bar. */
 const SERVICES: Menu[] = ["shop", "temple", "sell", "tavern", "inn"];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
@@ -35,6 +38,9 @@ export class PlayScreen {
   private battle: Battle;
   private textCap: number | null = null;
   private roundStart = 0;
+  /** The module's events, when its adventure has a sidecar with any. */
+  private events: EventRuntime | null = null;
+  private dialog = new DialogUI(() => this.render(null));
 
   constructor(
     private game: Game,
@@ -71,7 +77,32 @@ export class PlayScreen {
     this.menu = null;
     this.shown = 0;
     $("text").replaceChildren();
+    const bx = this.game.view ? sidecarFor(this.game.view.adventure_name) : null;
+    this.dialog.sidecar = bx;
+    this.events = bx?.events?.length || bx?.start_text
+      ? new EventRuntime(
+          {
+            api: this.game.api,
+            sessionId: () => this.game.session!.id,
+            view: () => this.game.view!,
+            referee: (cmd) => this.game.referee(cmd),
+            say: (text, kind) => {
+              this.game.say(text, kind);
+              this.drawText();
+            },
+          },
+          bx,
+          this.dialog,
+        )
+      : null;
     this.render(null);
+    if (this.events) await this.events.opened().catch((e: unknown) => this.game.say(`The module's events didn't start: ${e instanceof Error ? e.message : String(e)}`, "bad"));
+    this.render(null);
+  }
+
+  /** The sidecar's wallset for a level, if it names one. */
+  private wallsetOf(dungeon: string, level: number) {
+    return this.dialog.sidecar?.levels?.[`${dungeon}:${level}`]?.wallset;
   }
 
   private get view(): PlayerView {
@@ -87,6 +118,8 @@ export class PlayScreen {
     if (!this.game.view) return;
     this.battle.update(c);
     this.render(c);
+    // A command the player sent may trigger the module's events; their own referee commands don't re-enter.
+    if (this.events && c.cmd && !this.events.busy) void this.events.afterChange().then(() => this.render(null));
   }
 
   // Drawing -------------------------------------------------------------------------------------
@@ -123,7 +156,7 @@ export class PlayScreen {
     const level = levelFromView(ex, this.game.lore);
     // Opening a game jumps to the party; commands animate.
     const place = `${this.game.session?.id}:${h0.dungeon}:${h0.level}`;
-    this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd, { light: ex.light, levelNumber: h0.level, hour: v.hour });
+    this.viewport.show(place, level, { x: h0.x, y: h0.y, facing: h0.facing }, lightKind(v, ex), !c?.cmd, { light: ex.light, levelNumber: h0.level, hour: v.hour, wallset: this.wallsetOf(h0.dungeon, h0.level) });
     if (c?.cmd?.command_type === "move_party" && c.outcome && !c.outcome.accepted) this.viewport.bump(c.cmd.direction as Dir);
     const area = this.game.areaHere();
     const dungeon = this.dungeonNames.get(h0.dungeon) ?? h0.dungeon;
@@ -205,6 +238,14 @@ export class PlayScreen {
     el.hidden = false;
     const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
     const names = this.game.names;
+    // A module's event takes the scene until the player answers it.
+    if (this.dialog.open) {
+      this.dialog.draw(el);
+      return;
+    }
+    const actions = (this.events?.actions() ?? []).map((a) =>
+      h("button", { type: "button", class: "event-action", textContent: a.label, onclick: () => void this.events!.runAction(a.id).then(() => this.render(null)) }),
+    );
     switch (v.mode) {
       case "town": {
         const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
@@ -233,6 +274,7 @@ export class PlayScreen {
               .filter(([, , open]) => open)
               .map(([menu, label]) => h("button", { type: "button", class: this.menu === menu ? "primary" : "", "aria-pressed": String(this.menu === menu), textContent: label, onclick: () => this.toggle(menu) })),
           ),
+          actions.length ? h("div", { class: "actions" }, ...actions) : "",
           h(
             "div",
             { class: "actions" },
@@ -291,7 +333,11 @@ export class PlayScreen {
         return;
       }
       default:
-        el.hidden = true;
+        // Exploring: the module's actions here (talking to someone, using something), if any.
+        if (actions.length) {
+          el.className = "scene top actions-only";
+          el.replaceChildren(h("div", { class: "actions" }, ...actions));
+        } else el.hidden = true;
     }
   }
 
@@ -300,11 +346,11 @@ export class PlayScreen {
     if (this.battle?.busy) return [];
     switch (this.view.mode) {
       case "exploring":
-        return ["move", "area", "cast", "view", "encamp", "search", "look", "party"];
+        return ["move", "area", "cast", "view", "encamp", "search", "look", "party", "journal"];
       case "town":
-        return ["cast", "view", "party", ...SERVICES];
+        return ["cast", "view", "party", "journal", ...SERVICES];
       case "encounter":
-        return ["area", "view"];
+        return ["area", "view", "journal"];
       case "battle":
         return ["orders", "view"];
       default:
@@ -323,6 +369,7 @@ export class PlayScreen {
       look: ["Look", "L"],
       party: ["Party", "P"],
       orders: ["Orders", "O"],
+      journal: ["Journal", "J"],
       shop: ["Shop", ""],
       temple: ["Temple", ""],
       sell: ["Sell", ""],
@@ -370,6 +417,7 @@ export class PlayScreen {
   // Movement ------------------------------------------------------------------------------------
 
   private async turn(by: number) {
+    if (this.dialog.open || this.events?.busy) return;
     const h0 = here(this.view);
     if (!h0 || !this.game.can("turn_party")) return;
     await this.game.send({ command_type: "turn_party", facing: turned(h0.facing, by) as Direction });
@@ -380,7 +428,7 @@ export class PlayScreen {
     const v = this.view;
     const h0 = here(v);
     const ex = currentLevel(v);
-    if (!h0 || !ex || !this.game.can("move_party")) return;
+    if (!h0 || !ex || !this.game.can("move_party") || this.dialog.open || this.events?.busy) return;
     const side = sideOf(ex, h0.x, h0.y, h0.facing);
     if (side?.kind === "door" && !side.door_open && this.game.can("open_door")) {
       const out = await this.game.send({ command_type: "open_door", direction: h0.facing as Direction });
@@ -421,7 +469,8 @@ export class PlayScreen {
       void moves[k]!();
       return;
     }
-    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party", o: "orders" };
+    if (this.dialog.open) return;
+    const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party", o: "orders", j: "journal" };
     const m = hot[k];
     if (m && this.menusFor().includes(m)) {
       e.preventDefault();
@@ -460,6 +509,7 @@ export class PlayScreen {
       cast: () => this.castSheet(),
       party: () => partySheet(this.game, m),
       orders: () => this.battle.ordersSheet(),
+      journal: () => this.journalSheet(),
       shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
       temple: () => templeSheet(this.game),
       sell: () => sellSheet(this.game),
@@ -467,8 +517,31 @@ export class PlayScreen {
       inn: () => innSheet(this.game),
       move: () => [],
     }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", orders: "Battle orders", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", orders: "Battle orders", journal: "Journal", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
     sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
+  }
+
+  /** Quests with their objectives, then the journal, newest first, with who said each line. */
+  private journalSheet(): HTMLElement[] {
+    const v = this.view;
+    const done = (s: string) => s === "completed" || s === "done";
+    const quests = v.quests.map((q) => {
+      const allDone = q.objectives.length > 0 && q.objectives.every((o) => done(o.state));
+      return h(
+        "div",
+        { class: `item quest${allDone ? " done" : ""}` },
+        h("strong", { textContent: `${q.name}${allDone ? " ✓" : ""}` }),
+        q.narrative ? h("p", { class: "read" }, q.speaker ? h("em", { textContent: `${q.speaker}: ` }) : null, q.narrative) : null,
+        h("ul", { class: "objectives" }, ...q.objectives.map((o) => h("li", { class: o.state, textContent: `${done(o.state) ? "✓ " : "○ "}${o.name}` }))),
+      );
+    });
+    const lines = [...v.journal].reverse().map((j) => h("p", { class: "read" }, j.speaker ? h("strong", { textContent: `${j.speaker}: ` }) : null, j.text));
+    return [
+      h("h3", { textContent: "Quests" }),
+      quests.length ? h("div", { class: "grid" }, ...quests) : h("p", { class: "hint", textContent: "No quests yet." }),
+      h("h3", { textContent: "Journal" }),
+      lines.length ? h("div", { class: "item wide journal" }, ...lines) : h("p", { class: "hint", textContent: "Nothing written yet." }),
+    ];
   }
 
   private areaSheet(): HTMLElement[] {

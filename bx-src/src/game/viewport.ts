@@ -7,7 +7,7 @@ import type { Dir, Level } from "../view3d/map";
 import { monsterSprite } from "../art/monsters";
 import { rgbOf, skyAt, townScene } from "../art/backdrops";
 import { SvgView } from "../view3d/svg-view";
-import { CAVE, FOREST, GREY_STONE, RED_DUNGEON, TOWN, WOOD, type Wallset, torchLight } from "../view3d/wallset";
+import { CAVE, FOREST, GREY_STONE, RED_DUNGEON, TOWN, WALLSETS, WOOD, type Wallset, torchLight } from "../view3d/wallset";
 
 const W = 640;
 const H = 400;
@@ -38,12 +38,16 @@ export interface Setting {
   light: "dark" | "daylight" | "open_sky";
   levelNumber: number;
   hour: number | null;
+  /** The module's choice of wallset for the level, by id. */
+  wallset?: string;
 }
 
 const UNDERGROUND = [GREY_STONE, RED_DUNGEON, CAVE, WOOD];
 
 /** The wallset for a level, until the adventure can name one: outdoors by its light, else by depth. */
 export function wallsetFor(setting: Setting): Wallset {
+  const named = WALLSETS.find((w) => w.id === setting.wallset);
+  if (named) return named;
   if (setting.light === "open_sky") return FOREST;
   if (setting.light === "daylight") return TOWN;
   return UNDERGROUND[(Math.max(1, setting.levelNumber) - 1) % UNDERGROUND.length]!;
