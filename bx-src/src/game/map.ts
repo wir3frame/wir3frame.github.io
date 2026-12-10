@@ -68,7 +68,9 @@ export function levelFromView(ex: ExploredLevelView, lore: LoreBook = {}): Level
     if (kind === "door") edge.look = doorLook(e, lore[`${ex.dungeon_id}:${ex.level_number}:${key}`]);
     edges[key] = edge;
   }
-  // An open edge between two areas, or between an area and a passage, gets an arch.
+  // An open edge where two areas meet gets an arch. The view lists only the cells the party has
+  // walked in each area, so a cell with no area may be a room cell not yet walked: those edges stay
+  // open, else every room would be gridded with arches between walked and unwalked cells.
   const areaOf = new Map<string, string>();
   for (const area of ex.areas) for (const [x, y] of area.cells) areaOf.set(cellKey(x, y), area.id);
   const arches = new Set<string>();
@@ -80,7 +82,9 @@ export function levelFromView(ex: ExploredLevelView, lore: LoreBook = {}): Level
     const y = Number(m[2]);
     const other = m[3] === "north" ? cellKey(x, y - 1) : cellKey(x - 1, y);
     if (!known.has(other)) continue;
-    if (areaOf.get(cellKey(x, y)) !== areaOf.get(other)) arches.add(key);
+    const here = areaOf.get(cellKey(x, y));
+    const there = areaOf.get(other);
+    if (here && there && here !== there) arches.add(key);
   }
   const stairs = ex.transitions.map((t) => ({ x: t.position[0], y: t.position[1], kind: t.kind === "stairs_up" ? ("up" as const) : ("down" as const) }));
   return { width, height, edges, known, entrance: ex.entrance ?? undefined, arches, stairs };

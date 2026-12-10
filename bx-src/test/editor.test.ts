@@ -13,6 +13,11 @@ import {
   assign,
   blankAdventure,
   blankLevel,
+  DEFAULT_WIZARD_LOCK,
+  DOOR_TYPES,
+  doorType,
+  setDoor,
+  setDoorType,
   carve,
   edgeAt,
   isFloor,
@@ -71,6 +76,28 @@ describe("the editor's model", () => {
     expect(edgeAt(l, 0, 0, "east")?.edge?.door).toMatchObject({ kind: "secret" });
     paintEdge(l, 0, 0, "east", "wall");
     expect(l.edges).toEqual({});
+  });
+
+  it("sets a door's type, keeping a key only on a locked door and a wizard lock only on a magic one", () => {
+    const l = blankLevel(1);
+    paintEdge(l, 0, 0, "east", "door");
+    const key = "1,0:west";
+    const door = () => l.edges[key]!.door!;
+    expect(doorType(door())).toBe("normal");
+    setDoorType(l, key, "locked");
+    setDoor(l, key, { key_item_id: "iron_key" });
+    expect(door()).toMatchObject({ locked: true, stuck: false, kind: "normal", key_item_id: "iron_key", wizard_lock_level: null });
+    setDoorType(l, key, "magic");
+    expect(doorType(door())).toBe("magic");
+    expect(door()).toMatchObject({ locked: false, key_item_id: null, wizard_lock_level: DEFAULT_WIZARD_LOCK });
+    setDoor(l, key, { wizard_lock_level: 9 });
+    setDoorType(l, key, "magic");
+    expect(door().wizard_lock_level).toBe(9);
+    setDoorType(l, key, "secret");
+    expect(door()).toMatchObject({ kind: "secret", locked: false, stuck: false, wizard_lock_level: null });
+    setDoorType(l, key, "stuck");
+    expect(door()).toMatchObject({ kind: "normal", stuck: true });
+    expect(DOOR_TYPES.map(([t]) => t).sort()).toEqual(["locked", "magic", "normal", "secret", "stuck"]);
   });
 
   it("finds the edge under the pointer, held to one axis while a wall is traced", () => {
@@ -152,6 +179,17 @@ describe("a dungeon built in the editor", () => {
     expect(o.view!.location.position).toEqual([3, 1]);
     // The guard room's rat is waiting.
     expect(["encounter", "battle"]).toContain(o.view!.mode);
+  }, 120000);
+
+  it("validates every door type the panel sets", async () => {
+    const { api } = await bootNodeEngine();
+    for (const [type] of DOOR_TYPES) {
+      const doc = twoLevels();
+      const l = payloadOf(doc).dungeons[0]!.levels[0]!;
+      setDoorType(l, edgeAt(l, 2, 1, "east")!.key, type);
+      const check = await api.call("validate_adventure", { body: body(doc) });
+      expect(check.valid, `${type}: ${JSON.stringify(check).slice(0, 600)}`).toBe(true);
+    }
   }, 120000);
 
   it("plays from a placed party: stairs down and up", async () => {

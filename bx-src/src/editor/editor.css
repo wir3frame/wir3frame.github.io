@@ -72,6 +72,8 @@ button.danger { color: var(--bad); }
 #map .door.secret { fill: #6d6890; stroke-dasharray: .05 .04; }
 #map .door.locked { fill: #c0392b; }
 #map .door.stuck { fill: #8e6d3a; }
+#map .door.magic { fill: #8a4fd0; }
+#map .door.picked { stroke: var(--accent); stroke-width: .07; }
 #map .door-mark { font: bold .2px var(--ui); fill: #fff; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 #map .lock { fill: #ffd166; }
 #map .area-name { font: .2px var(--ui); fill: #fff; opacity: .9; pointer-events: none; }

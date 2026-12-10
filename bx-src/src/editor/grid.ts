@@ -13,6 +13,8 @@ export interface Hit {
 
 export interface GridMarks {
   selected?: Cell | null;
+  /** The selected door's edge key. */
+  door?: string | null;
   /** The area the area tool paints into. */
   area?: string | null;
   /** Cells of a rectangle being dragged. */
@@ -69,10 +71,11 @@ export function drawLevel(l: LevelSpec, marks: GridMarks = {}): string {
         const e = at?.edge;
         if (e?.kind === "door") {
           const d = e.door;
-          const cls = `door${d?.kind === "secret" ? " secret" : ""}${d?.locked ? " locked" : ""}${d?.stuck ? " stuck" : ""}`;
+          const cls = `door${d?.kind === "secret" ? " secret" : ""}${d?.locked ? " locked" : ""}${d?.stuck ? " stuck" : ""}${d?.wizard_lock_level ? " magic" : ""}${at?.key === marks.door ? " picked" : ""}`;
           const [rx, ry, rw, rh] = dir === "north" ? [x + 0.25, y - 0.09, 0.5, 0.18] : [x - 0.09, y + 0.25, 0.18, 0.5];
           doors.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" class="${cls}"/>`);
           if (d?.kind === "secret") doors.push(`<text x="${dir === "north" ? x + 0.5 : x}" y="${dir === "north" ? y + 0.07 : y + 0.57}" class="door-mark">S</text>`);
+          else if (d?.wizard_lock_level) doors.push(`<text x="${dir === "north" ? x + 0.5 : x}" y="${dir === "north" ? y + 0.07 : y + 0.57}" class="door-mark">✦</text>`);
           else if (d?.locked) doors.push(`<circle cx="${dir === "north" ? x + 0.5 : x}" cy="${dir === "north" ? y : y + 0.5}" r="0.05" class="lock"/>`);
           continue;
         }

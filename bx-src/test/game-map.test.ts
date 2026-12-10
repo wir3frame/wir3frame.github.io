@@ -48,6 +48,16 @@ describe("levelFromView", () => {
     expect(faces.find((f) => f.key === "1,1:west")?.look?.open).toBe(true);
   });
 
+  it("arches only where two rooms meet, not across a room's unwalked cells", () => {
+    const view = (areas: { id: string; cells: [number, number][] }[]) =>
+      ({ ...explored, cells: [[0, 0], [1, 0], [2, 0]], edges: { "1,0:west": edge("open"), "2,0:west": edge("open") }, areas }) as unknown as ExploredLevelView;
+    // A room walked only at its first cell: the open edge to its unwalked cell stays open.
+    expect([...levelFromView(view([{ id: "hall", cells: [[0, 0]] }])).arches!]).toEqual([]);
+    expect([...levelFromView(view([{ id: "hall", cells: [[0, 0], [1, 0]] }])).arches!]).toEqual([]);
+    // Two walked rooms meeting: an arch.
+    expect([...levelFromView(view([{ id: "hall", cells: [[0, 0]] }, { id: "vault", cells: [[1, 0]] }])).arches!]).toEqual(["1,0:west"]);
+  });
+
   it("marks doors the party found stuck or locked", () => {
     const lore: LoreBook = { [doorRef("chapel", 1, 0, 0, "east")]: { locked: true } };
     const level = levelFromView(explored, lore);
