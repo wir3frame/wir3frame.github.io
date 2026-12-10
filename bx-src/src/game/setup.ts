@@ -4,9 +4,14 @@ import { registerBundled } from "../module/bxmod";
 import type { Sidecar } from "../module/sidecar";
 import chapel from "./adventures/chapel.json";
 import greyfen from "./adventures/greyfen.bxmod.json";
+import sunstone from "./adventures/sunstone.bxmod.json";
 
 /** Adventures BX ships besides bxapi's built-in Barrow, with their sidecars. Installed once, matched by name. */
-const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [{ doc: chapel }, { doc: greyfen.adventure, bx: greyfen.bx as unknown as Sidecar }];
+const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [
+  { doc: sunstone.adventure, bx: sunstone.bx as unknown as Sidecar },
+  { doc: chapel },
+  { doc: greyfen.adventure, bx: greyfen.bx as unknown as Sidecar },
+];
 
 export async function installBundledAdventures(api: BxApi) {
   for (const b of BUNDLED) if (b.bx) registerBundled(b.bx);
