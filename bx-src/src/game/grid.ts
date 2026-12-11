@@ -164,6 +164,8 @@ export class TacticalScreen {
   private declKey = "";
   private declaring = new Map<string, Declaring>();
   private declEl: { key: string; preview: TacticalDeclarationPreview | null; el: HTMLElement } | null = null;
+  /** The declarations panel while a round is under way. */
+  private declWait = h("div", { class: "tg-decl" }, h("strong", { textContent: "Declarations" }), h("span", { class: "dim", textContent: "The next ones are made when this round ends." }));
   private speed = ((n) => (SPEEDS.includes(n) ? n : 1))(Number(localStorage.getItem("bx.game.battlespeed") ?? "1"));
 
   constructor(
@@ -172,8 +174,10 @@ export class TacticalScreen {
     private redraw: () => void,
     /** The wallset of the level the battle is on, and whether it's lit. */
     private ground: () => { wallset: Wallset; lit: boolean; features?: IsoField["features"]; fixtures?: IsoField["fixtures"]; props?: IsoField["props"] },
-    /** The side panel's battle part: the combatant card, the turn order, the declarations. */
+    /** The side panel's battle part: the magic list, the combatant card, the turn order. */
     private side: HTMLElement,
+    /** The panel beside the log: the declarations, between rounds. */
+    private declSide: HTMLElement,
   ) {}
 
   private get t(): TacticalView | null {
@@ -917,15 +921,18 @@ export class TacticalScreen {
 
   // The side panel ---------------------------------------------------------------------------------
 
-  /** The battle's part of the side panel: declarations between rounds; the magic list; the card; the order. */
+  /** The battle's panels: declarations beside the log; the magic list, the card and the order at the side. */
   private drawSide(t: TacticalView) {
     const out: HTMLElement[] = [];
     if (!t.round_open && !this.show) {
       // Kept between redraws, so a list the player has open isn't rebuilt under them.
       if (this.declEl?.key !== this.declKey || this.declEl.preview !== this.declPreview) this.declEl = { key: this.declKey, preview: this.declPreview, el: this.declarationPanel() };
-      out.push(this.declEl.el);
-    } else if (this.magicList && this.preview) out.push(this.magicPanel());
-    else if (this.itemList && floorItemsOn()) out.push(this.itemPanel(t));
+      if (this.declSide.firstChild !== this.declEl.el) this.declSide.replaceChildren(this.declEl.el);
+    } else if (this.declSide.firstChild !== this.declWait) this.declSide.replaceChildren(this.declWait);
+    if (t.round_open || this.show) {
+      if (this.magicList && this.preview) out.push(this.magicPanel());
+      else if (this.itemList && floorItemsOn()) out.push(this.itemPanel(t));
+    }
     // The card: the creature under the cursor, else the member giving orders.
     const under = this.hover ? (t.combatants.find((c) => sameSquare(c.square, this.hover!))?.id ?? null) : null;
     const id = under ?? this.selected ?? t.combatants.find((c) => c.side === "party")?.id ?? null;
@@ -1044,7 +1051,6 @@ export class TacticalScreen {
       { class: "tg-decl" },
       h("strong", { textContent: "Declarations" }),
       ...rows,
-      h("button", { type: "button", class: "primary", onclick: () => void this.fight(), textContent: "Fight!" }),
     );
   }
 

@@ -94,7 +94,7 @@ export class PlayScreen {
         return m && h0 ? [{ cell: [Number(m[1]), Number(m[2])] as [number, number], side: m[3] as "north", id, on: this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true }] : [];
       });
       return { wallset, lit: light !== "dark", features, fixtures, props: dropped };
-    }, $("battle-side"));
+    }, $("battle-side"), $("decl-side"));
     this.grid.floor = this.floor;
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
@@ -267,6 +267,9 @@ export class PlayScreen {
     // In a battle on the grid, the side panel is the battle's: the card, the order, the declarations.
     $("status").hidden = this.grid.active;
     $("battle-side").hidden = !this.grid.active;
+    // ...and the declarations sit beside the log, under the battlefield.
+    $("decl-side").hidden = !this.grid.active;
+    $("play").classList.toggle("in-grid", this.grid.active);
   }
 
   private drawText() {
