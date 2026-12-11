@@ -141,7 +141,48 @@ describe("the editor's iso preview of a whole level", () => {
     // The piece's rock border falls outside the room, so the map's floor there is left as it is.
     expect(field.floor).toContainEqual([3, 2]);
     expect(field.floor).toContainEqual([4, 1]);
-    // A set piece with problems isn't drawn.
+  });
+
+  it("centres a hand-drawn piece on its room, and leaves the rock round its edge to the map's walls", () => {
+    // Gharak's hall in Blackspur: 20 squares by 10, rock only along the top and bottom, in a room of
+    // 8 by 5 cells (16 by 10 squares).
+    const rows = [
+      "####################",
+      "#S..B...%%...B...S##",
+      ">......,M,.........#",
+      "#..P....~~....P....#",
+      "#..................#",
+      "#..P..........P...@>",
+      "#.......,..........>",
+      "#..P....%.....P....#",
+      "#S................S#",
+      "####################",
+    ];
+    const cells: [number, number][] = [];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) cells.push([x, y]);
+    const floor: [number, number][] = cells.flatMap(
+      ([x, y]) =>
+        [
+          [x * 2, y * 2],
+          [x * 2 + 1, y * 2],
+          [x * 2, y * 2 + 1],
+          [x * 2 + 1, y * 2 + 1],
+        ] as [number, number][],
+    );
+    const field = laySetPieces({ floor }, [{ cells, piece: { rows } }]);
+    // No rock along any side of the room: only the pillars, statues and braziers block.
+    const kinds = new Map(field.props!.map((p) => [p.square.join(","), p.kind]));
+    for (const s of field.blocked!) expect(["pillar", "statue", "brazier"]).toContain(kinds.get(s.join(",")));
+    expect(field.floor.filter(([, y]) => y === 9)).toHaveLength(16);
+    // The open ground (8 rows by 20) is centred: the piece's row 1 on the room's row 1, two columns in.
+    expect(kinds.get("1,3")).toBe("pillar");
+    expect(kinds.get("2,1")).toBe("brazier");
+    expect(field.props!.filter((p) => p.kind === "pillar")).toHaveLength(6);
+  });
+
+  it("draws nothing for a set piece with problems", () => {
+    const cells: [number, number][] = [[2, 1]];
+    const floor: [number, number][] = [[4, 2]];
     expect(laySetPieces({ floor }, [{ cells, piece: { rows: ["#P#"] } }]).blocked).toEqual([]);
   });
 });
