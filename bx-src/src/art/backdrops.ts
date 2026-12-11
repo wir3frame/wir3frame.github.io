@@ -130,51 +130,6 @@ export function townScene(name: string, hour: number, w = 640, h = 400): string 
   return out;
 }
 
-/** The combat board's background: a dungeon floor or open ground. */
-export function battleBackdrop(kind: "dungeon" | "wilderness", w: number, h: number, hour = 12): string {
-  if (kind === "wilderness") {
-    const sky = skyAt(hour);
-    const dim = (c: Hex) => mix("#0b0a14", c, 0.3 + sky.day * 0.7);
-    let out = `<rect width="${w}" height="${h}" fill="${dim("#4a6a3a")}"/>`;
-    let n = 1717;
-    for (let i = 0; i < 90; i++) {
-      n = (n * 16807) % 2147483647;
-      const x = n % w;
-      n = (n * 16807) % 2147483647;
-      const y = n % h;
-      const r = 14 + (n % 30);
-      out += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.7}" fill="${i % 3 ? dim("#58783e") : dim("#3e5a30")}" opacity="0.6"/>`;
-    }
-    for (let i = 0; i < 40; i++) {
-      n = (n * 16807) % 2147483647;
-      const x = n % w;
-      n = (n * 16807) % 2147483647;
-      const y = n % h;
-      out += `<path d="M${x} ${y} l-3 -7 M${x} ${y} l0 -9 M${x} ${y} l3 -7" stroke="${dim("#7a9a4a")}" stroke-width="1.4" stroke-linecap="round"/>`;
-    }
-    // A worn track across the field, and stones.
-    out += `<path d="M0 ${h * 0.55} Q${w * 0.3} ${h * 0.42} ${w * 0.55} ${h * 0.52} T${w} ${h * 0.46}" stroke="${dim("#8a7a58")}" stroke-width="${h * 0.12}" fill="none" opacity="0.5" stroke-linecap="round"/>`;
-    for (const [x, y, r] of [[0.12, 0.2, 10], [0.86, 0.78, 14], [0.7, 0.14, 8], [0.3, 0.86, 9]] as const) out += `<ellipse cx="${x * w}" cy="${y * h}" rx="${r}" ry="${r * 0.75}" fill="${dim("#8a8a84")}" stroke="${dim("#4a4a46")}" stroke-width="1.5"/>`;
-    return out;
-  }
-  // Dungeon: flagstones in staggered rows, with a few cracks.
-  let out = `<rect width="${w}" height="${h}" fill="#110f1a"/>`;
-  const size = 48;
-  let n = 31337;
-  for (let row = 0; row * size < h + size; row++)
-    for (let col = -1; col * size < w + size; col++) {
-      n = (n * 16807) % 2147483647;
-      const x = col * size + (row % 2 ? size / 2 : 0);
-      const y = row * size;
-      const l = 15 + (n % 6);
-      out += `<rect x="${x + 2}" y="${y + 2}" width="${size - 4}" height="${size - 4}" rx="6" fill="hsl(250 9% ${l}%)"/>`;
-      if (n % 13 === 0) out += `<path d="M${x + 8} ${y + 12} l10 8 l-4 10 l12 6" stroke="#14121f" stroke-width="1.4" fill="none" opacity="0.7"/>`;
-    }
-  const vig = uniq("bb-vig");
-  out += `<defs><radialGradient id="${vig}" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/></radialGradient></defs><rect width="${w}" height="${h}" fill="url(#${vig})"/>`;
-  return out;
-}
-
 /** The compass for the viewport header: a rose whose needle points the way the party faces. */
 export function compass(facing: string, size = 44): string {
   const angle = { north: 0, east: 90, south: 180, west: 270 }[facing] ?? 0;

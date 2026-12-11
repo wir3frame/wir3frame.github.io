@@ -5,7 +5,7 @@ import { monsterFigure, pcFigure, defaultGear } from "./figures";
 import { ADVENTURE_ICONS, adventureIcon } from "./adventure-icons";
 import { SCENES, SCENE_IDS, sceneArt } from "./scenes";
 import { WALLSETS } from "../view3d/wallset";
-import { battleBackdrop, compass, skyAt, titleBanner, townScene } from "./backdrops";
+import { compass, skyAt, titleBanner, townScene } from "./backdrops";
 import { SPELL_FX, spellIcon } from "./fx";
 import { ITEM_IDS, MAGIC_ART_IDS, itemIcon } from "./items";
 import { FAMILIES, monsterIcon, monsterPortrait, monsterSmallpic, monsterSprite, speaks } from "./monsters";
@@ -125,8 +125,6 @@ function placeAssets(): Asset[] {
   }
   out.push({ id: "backdrop.town.day", category: "backdrops", name: "Town by day", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", townScene("Town", 11), 360) });
   out.push({ id: "backdrop.town.night", category: "backdrops", name: "Town by night", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", townScene("Town", 22), 360) });
-  out.push({ id: "backdrop.battle.dungeon", category: "backdrops", name: "Combat: dungeon", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", battleBackdrop("dungeon", 640, 400), 360, ' style="overflow:hidden"') });
-  out.push({ id: "backdrop.battle.wilderness", category: "backdrops", name: "Combat: wilderness", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", battleBackdrop("wilderness", 640, 400), 360, ' style="overflow:hidden"') });
   out.push({ id: "ui.title-banner", category: "ui", name: "Title banner", size: [720, 260], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => titleBanner("BX") });
   for (const f of ["north", "east", "south", "west"]) out.push({ id: `ui.compass.${f}`, category: "ui", name: `Compass, facing ${f}`, size: [64, 64], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => compass(f, 64) });
   return out;

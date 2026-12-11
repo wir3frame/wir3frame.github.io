@@ -175,15 +175,11 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
 }
 
 /**
- * The ruleset a new game starts with: the module's, with the player's choice of battle style over it
- * ("tactical", "abstract", or "" for the module's). On the grid BX gives each member a whole turn, Gold
- * Box style, unless the module says otherwise.
+ * The ruleset a new game starts with: the module's, with every battle on the grid (BX has no other
+ * battle screen). Each member takes a whole turn, Gold Box style, unless the module says otherwise.
  */
-export function rulesetFor(module: RulesetInput | null | undefined, style: string): RulesetInput | null {
-  const r: RulesetInput = { ...(module ?? {}) };
-  if (style === "tactical" || style === "abstract") r.combat_mode = style;
-  if (r.combat_mode === "tactical") r.tactical_side_turns ??= "combatants";
-  return Object.keys(r).length ? r : null;
+export function rulesetFor(module: RulesetInput | null | undefined): RulesetInput {
+  return { ...(module ?? {}), combat_mode: "tactical", tactical_side_turns: module?.tactical_side_turns ?? "combatants" };
 }
 
 // The Gold Box controls (T4) -------------------------------------------------------------------------

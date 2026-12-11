@@ -1435,7 +1435,7 @@ export class TacticalScreen {
     const speed = h("button", { type: "button", title: "How fast the monsters' turns play back", onclick: () => this.cycleSpeed() }, `Speed ${SPEED_NAMES[this.speed]}`);
     if (!t.round_open)
       return [
-        btn(t.round ? "Fight!" : "Fight!", "↵", "Declare and begin the round", () => this.fight(), "primary"),
+        btn(t.round ? "Fight!" : "Fight!", "↵", "Declare and begin the round", () => this.fight()),
         btn("Quick round", "R", "Every member fights as Quick would, for a whole round", () => this.quickRound()),
         speed,
       ];
@@ -1509,7 +1509,7 @@ export class TacticalScreen {
         btn("Next", "→", "", () => this.cycle(1)),
       );
       out.push(
-        btn(m.kind === "attack" ? "Strike" : m.kind === "leave" ? "Leave the battle" : "Use", "↵", "", () => this.confirm(), "primary"),
+        btn(m.kind === "attack" ? "Strike" : m.kind === "leave" ? "Leave the battle" : "Use", "↵", "", () => this.confirm()),
         btn("Cancel", "Esc", "", () => this.cancel()),
       );
     } else if (m.kind === "magic")

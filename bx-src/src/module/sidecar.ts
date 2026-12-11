@@ -442,8 +442,6 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       warn(`set_pieces.${key}`, "The party can be surprised here, and then the first round is fought before the set piece is laid out. Tick the encounter's \"Party aware of them\" so it's always used.");
     for (const p of setPieceProblems(sp)) err(`set_pieces.${key}`, p);
   }
-  if (s.set_pieces && Object.keys(s.set_pieces).length && (s.ruleset as { combat_mode?: string } | undefined)?.combat_mode !== "tactical")
-    warn("set_pieces", "Battles aren't on the grid by default (the ruleset's combat_mode), so set pieces are only used when a player picks grid battles.");
   if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
   for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {
     if (!r || typeof r.text !== "string" || !r.text.trim()) err(`rumours[${i}].text`, "A rumour needs text.");

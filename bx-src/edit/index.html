@@ -45,7 +45,12 @@
       <section id="level-box" class="ed-levelbox" aria-label="Level" hidden></section>
     </div>
     <section class="ed-center">
+      <div id="map-views" class="ed-views" role="group" aria-label="View">
+        <button type="button" class="small quiet" data-mapview="map" title="The level's map, to draw and key it">Map</button>
+        <button type="button" class="small quiet" data-mapview="iso" title="The whole level as a battle on it would look: click a square to select its cell">Iso preview</button>
+      </div>
       <div id="tools" class="ed-tools" role="toolbar" aria-label="Tools"></div>
+      <div id="iso-wrap" hidden></div>
       <div id="map-wrap" class="ed-map"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Level map"></svg></div>
       <div id="settings" class="ed-settings" hidden></div>
       <p id="status" class="ed-status"></p>

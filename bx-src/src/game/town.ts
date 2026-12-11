@@ -132,7 +132,7 @@ export function sellSheet(game: Game): HTMLElement[] {
           ),
         )
       : h("p", { class: "hint", textContent: "Nobody carries any treasure to sell." }),
-    valuables.length > 1 ? h("div", { class: "acts" }, act(`Sell all gems and jewellery · ${total} gp`, can ? null : "Not now.", sell(valuables.map((l) => l.t.ref)), "small primary")) : null,
+    valuables.length > 1 ? h("div", { class: "acts" }, act(`Sell all gems and jewellery · ${total} gp`, can ? null : "Not now.", sell(valuables.map((l) => l.t.ref)), "small")) : null,
     changerSheet(game),
   ].filter(Boolean) as HTMLElement[];
 }
@@ -199,7 +199,7 @@ export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
   const told = lastTold.get(game.session?.id ?? "");
   const said = h("div", { class: "item wide rumours" }, told ? h("p", { class: "read rumour", textContent: `“${told}”` }) : null);
   const listen = rumours.length
-    ? h("div", { class: "acts" }, act("Listen for rumours", null, () => hearRumour(game, rumours, said), "small primary"))
+    ? h("div", { class: "acts" }, act("Listen for rumours", null, () => hearRumour(game, rumours, said), "small"))
     : null;
   return [
     h("p", { class: "read", textContent: "Smoke, noise and cheap ale. Talk at the tables turns to the party's business." }),
@@ -215,7 +215,7 @@ export function innSheet(game: Game): HTMLElement[] {
   const rest = (kind: "night" | "day") => () => game.send({ command_type: "rest", kind } as AnyCommand);
   return [
     h("p", { class: "read", textContent: "Clean beds and a locked door. A night's sleep lets casters prepare their spells; a full day's rest also heals." }),
-    h("div", { class: "acts" }, act("Sleep the night", can ? null : "Not now.", rest("night"), "small primary"), act("Rest a full day", can ? null : "Not now.", rest("day"))),
+    h("div", { class: "acts" }, act("Sleep the night", can ? null : "Not now.", rest("night"), "small"), act("Rest a full day", can ? null : "Not now.", rest("day"))),
   ];
 }
 

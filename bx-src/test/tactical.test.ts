@@ -51,12 +51,10 @@ describe("tactical helpers", () => {
     expect(parseEdge("nonsense")).toBeNull();
   });
 
-  it("starts a game with the module's battle style unless the player picks one", () => {
-    expect(rulesetFor(null, "")).toBeNull();
-    expect(rulesetFor({ combat_mode: "tactical" }, "")).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
-    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" }, "")).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
-    expect(rulesetFor({ combat_mode: "tactical", encumbrance: "basic" }, "abstract")).toEqual({ combat_mode: "abstract", encumbrance: "basic" });
-    expect(rulesetFor(null, "tactical")).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
+  it("starts every game with its battles on the grid, keeping the module's other rules", () => {
+    expect(rulesetFor(null)).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
+    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
+    expect(rulesetFor({ combat_mode: "abstract", encumbrance: "basic" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants", encumbrance: "basic" });
   });
 
   it("finds the squares behind a combatant, and every creature an attack can name", () => {
@@ -88,7 +86,7 @@ async function toWatchPost(api: BxApi, seed: number) {
   expect(bx?.ruleset?.combat_mode).toBe("tactical");
   const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown> });
   const character_ids = await premadeParty(api);
-  const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset, "") } });
+  const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset) } });
   const sid = session.id;
   const send = async (body: AnyCommand) => {
     const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body });
@@ -209,7 +207,7 @@ describe("the whole Sunstone on the grid", () => {
     for (const l of levels)
       for (const a of l.areas) {
         if (!a.encounter) continue;
-        const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 7, ruleset: rulesetFor(bx?.ruleset, "") }, role: "referee" });
+        const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 7, ruleset: rulesetFor(bx?.ruleset) }, role: "referee" });
         let sid = session.id;
         const send = async (body: AnyCommand) => {
           const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body });

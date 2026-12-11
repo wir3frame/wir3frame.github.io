@@ -128,6 +128,7 @@ Section 2, decision 1 covers how BX handles the first four rows.
    - Each module sets a default in its ruleset (`combat_mode`, `tactical_side_turns`, `back_stab_engaged_foe`) in the editor's Rules options.
    - The player can override it when starting a game ("Battles: on the grid / quick"). The ruleset is fixed for the session.
    - Outdoor battles keep today's board.
+   - **Superseded (2026-12-11):** BX now fights every battle on the grid. The player's override and the module's choice are gone, the board is removed, and old games are moved onto the grid when opened (PLAN.md §2.4).
 3. **Default turn style:** `tactical_side_turns: "combatants"`, which is the Gold Box feel: finish one character, then pick the next. `"phases"` stays available as the SRD-strict option.
 4. **Projection:** isometric 2:1 SVG, using the same pure-SVG approach that won Spike 2.
    - It reuses the wallsets' palettes, stone patterns and wall looks as isometric faces.
@@ -404,7 +405,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 
 ### T7: The editor, set pieces and polish
 - **Editor:**
-  - the iso preview beside the 2D map and the first-person 3D view;
+  - ✅ the iso preview of the whole level (`src/editor/level-iso.ts`), switched with the 2D map by **Map** / **Iso preview** buttons, beside the first-person 3D view. A click on a square selects its cell;
   - ✅ an optional **set-piece battlefield** per keyed encounter, stored in the sidecar and sent with `set_battlefield` when that encounter opens. It's for arenas and boss rooms. The sidecar validator checks it against osrlib's size limits (65,536 bytes per command).
     - **Format:** `src/module/setpiece.ts`, a field drawn as text, one character per 5-foot square:
       - floor and rock;

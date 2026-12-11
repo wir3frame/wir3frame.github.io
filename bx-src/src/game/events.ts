@@ -68,7 +68,7 @@ export class DialogUI implements EventUI {
       controls = h(
         "div",
         { class: "actions" },
-        ...pg.buttons.map((b, i) => h("button", { type: "button", class: i === 0 && pg.buttons.length === 1 ? "primary" : "", textContent: b, onclick: () => this.finish(p.done, i) })),
+        ...pg.buttons.map((b, i) => h("button", { type: "button", class: "", textContent: b, onclick: () => this.finish(p.done, i) })),
       );
     } else if (p.kind === "input") {
       const box = h("input", { type: "text", "aria-label": "Your answer", autocomplete: "off" }) as HTMLInputElement;
@@ -76,7 +76,7 @@ export class DialogUI implements EventUI {
       box.addEventListener("keydown", (e) => {
         if (e.key === "Enter") say();
       });
-      controls = h("div", { class: "actions" }, box, h("button", { type: "button", class: "primary", textContent: pg.buttons[0] ?? "Answer", onclick: say }));
+      controls = h("div", { class: "actions" }, box, h("button", { type: "button", textContent: pg.buttons[0] ?? "Answer", onclick: say }));
       queueMicrotask(() => box.focus());
     } else {
       controls = h(

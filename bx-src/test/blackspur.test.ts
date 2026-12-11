@@ -130,7 +130,7 @@ describe("The Iron Teeth of Blackspur", () => {
     const { doc, bx } = await build(api);
     const info = await api.call("upload_adventure", { body: body(doc), role: "referee" });
     const character_ids = await premadeParty(api, SIX);
-    const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 3, ruleset: rulesetFor(bx.ruleset, "") }, role: "referee" });
+    const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 3, ruleset: rulesetFor(bx.ruleset) }, role: "referee" });
     const path = { session_id: session.id };
     let view: PlayerView = await api.call("get_player_view", { path });
     const host = {
@@ -293,7 +293,7 @@ describe("Gharak's set piece", () => {
     const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
     const character_ids = await premadeParty(api, SIX);
     for (let seed = 1; seed <= 10; seed++) {
-      const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset, "") }, role: "referee" });
+      const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset) }, role: "referee" });
       const path = { session_id: s.id };
       let view: PlayerView = await api.call("get_player_view", { path });
       const game = {
@@ -337,7 +337,7 @@ describe("Blackspur's battles", () => {
     for (const a of l.areas) {
       if (!a.encounter) continue;
       for (const seed of a.id === "warlord-hall" ? [1, 2, 3, 4, 5, 6] : [1, 2, 3]) {
-        const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset, "") }, role: "referee" });
+        const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset) }, role: "referee" });
         const path = { session_id: s.id };
         let view: PlayerView = await api.call("get_player_view", { path });
         const send = async (b: AnyCommand) => {
