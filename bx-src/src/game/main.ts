@@ -7,6 +7,8 @@ import { adventureIcon, adventureIconId } from "../art/adventure-icons";
 import { titleBanner } from "../art/backdrops";
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
 import { rulesetFor } from "./tactical";
+import { ontoTheGrid } from "./onto-the-grid";
+import { moveFloorItems } from "./floor-items";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
@@ -85,7 +87,21 @@ async function showTitle() {
 }
 
 async function openGame(sessionId: string) {
+  // A game from before every battle was on the grid is moved onto it first (game/onto-the-grid.ts).
+  const moved = await ontoTheGrid(referee, sessionId);
+  if (moved) {
+    moveFloorItems(sessionId, moved.id);
+    if (localStorage.getItem("bx.game.session") === sessionId) localStorage.setItem("bx.game.session", moved.id);
+    sessionId = moved.id;
+  }
   await game.open(sessionId);
+  if (moved)
+    game.say(
+      moved.leftFight
+        ? "BX now fights every battle on the grid. This game was in a battle on the old battle board, so the party has drawn back from it; the monsters are still there."
+        : "BX now fights every battle on the grid, and this game's battles will be fought there too.",
+      "info",
+    );
   $("title").hidden = true;
   $("play").hidden = false;
   document.title = `${game.view?.adventure_name ?? "BX"} · BX`;
@@ -599,14 +615,10 @@ $("export-module").addEventListener("click", async () => {
 
 $("new-character").addEventListener("click", () => void create.open().catch((e) => alert(`Couldn't open character creation: ${problem(e)}`)));
 
-const BATTLE_STYLE = "bx.game.battles";
-($("battle-style") as HTMLSelectElement).value = localStorage.getItem(BATTLE_STYLE) ?? "";
-$("battle-style").addEventListener("change", (e) => localStorage.setItem(BATTLE_STYLE, (e.target as HTMLSelectElement).value));
-
 $("begin").addEventListener("click", async () => {
   if (!chosen) return;
   const adventure_id = chosen.id;
-  const ruleset = rulesetFor(sidecarFor(chosen.name)?.ruleset ?? null, ($("battle-style") as HTMLSelectElement).value);
+  const ruleset = rulesetFor(sidecarFor(chosen.name)?.ruleset ?? null);
   try {
     const s = await player.call("create_session", {
       body: { adventure_id, character_ids: partyOrder, ruleset },

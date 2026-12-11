@@ -9,7 +9,7 @@
 - **Art:** every asset is SVG, in a modern style (open palette, rounded shapes, lighting and effects). BX copies UA's screen layout, not its VGA look.
 - **Party:** at most 6 members, so the roster and combat screens stay readable.
 - **Outdoors:** levels with `light: "open_sky"`.
-- **Battles:** Gold Box-style tactical battles on osrlib's grid of 5-foot squares, drawn in isometric 3D, in dungeons; osrlib's abstract rank battles on a board outdoors, or wherever a module or the player picks them.
+- **Battles:** every battle is a Gold Box-style tactical battle on osrlib's grid of 5-foot squares, drawn in isometric 3D. (Outdoors are `open_sky` dungeon levels, so they're on the grid too.) The old rank board was removed on 2026-12-11.
 
 ---
 
@@ -147,11 +147,15 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 - When a round resolves, its events play back in order with animation: missiles, hits, spell effects, deaths, flight and morale.
 
 **Update (2026-12-10): the grid is now a rule osrlib has, and BX uses it.** bxapi 0.14 added tactical battles on a grid of 5-foot squares, and Phase 13 ([TACTICAL-PLAN.md](TACTICAL-PLAN.md)) built Gold Box-style combat on it:
-- A module picks its battle style with osrlib's `combat_mode` (the editor's Rules options), and the title screen's "Battles in dungeons" lets the player override it. The Sunstone fights on the grid.
+- Every game starts with `combat_mode: "tactical"` (`rulesetFor` in `src/game/tactical.ts`), whatever the module's ruleset says; the editor and the title screen no longer offer a choice.
 - The battlefield is drawn in isometric 3D in the level's own wallset, lit by the party's light, with quarter turns, a near-wall cutaway and a flat map view.
 - Full-body figures for every character and monster family walk, strike, shoot, fall and get back up as the events play back.
 - The Gold Box controls (Move, Attack, Magic, Leave, a command bar, a combatant card and a message line) take every choice from the engine's turn, round and area previews, as the board does. Nothing is faked: where the engine can't do something (items on the floor), BX waits for upstream.
-- The rank board above is still used for outdoor battles and for modules that choose `combat_mode: "abstract"`.
+- **The rank board above was removed (2026-12-11).** BX only fights on the grid:
+  - `src/game/battle.ts`, its board, orders sheet and backdrop art are gone.
+  - A game started under the board rules is moved onto the grid when it's opened (`src/game/onto-the-grid.ts`): saved, its save document's ruleset switched, restored in place of the old session. A fight under way on the board ends first, the party withdrawing.
+  - After a battle, `src/game/after-battle.ts` shows what it came to over the dungeon view: the foes slain or fled, each member's experience and new levels, and what was left on the floor.
+  - The debug console (`src/debug`) still drives the engine's abstract battles, as a tool for the raw API.
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
@@ -224,7 +228,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - **Checkpoint:** ✅ a full loop in the Chapel: created two characters, equipped them in the shop, delved and fought the rats, took the treasure, returned, healed at the temple, sold the jewellery, changed the coins so the party could move again, and delved again.
 
 ### Phase 4: Combat ✅
-*This is the abstract battle on the rank board. Dungeon battles have since moved to the tactical grid (Phase 13); the board still serves outdoor battles and modules that choose abstract combat.*
+*This was the abstract battle on the rank board. Battles moved to the tactical grid (Phase 13), and the board was removed on 2026-12-11 (§2.4).*
 - ✅ Combat screen (§2.4, `src/game/battle.ts`): an SVG board over the viewport with the party's ranks at the bottom (front rank ringed, HP bars, the dead crossed out), the party line, and each monster group placed by its distance from the line, with its label, count and distance. Helpless monsters show asleep. Clicking a group aims the acting member at it.
 - ✅ Orders for each declarer: attack with each weapon (and close in and attack), throw oil or holy water (`use_item` at a group), back-stab once the thief is hidden, cast each memorized spell by usage (a group, single targets, or missiles spread over a group from `mode_missile_counts`), turn undead, use a magic item, wake a sleeping member, hide, close in on a group, fighting withdrawal, retreat and hold. Every choice goes through `preview_battle_round` with candidates for the acting member, so each target button is greyed with its refusal and each member's tab shows what's wrong. Defaults (attack, close and attack, shoot, close in, hold) fall back until the preview accepts one, so a round can be fought with one click. Battle refusal codes have their own wording.
 - ✅ Round playback from the round's events: round and initiative banners, lunges and missiles, misses and hit flashes, floating damage and healing, spell bursts and bolts, saving throws, conditions, deaths, turning, morale, flight and escape, rank and distance changes. The log, the roster and the board's HP bars keep pace with the playback; clicking the board skips to the end.
@@ -465,7 +469,7 @@ Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a co
 - ✅ **Leftovers from T1–T5:** walking into the dark, the art kit's "iso ground" tab, stairs, caches and fixtures on the battlefield, burning oil's second die, and fixed test parties.
 - **Found upstream:** items on the battlefield were requested as [mmacy/osrlib-python#770](https://github.com/mmacy/osrlib-python/issues/770). Bugs found while building were filed as [#772](https://github.com/mmacy/osrlib-python/issues/772) (unseen attackers in the dark), [#773](https://github.com/mmacy/osrlib-python/issues/773) (a paralysed party's battle never ends), [#774](https://github.com/mmacy/osrlib-python/issues/774) (paralysis stacks), [#775](https://github.com/mmacy/osrlib-python/issues/775) (cast events don't carry their area) and [#776](https://github.com/mmacy/osrlib-python/issues/776) (monster conditions per creature).
 - **T6, items on the battlefield (path B ✅, path A to do):** drop, pick up, thrown weapons landing and recovered ammunition. The emulated version (path B) is built, opt-in and off by default: drop, pick up, thrown weapons landing, and gathering after a victory. The engine version (path A) still waits on #770, and recovered ammunition with it.
-- **T7, the editor, set pieces and polish (set pieces ✅, the rest to do):** hand-made set-piece battlefields per keyed encounter are done: the format, the validator, play, the editor's section, and the Sunstone's Gorrash fight. The editor shows an iso preview of each set piece. Still to do: an iso preview of whole levels beside the 2D map, sound hooks, reduced motion, high-contrast grid colours, and the battle chapters of the docs.
+- **T7, the editor, set pieces and polish (set pieces ✅, the rest to do):** hand-made set-piece battlefields per keyed encounter are done: the format, the validator, play, the editor's section, and the Sunstone's Gorrash fight. The editor shows an iso preview of each set piece, and of each whole level in place of the map (Map / Iso preview; a click selects a cell). Still to do: sound hooks, reduced motion, high-contrast grid colours, and the battle chapters of the docs.
 - **Checkpoint:** ✅ the Sunstone's dungeon, Gorrash included, can be fought on the grid. A test fights all 20 of its keyed encounters with a fourth-level party, and Gorrash's battle is saved mid-round, restored and fought on.
 
 ---

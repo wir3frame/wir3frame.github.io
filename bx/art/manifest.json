@@ -15963,28 +15963,6 @@
       "source": "Backdrops (src/art/backdrops.ts)"
     },
     {
-      "id": "backdrop.battle.dungeon",
-      "category": "backdrops",
-      "name": "Combat: dungeon",
-      "size": [
-        640,
-        400
-      ],
-      "author": "BX (procedural SVG)",
-      "source": "Backdrops (src/art/backdrops.ts)"
-    },
-    {
-      "id": "backdrop.battle.wilderness",
-      "category": "backdrops",
-      "name": "Combat: wilderness",
-      "size": [
-        640,
-        400
-      ],
-      "author": "BX (procedural SVG)",
-      "source": "Backdrops (src/art/backdrops.ts)"
-    },
-    {
       "id": "ui.title-banner",
       "category": "ui",
       "name": "Title banner",

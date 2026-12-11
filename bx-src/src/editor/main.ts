@@ -10,6 +10,7 @@ import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { SET_PIECE_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
 import { layoutLevel } from "./layout";
 import { monsterFamilies, setPieceIsoPreview } from "./setpiece-iso";
+import { LevelIso } from "./level-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
@@ -100,6 +101,9 @@ interface MonsterInfo {
 let project: Project | null = null;
 type View = "settings" | "level" | "dungeon" | "town" | "events" | "quests" | "databases" | "art";
 let view: View = "level";
+/** How the level is shown in the centre: the map to edit, or the whole level in iso. */
+let mapView: "map" | "iso" = localStorage.getItem("bx.editor.mapview") === "iso" ? "iso" : "map";
+let levelIso: LevelIso | null = null;
 let cur = { dungeon: "", level: 1 };
 let tool: Tool = "select";
 let selected: Cell | null = null;
@@ -465,10 +469,13 @@ function render() {
   drawTree();
   drawTools();
   const map = view === "level";
-  $("map-wrap").hidden = !map;
+  $("map-views").hidden = !map;
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mapview]")) b.classList.toggle("active", b.dataset.mapview === mapView);
+  $("map-wrap").hidden = !map || mapView !== "map";
+  $("iso-wrap").hidden = !map || mapView !== "iso";
   $("view3d").hidden = !map;
   $("ed").classList.toggle("with-view", map);
-  $("tools").hidden = !map;
+  $("tools").hidden = !map || mapView !== "map";
   $("settings").hidden = map;
   $("settings").classList.toggle("wide", !!PAGES[view]);
   // The Phase 8 pages keep their own detail panel, so they take the inspector's room too.
@@ -573,9 +580,33 @@ function drawMap() {
   svg.style.aspectRatio = `${l.width + pad * 2} / ${l.height + pad * 2}`;
   const wall = wallSelected(l);
   draw3d(l);
+  if (mapView === "iso") drawLevelIso(l);
   const cam = view3d?.pose;
   svg.innerHTML = drawLevel(l, { camera: cam ? [cam.x, cam.y, cam.facing] : null, selected, door: doorSelected(l)?.key, wall: wall ? [wall.x, wall.y, wall.dir] : null, fixtures: dressingOf(l)?.fixtures, area: paintArea, drag, hover, flagged: flaggedCells(), events: eventCells(ctx, dungeon().id, l.number) });
 }
+
+/** The whole level in iso, in place of the map. A click on a square selects its cell. */
+function drawLevelIso(l: LevelSpec) {
+  if (!levelIso) {
+    levelIso = new LevelIso(([x, y]) => {
+      const lv = level();
+      if (x < 0 || y < 0 || x >= lv.width || y >= lv.height) return;
+      selected = [x, y];
+      selectedWall = null;
+      selectedDoor = null;
+      render();
+    });
+    $("iso-wrap").replaceChildren(levelIso.el);
+  }
+  levelIso.show(`${project!.id}:${levelKey(l)}`, l, dressingOf(l), wallsetOfLevel(l), selected);
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mapview]"))
+  b.addEventListener("click", () => {
+    mapView = b.dataset.mapview === "iso" ? "iso" : "map";
+    localStorage.setItem("bx.editor.mapview", mapView);
+    render();
+  });
 
 // ---- The 3D view ---------------------------------------------------------------------------------
 
@@ -1044,14 +1075,11 @@ function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
       else delete b.set_pieces[key];
       if (!Object.keys(b.set_pieces).length) delete b.set_pieces;
     });
-  const tactical = (bx()?.ruleset as { combat_mode?: string } | undefined)?.combat_mode === "tactical";
-  const note = tactical ? null : h("p", { class: "dim small", textContent: "Battles aren't on the grid in this module's rules (Rules options), so it's only used when a player picks grid battles." });
   if (!sp) {
     return section(
       "Set piece",
       false,
       h("p", { class: "dim small", textContent: "Fight this encounter on a battlefield of your own, such as a boss's hall or an arena, instead of the one built from the map." }),
-      note,
       button("Draw a set piece from this room", () => store(setPieceFromCells(a.cells).rows)),
     );
   }
@@ -1066,7 +1094,6 @@ function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     "Set piece",
     true,
     h("p", { class: "dim small", textContent: "One character per 5-foot square: a 10-foot cell is two by two." }),
-    note,
     editor,
     h("p", { class: "dim small", textContent: legend }),
     problems.length ? h("ul", { class: "bad small" }, ...problems.map((p) => h("li", { textContent: p }))) : setPiecePreview(sp),
@@ -1680,9 +1707,8 @@ function drawSettings() {
       field("Ability scores", select<string>([["", "osrlib's default"], ["3d6", "3d6 in order"], ["4d6_drop_lowest", "4d6, drop the lowest"]], (rules.ability_score_method as string) ?? "", (v) => setRule("ability_score_method", v))),
       field("Encumbrance", select<string>([["", "osrlib's default"], ["none", "None"], ["basic", "Basic"], ["detailed", "Detailed"]], (rules.encumbrance as string) ?? "", (v) => setRule("encumbrance", v))),
       field("Experience", select<string>([["", "osrlib's default"], ["on_return", "Awarded on returning to town"], ["immediate", "Awarded at once"]], (rules.xp_award_timing as string) ?? "", (v) => setRule("xp_award_timing", v))),
-      field("Battles in dungeons", select<string>([["", "osrlib's default (the board)"], ["abstract", "On the board: ranks and distances"], ["tactical", "On a grid of 5-foot squares"]], (rules.combat_mode as string) ?? "", (v) => setRule("combat_mode", v)), "Players can change this when they start a game. Battles outdoors are always on the board."),
       field("Turns on the grid", select<string>([["", "BX's choice (one member at a time)"], ["combatants", "One member at a time, Gold Box style"], ["phases", "By phases: move, missiles, spells, melee"]], (rules.tactical_side_turns as string) ?? "", (v) => setRule("tactical_side_turns", v)), "How the party shares its turn under side initiative."),
-      field("A thief back-stabs a foe someone else is fighting, from behind (grid only)", tri("back_stab_engaged_foe")),
+      field("A thief back-stabs a foe someone else is fighting, from behind", tri("back_stab_engaged_foe")),
       ...RULE_BOOLS.map(([k, label]) => field(label, tri(k))),
     ),
   );

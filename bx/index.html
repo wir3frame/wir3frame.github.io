@@ -4,19 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-TGgayWbh.js"></script>
+  <script type="module" crossorigin src="./assets/main-9w5fO3we.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/wall-looks-BuwfgWPu.js">
-  <link rel="modulepreload" crossorigin href="./assets/scenes-JOzRN8t1.js">
-  <link rel="modulepreload" crossorigin href="./assets/figures-du5beOpl.js">
+  <link rel="modulepreload" crossorigin href="./assets/iso-Dmb4puEy.js">
+  <link rel="modulepreload" crossorigin href="./assets/fx-DhFRTlo2.js">
   <link rel="modulepreload" crossorigin href="./assets/local-engine-DDXcw0or.js">
-  <link rel="modulepreload" crossorigin href="./assets/boot-bar-C3In7JEq.js">
+  <link rel="modulepreload" crossorigin href="./assets/setup-Dv5oELDN.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-BE6YJBc1.js">
-  <link rel="modulepreload" crossorigin href="./assets/pool-BHmBy6iS.js">
-  <link rel="modulepreload" crossorigin href="./assets/fields-DApppspw.js">
-  <link rel="modulepreload" crossorigin href="./assets/setup-C9IuDdN6.js">
-  <link rel="stylesheet" crossorigin href="./assets/scenes-CwWYZHWF.css">
-  <link rel="stylesheet" crossorigin href="./assets/figures-CTBAT-H4.css">
+  <link rel="modulepreload" crossorigin href="./assets/pool-gtMUlK1e.js">
+  <link rel="modulepreload" crossorigin href="./assets/boot-bar-C3In7JEq.js">
+  <link rel="stylesheet" crossorigin href="./assets/iso-CwWYZHWF.css">
+  <link rel="stylesheet" crossorigin href="./assets/fx-CW0r1Ko4.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -62,13 +61,6 @@
         <h3>Party <span class="hint">tick up to six, in marching order</span></h3>
         <ul id="roster-pick" class="choices pick"><li class="empty"><span class="grow loading">Loading characters…</span></li></ul>
         <div id="parties" class="parties"></div>
-        <label class="battle-style">Battles in dungeons
-          <select id="battle-style">
-            <option value="">The adventure's choice</option>
-            <option value="tactical">On a grid (tactical)</option>
-            <option value="abstract">On the board (quick)</option>
-          </select>
-        </label>
         <div class="row">
           <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
@@ -106,7 +98,6 @@
       <div class="view panel">
         <div id="viewport" class="viewport"></div>
         <div id="mapview" class="mapview" hidden></div>
-        <div id="board" class="boardwrap" hidden></div>
         <div id="grid" class="gridwrap" hidden></div>
         <div id="hud" class="hud">
           <span id="where"></span>

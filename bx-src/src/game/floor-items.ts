@@ -19,6 +19,14 @@ import type { Change, Game } from "./store";
 const ON_KEY = "bx.game.flooritems";
 const LEDGER_KEY = (sid: string) => `bx.game.floor.${sid}`;
 
+/** Carry a game's floor items over to the session that replaces it (game/onto-the-grid.ts). */
+export function moveFloorItems(from: string, to: string) {
+  const items = localStorage.getItem(LEDGER_KEY(from));
+  if (items === null) return;
+  localStorage.setItem(LEDGER_KEY(to), items);
+  localStorage.removeItem(LEDGER_KEY(from));
+}
+
 type Square = [number, number];
 export interface FloorItem {
   square: Square;
