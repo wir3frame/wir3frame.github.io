@@ -155,7 +155,7 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
   - `src/game/battle.ts`, its board, orders sheet and backdrop art are gone.
   - A game started under the board rules is moved onto the grid when it's opened (`src/game/onto-the-grid.ts`): saved, its save document's ruleset switched, restored in place of the old session. A fight under way on the board ends first, the party withdrawing.
   - After a battle, `src/game/after-battle.ts` shows what it came to over the dungeon view: the foes slain or fled, each member's experience and new levels, and what was left on the floor.
-  - The debug console (`src/debug`) still drives the engine's abstract battles, as a tool for the raw API.
+  - The debug console (`src/debug`) starts its sessions with grid battles too. Its Barrow script lights a torch and fights the guard room with Quick; its quick party is six humans, as on the grid a party fights only what it can see and wants the numbers. The Barrow and checkpoint tests play the same way, with six premades.
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.

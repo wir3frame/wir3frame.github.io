@@ -6,8 +6,8 @@
 // format, and plays to victory.
 import { describe, expect, it } from "vitest";
 import { cleanSvg } from "../src/art/sanitize";
-import { battleDeclarations } from "../src/debug/barrow-script";
-import { premadeParty } from "./premade-party";
+import { quickPartyCommand, rulesetFor } from "../src/game/tactical";
+import { SIX, premadeParty } from "./premade-party";
 import type { AdventureDocument, AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { QuestSpec, TriggerSpec } from "../src/engine/bxapi";
 import { addLevel, addStairs, blankAdventure, carve, customCopy, newArea, paintEdge, payloadOf } from "../src/editor/model";
@@ -252,8 +252,8 @@ describe("the Phase 8 checkpoint: The Sunken Shrine", () => {
     const { api: referee, player: api } = await bootNodeEngine();
     const { doc, bx } = await sunkenShrine(referee);
     const info = await api.call("upload_adventure", { body: body(doc), role: "referee" });
-    const character_ids = await premadeParty(api);
-    const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 8 }, role: "referee" });
+    const character_ids = await premadeParty(api, SIX);
+    const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 8, ruleset: rulesetFor(null) }, role: "referee" });
     const path = { session_id: session.id };
     let view = await api.call("get_player_view", { path });
     const log: string[] = [];
@@ -282,8 +282,8 @@ describe("the Phase 8 checkpoint: The Sunken Shrine", () => {
     const flags = async () => (await api.call("get_referee_view", { path, role: "referee" })).flags as Record<string, unknown>;
     const at = () => (view.location.position ?? []).join(",");
     const fight = async () => {
-      for (let i = 0; i < 30 && (view.mode === "encounter" || view.mode === "battle"); i++)
-        await send(view.mode === "encounter" ? { command_type: "engage_battle" } : { command_type: "resolve_battle_round", declarations: battleDeclarations(view) });
+      for (let i = 0; i < 600 && (view.mode === "encounter" || view.mode === "tactical"); i++)
+        await send(view.mode === "encounter" ? { command_type: "engage_battle" } : ((await quickPartyCommand(api, session.id, view))! as unknown as Record<string, unknown>));
     };
 
     // Town: the start text, the temple's prices and the services the town editor set.
@@ -332,7 +332,7 @@ describe("the Phase 8 checkpoint: The Sunken Shrine", () => {
     // The crypt: the custom guardian, then the carvings, then the relic from osrlib's trigger.
     await send({ command_type: "use_stairs" });
     expect(view.location).toMatchObject({ level_number: 2, position: [1, 1] });
-    expect(["encounter", "battle"]).toContain(view.mode);
+    expect(["encounter", "tactical"]).toContain(view.mode);
     expect(JSON.stringify(view.encounter)).toMatch(/Shrine Guardian|shrine guardian/i);
     await fight();
     expect(view.mode).toBe("exploring");

@@ -6,6 +6,9 @@ import { importPremade, loadPool } from "../src/game/premades/pool";
 /** The tests' usual three: a fighter, a cleric and a thief, as the debug console's quick party. */
 export const QUICK = ["Brenna", "Tomas", "Wren"];
 
+/** A full party of six, as the sample party's default classes: battles on the grid want the numbers. */
+export const SIX = ["Brenna", "Durgin", "Tomas", "Wren", "Ilse", "Imra"];
+
 /** Import these premades, by name, and return their ids in that order. */
 export async function premadeParty(api: BxApi, names: string[] = QUICK): Promise<string[]> {
   const pool = await loadPool();
