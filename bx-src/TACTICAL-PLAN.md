@@ -331,7 +331,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
     - each paralysing hit adds another `paralysed` to the member's conditions.
   - **Left:** "walk until blocked" over unseen ground (T1's finding) is still to do.
 
-### T5: Areas, magic and flasks on the grid
+### T5: Areas, magic and flasks on the grid ✅
 - **Areas:** the area cursor with `tactical-area/preview`, for all four shapes; friendly-fire warnings; disrupted spells shown.
 - **Magic:**
   - wands, staffs and rods;
@@ -342,6 +342,23 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - monster breath and gazes shown.
 - **A test module, "The Proving Grounds",** has set-piece rooms for fire ball, lightning bolt, sleep, web, oil and a troll.
 - **Checkpoint:** every area spell in osrlib's levels 1–6 list can be cast and is drawn correctly, checked against the area preview.
+- ✅ **Done (2026-12-10):**
+  - **Playback of magic:** a spell, a wand or a thrown flask plays as a flare at the caster, what flies (a bolt, a flask spinning on an arc, a breath cone), and a burst. The burst fills the squares the party's area preview showed, or the squares of those caught when there was no aim (the engine's events don't carry an area). A casting member has a flare on the field, a disrupted one shows "✕ spell lost", and conditions gained float over the figure.
+  - **Order of taking:** for *sleep*, *confusion*, *haste* and other spells that take some creatures and not others, the preview's choice is listed ("Takes, in order: …") and numbered on the figures before casting. It isn't shown for spells that take everyone in their area.
+  - **Magic list:** items are named for what's done with them: Throw (oil, holy water), Read (a scroll, named "scroll of Fire Ball" once identified), Drink, Use (wands, staffs, rods). An aimed option's hint says to point or use the arrows; a line asks for its start before showing anything.
+  - **Effects:** webs (strands and rings) and burning-oil pools (three animated flames per pool, drawn above every pool square) lie on the field. Move mode's label names the hazard ("web: stuck", "burning oil"). In the iso lab's worst case, 64 webs and 64 burning pools pan at 107 fps (116 without).
+  - **Monsters:** a dragon's breath plays as a cone from the dragon to those who saved against it; a gaze (a basilisk's) as a look from the monster to those who saved. Both are found from the run of saves in the monster's turn, since neither has an attack or a spell event.
+  - **Conditions per monster:** the view gives a group's conditions with counts, so the grid tracks which creature gained what from the events. After a reload, only conditions the whole group has are shown.
+  - **The Proving Grounds** (`src/game/adventures/proving-source.ts`, not installed in the game): six set pieces off one passage. Goblins in the fire hall, kobolds and a hobgoblin in the dorm for *sleep*, gnolls in the web pit, zombies in the oil crypt, a worn-down troll (12 hp) with kobold keepers, and orcs in a row for lightning bolts.
+  - **Checkpoint:** `test/magic.test.ts` casts each of bless, confusion, death spell, dispel magic, fire ball, haste, invisibility 10' radius, lightning bolt, resist cold, sleep and web from a scroll in its set piece. Everything taken was in the preview, and the burst drawn is exactly the preview's squares. Flasks of oil and holy water are thrown at zombies, oil at the troll's body, and wands of fire balls, lightning bolts and cold are aimed the same way. A white dragon's breath and a basilisk's gaze play from the monster. In the browser, a fire-ball scroll (catching two members, so a second Enter) and a wand of lightning bolts were aimed, cast and played over the previewed squares.
+  - **Also:** T4's files had been formatted at 80 columns; they're back to the project's 200-column style.
+  - **Found:**
+    - a thrown flask is an `attack_rolled` (missile, "Oil (1 flask)"), not an `item_used`, and can't be thrown at an adjacent creature or body;
+    - the battle ends as soon as every monster is down, even a troll that would get up, so the troll's set piece has keepers;
+    - *web* entangles the creatures in its area and leaves no web on the field; field webs come from elsewhere;
+    - `spell_cast` and `item_used` don't carry the area's squares, so the drawing relies on the preview made before casting;
+    - characters can't be created from a seed, so the tests' parties differ each run.
+  - **Left:** the douse's second die isn't shown separately; the burn plays as one hit.
 
 ### T6: Items on the battlefield
 - **Path A, upstream (chosen; [mmacy/osrlib-python#770](https://github.com/mmacy/osrlib-python/issues/770)):** once osrlib has battlefield items, BX adds:

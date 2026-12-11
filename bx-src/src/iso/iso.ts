@@ -78,6 +78,35 @@ export function rotVec(dx: number, dy: number, q: number): [number, number] {
 /** The screen point of a grid point (in the turned frame). */
 export const project = (x: number, y: number): [number, number] => [((x - y) * TW) / 2, ((x + y) * TH) / 2];
 
+/**
+ * An effect lying on a square: a web's strands, corner to corner and across, or a burning-oil pool with
+ * flames licking up from it (animated by CSS).
+ */
+function effectMarkup(kind: string, s: Square, q: number, points: string): { under: string; over: string } {
+  const [x, y] = rotSquare(s, q);
+  const P = (u: number, v: number) => project(x + u, y + v).map((n) => n.toFixed(1)).join(" ");
+  if (kind === "web") {
+    const strands = [[0, 0, 1, 1], [1, 0, 0, 1], [0.5, 0, 0.5, 1], [0, 0.5, 1, 0.5]].map(([a, b, c, d]) => `M${P(a!, b!)} L${P(c!, d!)}`).join(" ");
+    const rings = [0.18, 0.34].map((r) => `M${P(0.5 - r, 0.5)} L${P(0.5, 0.5 - r)} L${P(0.5 + r, 0.5)} L${P(0.5, 0.5 + r)} Z`).join(" ");
+    return { under: `<g class="iso-effect web"><polygon points="${points}"/><path class="strands" d="${strands} ${rings}"/></g>`, over: "" };
+  }
+  if (kind === "burning_oil_pool") {
+    // Three tongues of flame on each 10-foot pool (drawn from its north-west square), each with its own
+    // beat: a flame per square would be four times the animation for the same look.
+    const under = `<g class="iso-effect burning_oil_pool"><polygon points="${points}"/></g>`;
+    if (s[0] % 2 || s[1] % 2) return { under, over: "" };
+    // Around the pool's centre, on the field, then turned with the view.
+    const flames = [[-0.4, -0.1, 0], [0.25, -0.25, 1], [0, 0.4, 2]]
+      .map(([u, v, i]) => {
+        const [fx, fy] = project(...rotPoint(s[0] + 1 + u!, s[1] + 1 + v!, q));
+        return `<path class="flame f${i}" transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})" d="M-5 0 Q-6 -9 0 -18 Q1 -10 5 -8 Q6 -3 5 0 Z"/>`;
+      })
+      .join("");
+    return { under, over: `<g class="iso-effect burning_oil_pool">${flames}</g>` };
+  }
+  return { under: `<polygon class="iso-effect ${kind}" points="${points}"/>`, over: "" };
+}
+
 /** The square (field coordinates) under a screen point, with the view turned `q` quarters. */
 export function unproject(sx: number, sy: number, q: number): Square {
   const x = sy / TH + sx / TW;
@@ -248,6 +277,13 @@ export class IsoView {
   /** Markup over everything (missiles, flashes, numbers), in screen units of the turned frame. */
   setOverlay(markup: string) {
     this.svg.querySelector(".iso-fx")!.innerHTML = markup;
+  }
+
+  /** A square's outline on screen, as an SVG path, for effects drawn over the view. */
+  squarePath(s: Square | readonly [number, number]): string {
+    const [x, y] = rotSquare([s[0], s[1]], this.turn);
+    const pts = [project(x, y), project(x + 1, y), project(x + 1, y + 1), project(x, y + 1)];
+    return `M${pts.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join(" L")} Z`;
   }
 
   /** The screen point of a point on the field (square coordinates, fractions allowed; centre at +0.5). */
@@ -502,7 +538,15 @@ export class IsoView {
     // The floor layer: tiles, effects, exits and the caller's marks.
     let floor = "";
     for (const f of this.floors) if (inBox(f.sx, f.sy)) floor += f.markup;
-    for (const fx of this.field.effects ?? []) for (const s of fx.squares) floor += `<polygon class="iso-effect ${fx.kind}" points="${diamond(s)}"/>`;
+    // Effects lie on the floor; their flames go on top of every effect square, so none is covered.
+    let flames = "";
+    for (const fx of this.field.effects ?? [])
+      for (const s of fx.squares) {
+        const e = effectMarkup(fx.kind, s, q, diamond(s));
+        floor += e.under;
+        flames += e.over;
+      }
+    floor += flames;
     for (const x of this.field.exits ?? []) {
       const [ox, oy] = sideOff[x.side];
       const [dx, dy] = rotVec(ox, oy, q);

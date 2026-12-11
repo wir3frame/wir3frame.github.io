@@ -10,17 +10,7 @@ import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
 import { sendAsReferee } from "../src/module/runtime";
-import {
-  attackTargets,
-  bounds,
-  key,
-  parseEdge,
-  pathTo,
-  quickPartyCommand,
-  rearArc,
-  rulesetFor,
-  tacticalOf,
-} from "../src/game/tactical";
+import { attackTargets, bounds, key, parseEdge, pathTo, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
 
@@ -57,32 +47,16 @@ describe("tactical helpers", () => {
 
   it("reads edge keys", () => {
     expect(parseEdge("3,0:west")).toEqual({ square: [3, 0], side: "west" });
-    expect(parseEdge("-1,12:south")).toEqual({
-      square: [-1, 12],
-      side: "south",
-    });
+    expect(parseEdge("-1,12:south")).toEqual({ square: [-1, 12], side: "south" });
     expect(parseEdge("nonsense")).toBeNull();
   });
 
   it("starts a game with the module's battle style unless the player picks one", () => {
     expect(rulesetFor(null, "")).toBeNull();
-    expect(rulesetFor({ combat_mode: "tactical" }, "")).toEqual({
-      combat_mode: "tactical",
-      tactical_side_turns: "combatants",
-    });
-    expect(
-      rulesetFor(
-        { combat_mode: "tactical", tactical_side_turns: "phases" },
-        "",
-      ),
-    ).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
-    expect(
-      rulesetFor({ combat_mode: "tactical", encumbrance: "basic" }, "abstract"),
-    ).toEqual({ combat_mode: "abstract", encumbrance: "basic" });
-    expect(rulesetFor(null, "tactical")).toEqual({
-      combat_mode: "tactical",
-      tactical_side_turns: "combatants",
-    });
+    expect(rulesetFor({ combat_mode: "tactical" }, "")).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
+    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" }, "")).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
+    expect(rulesetFor({ combat_mode: "tactical", encumbrance: "basic" }, "abstract")).toEqual({ combat_mode: "abstract", encumbrance: "basic" });
+    expect(rulesetFor(null, "tactical")).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
   });
 
   it("finds the squares behind a combatant, and every creature an attack can name", () => {
@@ -101,77 +75,38 @@ describe("tactical helpers", () => {
         .map(key)
         .sort(),
     ).toEqual(["4,5", "4,6", "5,6"]);
-    const p = {
-      attacks: [{ target_id: "a" }, { target_id: "b" }, { target_id: "a" }],
-      body_attacks: [{ target_id: "c" }, { target_id: "b" }],
-    } as never;
+    const p = { attacks: [{ target_id: "a" }, { target_id: "b" }, { target_id: "a" }], body_attacks: [{ target_id: "c" }, { target_id: "b" }] } as never;
     expect(attackTargets(p)).toEqual(["a", "b", "c"]);
   });
 });
 
-const SUNSTONE = fileURLToPath(
-  new URL("../src/game/adventures/sunstone.bxmod.json", import.meta.url),
-);
+const SUNSTONE = fileURLToPath(new URL("../src/game/adventures/sunstone.bxmod.json", import.meta.url));
 
 /** Install the Sunstone, start a game on its own ruleset, and walk north from the stair foot into the watch post. */
 async function toWatchPost(api: BxApi, seed: number) {
   const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
   expect(bx?.ruleset?.combat_mode).toBe("tactical");
-  const info = await api.call("upload_adventure", {
-    body: adventure as unknown as Record<string, unknown>,
-  });
+  const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown> });
   const character_ids = await createQuickParty(api);
-  const session = await api.call("create_session", {
-    body: {
-      adventure_id: info.id!,
-      character_ids,
-      seed,
-      ruleset: rulesetFor(bx?.ruleset, ""),
-    },
-  });
+  const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset, "") } });
   const sid = session.id;
   const send = async (body: AnyCommand) => {
-    const o = await api.call("send_command", {
-      path: { session_id: sid },
-      query: { include: "view" },
-      body,
-    });
-    expect(
-      o.accepted,
-      `${body.command_type}: ${JSON.stringify(o.rejections)}`,
-    ).toBe(true);
+    const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body });
+    expect(o.accepted, `${body.command_type}: ${JSON.stringify(o.rejections)}`).toBe(true);
     return o.view!;
   };
-  await send({
-    command_type: "enter_dungeon",
-    dungeon_id: "greymantle",
-  } as AnyCommand);
-  let view = await send({
-    command_type: "turn_party",
-    facing: "north",
-  } as AnyCommand);
-  for (let i = 0; i < 4 && view.mode === "exploring"; i++)
-    view = await send({
-      command_type: "move_party",
-      direction: "north",
-    } as AnyCommand);
-  if (view.mode === "encounter")
-    view = await send({ command_type: "engage_battle" } as AnyCommand);
+  await send({ command_type: "enter_dungeon", dungeon_id: "greymantle" } as AnyCommand);
+  let view = await send({ command_type: "turn_party", facing: "north" } as AnyCommand);
+  for (let i = 0; i < 4 && view.mode === "exploring"; i++) view = await send({ command_type: "move_party", direction: "north" } as AnyCommand);
+  if (view.mode === "encounter") view = await send({ command_type: "engage_battle" } as AnyCommand);
   return { sid, view, send };
 }
 
 /** No member on the field can act: paralysed or held, every one. */
-const helpless = (v: PlayerView) =>
-  tacticalOf(v)!.combatants.every((c) => c.side !== "party" || !c.able);
+const helpless = (v: PlayerView) => tacticalOf(v)!.combatants.every((c) => c.side !== "party" || !c.able);
 
 /** Quick for the whole party until the battle is over; returns how many commands that took. */
-async function fight(
-  api: BxApi,
-  sid: string,
-  view: PlayerView,
-  send: (c: AnyCommand) => Promise<PlayerView>,
-  stopAfter = Infinity,
-) {
+async function fight(api: BxApi, sid: string, view: PlayerView, send: (c: AnyCommand) => Promise<PlayerView>, stopAfter = Infinity) {
   let n = 0;
   while (tacticalOf(view) && n < stopAfter && !helpless(view)) {
     expect(n++).toBeLessThan(400);
@@ -186,36 +121,20 @@ describe("a battle on the grid", () => {
     const { sid, view, send } = await toWatchPost(api, 5);
     expect(view.mode).toBe("tactical");
     const t = tacticalOf(view)!;
-    expect(t.combatants.filter((c) => c.side === "party")).toHaveLength(
-      view.party.length,
-    );
+    expect(t.combatants.filter((c) => c.side === "party")).toHaveLength(view.party.length);
     // Goblins the party can't see yet are left out of the grid, but the encounter knows them.
     expect(view.encounter?.groups.length).toBeGreaterThan(0);
     // The grid shows only the cells the party has mapped, and everyone stands on them.
     expect(t.seen?.length).toBeGreaterThan(0);
     const b = bounds(t);
-    for (const c of t.combatants)
-      expect(
-        c.square[0] >= b.x0 &&
-          c.square[0] <= b.x1 &&
-          c.square[1] >= b.y0 &&
-          c.square[1] <= b.y1,
-      ).toBe(true);
+    for (const c of t.combatants) expect(c.square[0] >= b.x0 && c.square[0] <= b.x1 && c.square[1] >= b.y0 && c.square[1] <= b.y1).toBe(true);
 
     // A few commands in, the round is open: save, and the restored game draws and plays from its view.
     const mid = await fight(api, sid, view, send, 3);
     expect(tacticalOf(mid.view)?.round_open).toBe(true);
-    const save = await api.call("save_session", {
-      path: { session_id: sid },
-      body: { label: "mid-round" },
-    });
-    const restored = await api.call("restore_save", {
-      path: { save_id: save.id },
-      body: {},
-    });
-    const again = await api.call("get_player_view", {
-      path: { session_id: restored.id },
-    });
+    const save = await api.call("save_session", { path: { session_id: sid }, body: { label: "mid-round" } });
+    const restored = await api.call("restore_save", { path: { save_id: save.id }, body: {} });
+    const again = await api.call("get_player_view", { path: { session_id: restored.id } });
     expect(again.encounter?.tactical).toEqual(mid.view.encounter?.tactical);
 
     // The quick party's characters are rolled at random, so the battle may go either way; it must end.
@@ -235,11 +154,7 @@ describe("playing a battle back", () => {
       const gaps: string[] = [];
       for (let n = 0; tacticalOf(v) && n < 400; n++) {
         const cmd = (await quickPartyCommand(api, sid, v))!;
-        const o = await api.call("send_command", {
-          path: { session_id: sid },
-          query: { include: "view" },
-          body: cmd,
-        });
+        const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body: cmd });
         const after = o.view!;
         const t0 = tacticalOf(v)!;
         const t1 = tacticalOf(after);
@@ -248,11 +163,7 @@ describe("playing a battle back", () => {
         const b = beatsFor(o.events, scene);
         beats += b.length;
         runAll(scene, b);
-        if (t1)
-          for (const id of settle(scene, t1))
-            gaps.push(
-              `${cmd.command_type} ${id}: ${o.events.map((e) => e.event_type).join(",")}`,
-            );
+        if (t1) for (const id of settle(scene, t1)) gaps.push(`${cmd.command_type} ${id}: ${o.events.map((e) => e.event_type).join(",")}`);
         v = after;
       }
       expect(gaps).toEqual([]);
@@ -262,12 +173,7 @@ describe("playing a battle back", () => {
 });
 
 /** Step the party into a keyed area from outside it, or from one of its cells to another (past a door). */
-async function stepInto(
-  api: BxApi,
-  sid: string,
-  level: number,
-  area: { cells: [number, number][] },
-) {
+async function stepInto(api: BxApi, sid: string, level: number, area: { cells: [number, number][] }) {
   const inside = new Set(area.cells.map((c) => key(c)));
   const D: [string, number, number][] = [
     ["north", 0, -1],
@@ -276,31 +182,16 @@ async function stepInto(
     ["west", -1, 0],
   ];
   const tries: [number[], string][] = [];
-  for (const [x, y] of area.cells)
-    for (const [dir, dx, dy] of D)
-      if (!inside.has(key([x - dx, y - dy])))
-        tries.push([[x - dx, y - dy], dir]);
-  for (const [x, y] of area.cells)
-    for (const [dir, dx, dy] of D)
-      if (inside.has(key([x + dx, y + dy]))) tries.push([[x, y], dir]);
+  for (const [x, y] of area.cells) for (const [dir, dx, dy] of D) if (!inside.has(key([x - dx, y - dy]))) tries.push([[x - dx, y - dy], dir]);
+  for (const [x, y] of area.cells) for (const [dir, dx, dy] of D) if (inside.has(key([x + dx, y + dy]))) tries.push([[x, y], dir]);
   for (const [position, dir] of tries) {
     const placed = await sendAsReferee(api, sid, {
       command_type: "place_party",
       source: null,
-      location: {
-        kind: "dungeon",
-        dungeon_id: "greymantle",
-        level_number: level,
-        position,
-        facing: dir,
-      },
+      location: { kind: "dungeon", dungeon_id: "greymantle", level_number: level, position, facing: dir },
     } as unknown as AnyCommand);
     if (!placed.outcome.accepted) continue;
-    const o = await api.call("send_command", {
-      path: { session_id: sid },
-      query: { include: "view" },
-      body: { command_type: "move_party", direction: dir } as AnyCommand,
-    });
+    const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body: { command_type: "move_party", direction: dir } as AnyCommand });
     if (o.accepted && o.view!.mode !== "exploring") return o.view!;
   }
   return null;
@@ -310,111 +201,45 @@ describe("the whole Sunstone on the grid", () => {
   it("fights every keyed encounter tactically to its end, Gorrash included, and a save mid-round plays on", async () => {
     const { player: api } = await bootNodeEngine();
     const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
-    const info = await api.call("upload_adventure", {
-      body: adventure as unknown as Record<string, unknown>,
-      role: "referee",
-    });
+    const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
     const character_ids = await createQuickParty(api);
-    const levels = (adventure.payload as unknown as Adventure).dungeons[0]!
-      .levels;
+    const levels = (adventure.payload as unknown as Adventure).dungeons[0]!.levels;
     const fought: string[] = [];
     const ends: Record<string, number> = {};
     for (const l of levels)
       for (const a of l.areas) {
         if (!a.encounter) continue;
-        const session = await api.call("create_session", {
-          body: {
-            adventure_id: info.id!,
-            character_ids,
-            seed: 7,
-            ruleset: rulesetFor(bx?.ruleset, ""),
-          },
-          role: "referee",
-        });
+        const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 7, ruleset: rulesetFor(bx?.ruleset, "") }, role: "referee" });
         let sid = session.id;
         const send = async (body: AnyCommand) => {
-          const o = await api.call("send_command", {
-            path: { session_id: sid },
-            query: { include: "view" },
-            body,
-          });
-          expect(
-            o.accepted,
-            `${a.id} ${body.command_type}: ${JSON.stringify(o.rejections)}`,
-          ).toBe(true);
+          const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body });
+          expect(o.accepted, `${a.id} ${body.command_type}: ${JSON.stringify(o.rejections)}`).toBe(true);
           const tt = tacticalOf(o.view!);
-          if (tt)
-            seenFoes = Math.max(
-              seenFoes,
-              tt.combatants.filter((c) => c.side === "monsters").length,
-            );
+          if (tt) seenFoes = Math.max(seenFoes, tt.combatants.filter((c) => c.side === "monsters").length);
           return o.view!;
         };
         let seenFoes = 0;
-        await send({
-          command_type: "enter_dungeon",
-          dungeon_id: "greymantle",
-        } as AnyCommand);
+        await send({ command_type: "enter_dungeon", dungeon_id: "greymantle" } as AnyCommand);
         // A fourth-level party: the quick party's first-level characters can die to a surprise round before the grid opens.
-        for (const m of (
-          await api.call("get_player_view", { path: { session_id: sid } })
-        ).party)
-          for (const amount of [3000, 6000, 12000])
-            await sendAsReferee(api, sid, {
-              command_type: "award_xp",
-              source: null,
-              character_id: m.id,
-              amount,
-            } as AnyCommand);
+        for (const m of (await api.call("get_player_view", { path: { session_id: sid } })).party)
+          for (const amount of [3000, 6000, 12000]) await sendAsReferee(api, sid, { command_type: "award_xp", source: null, character_id: m.id, amount } as AnyCommand);
         // And a torch lit (the quick party carries none): monsters in the dark aren't on the grid for the party to strike.
-        const bearer = (
-          await api.call("get_player_view", { path: { session_id: sid } })
-        ).party[0]!.id;
+        const bearer = (await api.call("get_player_view", { path: { session_id: sid } })).party[0]!.id;
         for (const item_id of ["torch", "tinder_box"])
-          await sendAsReferee(api, sid, {
-            command_type: "grant_item",
-            source: null,
-            character_id: bearer,
-            item_id,
-            quantity: 1,
-            spell_ids: [],
-          } as AnyCommand);
-        await send({
-          command_type: "light_source",
-          character_id: bearer,
-          item_id: "torch",
-          until_lit: true,
-        } as AnyCommand);
+          await sendAsReferee(api, sid, { command_type: "grant_item", source: null, character_id: bearer, item_id, quantity: 1, spell_ids: [] } as AnyCommand);
+        await send({ command_type: "light_source", character_id: bearer, item_id: "torch", until_lit: true } as AnyCommand);
         let view = await stepInto(api, sid, l.number, a);
-        if (view?.mode === "encounter")
-          view = await send({ command_type: "engage_battle" } as AnyCommand);
-        expect(view?.mode, `${a.id} starts a battle on the grid`).toBe(
-          "tactical",
-        );
+        if (view?.mode === "encounter") view = await send({ command_type: "engage_battle" } as AnyCommand);
+        expect(view?.mode, `${a.id} starts a battle on the grid`).toBe("tactical");
         if (a.id === "sanctum") {
-          expect(view!.encounter?.groups.map((g) => g.label)).toContain(
-            "Gorrash the Chained",
-          );
+          expect(view!.encounter?.groups.map((g) => g.label)).toContain("Gorrash the Chained");
           // Into the round, save; the restored game has the same round, and the battle goes on in it.
           view = (await fight(api, sid, view!, send, 2)).view;
-          for (
-            let i = 0;
-            i < 20 && tacticalOf(view) && !tacticalOf(view)!.round_open;
-            i++
-          )
-            view = (await fight(api, sid, view, send, 1)).view;
+          for (let i = 0; i < 20 && tacticalOf(view) && !tacticalOf(view)!.round_open; i++) view = (await fight(api, sid, view, send, 1)).view;
           expect(tacticalOf(view)?.round_open).toBe(true);
-          const save = await api.call("save_session", {
-            path: { session_id: sid },
-            body: { label: "mid-round" },
-          });
-          const restored = await api.call("restore_save", {
-            path: { save_id: save.id },
-            body: {},
-          });
-          const again = await api.call("get_player_view", {
-            path: { session_id: restored.id },
-          });
+          const save = await api.call("save_session", { path: { session_id: sid }, body: { label: "mid-round" } });
+          const restored = await api.call("restore_save", { path: { save_id: save.id }, body: {} });
+          const again = await api.call("get_player_view", { path: { session_id: restored.id } });
           expect(again.encounter?.tactical).toEqual(view.encounter?.tactical);
           sid = restored.id;
           view = again;
@@ -423,9 +248,7 @@ describe("the whole Sunstone on the grid", () => {
         // A party paralysed to the last member (the carcass crawler) is helpless: the engine fights on, but no one can act.
         const how = tacticalOf(end.view) ? "helpless" : end.view.mode;
         expect(["exploring", "game_over", "helpless"], a.id).toContain(how);
-        expect(seenFoes, `${a.id}: the foes stood on the grid`).toBeGreaterThan(
-          0,
-        );
+        expect(seenFoes, `${a.id}: the foes stood on the grid`).toBeGreaterThan(0);
         fought.push(a.id);
         ends[how] = (ends[how] ?? 0) + 1;
       }
