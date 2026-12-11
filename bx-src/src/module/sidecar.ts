@@ -222,10 +222,12 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   if (adv && s.adventure && s.adventure !== adv.name) err("adventure", `Names "${s.adventure}", but the adventure is "${adv.name}".`);
 
   // What the adventure has.
-  const levels = new Map<string, { width: number; height: number; areas: Set<string>; keyed: Set<string> }>();
+  const levels = new Map<string, { width: number; height: number; areas: Set<string>; keyed: Set<string>; surprisable: Set<string> }>();
   for (const d of adv?.dungeons ?? [])
     for (const l of d.levels)
-      levels.set(`${d.id}:${l.number}`, { width: l.width, height: l.height, areas: new Set(l.areas.map((a) => a.id)), keyed: new Set(l.areas.filter((a) => a.encounter).map((a) => a.id)) });
+      levels.set(`${d.id}:${l.number}`, { width: l.width, height: l.height, areas: new Set(l.areas.map((a) => a.id)), keyed: new Set(l.areas.filter((a) => a.encounter).map((a) => a.id)),
+        surprisable: new Set(l.areas.filter((a) => a.encounter && !a.encounter.party_aware).map((a) => a.id)),
+      });
   const items = new Set([...(adv?.items ?? []).map((i) => i.id), ...(catalogs.items ?? [])]);
   const monsters = new Set([...(adv?.monsters ?? []).map((m) => (m as { id: string }).id), ...(catalogs.monsters ?? [])]);
   const quests = new Map((adv?.quests ?? []).map((q) => [q.id, new Set(q.objectives.map((o) => o.id))]));
@@ -434,6 +436,10 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     const [d, n, a] = key.split(":");
     checkPlace(`set_pieces.${key}`, d, Number(n), a);
     if (adv && levels.get(`${d}:${n}`)?.areas.has(String(a)) && !levels.get(`${d}:${n}`)!.keyed.has(String(a))) warn(`set_pieces.${key}`, "The area has no keyed encounter, so its set piece is never used.");
+    // A surprised party loses its first round inside the move that opens the encounter, before BX can
+    // lay out the set piece, and osrlib takes a battlefield only before the first round.
+    if (adv && levels.get(`${d}:${n}`)?.surprisable.has(String(a)))
+      warn(`set_pieces.${key}`, "The party can be surprised here, and then the first round is fought before the set piece is laid out. Tick the encounter's \"Party aware of them\" so it's always used.");
     for (const p of setPieceProblems(sp)) err(`set_pieces.${key}`, p);
   }
   if (s.set_pieces && Object.keys(s.set_pieces).length && (s.ruleset as { combat_mode?: string } | undefined)?.combat_mode !== "tactical")

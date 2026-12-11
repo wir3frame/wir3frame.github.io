@@ -2,11 +2,13 @@
 import type { BxApi } from "../engine/api";
 import { registerBundled } from "../module/bxmod";
 import type { Sidecar } from "../module/sidecar";
+import blackspur from "./adventures/blackspur.bxmod.json";
 import sunstone from "./adventures/sunstone.bxmod.json";
 
-/** The adventures BX ships, with their sidecars: just the Sunstone. Installed once, matched by name. */
+/** The adventures BX ships, with their sidecars: the Sunstone and Blackspur. Installed once, matched by name. */
 const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [
   { doc: sunstone.adventure, bx: sunstone.bx as unknown as Sidecar },
+  { doc: blackspur.adventure, bx: blackspur.bx as unknown as Sidecar },
 ];
 
 /** Adventures earlier versions of BX installed on first boot and no longer ship: removed on boot. */

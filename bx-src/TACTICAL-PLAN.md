@@ -413,6 +413,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
       - `@` and `M` for the party's and the monsters' places;
       - `>` for ways out on the edge.
     - **Checks:** the validator checks the rows, the anchors, that the two sides can reach each other, the size limits, and that the area has a keyed encounter.
+    - **Surprise:** a surprised party loses its first round inside the move that opens the encounter, before BX can send the field, and osrlib takes a field only before the first round. So a set piece's encounter should be one the party can't be surprised by ("Party aware of them"), and the validator warns when it isn't. Gorrash's and Gharak's are.
     - **In play** (`src/game/setpieces.ts`): the referee view says which area the encounter is keyed to. The field is sent once per encounter, even when the monsters attack on sight, as long as it's before the first round. The iso view draws the props in place of rock.
     - **Editor:** an encounter's area gets a Set piece section. "Draw a set piece from this room" starts it from the room's cells; it has a text box with the legend, the problems in words, and a small preview.
 - **Polish:**

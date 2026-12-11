@@ -420,6 +420,17 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
 
 ### Phase 11: Showcase campaign, polish and release
 - ✅ **The Sunstone of Wickhollow**, a bundled showcase module (`src/game/adventures/sunstone-source.ts`, built into `sunstone.bxmod.json` by `test/sunstone.test.ts`; run it with `UPDATE_MODULE=1` after changing the source). A village with four people to talk to and six rumours, and a three-level dungeon with a wallset per level: the goblin-held cellars of Greymantle Keep (castle), the Kel Durran silver mine (cave) and the Hollow Temple (temple), where the ogre Gorrash guards the Sunstone. Monsters are placed as lairs, with mixed groups (wolves with their goblin keeper, cultists with their leader, the ogre with skeleton guards) and a wandering table per level drawn from the same inhabitants. Treasure is placed by hand, so the test can check that each level's haul gives a party of six a level (2,000, 2,000 and 4,000 XP each). It has keys (brass, silver, bone), a lever that raises a portcullis, a password gate with two ways to learn the word, a push stone that opens a secret treasury, secret doors, hidden caches, trapped chests, a pit, a pendulum, a cart, choking fumes and a chute from the mine into the temple's midden. Four quests: the Sunstone (which ends the adventure), the thieves' trail, the miller's boy and a dwarf's hammer.
+- ✅ **The Iron Teeth of Blackspur**, a second bundled module (`src/game/adventures/blackspur-source.ts`, built into `blackspur.bxmod.json` by `test/blackspur.test.ts`, with `UPDATE_MODULE=1`). It's one level for six first-level characters.
+  - **The place:** a hobgoblin war-band holds a dwarven toll-hall above the Kingsroad, and its rooms are its war-camp:
+    - goblin slaves at the gate watch, the war-wolves' kennel beside it;
+    - the muster hall, with the mess and the rat-run larder off it;
+    - the forge lit by caged fire beetles, the slave pens beyond it;
+    - the shaman's shrine, where he has raised the hold's dwarven dead;
+    - the warlord's hall, and the plunder vault behind it.
+  - **The layout:** the way through is a spine from the gate to the vault, with short branches and a secret dwarven mint. The test checks the rooms form a tree with that spine.
+  - **Treasure:** placed by hand so a party of six makes about 2,850 XP each with everything, and 2,500 (a magic-user's second level) without the secret mint and the hidden caches.
+  - **Balance:** checked by fighting every encounter with six fresh first-level characters on Quick. Every room is won; Warlord Gharak's hall, on its own set piece, is won at least half the time (Quick never casts sleep).
+  - **Quests:** two, the warlord's helm (which ends the adventure) and a captured caravan master.
 - Still to do from the original showcase plan: an outdoor approach (`open_sky`) between the village and the dungeon.
 - Sound: synthesized WebAudio effects modelled on the Dungeon Craft sound categories (step, bump, hit, miss, cast, death).
 - Settings: key rebinding, text speed, an option to show dice detail, and accessibility (scaling, high contrast, screen-reader text log).

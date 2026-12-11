@@ -88,6 +88,13 @@ export const ADVENTURE_ICONS: AdventureIcon[] = [
       `${glow(u, "#ff7a3a", 30, 66, 30)}<path d="M96 30 Q78 22 66 26 Q58 16 50 18 Q56 24 54 28 Q44 30 38 40 Q30 44 22 44 Q26 50 34 50 Q30 56 34 62 Q42 54 52 54 Q62 60 72 58 Q86 58 96 70 Z" fill="${INK}"/><path d="M62 24 L66 12 L70 26 M74 26 L82 16 L80 30" fill="${INK}"/><circle cx="56" cy="36" r="2.4" fill="#ffd14a"/><path d="M36 50 Q26 58 14 58 Q22 64 12 72 Q24 72 30 66 Q30 76 22 84 Q36 78 38 62 Z" fill="#ff8a3a"/><path d="M34 54 Q26 60 20 62 Q26 64 24 70 Q30 66 34 60 Z" fill="#ffd27a"/>`,
   },
   {
+    id: "warband",
+    name: "War band",
+    sky: ["#5a2a24", "#1a1012"],
+    draw: (u) =>
+      `${glow(u, "#ff8a3c", 48, 60, 40)}<path d="M0 96 V70 L18 58 L30 66 L46 50 L62 62 L78 52 L96 64 V96 Z" fill="#241a1e"/><path d="M22 10 V84" stroke="#3a2a20" stroke-width="3"/><path d="M23 12 H58 L52 22 L58 32 H23 Z" fill="#a8261e"/><path d="M28 18 L31 26 L34 18 L37 26 L40 18 L43 26 L46 18" fill="none" stroke="#d8d4cc" stroke-width="1.8" stroke-linejoin="round"/><path d="M34 74 Q32 44 52 40 Q72 44 70 74 Z" fill="#4a4650"/><path d="M52 40 Q66 44 68 62 L60 62 Q60 48 52 44 Z" fill="#6a6670"/><path d="M38 60 H66 V66 H38 Z" fill="${INK}"/><path d="M44 62 H48 M56 62 H60" stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"/><path d="M52 40 V30 M48 32 L52 26 L56 32" stroke="#4a4650" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M36 72 Q26 74 22 64 Q30 66 36 66 Z M68 72 Q78 74 82 64 Q74 66 68 66 Z" fill="#e8e0c8"/><path d="M34 74 H70" stroke="#2a2630" stroke-width="3"/>`,
+  },
+  {
     id: "skull",
     name: "Skull and candles",
     sky: ["#2e2a3a", "#121018"],
