@@ -15,14 +15,31 @@ const RETIRED = new Set(["The Chapel Under the Hill", "The Bell of Greyfen"]);
 /** Is this one of the adventures BX installs itself (so deleting it only lasts until the next boot)? */
 export const isBundled = (name: string) => BUNDLED.some((b) => b.doc.payload.name === name);
 
+/** Where the digest of each bundled adventure BX installed is kept, by name. */
+const DIGEST_KEY = (name: string) => `bx.bundled.${name}`;
+
+/** A short digest of a document, to tell whether the bundled copy has changed since it was installed. */
+function digest(doc: unknown): string {
+  const text = JSON.stringify(doc);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return `${text.length.toString(36)}-${h.toString(36)}`;
+}
+
 export async function installBundledAdventures(api: BxApi) {
   for (const b of BUNDLED) if (b.bx) registerBundled(b.bx);
   const have = await api.call("list_adventures", { query: { limit: 200 } });
   for (const a of have.items) if (a.id && RETIRED.has(a.name)) await api.call("delete_adventure", { path: { adventure_id: a.id } });
-  const names = new Set(have.items.map((a) => a.name));
   for (const { doc } of BUNDLED) {
-    if (names.has(doc.payload.name)) continue;
-    await api.call("upload_adventure", { body: doc as unknown as Record<string, unknown> });
+    const name = doc.payload.name;
+    const now = digest(doc);
+    const installed = have.items.filter((a) => a.name === name && a.id);
+    if (installed.length && localStorage.getItem(DIGEST_KEY(name)) === now) continue;
+    // A newer copy ships (its maps redrawn, say): overwrite the old one.
+    for (const a of installed) await api.call("delete_adventure", { path: { adventure_id: a.id! } });
+    const info = await api.call("upload_adventure", { body: doc as unknown as Record<string, unknown> });
+    if (installed.some((a) => a.id === localStorage.getItem("bx.game.adventure")) && info.id) localStorage.setItem("bx.game.adventure", info.id);
+    localStorage.setItem(DIGEST_KEY(name), now);
   }
 }
 

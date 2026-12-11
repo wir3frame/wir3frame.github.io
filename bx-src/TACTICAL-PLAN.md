@@ -380,7 +380,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **A flask thrown at a square,** with its splash and pool.
 
   Floor items show in iso, and after the battle they're left on the cell, where exploring's Look and Take finds them.
-- **Path B, emulated (only if upstream declines):**
+- **Path B, emulated (✅ built, opt-in, off by default; `src/game/floor-items.ts`):** built now, so players can try it before #770 lands. The battle screen's corner has a "Floor items (emulated)" switch, and an Items button (I) for the member whose turn it is.
   - A BX ledger of floor items per session, keyed by square, saved beside BX's own session data.
   - **Drop:** a referee `remove_item`, then a `hold` action to spend the turn.
   - **Pick up:** a referee `grant_item`, then `hold`, checked against the member's square in the view.
@@ -388,11 +388,33 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **After the battle:** what's left is granted back to the party, as "gathered after the fight", because osrlib has no referee command for putting goods on a cell.
   - **Its limits:** it isn't in the engine's replay or the referee view, it can't be phase-correct, and encumbrance changes only when the commands land. The UI says it's an option, and it's off by default.
 - **Checkpoint:** a member throws a dagger, the goblin falls, someone walks over and picks the dagger up, and another member drops a heavy chest to flee faster.
+  - ✅ **Path B:** `test/floor-items.test.ts`, in the Proving Grounds' fire hall:
+    - a wielded dagger thrown at a goblin leaves the pack and lands on its square;
+    - iron spikes dropped (the turn spent) are picked up by a member beside them;
+    - after the victory, the dagger still on the floor is gathered back into a pack;
+    - with the switch off, nothing changes.
+
+    In the browser, in Gorrash's battle, a javelin was dropped (drawn on the square) and the dwarf beside it picked it up.
+  - **What path B doesn't do:**
+    - recover fired ammunition (osrlib spends it, and that would be a ruling);
+    - drop magic items, whose charges a grant would lose;
+    - drop worn armour.
+
+    Items left after a retreat are lost.
 
 ### T7: The editor, set pieces and polish
 - **Editor:**
   - the iso preview beside the 2D map and the first-person 3D view;
-  - an optional **set-piece battlefield** per keyed encounter, stored in the sidecar and sent with `set_battlefield` when that encounter opens. It's for arenas and boss rooms. The sidecar validator checks it against osrlib's size limits (65,536 bytes per command).
+  - ✅ an optional **set-piece battlefield** per keyed encounter, stored in the sidecar and sent with `set_battlefield` when that encounter opens. It's for arenas and boss rooms. The sidecar validator checks it against osrlib's size limits (65,536 bytes per command).
+    - **Format:** `src/module/setpiece.ts`, a field drawn as text, one character per 5-foot square:
+      - floor and rock;
+      - pillars, altars, braziers and statues, which block;
+      - rubble, chains and bones, which are only dressing;
+      - `@` and `M` for the party's and the monsters' places;
+      - `>` for ways out on the edge.
+    - **Checks:** the validator checks the rows, the anchors, that the two sides can reach each other, the size limits, and that the area has a keyed encounter.
+    - **In play** (`src/game/setpieces.ts`): the referee view says which area the encounter is keyed to. The field is sent once per encounter, even when the monsters attack on sight, as long as it's before the first round. The iso view draws the props in place of rock.
+    - **Editor:** an encounter's area gets a Set piece section. "Draw a set piece from this room" starts it from the room's cells; it has a text box with the legend, the problems in words, and a small preview.
 - **Polish:**
   - sound hooks (step, hit, miss, cast, death);
   - the speed setting;
@@ -401,6 +423,13 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - performance work on large fields.
 - **Docs:** the player guide's battle chapter and the module guide's battle settings.
 - **Checkpoint:** the Sunstone's Gorrash fight uses a hand-made set piece, and the docs are published.
+  - ✅ **Gorrash's set piece:** a 20 × 14-square sanctum:
+    - the caged altar in its apse between two braziers;
+    - the ogre's torn chains before it;
+    - three pairs of pillars, and two statues of the Hollow King;
+    - the way back out to the south.
+
+    `test/setpiece.test.ts` walks a party into the sanctum and checks the battle is on it: the size, the blocked squares, the party at the door and the monsters by the altar. In the browser it drew as designed. The docs are still to do.
 
 ## 6. Upstream request: items on the battlefield
 

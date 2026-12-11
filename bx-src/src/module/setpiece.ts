@@ -1,0 +1,149 @@
+// Set pieces (TACTICAL-PLAN.md T7): a hand-made battlefield for one keyed encounter, such as a boss's
+// room or an arena. By default osrlib builds a tactical battle's field from the level around the
+// party; a set piece replaces it with a field of the module's own, sent with the referee command
+// `set_battlefield` when the encounter opens. It only matters when battles are on the grid.
+//
+// A set piece is drawn as text, one character per 5-foot square (two per 10-foot cell each way):
+//   .  floor           #  solid rock (blocked)       @  where the party forms up
+//   P  a pillar        A  an altar (blocked)         M  where the monsters gather
+//   B  a brazier       S  a statue (blocked)         >  floor with a way out on the field's edge
+//   ,  rubble          ~  chains on the floor        %  bones
+// Pillars, altars, braziers and statues block movement and sight like rock, and are drawn as
+// themselves; rubble, chains and bones are only floor dressing.
+import type { AnyCommand } from "../engine/api";
+import type { BattlefieldInput } from "../engine/bxapi";
+
+export interface SetPiece {
+  /** The field, one string per row of squares, north at the top; every row the same width. */
+  rows: string[];
+  /** For the author: what the field is meant to be. */
+  notes?: string;
+}
+
+/** What each character of a set piece means. */
+export const SET_PIECE_LEGEND: Record<string, { name: string; blocked: boolean; prop?: string }> = {
+  ".": { name: "floor", blocked: false },
+  "#": { name: "rock", blocked: true },
+  "@": { name: "the party's place", blocked: false },
+  M: { name: "the monsters' place", blocked: false },
+  ">": { name: "a way out", blocked: false },
+  P: { name: "pillar", blocked: true, prop: "pillar" },
+  A: { name: "altar", blocked: true, prop: "altar" },
+  B: { name: "brazier", blocked: true, prop: "brazier" },
+  S: { name: "statue", blocked: true, prop: "statue" },
+  ",": { name: "rubble", blocked: false, prop: "rubble" },
+  "~": { name: "chains", blocked: false, prop: "chains" },
+  "%": { name: "bones", blocked: false, prop: "bones" },
+};
+
+/** osrlib's limits: a side of at most 128 squares, and a command of at most 65,536 bytes. */
+export const MAX_SIDE = 128;
+export const MAX_COMMAND_BYTES = 65536;
+
+type Square = [number, number];
+export interface CompiledSetPiece {
+  battlefield: Required<BattlefieldInput>;
+  party_anchor: Square;
+  monster_anchor: Square;
+  /** What stands or lies on a square, to draw. */
+  props: { square: Square; kind: string }[];
+}
+
+/** Why a set piece can't be used, in words for the author; empty when it can. */
+export function setPieceProblems(sp: SetPiece | undefined | null): string[] {
+  const out: string[] = [];
+  const rows = sp?.rows;
+  if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== "string")) return ["Draw the field: one line of text per row of squares."];
+  const w = rows[0]!.length;
+  if (!w) out.push("The first row is empty.");
+  rows.forEach((r, i) => r.length !== w && out.push(`Row ${i + 1} is ${r.length} squares wide, not ${w} like the first.`));
+  if (w > MAX_SIDE || rows.length > MAX_SIDE) out.push(`A field is at most ${MAX_SIDE} squares a side.`);
+  const bad = new Set([...rows.join("")].filter((c) => !SET_PIECE_LEGEND[c]));
+  if (bad.size) out.push(`Unknown ${bad.size === 1 ? "character" : "characters"}: ${[...bad].map((c) => `"${c}"`).join(", ")}.`);
+  const find = (c: string) => rows.flatMap((r, y) => [...r].flatMap((ch, x) => (ch === c ? [[x, y] as Square] : [])));
+  const party = find("@");
+  const monsters = find("M");
+  if (party.length !== 1) out.push(`Mark the party's place with one "@" (there ${party.length === 1 ? "is" : "are"} ${party.length}).`);
+  if (monsters.length !== 1) out.push(`Mark the monsters' place with one "M" (there ${monsters.length === 1 ? "is" : "are"} ${monsters.length}).`);
+  for (const [x, y] of find(">")) if (x > 0 && y > 0 && x < w - 1 && y < rows.length - 1) out.push(`The way out at ${x},${y} isn't on the field's edge.`);
+  if (out.length) return out;
+  // The two sides must be able to reach each other.
+  const open = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < rows.length && !SET_PIECE_LEGEND[rows[y]![x]!]!.blocked;
+  const seen = new Set<string>([party[0]!.join(",")]);
+  const queue = [party[0]!];
+  while (queue.length) {
+    const [x, y] = queue.pop()!;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ] as const)
+      if (open(x + dx, y + dy) && !seen.has(`${x + dx},${y + dy}`)) {
+        seen.add(`${x + dx},${y + dy}`);
+        queue.push([x + dx, y + dy]);
+      }
+  }
+  if (!seen.has(monsters[0]!.join(","))) out.push("The party and the monsters can't reach each other: open a way between them.");
+  const bytes = new TextEncoder().encode(JSON.stringify(setBattlefieldCommand(compileSetPiece(sp!)))).length;
+  if (bytes > MAX_COMMAND_BYTES) out.push(`The field is too big to send: ${bytes} bytes, and osrlib takes ${MAX_COMMAND_BYTES}.`);
+  return out;
+}
+
+/** The battlefield osrlib takes, the two anchors, and the props to draw. Check `setPieceProblems` first. */
+export function compileSetPiece(sp: SetPiece): CompiledSetPiece {
+  const rows = sp.rows;
+  const w = rows[0]!.length;
+  const h = rows.length;
+  const blocked: Square[] = [];
+  const exits: string[] = [];
+  const props: CompiledSetPiece["props"] = [];
+  let party: Square = [0, 0];
+  let monsters: Square = [0, 0];
+  rows.forEach((r, y) =>
+    [...r].forEach((c, x) => {
+      const what = SET_PIECE_LEGEND[c] ?? SET_PIECE_LEGEND["#"]!;
+      if (what.blocked) blocked.push([x, y]);
+      if (what.prop) props.push({ square: [x, y], kind: what.prop });
+      if (c === "@") party = [x, y];
+      if (c === "M") monsters = [x, y];
+      if (c === ">") {
+        if (y === 0) exits.push(`${x},${y}:north`);
+        if (x === 0) exits.push(`${x},${y}:west`);
+        if (y === h - 1) exits.push(`${x},${y + 1}:north`);
+        if (x === w - 1) exits.push(`${x + 1},${y}:west`);
+      }
+    }),
+  );
+  return { battlefield: { width: w, height: h, origin: [0, 0], blocked, walls: [], exits }, party_anchor: party, monster_anchor: monsters, props };
+}
+
+export function setBattlefieldCommand(c: CompiledSetPiece): AnyCommand {
+  return { command_type: "set_battlefield", source: "bx:set-piece", battlefield: c.battlefield, party_anchor: c.party_anchor, monster_anchor: c.monster_anchor } as AnyCommand;
+}
+
+/**
+ * A first draft of a set piece from a room's cells: each 10-foot cell is 2 × 2 squares, inside a
+ * border of rock. The party forms up at the south, the monsters in the middle.
+ */
+export function setPieceFromCells(cells: readonly (readonly [number, number])[]): SetPiece {
+  const xs = cells.map((c) => c[0]);
+  const ys = cells.map((c) => c[1]);
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const w = (Math.max(...xs) - x0 + 1) * 2 + 2;
+  const h = (Math.max(...ys) - y0 + 1) * 2 + 2;
+  const grid = Array.from({ length: h }, () => Array.from({ length: w }, () => "#"));
+  for (const [x, y] of cells) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) grid[(y - y0) * 2 + 1 + j]![(x - x0) * 2 + 1 + i] = ".";
+  const floor = grid.flatMap((r, y) => r.flatMap((c, x) => (c === "." ? [[x, y] as Square] : [])));
+  const [cx, cy] = [w / 2, h / 2];
+  const dist = (s: Square, tx: number, ty: number) => Math.abs(s[0] + 0.5 - tx) + Math.abs(s[1] + 0.5 - ty);
+  const party = [...floor].sort((a, b) => b[1] - a[1] || dist(a, cx, 0) - dist(b, cx, 0))[0];
+  const monsters = [...floor].filter((s) => s !== party).sort((a, b) => dist(a, cx, cy) - dist(b, cx, cy))[0];
+  if (party) grid[party[1]]![party[0]] = "@";
+  if (monsters) grid[monsters[1]]![monsters[0]] = "M";
+  return { rows: grid.map((r) => r.join("")) };
+}

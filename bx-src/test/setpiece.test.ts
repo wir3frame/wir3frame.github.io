@@ -1,0 +1,158 @@
+// Set pieces (src/module/setpiece.ts, src/game/setpieces.ts): a keyed encounter's hand-made
+// battlefield. Drawn as text, it is checked for the author, and in play it is sent with osrlib's
+// `set_battlefield` when the encounter opens. The Sunstone's Gorrash fight is the first: the party
+// walks into the sanctum, and the battle is fought on the hand-made field, with its pillars, altar
+// and statues blocking the way.
+import { describe, expect, it } from "vitest";
+import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
+import { compileSetPiece, type SetPiece, setPieceFromCells, setPieceProblems } from "../src/module/setpiece";
+import { sendAsReferee } from "../src/module/runtime";
+import { validateSidecar } from "../src/module/sidecar";
+import { SetPieces } from "../src/game/setpieces";
+import { buildSunstone } from "../src/game/adventures/sunstone-source";
+import type { Game } from "../src/game/store";
+import { tacticalOf } from "../src/game/tactical";
+import { bootNodeEngine } from "./node-engine";
+import { premadeParty } from "./premade-party";
+
+const SMALL: SetPiece = { rows: ["#####", "#@.M#", "#.P.#", "#>..#"] };
+
+async function sunstone(api: BxApi) {
+  const monster = async (id: string) => (await api.call("get_monster", { path: { monster_id: id } })) as unknown as Record<string, unknown>;
+  const gear = (await api.call("get_equipment_item", { path: { item_id: "crowbar" } })) as unknown as Record<string, unknown>;
+  return buildSunstone({ goblin: await monster("goblin"), acolyte: await monster("acolyte"), ogre: await monster("ogre"), gear });
+}
+
+describe("a set piece", () => {
+  it("is drawn as text, one character per square", () => {
+    expect(setPieceProblems(SMALL)).toEqual([]);
+    const c = compileSetPiece(SMALL);
+    expect(c.battlefield).toMatchObject({ width: 5, height: 4, origin: [0, 0] });
+    expect(c.party_anchor).toEqual([1, 1]);
+    expect(c.monster_anchor).toEqual([3, 1]);
+    expect(c.battlefield.blocked).toContainEqual([2, 2]);
+    expect(c.battlefield.blocked).toContainEqual([0, 0]);
+    expect(c.battlefield.exits).toEqual(["1,4:north"]);
+    expect(c.props).toEqual([{ square: [2, 2], kind: "pillar" }]);
+  });
+
+  it("starts from a room's cells in the editor", () => {
+    // An L-shaped room: three cells, each two squares by two, in a border of rock.
+    const sp = setPieceFromCells([
+      [4, 4],
+      [5, 4],
+      [4, 5],
+    ]);
+    expect(sp.rows).toEqual(["######", "#....#", "#.M..#", "#..###", "#.@###", "######"]);
+    expect(setPieceProblems(sp)).toEqual([]);
+  });
+
+  it("tells the author what's wrong with one", () => {
+    expect(setPieceProblems({ rows: [] })).toEqual(["Draw the field: one line of text per row of squares."]);
+    expect(setPieceProblems({ rows: ["@.M", "..."] })).toEqual([]);
+    expect(setPieceProblems({ rows: ["@.M", ".."] })[0]).toMatch(/Row 2 is 2 squares wide/);
+    expect(setPieceProblems({ rows: ["@.Mx"] })[0]).toMatch(/Unknown character: "x"/);
+    expect(setPieceProblems({ rows: ["..M"] })[0]).toMatch(/one "@"/);
+    expect(setPieceProblems({ rows: ["@M", "MM"] })[0]).toMatch(/one "M" \(there are 3\)/);
+    expect(setPieceProblems({ rows: ["@#M"] })[0]).toMatch(/can't reach each other/);
+    expect(setPieceProblems({ rows: ["@..", ".>.", "..M"] })[0]).toMatch(/isn't on the field's edge/);
+    expect(setPieceProblems({ rows: [".".repeat(129).replace(/^./, "@").replace(/.$/, "M")] })[0]).toMatch(/at most 128/);
+  });
+
+  it("is checked in the sidecar against the adventure", async () => {
+    const { api } = await bootNodeEngine();
+    const { doc, bx } = await sunstone(api);
+    expect(validateSidecar(bx, doc).filter((i) => i.path.startsWith("set_pieces"))).toEqual([]);
+    const broken = { ...bx, set_pieces: { "greymantle:3:sanctum": { rows: ["@#M"] }, "greymantle:3:nowhere": SMALL, "greymantle:3:treasury": SMALL } };
+    const issues = validateSidecar(broken, doc).map((i) => `${i.level} ${i.path}: ${i.message}`);
+    expect(issues).toContain("error set_pieces.greymantle:3:sanctum: The party and the monsters can't reach each other: open a way between them.");
+    expect(issues).toContain('error set_pieces.greymantle:3:nowhere: No area "nowhere" on greymantle level 3.');
+    expect(issues).toContain("warning set_pieces.greymantle:3:treasury: The area has no keyed encounter, so its set piece is never used.");
+  }, 120000);
+});
+
+describe("Gorrash's set piece", () => {
+  it("is the field the battle in the sanctum is fought on", async () => {
+    const { api } = await bootNodeEngine();
+    const { doc, bx } = await sunstone(api);
+    const info = await api.call("upload_adventure", { body: doc as unknown as Record<string, unknown>, role: "referee" });
+    const character_ids = await premadeParty(api);
+    const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 5, ruleset: bx.ruleset }, role: "referee" });
+    const path = { session_id: s.id };
+    let view: PlayerView = await api.call("get_player_view", { path });
+    // Just enough of the store for the set pieces: the view, the session, and referee commands.
+    const game = {
+      api,
+      get view() {
+        return view;
+      },
+      session: s,
+      async referee(cmd: AnyCommand) {
+        const r = await sendAsReferee(api, s.id, cmd);
+        view = await api.call("get_player_view", { path });
+        return r.outcome;
+      },
+    } as unknown as Game;
+    const pieces = new SetPieces(game, () => bx);
+    const send = async (c: Record<string, unknown>) => {
+      const o = await api.call("send_command", { path, body: c as AnyCommand, query: { include: "view" } });
+      expect(o.accepted, `${String(c.command_type)}: ${JSON.stringify(o.rejections)}`).toBe(true);
+      view = o.view!;
+      await pieces.update();
+    };
+
+    // Outside the sanctum's door, unlocked: step in, and Gorrash is waiting.
+    await send({ command_type: "enter_dungeon", dungeon_id: "greymantle" });
+    for (const c of [
+      { command_type: "place_party", location: { kind: "dungeon", dungeon_id: "greymantle", level_number: 3, position: [11, 8], facing: "north" } },
+      {
+        command_type: "set_door_state",
+        dungeon_id: "greymantle",
+        level_number: 3,
+        x: 11,
+        y: 8,
+        direction: "north",
+        open: true,
+        wedged: null,
+        discovered: true,
+        unlocked: true,
+        held_turns: null,
+        hold_caster_level: null,
+        wizard_lock_level: null,
+      },
+    ])
+      await game.referee({ source: null, ...c } as AnyCommand);
+    // A torch, to see by.
+    const first = view.party[0]!.id;
+    for (const item_id of ["torch", "tinder_box"]) await game.referee({ command_type: "grant_item", source: null, character_id: first, item_id, quantity: 1, spell_ids: [] } as unknown as AnyCommand);
+    await send({ command_type: "light_source", character_id: first, item_id: "torch", until_lit: true });
+    expect(pieces.active).toBeNull();
+    await send({ command_type: "move_party", direction: "north" });
+    expect(["encounter", "tactical"]).toContain(view.mode);
+    expect(pieces.active?.ref).toBe("greymantle:3:sanctum");
+    const rv = (await api.call("get_referee_view", { path, role: "referee" })) as unknown as { encounter: { supplied_field: { battlefield: { width: number; height: number } } | null } };
+    expect(rv.encounter.supplied_field?.battlefield).toMatchObject({ width: 20, height: 14 });
+
+    // The battle opens on the hand-made field: 20 by 14 squares, the party at the south door.
+    if (view.mode === "encounter") await send({ command_type: "engage_battle" });
+    const t = tacticalOf(view)!;
+    expect(t).toBeTruthy();
+    expect([t.width, t.height]).toEqual([20, 14]);
+    const piece = compileSetPiece(bx.set_pieces!["greymantle:3:sanctum"]!);
+    expect(new Set(t.blocked.map((q) => q.join(",")))).toEqual(new Set(piece.battlefield.blocked.map((q) => q.join(","))));
+    const party = t.combatants.filter((c) => c.side === "party");
+    // Gorrash and his skeletons gather round the altar, 40 feet off: past the torch's light, so the
+    // referee's view says where.
+    const grid = ((await api.call("get_referee_view", { path, role: "referee" })) as unknown as { battle: { grid: { positions: Record<string, { square: [number, number] }> } } }).battle.grid;
+    const monsters = Object.entries(grid.positions)
+      .filter(([id]) => !party.some((c) => c.id === id))
+      .map(([id, p]) => ({ id, square: p.square }));
+    expect(party.length).toBe(character_ids.length);
+    expect(monsters.length).toBe(3);
+    for (const c of party) expect(c.square[1], `${c.id} at ${c.square}`).toBeGreaterThanOrEqual(9);
+    for (const c of monsters) expect(c.square[1], `${c.id} at ${c.square}`).toBeLessThanOrEqual(7);
+    // Asked again in the same encounter, nothing is sent twice.
+    await pieces.update();
+    expect(pieces.active?.ref).toBe("greymantle:3:sanctum");
+  }, 180000);
+});

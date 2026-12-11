@@ -8,6 +8,7 @@ import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
 import { NPC_PRESETS } from "../art/npcs";
 import { SCENES, SCENE_IDS } from "../art/scenes";
+import { type SetPiece, setPieceProblems } from "./setpiece";
 import { DOOR_LOOK_IDS, FIXTURE_IDS, WALL_LOOK_IDS, parseSide } from "../view3d/wall-looks";
 
 export const SIDECAR_KIND = "bx-sidecar";
@@ -44,6 +45,11 @@ export interface Sidecar {
   art?: { monsters?: Record<string, string>; items?: Record<string, string>; areas?: Record<string, string> };
   /** SVGs the author imported, sanitized, by id. */
   svgs?: Record<string, string>;
+  /**
+   * Hand-made battlefields for keyed encounters, keyed "dungeon_id:level_number:area_id" (see
+   * module/setpiece.ts). Used when battles are on the grid; otherwise the field comes from the map.
+   */
+  set_pieces?: Record<string, SetPiece>;
 }
 
 /** How a level is drawn: its wallset, and looks and fixtures chosen by hand. */
@@ -216,9 +222,10 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   if (adv && s.adventure && s.adventure !== adv.name) err("adventure", `Names "${s.adventure}", but the adventure is "${adv.name}".`);
 
   // What the adventure has.
-  const levels = new Map<string, { width: number; height: number; areas: Set<string> }>();
+  const levels = new Map<string, { width: number; height: number; areas: Set<string>; keyed: Set<string> }>();
   for (const d of adv?.dungeons ?? [])
-    for (const l of d.levels) levels.set(`${d.id}:${l.number}`, { width: l.width, height: l.height, areas: new Set(l.areas.map((a) => a.id)) });
+    for (const l of d.levels)
+      levels.set(`${d.id}:${l.number}`, { width: l.width, height: l.height, areas: new Set(l.areas.map((a) => a.id)), keyed: new Set(l.areas.filter((a) => a.encounter).map((a) => a.id)) });
   const items = new Set([...(adv?.items ?? []).map((i) => i.id), ...(catalogs.items ?? [])]);
   const monsters = new Set([...(adv?.monsters ?? []).map((m) => (m as { id: string }).id), ...(catalogs.monsters ?? [])]);
   const quests = new Map((adv?.quests ?? []).map((q) => [q.id, new Set(q.objectives.map((o) => o.id))]));
@@ -423,6 +430,14 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     checkRef(`art.areas.${key}`, ref, ["monster", "item", "scene"]);
     if (!String(ref).includes(":")) err(`art.areas.${key}`, 'Use "monster:…", "item:…", "scene:…" or "svg:…".');
   }
+  for (const [key, sp] of Object.entries(s.set_pieces ?? {})) {
+    const [d, n, a] = key.split(":");
+    checkPlace(`set_pieces.${key}`, d, Number(n), a);
+    if (adv && levels.get(`${d}:${n}`)?.areas.has(String(a)) && !levels.get(`${d}:${n}`)!.keyed.has(String(a))) warn(`set_pieces.${key}`, "The area has no keyed encounter, so its set piece is never used.");
+    for (const p of setPieceProblems(sp)) err(`set_pieces.${key}`, p);
+  }
+  if (s.set_pieces && Object.keys(s.set_pieces).length && (s.ruleset as { combat_mode?: string } | undefined)?.combat_mode !== "tactical")
+    warn("set_pieces", "Battles aren't on the grid by default (the ruleset's combat_mode), so set pieces are only used when a player picks grid battles.");
   if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
   for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {
     if (!r || typeof r.text !== "string" || !r.text.trim()) err(`rumours[${i}].text`, "A rumour needs text.");

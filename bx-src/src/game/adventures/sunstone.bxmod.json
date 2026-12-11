@@ -44,106 +44,14 @@
      "levels": [
       {
        "number": 1,
-       "width": 16,
-       "height": 12,
+       "width": 24,
+       "height": 18,
        "edges": {
-        "1,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "0,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "3,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "2,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "3,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "5,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "4,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "6,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "5,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "7,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "12,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "11,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "12,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "14,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "13,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "14,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:west": {
-         "kind": "open",
-         "door": null
-        },
         "2,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,2:north": {
          "kind": "open",
          "door": null
         },
@@ -151,15 +59,11 @@
          "kind": "open",
          "door": null
         },
-        "5,1:west": {
+        "2,2:north": {
          "kind": "open",
          "door": null
         },
-        "6,1:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,1:west": {
+        "3,2:north": {
          "kind": "open",
          "door": null
         },
@@ -167,15 +71,75 @@
          "kind": "open",
          "door": null
         },
-        "12,1:west": {
+        "7,2:north": {
          "kind": "open",
          "door": null
         },
-        "13,1:west": {
+        "9,1:west": {
          "kind": "open",
          "door": null
         },
-        "14,1:west": {
+        "8,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:west": {
          "kind": "open",
          "door": null
         },
@@ -183,47 +147,51 @@
          "kind": "open",
          "door": null
         },
-        "13,3:north": {
+        "9,2:west": {
          "kind": "open",
          "door": null
         },
-        "2,3:west": {
+        "8,3:north": {
          "kind": "open",
          "door": null
         },
-        "1,4:north": {
+        "10,2:west": {
          "kind": "open",
          "door": null
         },
-        "3,3:west": {
+        "9,3:north": {
          "kind": "open",
          "door": null
         },
-        "2,4:north": {
+        "10,3:north": {
          "kind": "open",
          "door": null
         },
-        "3,4:north": {
+        "20,2:west": {
          "kind": "open",
          "door": null
         },
-        "7,4:north": {
+        "21,2:west": {
          "kind": "open",
          "door": null
         },
-        "11,3:west": {
+        "22,2:west": {
          "kind": "open",
          "door": null
         },
-        "10,4:north": {
+        "8,3:west": {
          "kind": "open",
          "door": null
         },
-        "12,3:west": {
+        "9,3:west": {
          "kind": "open",
          "door": null
         },
-        "11,4:north": {
+        "10,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:west": {
          "kind": "open",
          "door": null
         },
@@ -231,67 +199,103 @@
          "kind": "open",
          "door": null
         },
-        "13,4:north": {
+        "14,3:west": {
          "kind": "open",
          "door": null
         },
-        "2,4:west": {
+        "15,3:west": {
          "kind": "open",
          "door": null
         },
-        "3,4:west": {
+        "16,3:west": {
          "kind": "open",
          "door": null
         },
-        "5,4:west": {
+        "17,3:west": {
          "kind": "open",
          "door": null
         },
-        "4,5:north": {
+        "18,3:west": {
          "kind": "open",
          "door": null
         },
-        "6,4:west": {
+        "19,3:west": {
          "kind": "open",
          "door": null
         },
-        "7,4:west": {
+        "8,5:north": {
          "kind": "open",
          "door": null
         },
-        "7,5:north": {
+        "12,5:north": {
          "kind": "open",
          "door": null
         },
-        "11,4:west": {
+        "2,5:west": {
          "kind": "open",
          "door": null
         },
-        "12,4:west": {
+        "1,6:north": {
          "kind": "open",
          "door": null
         },
-        "13,5:north": {
+        "3,5:west": {
          "kind": "open",
          "door": null
         },
-        "4,6:north": {
+        "2,6:north": {
          "kind": "open",
          "door": null
         },
-        "7,6:north": {
+        "3,6:north": {
          "kind": "open",
          "door": null
         },
-        "13,6:north": {
+        "5,5:west": {
          "kind": "open",
          "door": null
         },
-        "1,6:west": {
+        "6,5:west": {
          "kind": "open",
          "door": null
         },
-        "0,7:north": {
+        "5,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,6:north": {
          "kind": "open",
          "door": null
         },
@@ -299,31 +303,15 @@
          "kind": "open",
          "door": null
         },
-        "1,7:north": {
+        "3,6:west": {
          "kind": "open",
          "door": null
         },
-        "2,7:north": {
+        "5,7:north": {
          "kind": "open",
          "door": null
         },
-        "4,7:north": {
-         "kind": "open",
-         "door": null
-        },
-        "9,6:west": {
-         "kind": "open",
-         "door": null
-        },
-        "10,6:west": {
-         "kind": "open",
-         "door": null
-        },
-        "11,6:west": {
-         "kind": "open",
-         "door": null
-        },
-        "12,6:west": {
+        "12,7:north": {
          "kind": "open",
          "door": null
         },
@@ -331,39 +319,7 @@
          "kind": "open",
          "door": null
         },
-        "14,7:north": {
-         "kind": "open",
-         "door": null
-        },
-        "15,7:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "0,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "1,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "4,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,7:west": {
+        "16,6:west": {
          "kind": "open",
          "door": null
         },
@@ -371,47 +327,7 @@
          "kind": "open",
          "door": null
         },
-        "7,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "15,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "14,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "15,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "2,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,8:west": {
+        "12,8:north": {
          "kind": "open",
          "door": null
         },
@@ -419,47 +335,27 @@
          "kind": "open",
          "door": null
         },
-        "7,8:west": {
+        "12,9:north": {
          "kind": "open",
          "door": null
         },
-        "6,9:north": {
+        "22,8:west": {
          "kind": "open",
          "door": null
         },
-        "8,8:west": {
+        "21,9:north": {
          "kind": "open",
          "door": null
         },
-        "7,9:north": {
+        "23,8:west": {
          "kind": "open",
          "door": null
         },
-        "8,9:north": {
+        "22,9:north": {
          "kind": "open",
          "door": null
         },
-        "10,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "11,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "10,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "11,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "15,8:west": {
+        "23,9:north": {
          "kind": "open",
          "door": null
         },
@@ -471,43 +367,67 @@
          "kind": "open",
          "door": null
         },
+        "3,9:west": {
+         "kind": "open",
+         "door": null
+        },
         "2,10:north": {
          "kind": "open",
          "door": null
         },
-        "4,9:west": {
+        "3,10:north": {
          "kind": "open",
          "door": null
         },
-        "6,9:west": {
+        "5,10:north": {
          "kind": "open",
          "door": null
         },
-        "7,9:west": {
+        "13,9:west": {
          "kind": "open",
          "door": null
         },
-        "8,9:west": {
+        "12,10:north": {
          "kind": "open",
          "door": null
         },
-        "10,9:west": {
+        "15,9:west": {
          "kind": "open",
          "door": null
         },
-        "9,10:north": {
+        "16,9:west": {
          "kind": "open",
          "door": null
         },
-        "11,9:west": {
+        "17,9:west": {
          "kind": "open",
          "door": null
         },
-        "10,10:north": {
+        "18,9:west": {
          "kind": "open",
          "door": null
         },
-        "11,10:north": {
+        "20,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,10:north": {
          "kind": "open",
          "door": null
         },
@@ -515,39 +435,235 @@
          "kind": "open",
          "door": null
         },
-        "8,10:west": {
+        "1,11:north": {
          "kind": "open",
          "door": null
         },
-        "7,11:north": {
+        "3,10:west": {
          "kind": "open",
          "door": null
         },
-        "8,11:north": {
+        "2,11:north": {
          "kind": "open",
          "door": null
         },
-        "10,10:west": {
+        "3,11:north": {
          "kind": "open",
          "door": null
         },
-        "11,10:west": {
+        "5,10:west": {
          "kind": "open",
          "door": null
         },
-        "8,11:west": {
+        "5,11:north": {
          "kind": "open",
          "door": null
         },
-        "7,10:north": {
+        "12,11:north": {
          "kind": "open",
          "door": null
         },
-        "5,7:west": {
+        "22,10:west": {
          "kind": "open",
          "door": null
         },
-        "3,7:west": {
+        "23,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -559,11 +675,23 @@
           "wizard_lock_level": null
          }
         },
-        "5,9:west": {
+        "4,14:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "11,13:west": {
          "kind": "open",
          "door": null
         },
-        "3,9:west": {
+        "14,13:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -575,7 +703,7 @@
           "wizard_lock_level": null
          }
         },
-        "9,8:west": {
+        "4,5:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -587,43 +715,27 @@
           "wizard_lock_level": null
          }
         },
-        "8,7:north": {
+        "8,4:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "14,9:west": {
          "kind": "open",
          "door": null
         },
-        "4,4:west": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "7,2:north": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "8,6:west": {
+        "19,9:west": {
          "kind": "open",
          "door": null
         },
-        "13,6:west": {
-         "kind": "open",
-         "door": null
-        },
-        "14,6:west": {
+        "21,9:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -635,7 +747,7 @@
           "wizard_lock_level": null
          }
         },
-        "13,3:west": {
+        "14,5:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -647,7 +759,7 @@
           "wizard_lock_level": null
          }
         },
-        "13,2:north": {
+        "19,3:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -659,10 +771,22 @@
           "wizard_lock_level": null
          }
         },
-        "4,0:west": {
+        "7,2:west": {
          "kind": "door",
          "door": {
           "kind": "secret",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "4,2:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
           "stuck": false,
           "locked": false,
           "starts_open": false,
@@ -680,20 +804,20 @@
          "referee_notes": "The cups are the goblins' alarm: the watch post beyond is aware of the party.",
          "cells": [
           [
-           7,
-           10
+           8,
+           16
+          ],
+          [
+           9,
+           16
           ],
           [
            8,
-           10
+           17
           ],
           [
-           7,
-           11
-          ],
-          [
-           8,
-           11
+           9,
+           17
           ]
          ],
          "encounter": null,
@@ -708,52 +832,36 @@
          "referee_notes": "The lever raises the portcullis on the well room, far to the north-east.",
          "cells": [
           [
-           5,
-           7
-          ],
-          [
-           6,
-           7
-          ],
-          [
            7,
-           7
+           12
           ],
           [
            8,
-           7
+           12
           ],
           [
-           5,
-           8
+           9,
+           12
           ],
           [
-           6,
-           8
-          ],
-          [
-           7,
-           8
-          ],
-          [
-           8,
-           8
-          ],
-          [
-           5,
-           9
-          ],
-          [
-           6,
-           9
+           10,
+           12
           ],
           [
            7,
-           9
+           13
           ],
           [
            8,
-           9
+           13
+          ],
+          [
+           9,
+           13
+          ],
+          [
+           10,
+           13
           ]
          ],
          "encounter": {
@@ -811,19 +919,27 @@
          "cells": [
           [
            1,
-           9
+           14
           ],
           [
            2,
-           9
+           14
+          ],
+          [
+           3,
+           14
           ],
           [
            1,
-           10
+           15
           ],
           [
            2,
-           10
+           15
+          ],
+          [
+           3,
+           15
           ]
          ],
          "encounter": {
@@ -887,40 +1003,40 @@
          "referee_notes": "Under the straw in the north-east corner, a pouch of garnets the goblins hid from their chief.",
          "cells": [
           [
-           9,
-           8
+           14,
+           12
           ],
           [
-           10,
-           8
+           15,
+           12
           ],
           [
-           11,
-           8
+           16,
+           12
           ],
           [
-           9,
-           9
+           14,
+           13
           ],
           [
-           10,
-           9
+           15,
+           13
           ],
           [
-           11,
-           9
+           16,
+           13
           ],
           [
-           9,
-           10
+           14,
+           14
           ],
           [
-           10,
-           10
+           15,
+           14
           ],
           [
-           11,
-           10
+           16,
+           14
           ]
          ],
          "encounter": {
@@ -987,8 +1103,8 @@
            "description": "A pouch tied shut with a bootlace, pushed deep under the straw.",
            "referee_notes": "",
            "cell": [
-            11,
-            8
+            16,
+            12
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -1038,28 +1154,40 @@
          "referee_notes": "Grubnak keeps the cult's payment, the brass key to the armoury, and the cult's letter in his chest. The lock is fitted with a poisoned needle.",
          "cells": [
           [
-           14,
-           6
-          ],
-          [
-           15,
-           6
-          ],
-          [
-           14,
-           7
-          ],
-          [
-           15,
-           7
-          ],
-          [
-           14,
+           21,
            8
           ],
           [
-           15,
+           22,
            8
+          ],
+          [
+           23,
+           8
+          ],
+          [
+           21,
+           9
+          ],
+          [
+           22,
+           9
+          ],
+          [
+           23,
+           9
+          ],
+          [
+           21,
+           10
+          ],
+          [
+           22,
+           10
+          ],
+          [
+           23,
+           10
           ]
          ],
          "encounter": {
@@ -1163,40 +1291,40 @@
          "referee_notes": "A strongbox lies on a sunken shelf at the north end; it has to be found.",
          "cells": [
           [
-           0,
-           6
-          ],
-          [
            1,
-           6
+           9
           ],
           [
            2,
-           6
+           9
           ],
           [
-           0,
-           7
-          ],
-          [
-           1,
-           7
-          ],
-          [
-           2,
-           7
-          ],
-          [
-           0,
-           8
+           3,
+           9
           ],
           [
            1,
-           8
+           10
           ],
           [
            2,
-           8
+           10
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           1,
+           11
+          ],
+          [
+           2,
+           11
+          ],
+          [
+           3,
+           11
           ]
          ],
          "encounter": {
@@ -1228,7 +1356,7 @@
            "referee_notes": "",
            "cell": [
             1,
-            6
+            9
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -1265,27 +1393,27 @@
          "cells": [
           [
            1,
-           3
+           5
           ],
           [
            2,
-           3
+           5
           ],
           [
            3,
-           3
+           5
           ],
           [
            1,
-           4
+           6
           ],
           [
            2,
-           4
+           6
           ],
           [
            3,
-           4
+           6
           ]
          ],
          "encounter": {
@@ -1367,7 +1495,7 @@
            "referee_notes": "",
            "cell": [
             1,
-            3
+            5
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -1395,44 +1523,52 @@
          "referee_notes": "Stirges roost in the loft. The offering box is trapped with darts. A secret door in the west wall leads to the crypt.",
          "cells": [
           [
-           4,
-           0
-          ],
-          [
-           5,
-           0
-          ],
-          [
-           6,
-           0
-          ],
-          [
-           7,
-           0
-          ],
-          [
-           8,
-           0
-          ],
-          [
-           4,
-           1
-          ],
-          [
-           5,
-           1
-          ],
-          [
-           6,
-           1
-          ],
-          [
            7,
            1
           ],
           [
            8,
            1
+          ],
+          [
+           9,
+           1
+          ],
+          [
+           10,
+           1
+          ],
+          [
+           7,
+           2
+          ],
+          [
+           8,
+           2
+          ],
+          [
+           9,
+           2
+          ],
+          [
+           10,
+           2
+          ],
+          [
+           7,
+           3
+          ],
+          [
+           8,
+           3
+          ],
+          [
+           9,
+           3
+          ],
+          [
+           10,
+           3
           ]
          ],
          "encounter": {
@@ -1521,26 +1657,6 @@
          "referee_notes": "Lord Aldric and Lady Ysolde. Their guards still keep their tombs.",
          "cells": [
           [
-           0,
-           0
-          ],
-          [
-           1,
-           0
-          ],
-          [
-           2,
-           0
-          ],
-          [
-           3,
-           0
-          ],
-          [
-           0,
-           1
-          ],
-          [
            1,
            1
           ],
@@ -1551,6 +1667,18 @@
           [
            3,
            1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
           ]
          ],
          "encounter": {
@@ -1660,28 +1788,28 @@
          "referee_notes": "Locked; Grubnak has the brass key. The payroll chest fires a spray of darts.",
          "cells": [
           [
-           10,
-           3
+           14,
+           5
           ],
           [
-           11,
-           3
+           15,
+           5
           ],
           [
-           12,
-           3
+           16,
+           5
           ],
           [
-           10,
-           4
+           14,
+           6
           ],
           [
-           11,
-           4
+           15,
+           6
           ],
           [
-           12,
-           4
+           16,
+           6
           ]
          ],
          "encounter": null,
@@ -1771,24 +1899,24 @@
          "referee_notes": "A pit trap, 10 feet deep, in the middle of the gallery.",
          "cells": [
           [
-           8,
-           6
+           14,
+           9
           ],
           [
-           9,
-           6
+           15,
+           9
           ],
           [
-           10,
-           6
+           16,
+           9
           ],
           [
-           11,
-           6
+           17,
+           9
           ],
           [
-           12,
-           6
+           18,
+           9
           ]
          ],
          "encounter": null,
@@ -1823,36 +1951,36 @@
          "referee_notes": "A portcullis shuts the room off; the winch in the watch post raises it. The well goes down to the mine. Someone dropped a purse on a ledge inside the rim.",
          "cells": [
           [
-           11,
-           0
-          ],
-          [
-           12,
-           0
-          ],
-          [
-           13,
-           0
-          ],
-          [
-           14,
-           0
-          ],
-          [
-           11,
+           19,
            1
           ],
           [
-           12,
+           20,
            1
           ],
           [
-           13,
+           21,
            1
           ],
           [
-           14,
+           22,
            1
+          ],
+          [
+           19,
+           2
+          ],
+          [
+           20,
+           2
+          ],
+          [
+           21,
+           2
+          ],
+          [
+           22,
+           2
           ]
          ],
          "encounter": null,
@@ -1863,8 +1991,8 @@
            "description": "A sodden purse on a ledge just inside the well's rim.",
            "referee_notes": "",
            "cell": [
-            14,
-            0
+            22,
+            1
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -1899,15 +2027,15 @@
         {
          "kind": "stairs_down",
          "position": [
-          12,
-          0
+          20,
+          1
          ],
          "side": null,
          "to_dungeon_id": "greymantle",
          "to_level_number": 2,
          "to_position": [
-          0,
-          0
+          1,
+          1
          ],
          "to_facing": "south",
          "requires": null,
@@ -2014,8 +2142,8 @@
         "enabled": true
        },
        "entrance": [
-        7,
-        11
+        8,
+        17
        ],
        "name": "The Cellars of Greymantle Keep",
        "description": "Vaulted cellars under the ruined keep. Goblins have moved in, with their wolves.",
@@ -2025,86 +2153,62 @@
       },
       {
        "number": 2,
-       "width": 16,
-       "height": 14,
+       "width": 24,
+       "height": 18,
        "edges": {
-        "1,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "0,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "9,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "8,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "10,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "10,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:west": {
-         "kind": "open",
-         "door": null
-        },
         "2,1:west": {
          "kind": "open",
          "door": null
         },
-        "9,1:west": {
+        "1,2:north": {
          "kind": "open",
          "door": null
         },
-        "10,1:west": {
+        "3,1:west": {
          "kind": "open",
          "door": null
         },
-        "9,3:north": {
+        "2,2:north": {
          "kind": "open",
          "door": null
         },
-        "1,3:west": {
+        "3,2:north": {
          "kind": "open",
          "door": null
         },
-        "0,4:north": {
+        "11,1:west": {
          "kind": "open",
          "door": null
         },
-        "2,3:west": {
+        "10,2:north": {
          "kind": "open",
          "door": null
         },
-        "1,4:north": {
+        "12,1:west": {
          "kind": "open",
          "door": null
         },
-        "3,3:west": {
+        "11,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:west": {
          "kind": "open",
          "door": null
         },
@@ -2112,87 +2216,71 @@
          "kind": "open",
          "door": null
         },
-        "3,4:north": {
+        "11,4:north": {
          "kind": "open",
          "door": null
         },
-        "9,4:north": {
+        "19,3:west": {
          "kind": "open",
          "door": null
         },
-        "13,3:west": {
+        "18,4:north": {
          "kind": "open",
          "door": null
         },
-        "12,4:north": {
+        "20,3:west": {
          "kind": "open",
          "door": null
         },
-        "14,3:west": {
+        "19,4:north": {
          "kind": "open",
          "door": null
         },
-        "13,4:north": {
+        "21,3:west": {
          "kind": "open",
          "door": null
         },
-        "15,3:west": {
+        "20,4:north": {
          "kind": "open",
          "door": null
         },
-        "14,4:north": {
+        "21,4:north": {
          "kind": "open",
          "door": null
         },
-        "15,4:north": {
+        "11,5:north": {
          "kind": "open",
          "door": null
         },
-        "1,4:west": {
+        "19,4:west": {
          "kind": "open",
          "door": null
         },
-        "2,4:west": {
+        "18,5:north": {
          "kind": "open",
          "door": null
         },
-        "3,4:west": {
+        "20,4:west": {
          "kind": "open",
          "door": null
         },
-        "5,4:west": {
+        "19,5:north": {
          "kind": "open",
          "door": null
         },
-        "6,4:west": {
+        "21,4:west": {
          "kind": "open",
          "door": null
         },
-        "7,4:west": {
+        "20,5:north": {
          "kind": "open",
          "door": null
         },
-        "8,4:west": {
+        "21,5:north": {
          "kind": "open",
          "door": null
         },
-        "9,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,5:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "14,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "15,4:west": {
+        "2,5:west": {
          "kind": "open",
          "door": null
         },
@@ -2200,87 +2288,103 @@
          "kind": "open",
          "door": null
         },
-        "12,6:north": {
+        "3,5:west": {
          "kind": "open",
          "door": null
         },
-        "1,7:north": {
+        "2,6:north": {
          "kind": "open",
          "door": null
         },
-        "5,6:west": {
+        "4,5:west": {
          "kind": "open",
          "door": null
         },
-        "4,7:north": {
+        "3,6:north": {
          "kind": "open",
          "door": null
         },
-        "6,6:west": {
+        "4,6:north": {
          "kind": "open",
          "door": null
         },
-        "5,7:north": {
+        "6,5:west": {
          "kind": "open",
          "door": null
         },
-        "7,6:west": {
+        "7,5:west": {
          "kind": "open",
          "door": null
         },
-        "6,7:north": {
+        "8,5:west": {
          "kind": "open",
          "door": null
         },
-        "8,6:west": {
+        "9,5:west": {
          "kind": "open",
          "door": null
         },
-        "7,7:north": {
+        "10,5:west": {
          "kind": "open",
          "door": null
         },
-        "9,6:west": {
+        "9,6:north": {
          "kind": "open",
          "door": null
         },
-        "8,7:north": {
+        "11,5:west": {
          "kind": "open",
          "door": null
         },
-        "10,6:west": {
+        "12,5:west": {
          "kind": "open",
          "door": null
         },
-        "9,7:north": {
+        "13,5:west": {
          "kind": "open",
          "door": null
         },
-        "10,7:north": {
+        "14,5:west": {
          "kind": "open",
          "door": null
         },
-        "12,6:west": {
+        "15,5:west": {
          "kind": "open",
          "door": null
         },
-        "12,7:north": {
+        "16,5:west": {
          "kind": "open",
          "door": null
         },
-        "1,8:north": {
+        "17,5:west": {
          "kind": "open",
          "door": null
         },
-        "5,7:west": {
+        "19,5:west": {
          "kind": "open",
          "door": null
         },
-        "6,7:west": {
+        "20,5:west": {
          "kind": "open",
          "door": null
         },
-        "7,7:west": {
+        "21,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,8:north": {
          "kind": "open",
          "door": null
         },
@@ -2288,7 +2392,15 @@
          "kind": "open",
          "door": null
         },
+        "7,8:north": {
+         "kind": "open",
+         "door": null
+        },
         "9,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,8:north": {
          "kind": "open",
          "door": null
         },
@@ -2296,11 +2408,55 @@
          "kind": "open",
          "door": null
         },
-        "5,9:north": {
+        "9,8:north": {
          "kind": "open",
          "door": null
         },
-        "9,9:north": {
+        "11,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,8:west": {
          "kind": "open",
          "door": null
         },
@@ -2308,27 +2464,35 @@
          "kind": "open",
          "door": null
         },
-        "12,9:north": {
+        "15,8:west": {
          "kind": "open",
          "door": null
         },
-        "14,8:west": {
+        "16,8:west": {
          "kind": "open",
          "door": null
         },
-        "13,9:north": {
+        "17,8:west": {
          "kind": "open",
          "door": null
         },
-        "14,9:north": {
+        "19,8:west": {
          "kind": "open",
          "door": null
         },
-        "1,9:west": {
+        "18,9:north": {
          "kind": "open",
          "door": null
         },
-        "0,10:north": {
+        "20,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,9:north": {
          "kind": "open",
          "door": null
         },
@@ -2340,23 +2504,43 @@
          "kind": "open",
          "door": null
         },
+        "3,9:west": {
+         "kind": "open",
+         "door": null
+        },
         "2,10:north": {
          "kind": "open",
          "door": null
         },
-        "13,9:west": {
+        "3,10:north": {
          "kind": "open",
          "door": null
         },
-        "14,9:west": {
+        "7,10:north": {
          "kind": "open",
          "door": null
         },
-        "1,10:west": {
+        "12,10:north": {
          "kind": "open",
          "door": null
         },
-        "0,11:north": {
+        "19,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,10:north": {
          "kind": "open",
          "door": null
         },
@@ -2368,43 +2552,23 @@
          "kind": "open",
          "door": null
         },
+        "3,10:west": {
+         "kind": "open",
+         "door": null
+        },
         "2,11:north": {
          "kind": "open",
          "door": null
         },
-        "6,10:west": {
+        "3,11:north": {
          "kind": "open",
          "door": null
         },
-        "5,11:north": {
+        "19,10:west": {
          "kind": "open",
          "door": null
         },
-        "6,11:north": {
-         "kind": "open",
-         "door": null
-        },
-        "10,10:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,11:north": {
-         "kind": "open",
-         "door": null
-        },
-        "11,10:west": {
-         "kind": "open",
-         "door": null
-        },
-        "10,11:north": {
-         "kind": "open",
-         "door": null
-        },
-        "11,11:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,11:west": {
+        "20,10:west": {
          "kind": "open",
          "door": null
         },
@@ -2412,71 +2576,175 @@
          "kind": "open",
          "door": null
         },
-        "6,11:west": {
+        "3,11:west": {
          "kind": "open",
          "door": null
         },
-        "10,11:west": {
+        "7,11:west": {
          "kind": "open",
          "door": null
         },
-        "11,11:west": {
+        "6,12:north": {
          "kind": "open",
          "door": null
         },
-        "15,11:west": {
+        "8,11:west": {
          "kind": "open",
          "door": null
         },
-        "14,12:north": {
+        "7,12:north": {
          "kind": "open",
          "door": null
         },
-        "15,12:north": {
+        "8,12:north": {
          "kind": "open",
          "door": null
         },
-        "6,13:north": {
+        "12,11:west": {
          "kind": "open",
          "door": null
         },
-        "15,12:west": {
+        "11,12:north": {
          "kind": "open",
          "door": null
         },
-        "1,13:west": {
+        "13,11:west": {
          "kind": "open",
          "door": null
         },
-        "2,13:west": {
+        "12,12:north": {
          "kind": "open",
          "door": null
         },
-        "8,13:west": {
+        "13,12:north": {
          "kind": "open",
          "door": null
         },
-        "9,13:west": {
+        "19,12:north": {
          "kind": "open",
          "door": null
         },
-        "10,13:west": {
+        "2,13:north": {
          "kind": "open",
          "door": null
         },
-        "1,2:north": {
+        "7,12:west": {
          "kind": "open",
          "door": null
         },
-        "1,3:north": {
+        "8,12:west": {
          "kind": "open",
          "door": null
         },
-        "4,4:west": {
+        "12,12:west": {
          "kind": "open",
          "door": null
         },
-        "9,2:north": {
+        "13,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2488,19 +2756,19 @@
           "wizard_lock_level": null
          }
         },
-        "9,6:north": {
+        "9,7:north": {
          "kind": "open",
          "door": null
         },
-        "11,6:west": {
+        "18,5:west": {
          "kind": "open",
          "door": null
         },
-        "12,5:north": {
+        "14,8:west": {
          "kind": "open",
          "door": null
         },
-        "12,8:north": {
+        "18,8:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2512,11 +2780,11 @@
           "wizard_lock_level": null
          }
         },
-        "14,10:north": {
+        "19,11:north": {
          "kind": "open",
          "door": null
         },
-        "14,11:north": {
+        "19,14:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2528,19 +2796,19 @@
           "wizard_lock_level": null
          }
         },
-        "5,8:north": {
+        "7,9:north": {
          "kind": "open",
          "door": null
         },
-        "5,10:north": {
+        "7,11:north": {
          "kind": "open",
          "door": null
         },
-        "9,8:north": {
+        "12,9:north": {
          "kind": "open",
          "door": null
         },
-        "9,10:north": {
+        "12,11:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2552,19 +2820,19 @@
           "wizard_lock_level": null
          }
         },
-        "6,12:north": {
+        "7,13:north": {
          "kind": "open",
          "door": null
         },
-        "7,13:west": {
+        "7,16:north": {
          "kind": "open",
          "door": null
         },
-        "1,5:north": {
+        "2,7:north": {
          "kind": "open",
          "door": null
         },
-        "1,9:north": {
+        "2,9:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2576,11 +2844,11 @@
           "wizard_lock_level": null
          }
         },
-        "1,12:north": {
+        "2,12:north": {
          "kind": "open",
          "door": null
         },
-        "1,13:north": {
+        "2,14:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -2601,28 +2869,28 @@
          "referee_notes": "",
          "cells": [
           [
-           0,
-           0
-          ],
-          [
-           1,
-           0
-          ],
-          [
-           2,
-           0
-          ],
-          [
-           0,
-           1
-          ],
-          [
            1,
            1
           ],
           [
            2,
            1
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
           ]
          ],
          "encounter": null,
@@ -2659,36 +2927,36 @@
          "referee_notes": "The cult's hirelings, watching the well.",
          "cells": [
           [
-           0,
-           3
-          ],
-          [
            1,
-           3
+           5
           ],
           [
            2,
-           3
+           5
           ],
           [
            3,
-           3
+           5
           ],
           [
-           0,
-           4
+           4,
+           5
           ],
           [
            1,
-           4
+           6
           ],
           [
            2,
-           4
+           6
           ],
           [
            3,
-           4
+           6
+          ],
+          [
+           4,
+           6
           ]
          ],
          "encounter": {
@@ -2745,28 +3013,40 @@
          "referee_notes": "",
          "cells": [
           [
-           12,
+           18,
            8
           ],
           [
-           13,
+           19,
            8
           ],
           [
-           14,
+           20,
            8
           ],
           [
-           12,
+           18,
            9
           ],
           [
-           13,
+           19,
            9
           ],
           [
-           14,
+           20,
            9
+          ],
+          [
+           18,
+           10
+          ],
+          [
+           19,
+           10
+          ],
+          [
+           20,
+           10
           ]
          ],
          "encounter": {
@@ -2854,46 +3134,6 @@
          "referee_notes": "A loose cart at the top of the slope can roll when the party enters.",
          "cells": [
           [
-           4,
-           6
-          ],
-          [
-           5,
-           6
-          ],
-          [
-           6,
-           6
-          ],
-          [
-           7,
-           6
-          ],
-          [
-           8,
-           6
-          ],
-          [
-           9,
-           6
-          ],
-          [
-           10,
-           6
-          ],
-          [
-           4,
-           7
-          ],
-          [
-           5,
-           7
-          ],
-          [
-           6,
-           7
-          ],
-          [
            7,
            7
           ],
@@ -2908,6 +3148,46 @@
           [
            10,
            7
+          ],
+          [
+           11,
+           7
+          ],
+          [
+           12,
+           7
+          ],
+          [
+           13,
+           7
+          ],
+          [
+           7,
+           8
+          ],
+          [
+           8,
+           8
+          ],
+          [
+           9,
+           8
+          ],
+          [
+           10,
+           8
+          ],
+          [
+           11,
+           8
+          ],
+          [
+           12,
+           8
+          ],
+          [
+           13,
+           8
           ]
          ],
          "encounter": null,
@@ -2976,36 +3256,52 @@
          "referee_notes": "Oil beetles graze here. A lump of amber with a beetle trapped inside lies in the mulch.",
          "cells": [
           [
-           12,
+           18,
            3
           ],
           [
-           13,
+           19,
            3
           ],
           [
-           14,
+           20,
            3
           ],
           [
-           15,
+           21,
            3
           ],
           [
-           12,
+           18,
            4
           ],
           [
-           13,
+           19,
            4
           ],
           [
-           14,
+           20,
            4
           ],
           [
-           15,
+           21,
            4
+          ],
+          [
+           18,
+           5
+          ],
+          [
+           19,
+           5
+          ],
+          [
+           20,
+           5
+          ],
+          [
+           21,
+           5
           ]
          ],
          "encounter": {
@@ -3036,8 +3332,8 @@
            "description": "Lumps of golden amber half-buried in the mulch.",
            "referee_notes": "",
            "cell": [
-            15,
-            4
+            21,
+            3
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -3087,20 +3383,28 @@
          "referee_notes": "A giant black widow. The cocoon is Sir Kell, an adventurer who came for the mine last spring. He carries the silver key to the foreman's office.",
          "cells": [
           [
-           5,
-           10
-          ],
-          [
            6,
-           10
+           11
           ],
           [
-           5,
+           7,
+           11
+          ],
+          [
+           8,
            11
           ],
           [
            6,
-           11
+           12
+          ],
+          [
+           7,
+           12
+          ],
+          [
+           8,
+           12
           ]
          ],
          "encounter": {
@@ -3176,20 +3480,28 @@
          "referee_notes": "The floor is rotten over an old chute. It can drop the party into the temple's midden, on level 3.",
          "cells": [
           [
+           5,
+           16
+          ],
+          [
+           6,
+           16
+          ],
+          [
            7,
-           13
+           16
           ],
           [
            8,
-           13
+           16
           ],
           [
            9,
-           13
+           16
           ],
           [
            10,
-           13
+           16
           ]
          ],
          "encounter": null,
@@ -3201,7 +3513,7 @@
            "referee_notes": "",
            "cell": [
             10,
-            13
+            16
            ],
            "item_ids": [],
            "magic_item_ids": [],
@@ -3252,14 +3564,14 @@
             "kind": "chute",
             "position": [
              8,
-             13
+             16
             ],
             "side": null,
             "to_dungeon_id": "greymantle",
             "to_level_number": 3,
             "to_position": [
-             1,
-             13
+             2,
+             17
             ],
             "to_facing": "north",
             "requires": null,
@@ -3277,10 +3589,6 @@
          "referee_notes": "The cult raised the dead miners. Their savings are hidden under a loose bunk slab.",
          "cells": [
           [
-           0,
-           9
-          ],
-          [
            1,
            9
           ],
@@ -3289,8 +3597,8 @@
            9
           ],
           [
-           0,
-           10
+           3,
+           9
           ],
           [
            1,
@@ -3301,8 +3609,8 @@
            10
           ],
           [
-           0,
-           11
+           3,
+           10
           ],
           [
            1,
@@ -3310,6 +3618,10 @@
           ],
           [
            2,
+           11
+          ],
+          [
+           3,
            11
           ]
          ],
@@ -3341,7 +3653,7 @@
            "description": "A loose slab under a bunk, and a cloth bundle beneath it.",
            "referee_notes": "",
            "cell": [
-            0,
+            1,
             11
            ],
            "item_ids": [],
@@ -3370,28 +3682,28 @@
          "referee_notes": "Locked with the silver key. The ledger gives the rune gate's word. The strongbox has a needle trap.",
          "cells": [
           [
-           9,
-           10
-          ],
-          [
-           10,
-           10
-          ],
-          [
            11,
-           10
-          ],
-          [
-           9,
            11
           ],
           [
-           10,
+           12,
+           11
+          ],
+          [
+           13,
            11
           ],
           [
            11,
-           11
+           12
+          ],
+          [
+           12,
+           12
+          ],
+          [
+           13,
+           12
           ]
          ],
          "encounter": null,
@@ -3488,16 +3800,28 @@
          "referee_notes": "A grey ooze. Thrain's hammer lies on the bench where his father left it.",
          "cells": [
           [
-           0,
-           13
-          ],
-          [
            1,
-           13
+           14
           ],
           [
            2,
-           13
+           14
+          ],
+          [
+           3,
+           14
+          ],
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
           ]
          ],
          "encounter": {
@@ -3571,28 +3895,28 @@
          "referee_notes": "Thrain Ashbeard, the last of Kel Durran's miners.",
          "cells": [
           [
-           8,
-           0
-          ],
-          [
-           9,
-           0
-          ],
-          [
            10,
-           0
-          ],
-          [
-           8,
            1
           ],
           [
-           9,
+           11,
+           1
+          ],
+          [
+           12,
            1
           ],
           [
            10,
-           1
+           2
+          ],
+          [
+           11,
+           2
+          ],
+          [
+           12,
+           2
           ]
          ],
          "encounter": null,
@@ -3607,20 +3931,28 @@
          "referee_notes": "The gate opens to the word KELDUR. Below it, the stair goes down to the Hollow Temple.",
          "cells": [
           [
-           14,
-           11
+           18,
+           14
           ],
           [
-           15,
-           11
+           19,
+           14
           ],
           [
-           14,
-           12
+           20,
+           14
           ],
           [
-           15,
-           12
+           18,
+           15
+          ],
+          [
+           19,
+           15
+          ],
+          [
+           20,
+           15
           ]
          ],
          "encounter": null,
@@ -3664,15 +3996,15 @@
         {
          "kind": "stairs_up",
          "position": [
-          0,
-          0
+          1,
+          1
          ],
          "side": null,
          "to_dungeon_id": "greymantle",
          "to_level_number": 1,
          "to_position": [
-          12,
-          0
+          20,
+          1
          ],
          "to_facing": "south",
          "requires": null,
@@ -3681,15 +4013,15 @@
         {
          "kind": "stairs_down",
          "position": [
-          15,
-          12
+          20,
+          15
          ],
          "side": null,
          "to_dungeon_id": "greymantle",
          "to_level_number": 3,
          "to_position": [
-          7,
-          11
+          11,
+          16
          ],
          "to_facing": "south",
          "requires": null,
@@ -3804,94 +4136,34 @@
       },
       {
        "number": 3,
-       "width": 16,
-       "height": 14,
+       "width": 24,
+       "height": 20,
        "edges": {
-        "1,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "0,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "2,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "6,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "5,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "7,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "12,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "11,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,0:west": {
-         "kind": "open",
-         "door": null
-        },
-        "12,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,1:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,1:west": {
-         "kind": "open",
-         "door": null
-        },
         "2,1:west": {
          "kind": "open",
          "door": null
         },
-        "6,1:west": {
+        "1,2:north": {
          "kind": "open",
          "door": null
         },
-        "7,1:west": {
+        "3,1:west": {
          "kind": "open",
          "door": null
         },
-        "8,1:west": {
+        "2,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:north": {
          "kind": "open",
          "door": null
         },
@@ -3899,11 +4171,39 @@
          "kind": "open",
          "door": null
         },
-        "13,1:west": {
+        "11,2:north": {
          "kind": "open",
          "door": null
         },
-        "1,3:north": {
+        "12,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
          "kind": "open",
          "door": null
         },
@@ -3911,63 +4211,31 @@
          "kind": "open",
          "door": null
         },
-        "4,3:north": {
-         "kind": "open",
-         "door": null
-        },
-        "6,2:west": {
-         "kind": "open",
-         "door": null
-        },
         "5,3:north": {
          "kind": "open",
          "door": null
         },
-        "7,2:west": {
+        "11,2:west": {
          "kind": "open",
          "door": null
         },
-        "6,3:north": {
+        "12,2:west": {
          "kind": "open",
          "door": null
         },
-        "8,2:west": {
+        "19,2:west": {
          "kind": "open",
          "door": null
         },
-        "7,3:north": {
+        "18,3:north": {
          "kind": "open",
          "door": null
         },
-        "9,2:west": {
+        "21,2:west": {
          "kind": "open",
          "door": null
         },
-        "8,3:north": {
-         "kind": "open",
-         "door": null
-        },
-        "9,3:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,3:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "5,3:west": {
-         "kind": "open",
-         "door": null
-        },
-        "4,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "6,3:west": {
+        "22,2:west": {
          "kind": "open",
          "door": null
         },
@@ -3975,55 +4243,11 @@
          "kind": "open",
          "door": null
         },
-        "7,3:west": {
+        "18,4:north": {
          "kind": "open",
          "door": null
         },
-        "6,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,3:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "9,3:west": {
-         "kind": "open",
-         "door": null
-        },
-        "8,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "9,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,4:north": {
-         "kind": "open",
-         "door": null
-        },
-        "1,5:north": {
-         "kind": "open",
-         "door": null
-        },
-        "5,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,4:west": {
-         "kind": "open",
-         "door": null
-        },
-        "8,4:west": {
+        "5,5:north": {
          "kind": "open",
          "door": null
         },
@@ -4031,19 +4255,151 @@
          "kind": "open",
          "door": null
         },
+        "8,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,4:west": {
+         "kind": "open",
+         "door": null
+        },
         "13,5:north": {
          "kind": "open",
          "door": null
         },
-        "7,6:north": {
+        "15,4:west": {
          "kind": "open",
          "door": null
         },
-        "1,6:west": {
+        "14,5:north": {
          "kind": "open",
          "door": null
         },
-        "0,7:north": {
+        "15,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,6:north": {
          "kind": "open",
          "door": null
         },
@@ -4055,7 +4411,55 @@
          "kind": "open",
          "door": null
         },
+        "3,6:west": {
+         "kind": "open",
+         "door": null
+        },
         "2,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,7:north": {
          "kind": "open",
          "door": null
         },
@@ -4075,11 +4479,39 @@
          "kind": "open",
          "door": null
         },
+        "15,6:west": {
+         "kind": "open",
+         "door": null
+        },
         "14,7:north": {
          "kind": "open",
          "door": null
         },
-        "1,7:west": {
+        "15,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,7:north": {
          "kind": "open",
          "door": null
         },
@@ -4087,15 +4519,7 @@
          "kind": "open",
          "door": null
         },
-        "5,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "4,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "6,7:west": {
+        "3,7:west": {
          "kind": "open",
          "door": null
         },
@@ -4103,27 +4527,7 @@
          "kind": "open",
          "door": null
         },
-        "7,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,8:north": {
-         "kind": "open",
-         "door": null
-        },
-        "8,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,8:north": {
-         "kind": "open",
-         "door": null
-        },
         "9,7:west": {
-         "kind": "open",
-         "door": null
-        },
-        "8,8:north": {
          "kind": "open",
          "door": null
         },
@@ -4131,11 +4535,11 @@
          "kind": "open",
          "door": null
         },
-        "9,8:north": {
+        "11,7:west": {
          "kind": "open",
          "door": null
         },
-        "10,8:north": {
+        "12,7:west": {
          "kind": "open",
          "door": null
         },
@@ -4147,27 +4551,35 @@
          "kind": "open",
          "door": null
         },
-        "2,8:west": {
+        "15,7:west": {
          "kind": "open",
          "door": null
         },
-        "1,9:north": {
+        "19,7:west": {
          "kind": "open",
          "door": null
         },
-        "3,8:west": {
+        "18,8:north": {
          "kind": "open",
          "door": null
         },
-        "5,8:west": {
+        "21,7:west": {
          "kind": "open",
          "door": null
         },
-        "4,9:north": {
+        "20,8:north": {
          "kind": "open",
          "door": null
         },
-        "6,8:west": {
+        "22,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,8:north": {
          "kind": "open",
          "door": null
         },
@@ -4175,83 +4587,27 @@
          "kind": "open",
          "door": null
         },
-        "7,8:west": {
+        "11,9:north": {
          "kind": "open",
          "door": null
         },
-        "6,9:north": {
+        "18,9:north": {
          "kind": "open",
          "door": null
         },
-        "8,8:west": {
+        "21,8:west": {
          "kind": "open",
          "door": null
         },
-        "7,9:north": {
+        "22,8:west": {
          "kind": "open",
          "door": null
         },
-        "9,8:west": {
+        "5,10:north": {
          "kind": "open",
          "door": null
         },
-        "8,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "10,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "10,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "12,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "13,8:west": {
-         "kind": "open",
-         "door": null
-        },
-        "13,9:north": {
-         "kind": "open",
-         "door": null
-        },
-        "5,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "6,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "7,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "8,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "9,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "10,9:west": {
-         "kind": "open",
-         "door": null
-        },
-        "1,10:west": {
-         "kind": "open",
-         "door": null
-        },
-        "0,11:north": {
+        "18,10:north": {
          "kind": "open",
          "door": null
         },
@@ -4263,19 +4619,51 @@
          "kind": "open",
          "door": null
         },
+        "3,10:west": {
+         "kind": "open",
+         "door": null
+        },
         "2,11:north": {
          "kind": "open",
          "door": null
         },
-        "7,10:west": {
+        "3,11:north": {
          "kind": "open",
          "door": null
         },
-        "6,11:north": {
+        "5,11:north": {
          "kind": "open",
          "door": null
         },
-        "7,11:north": {
+        "9,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,11:north": {
          "kind": "open",
          "door": null
         },
@@ -4295,11 +4683,19 @@
          "kind": "open",
          "door": null
         },
+        "15,10:west": {
+         "kind": "open",
+         "door": null
+        },
         "14,11:north": {
          "kind": "open",
          "door": null
         },
-        "1,11:west": {
+        "15,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:north": {
          "kind": "open",
          "door": null
         },
@@ -4307,7 +4703,67 @@
          "kind": "open",
          "door": null
         },
+        "1,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:north": {
+         "kind": "open",
+         "door": null
+        },
         "7,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,12:north": {
          "kind": "open",
          "door": null
         },
@@ -4315,15 +4771,39 @@
          "kind": "open",
          "door": null
         },
+        "12,12:north": {
+         "kind": "open",
+         "door": null
+        },
         "14,11:west": {
          "kind": "open",
          "door": null
         },
-        "1,12:west": {
+        "13,12:north": {
          "kind": "open",
          "door": null
         },
-        "0,13:north": {
+        "15,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,12:north": {
          "kind": "open",
          "door": null
         },
@@ -4331,99 +4811,207 @@
          "kind": "open",
          "door": null
         },
-        "1,13:north": {
-         "kind": "open",
-         "door": null
-        },
         "3,12:west": {
          "kind": "open",
          "door": null
         },
-        "2,13:north": {
+        "5,13:north": {
          "kind": "open",
          "door": null
         },
-        "3,13:north": {
+        "9,12:west": {
          "kind": "open",
          "door": null
         },
-        "1,13:west": {
+        "10,12:west": {
          "kind": "open",
          "door": null
         },
-        "2,13:west": {
+        "11,12:west": {
          "kind": "open",
          "door": null
         },
-        "3,13:west": {
+        "12,12:west": {
          "kind": "open",
          "door": null
         },
-        "6,10:north": {
+        "13,12:west": {
          "kind": "open",
          "door": null
         },
-        "1,8:north": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "4,8:west": {
+        "14,12:west": {
          "kind": "open",
          "door": null
         },
-        "1,10:north": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "11,8:west": {
+        "15,12:west": {
          "kind": "open",
          "door": null
         },
-        "13,8:north": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "13,10:north": {
-         "kind": "door",
-         "door": {
-          "kind": "normal",
-          "stuck": false,
-          "locked": false,
-          "starts_open": false,
-          "requires": null,
-          "key_item_id": null,
-          "wizard_lock_level": null
-         }
-        },
-        "7,7:north": {
+        "18,13:north": {
          "kind": "open",
          "door": null
         },
-        "7,5:north": {
+        "5,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,8:north": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -4435,7 +5023,7 @@
           "wizard_lock_level": null
          }
         },
-        "6,2:north": {
+        "11,4:north": {
          "kind": "door",
          "door": {
           "kind": "secret",
@@ -4447,7 +5035,19 @@
           "wizard_lock_level": null
          }
         },
-        "1,2:north": {
+        "11,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -4459,15 +5059,7 @@
           "wizard_lock_level": null
          }
         },
-        "1,6:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,6:north": {
-         "kind": "open",
-         "door": null
-        },
-        "13,2:north": {
+        "4,6:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -4479,7 +5071,55 @@
           "wizard_lock_level": null
          }
         },
-        "1,12:north": {
+        "4,11:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "4,17:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "20,2:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "20,7:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "20,15:west": {
          "kind": "door",
          "door": {
           "kind": "normal",
@@ -4500,20 +5140,20 @@
          "referee_notes": "",
          "cells": [
           [
-           6,
-           10
+           10,
+           15
           ],
           [
-           7,
-           10
+           11,
+           15
           ],
           [
-           6,
-           11
+           10,
+           16
           ],
           [
-           7,
-           11
+           11,
+           16
           ]
          ],
          "encounter": null,
@@ -4528,88 +5168,100 @@
          "referee_notes": "The pendulum blade swings when anyone crosses the hall. It resets.",
          "cells": [
           [
-           4,
-           7
-          ],
-          [
-           5,
-           7
-          ],
-          [
-           6,
-           7
-          ],
-          [
-           7,
-           7
-          ],
-          [
            8,
-           7
+           10
           ],
           [
            9,
-           7
+           10
           ],
           [
            10,
-           7
+           10
           ],
           [
-           4,
-           8
+           11,
+           10
           ],
           [
-           5,
-           8
+           12,
+           10
           ],
           [
-           6,
-           8
+           13,
+           10
           ],
           [
-           7,
-           8
+           14,
+           10
+          ],
+          [
+           15,
+           10
           ],
           [
            8,
-           8
+           11
           ],
           [
            9,
-           8
+           11
           ],
           [
            10,
-           8
+           11
           ],
           [
-           4,
-           9
+           11,
+           11
           ],
           [
-           5,
-           9
+           12,
+           11
           ],
           [
-           6,
-           9
+           13,
+           11
           ],
           [
-           7,
-           9
+           14,
+           11
+          ],
+          [
+           15,
+           11
           ],
           [
            8,
-           9
+           12
           ],
           [
            9,
-           9
+           12
           ],
           [
            10,
-           9
+           12
+          ],
+          [
+           11,
+           12
+          ],
+          [
+           12,
+           12
+          ],
+          [
+           13,
+           12
+          ],
+          [
+           14,
+           12
+          ],
+          [
+           15,
+           12
           ]
          ],
          "encounter": null,
@@ -4648,10 +5300,6 @@
          "referee_notes": "",
          "cells": [
           [
-           0,
-           10
-          ],
-          [
            1,
            10
           ],
@@ -4660,8 +5308,8 @@
            10
           ],
           [
-           0,
-           11
+           3,
+           10
           ],
           [
            1,
@@ -4670,6 +5318,22 @@
           [
            2,
            11
+          ],
+          [
+           3,
+           11
+          ],
+          [
+           1,
+           12
+          ],
+          [
+           2,
+           12
+          ],
+          [
+           3,
+           12
           ]
          ],
          "encounter": {
@@ -4748,28 +5412,40 @@
          "referee_notes": "",
          "cells": [
           [
-           12,
-           10
+           20,
+           14
           ],
           [
-           13,
-           10
+           21,
+           14
           ],
           [
-           14,
-           10
+           22,
+           14
           ],
           [
-           12,
-           11
+           20,
+           15
           ],
           [
-           13,
-           11
+           21,
+           15
           ],
           [
-           14,
-           11
+           22,
+           15
+          ],
+          [
+           20,
+           16
+          ],
+          [
+           21,
+           16
+          ],
+          [
+           22,
+           16
           ]
          ],
          "encounter": {
@@ -4834,36 +5510,40 @@
          "referee_notes": "A carcass crawler feeds here. The chute from the mine above lands here.",
          "cells": [
           [
-           0,
-           12
-          ],
-          [
            1,
-           12
+           16
           ],
           [
            2,
-           12
+           16
           ],
           [
            3,
-           12
-          ],
-          [
-           0,
-           13
+           16
           ],
           [
            1,
-           13
+           17
           ],
           [
            2,
-           13
+           17
           ],
           [
            3,
-           13
+           17
+          ],
+          [
+           1,
+           18
+          ],
+          [
+           2,
+           18
+          ],
+          [
+           3,
+           18
           ]
          ],
          "encounter": {
@@ -4949,8 +5629,16 @@
          "referee_notes": "Mother Sable carries the bone key to the sanctum; it's in her chest with her diary.",
          "cells": [
           [
-           0,
-           6
+           1,
+           5
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           3,
+           5
           ],
           [
            1,
@@ -4961,8 +5649,8 @@
            6
           ],
           [
-           0,
-           7
+           3,
+           6
           ],
           [
            1,
@@ -4970,6 +5658,10 @@
           ],
           [
            2,
+           7
+          ],
+          [
+           3,
            7
           ]
          ],
@@ -5079,28 +5771,40 @@
          "referee_notes": "A decoy. Choking fumes pour from the burners when the party enters.",
          "cells": [
           [
-           12,
+           20,
            6
           ],
           [
-           13,
+           21,
            6
           ],
           [
-           14,
+           22,
            6
           ],
           [
-           12,
+           20,
            7
           ],
           [
-           13,
+           21,
            7
           ],
           [
-           14,
+           22,
            7
+          ],
+          [
+           20,
+           8
+          ],
+          [
+           21,
+           8
+          ],
+          [
+           22,
+           8
           ]
          ],
          "encounter": null,
@@ -5190,76 +5894,132 @@
          "referee_notes": "Gorrash guards the Sunstone and the cult's hoard, with two skeletons the cult set at his side. A sun disc on the north wall opens the secret door to the treasury.",
          "cells": [
           [
-           4,
-           2
-          ],
-          [
-           5,
-           2
-          ],
-          [
-           6,
-           2
-          ],
-          [
-           7,
-           2
-          ],
-          [
-           8,
-           2
-          ],
-          [
-           9,
-           2
-          ],
-          [
-           4,
-           3
-          ],
-          [
-           5,
-           3
-          ],
-          [
-           6,
-           3
-          ],
-          [
-           7,
-           3
-          ],
-          [
-           8,
-           3
-          ],
-          [
-           9,
-           3
-          ],
-          [
-           4,
-           4
-          ],
-          [
-           5,
-           4
-          ],
-          [
-           6,
-           4
-          ],
-          [
-           7,
-           4
-          ],
-          [
            8,
            4
           ],
           [
            9,
            4
+          ],
+          [
+           10,
+           4
+          ],
+          [
+           11,
+           4
+          ],
+          [
+           12,
+           4
+          ],
+          [
+           13,
+           4
+          ],
+          [
+           14,
+           4
+          ],
+          [
+           15,
+           4
+          ],
+          [
+           8,
+           5
+          ],
+          [
+           9,
+           5
+          ],
+          [
+           10,
+           5
+          ],
+          [
+           11,
+           5
+          ],
+          [
+           12,
+           5
+          ],
+          [
+           13,
+           5
+          ],
+          [
+           14,
+           5
+          ],
+          [
+           15,
+           5
+          ],
+          [
+           8,
+           6
+          ],
+          [
+           9,
+           6
+          ],
+          [
+           10,
+           6
+          ],
+          [
+           11,
+           6
+          ],
+          [
+           12,
+           6
+          ],
+          [
+           13,
+           6
+          ],
+          [
+           14,
+           6
+          ],
+          [
+           15,
+           6
+          ],
+          [
+           8,
+           7
+          ],
+          [
+           9,
+           7
+          ],
+          [
+           10,
+           7
+          ],
+          [
+           11,
+           7
+          ],
+          [
+           12,
+           7
+          ],
+          [
+           13,
+           7
+          ],
+          [
+           14,
+           7
+          ],
+          [
+           15,
+           7
           ]
          ],
          "encounter": {
@@ -5342,36 +6102,28 @@
          "referee_notes": "",
          "cells": [
           [
-           5,
-           0
-          ],
-          [
-           6,
-           0
-          ],
-          [
-           7,
-           0
-          ],
-          [
-           8,
-           0
-          ],
-          [
-           5,
+           10,
            1
           ],
           [
-           6,
+           11,
            1
           ],
           [
-           7,
+           12,
            1
           ],
           [
-           8,
-           1
+           10,
+           2
+          ],
+          [
+           11,
+           2
+          ],
+          [
+           12,
+           2
           ]
          ],
          "encounter": null,
@@ -5427,28 +6179,28 @@
          "referee_notes": "A niche behind the skulls holds the relic of Saint Orsa.",
          "cells": [
           [
-           0,
-           0
-          ],
-          [
-           1,
-           0
-          ],
-          [
-           2,
-           0
-          ],
-          [
-           0,
-           1
-          ],
-          [
            1,
            1
           ],
           [
            2,
            1
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
           ]
          ],
          "encounter": {
@@ -5479,8 +6231,8 @@
            "description": "A niche behind the stacked skulls, with a little silver box.",
            "referee_notes": "",
            "cell": [
-            0,
-            0
+            1,
+            1
            ],
            "item_ids": [],
            "magic_item_ids": [
@@ -5518,28 +6270,28 @@
          "referee_notes": "",
          "cells": [
           [
-           11,
-           0
-          ],
-          [
-           12,
-           0
-          ],
-          [
-           13,
-           0
-          ],
-          [
-           11,
+           20,
            1
           ],
           [
-           12,
+           21,
            1
           ],
           [
-           13,
+           22,
            1
+          ],
+          [
+           20,
+           2
+          ],
+          [
+           21,
+           2
+          ],
+          [
+           22,
+           2
           ]
          ],
          "encounter": null,
@@ -5553,15 +6305,15 @@
         {
          "kind": "stairs_up",
          "position": [
-          7,
-          11
+          11,
+          16
          ],
          "side": null,
          "to_dungeon_id": "greymantle",
          "to_level_number": 2,
          "to_position": [
-          15,
-          12
+          20,
+          15
          ],
          "to_facing": "south",
          "requires": null,
@@ -6859,7 +7611,7 @@
      "where": {
       "dungeon": "greymantle",
       "level": 1,
-      "wall": "5,8:west"
+      "wall": "7,12:west"
      }
     },
     "repeatable": true,
@@ -6868,14 +7620,14 @@
       "do": "if",
       "when": [
        {
-        "flag": "switch.greymantle.1.5_8_west",
+        "flag": "switch.greymantle.1.7_12_west",
         "equals": true
        }
       ],
       "then": [
        {
         "do": "flag",
-        "key": "switch.greymantle.1.5_8_west",
+        "key": "switch.greymantle.1.7_12_west",
         "value": false
        },
        {
@@ -6885,8 +7637,8 @@
          "source": null,
          "dungeon_id": "greymantle",
          "level_number": 1,
-         "x": 13,
-         "y": 2,
+         "x": 19,
+         "y": 3,
          "direction": "north",
          "open": false,
          "wedged": null,
@@ -6905,7 +7657,7 @@
       "else": [
        {
         "do": "flag",
-        "key": "switch.greymantle.1.5_8_west",
+        "key": "switch.greymantle.1.7_12_west",
         "value": true
        },
        {
@@ -6915,8 +7667,8 @@
          "source": null,
          "dungeon_id": "greymantle",
          "level_number": 1,
-         "x": 13,
-         "y": 2,
+         "x": 19,
+         "y": 3,
          "direction": "north",
          "open": true,
          "wedged": null,
@@ -7022,7 +7774,7 @@
      "where": {
       "dungeon": "greymantle",
       "level": 1,
-      "wall": "6,0:north"
+      "wall": "9,1:north"
      }
     },
     "steps": [
@@ -7373,8 +8125,8 @@
            "source": null,
            "dungeon_id": "greymantle",
            "level_number": 2,
-           "x": 14,
-           "y": 10,
+           "x": 19,
+           "y": 13,
            "direction": "south",
            "open": true,
            "wedged": null,
@@ -7473,7 +8225,7 @@
      "where": {
       "dungeon": "greymantle",
       "level": 3,
-      "wall": "6,2:north"
+      "wall": "11,4:north"
      }
     },
     "steps": [
@@ -7484,8 +8236,8 @@
        "source": null,
        "dungeon_id": "greymantle",
        "level_number": 3,
-       "x": 6,
-       "y": 2,
+       "x": 11,
+       "y": 4,
        "direction": "north",
        "open": true,
        "wedged": null,
@@ -7576,60 +8328,82 @@
    "greymantle:1": {
     "wallset": "castle",
     "doors": {
-     "3,7:west": "planks",
-     "3,9:west": "braced",
-     "9,8:west": "planks",
-     "4,4:west": "planks",
-     "7,2:north": "double",
-     "14,6:west": "studded",
-     "13,3:west": "banded",
-     "13,2:north": "iron"
+     "4,10:west": "planks",
+     "4,14:west": "braced",
+     "14,13:west": "planks",
+     "4,5:west": "planks",
+     "8,4:north": "double",
+     "21,9:west": "studded",
+     "14,5:west": "banded",
+     "19,3:north": "iron",
+     "4,2:west": "iron"
     },
     "fixtures": {
-     "5,8:west": "lever",
-     "6,0:north": "alcove"
+     "7,12:west": "lever",
+     "9,1:north": "alcove"
     },
     "walls": {
-     "0,6:north": "stained",
-     "1,3:north": "crumbling"
+     "1,9:north": "stained",
+     "2,5:north": "crumbling"
     }
    },
    "greymantle:2": {
     "wallset": "cave",
     "doors": {
-     "9,2:north": "arched",
-     "12,8:north": "planks",
-     "14,11:north": "iron",
-     "9,10:north": "banded",
-     "1,9:north": "braced",
-     "1,13:north": "iron"
+     "11,3:north": "arched",
+     "18,8:west": "planks",
+     "19,14:north": "iron",
+     "12,11:north": "banded",
+     "2,9:north": "braced",
+     "2,14:north": "iron"
     },
     "fixtures": {
-     "14,11:north": "plaque"
+     "19,14:north": "plaque"
     }
    },
    "greymantle:3": {
     "wallset": "temple",
     "doors": {
-     "1,8:north": "studded",
-     "1,10:north": "planks",
-     "13,8:north": "arched",
-     "13,10:north": "braced",
-     "7,5:north": "double",
-     "1,2:north": "iron",
-     "13,2:north": "arched",
-     "1,12:north": "planks"
+     "11,8:north": "double",
+     "4,2:west": "iron",
+     "4,6:west": "studded",
+     "4,11:west": "planks",
+     "4,17:west": "planks",
+     "20,2:west": "arched",
+     "20,7:west": "arched",
+     "20,15:west": "braced"
     },
     "fixtures": {
-     "6,2:north": "button",
-     "4,3:west": "chains",
-     "9,3:east": "chains"
+     "11,4:north": "button",
+     "8,5:west": "chains",
+     "15,5:east": "chains"
     }
    }
   },
   "ruleset": {
    "combat_mode": "tactical",
    "tactical_side_turns": "combatants"
+  },
+  "set_pieces": {
+   "greymantle:3:sanctum": {
+    "notes": "Gorrash the Chained before the Sunstone's altar. The party comes in by the south door; the pillars give cover from his reach.",
+    "rows": [
+     "####################",
+     "#######..AA..#######",
+     "#####B...AA...B#####",
+     "###......~~......###",
+     "##..P....M,....P..##",
+     "##.....~......%...##",
+     "##..P..........P..##",
+     "##......,.........##",
+     "##..P..........P..##",
+     "##...%............##",
+     "##..S..........S..##",
+     "###..............###",
+     "########.@..########",
+     "########>>>>########"
+    ]
+   }
   },
   "title": {
    "subtitle": "A three-level adventure for characters of levels 1 to 3",

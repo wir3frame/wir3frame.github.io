@@ -7,6 +7,7 @@ import "@fontsource/nunito/700.css";
 import { ApiError, type AdventureDocument, BxApi } from "../engine/api";
 import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, LevelSpec, RulesetInput, TransitionSpec, TrapSpec } from "../engine/bxapi";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { SET_PIECE_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
 import { layoutLevel } from "./layout";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
@@ -977,6 +978,7 @@ function areaPanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     ),
     areaArtPicker(ctx, dungeon().id, l.number, a.id),
     encounterPanel(a),
+    a.encounter ? setPiecePanel(l, a) : null,
     trapPanel(a.trap, (t) => change(() => void (a.trap = t)), "room"),
     treasurePanel(a),
   );
@@ -1022,6 +1024,64 @@ function encounterPanel(a: AreaSpec): HTMLElement {
     field("Distance (feet)", num(e.distance_feet, (v) => change(() => void (e.distance_feet = v)), { min: 0, max: 300, step: 10, blank: true }), "Blank: rolled."),
     button("Remove encounter", () => change(() => void (a.encounter = null)), "quiet small danger"),
   );
+}
+
+/**
+ * A hand-made battlefield for the area's encounter (module/setpiece.ts), drawn as text: used instead
+ * of the field osrlib builds from the map, when battles are on the grid.
+ */
+function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
+  const key = `${dungeon().id}:${l.number}:${a.id}`;
+  const sp = bx()?.set_pieces?.[key];
+  const store = (rows: string[] | null) =>
+    change(() => {
+      const b = bx()!;
+      b.set_pieces ??= {};
+      if (rows) b.set_pieces[key] = { ...b.set_pieces[key], rows };
+      else delete b.set_pieces[key];
+      if (!Object.keys(b.set_pieces).length) delete b.set_pieces;
+    });
+  const tactical = (bx()?.ruleset as { combat_mode?: string } | undefined)?.combat_mode === "tactical";
+  const note = tactical ? null : h("p", { class: "dim small", textContent: "Battles aren't on the grid in this module's rules (Rules options), so it's only used when a player picks grid battles." });
+  if (!sp) {
+    return section(
+      "Set piece",
+      false,
+      h("p", { class: "dim small", textContent: "Fight this encounter on a battlefield of your own, such as a boss's hall or an arena, instead of the one built from the map." }),
+      note,
+      button("Draw a set piece from this room", () => store(setPieceFromCells(a.cells).rows)),
+    );
+  }
+  const problems = setPieceProblems(sp);
+  const legend = Object.entries(SET_PIECE_LEGEND)
+    .map(([c, d]) => `${c} ${d.name}`)
+    .join(" · ");
+  const editor = area(sp.rows.join("\n"), (v) => store(v.split("\n").map((r) => r.replace(/\s+$/, "")).filter((r) => r.length)), Math.min(24, sp.rows.length + 1));
+  editor.classList.add("mono");
+  editor.spellcheck = false;
+  return section(
+    "Set piece",
+    true,
+    h("p", { class: "dim small", textContent: "One character per 5-foot square: a 10-foot cell is two by two." }),
+    note,
+    editor,
+    h("p", { class: "dim small", textContent: legend }),
+    problems.length ? h("ul", { class: "bad small" }, ...problems.map((p) => h("li", { textContent: p }))) : setPiecePreview(sp),
+    row(button("Start again from the room", () => confirm("Replace this set piece with one drawn from the room?") && store(setPieceFromCells(a.cells).rows), "quiet small"), button("Remove set piece", () => store(null), "quiet small danger")),
+  );
+}
+
+/** A small top-down picture of a set piece, to check it at a glance. */
+function setPiecePreview(sp: SetPiece): HTMLElement {
+  const c = compileSetPiece(sp);
+  const S = 8;
+  const { width: w, height: hgt } = c.battlefield;
+  const fill: Record<string, string> = { "#": "#0d0c14", P: "#8a8299", A: "#b08a3e", B: "#ff8a3d", S: "#6c6478", "@": "#5b9bd5", M: "#d55b5b", ">": "#5bd58a", ",": "#3a3646", "~": "#3a3646", "%": "#3a3646" };
+  let m = "";
+  sp.rows.forEach((r, y) => [...r].forEach((ch, x) => (m += `<rect x="${x * S}" y="${y * S}" width="${S}" height="${S}" fill="${fill[ch] ?? "#2a2733"}"/>`)));
+  const box = h("div", { class: "setpiece-preview", title: `${w} × ${hgt} squares (${w * 5}' × ${hgt * 5}'): blue the party, red the monsters, green the ways out` });
+  box.innerHTML = `<svg viewBox="0 0 ${w * S} ${hgt * S}" width="${Math.min(260, w * S)}">${m}</svg>`;
+  return box;
 }
 
 function blankEncounter(): KeyedEncounter {
