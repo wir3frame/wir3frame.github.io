@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { premadeParty } from "./premade-party";
 import type { AnyCommand, PlayerView } from "../src/engine/api";
-import { pack, unpack } from "../src/module/bxmod";
+import { copySidecar, pack, unpack } from "../src/module/bxmod";
 import { type EventUI, EventRuntime, type Page, sendAsReferee } from "../src/module/runtime";
 import { type Sidecar, validateSidecar } from "../src/module/sidecar";
 import { bootNodeEngine } from "./node-engine";
@@ -82,6 +82,29 @@ class ScriptedPlayer implements EventUI {
     return this.pages.some((p) => re.test(p.text));
   }
 }
+
+describe("copying an adventure", () => {
+  it("keeps BX's extras, pointed at the copy, and leaves the original's alone", () => {
+    const { adventure, bx } = unpack(readFileSync(fileURLToPath(new URL("../src/game/adventures/blackspur.bxmod.json", import.meta.url)), "utf8"));
+    const original = bx!;
+    const before = JSON.stringify(original);
+    const copy = copySidecar(original, "My Blackspur");
+    expect(copy.adventure).toBe("My Blackspur");
+    expect(copy.events).toEqual(original.events);
+    expect(copy.levels).toEqual(original.levels);
+    expect(copy.title).toEqual(original.title);
+    expect(Object.keys(copy.set_pieces ?? {})).toContain("blackspur:1:warlord-hall");
+    expect(copy.set_pieces).toEqual(original.set_pieces);
+    copy.events!.pop();
+    expect(JSON.stringify(original)).toBe(before);
+    const renamed = { ...adventure, payload: { ...adventure.payload, name: "My Blackspur" } };
+    expect(validateSidecar(copy, renamed).filter((i) => i.level === "error")).toEqual([]);
+  });
+
+  it("starts an empty one when the original has none", () => {
+    expect(copySidecar(null, "Plain")).toMatchObject({ adventure: "Plain", events: [] });
+  });
+});
 
 describe("the event runtime", () => {
   it("plays the Bell of Greyfen to victory", async () => {

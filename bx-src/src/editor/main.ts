@@ -13,8 +13,8 @@ import { monsterFamilies, setPieceIsoPreview } from "./setpiece-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
-import { createSampleParty } from "../game/setup";
-import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module/bxmod";
+import { createSampleParty, registerBundledSidecars } from "../game/setup";
+import { ModuleError, copySidecar, emptySidecar, importModule, pack, sidecarFor, unpack } from "../module/bxmod";
 import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import { type Dir, edgeKey } from "../view3d/map";
 import { applyArt, areaArtPicker, artPage } from "./art";
@@ -324,8 +324,10 @@ $("new-form").addEventListener("submit", async (e) => {
   try {
     if (!from) return void (await createProject(blankAdventure(name), null));
     const d = (await api.call("get_adventure_document", { path: { adventure_id: from } })) as unknown as AdventureDocument;
+    // BX's extras live beside the engine's adventure, by its name: copy them along with it.
+    const extras = copySidecar(sidecarFor(payloadOf(d).name), name);
     payloadOf(d).name = name;
-    await createProject(d, null);
+    await createProject(d, extras);
   } catch (err) {
     status(`Couldn't make the module: ${problem(err)}`, "bad");
   }
@@ -1723,6 +1725,7 @@ async function loadCatalogs() {
 }
 
 async function boot() {
+  registerBundledSidecars();
   const el = $("engine");
   const bar = showBootProgress(transport, el);
   try {
