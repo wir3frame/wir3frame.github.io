@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-DKdR2y_x.js"></script>
+  <script type="module" crossorigin src="./assets/main-IJvDRXEV.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/scenes-DGb3em7d.js">
-  <link rel="modulepreload" crossorigin href="./assets/figures-DDn0SLzi.js">
+  <link rel="modulepreload" crossorigin href="./assets/figures-B59lnQQS.js">
   <link rel="modulepreload" crossorigin href="./assets/wall-looks-BuwfgWPu.js">
   <link rel="modulepreload" crossorigin href="./assets/iso-DDkrceDp.js">
   <link rel="modulepreload" crossorigin href="./assets/local-engine-aT_sSdyI.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-BE6YJBc1.js">
-  <link rel="modulepreload" crossorigin href="./assets/pictures-BM5b8C9V.js">
-  <link rel="modulepreload" crossorigin href="./assets/setup-CGNhnksv.js">
-  <link rel="stylesheet" crossorigin href="./assets/figures-DJkrcdFX.css">
+  <link rel="modulepreload" crossorigin href="./assets/pool-mqRv9fVt.js">
+  <link rel="modulepreload" crossorigin href="./assets/setup-DmcM8_km.js">
+  <link rel="stylesheet" crossorigin href="./assets/figures-CBQPIWsC.css">
   <link rel="stylesheet" crossorigin href="./assets/iso-CoAIVX7v.css">
 </head>
 <body>
@@ -72,6 +72,14 @@
           <button id="new-character" type="button">New character</button>
           <button id="sample-party" type="button" class="quiet">Create a sample party</button>
           <button id="begin" type="button" class="primary" disabled>Begin</button>
+        </div>
+        <div id="sample-builder" class="sample-builder" hidden>
+          <p class="hint">Pick a class for each place in the marching order. Each gets a premade first-level character of that class, drawn at random.</p>
+          <ol id="sample-slots" class="sample-slots"></ol>
+          <div class="row">
+            <button id="sample-cancel" type="button" class="quiet">Cancel</button>
+            <button id="sample-create" type="button" class="primary">Create the party</button>
+          </div>
         </div>
       </section>
     </div>
