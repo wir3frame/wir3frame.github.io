@@ -422,7 +422,10 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
 - Sound: synthesized WebAudio effects modelled on the Dungeon Craft sound categories (step, bump, hit, miss, cast, death).
 - Settings: key rebinding, text speed, an option to show dice detail, and accessibility (scaling, high contrast, screen-reader text log).
 - Responsive layout with touch controls.
-- Performance: lazy-loading Pyodide with a progress bar, a service worker cache, and SVG sprite sheets.
+- ✅ **Performance** (2026-12-11):
+  - **Loading bar** (`src/engine/boot-bar.ts`): the title screen, the editor and the debug console draw at once and show the engine's progress while it loads: "Downloading the rules engine… 6.1 of 16.9 MB", then each step after (saved games, pydantic, unpacking, starting osrlib and bxapi). The worker counts the bytes of every engine file as it arrives, Pyodide's own fetches included, against the sizes `npm run vendor` writes into `engine/manifest.json`. The wheels now download while Python starts.
+  - **Service worker** (`src/sw.ts`, built as `bx/sw.js`; `tools/sw-plugin.mjs` writes each build's file list into it): pages and files that keep their names are fetched fresh first and fall back to the cache; hashed assets and the engine's files come from the cache first. The engine has a cache of its own, named for the engine, so a build that keeps the engine keeps it. It's registered only after the engine boots, so on a first visit its copies come from the HTTP cache rather than a second download. Pyodide's folder is now named for its version (`engine/pyodide-314.0.8/`), so a cache can never mix two versions' runtime files. Checked: with the server stopped, BX opened, listed the Sunstone and booted the engine from the cache.
+  - **Sprite sheet** (`src/art/sprites.ts`): repeated art (battlefield figures and tokens, the battle board's tokens, monsters in the 3D view, item icons on the character sheet, the party's icons in events) is drawn once as a `<symbol>` in a hidden sheet and placed with `<use>`. Each symbol gets its own ids, which also fixes two characters of one class sharing gradient ids (and so colours). The art drawers are unchanged, so the art kit and the manifest still get standalone SVG.
 - RemoteEngine connection settings for a hosted bxapi.
 - Documentation (player guide, editor guide, module format), the OGL page and credits.
 - **Checkpoint:** v1.0 is public at `wir3frame.github.io/bx/`.
@@ -463,7 +466,7 @@ Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a co
 ## 5. Risks
 | Risk | Mitigation |
 |---|---|
-| Pyodide cold start (about 15 MB; 4 s on github.io) | Lazy load, service worker cache, title screen while it loads |
+| Pyodide cold start (about 17 MB; 4 s on github.io) | Done: the title screen shows a loading bar while it loads, and the service worker serves the engine from the browser's cache after the first visit |
 | The committed build grows the repo by about 16 MB per engine upgrade | Upgrade Pyodide rarely, and only together with osrlib |
 | bxapi and osrlib change quickly (v0.13 had a long changelog; 0.14 added a whole battle mode) | Pin bxapi and osrlib together, rerun the conformance replay and `npm run types` on every upgrade, and keep `schema_version` checks |
 | Players expect UA's free-movement combat | Done: since osrlib 2.25 dungeon battles are fought on the grid (Phase 13). Outdoor battles still use the rank model |

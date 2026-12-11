@@ -10,7 +10,7 @@ const ENGINE = join(ROOT, "public", "engine");
 
 export async function bootEngine(database = ":memory:") {
   const manifest = JSON.parse(await readFile(join(ENGINE, "manifest.json"), "utf8"));
-  const py = await loadPyodide({ indexURL: join(ENGINE, "pyodide") + "/" });
+  const py = await loadPyodide({ indexURL: join(ENGINE, manifest.pyodideDir) + "/" });
   await py.loadPackage(manifest.pyodidePackages, { messageCallback: () => {} });
   const site = py.runPython("import site; site.getsitepackages()[0]");
   for (const w of manifest.wheels) py.unpackArchive(new Uint8Array(await readFile(join(ENGINE, "wheels", w))), "zip", { extractDir: site });

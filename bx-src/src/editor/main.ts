@@ -7,6 +7,8 @@ import "@fontsource/nunito/700.css";
 import { ApiError, type AdventureDocument, BxApi } from "../engine/api";
 import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, LevelSpec, RulesetInput, TransitionSpec, TrapSpec } from "../engine/bxapi";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { showBootProgress } from "../engine/boot-bar";
+import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
 import { createSampleParty } from "../game/setup";
 import { ModuleError, emptySidecar, importModule, pack, unpack } from "../module/bxmod";
@@ -1613,11 +1615,15 @@ async function loadCatalogs() {
 
 async function boot() {
   const el = $("engine");
+  const bar = showBootProgress(transport, el);
   try {
     const info = await transport.boot();
+    bar.done();
+    registerOfflineCache();
     el.textContent = `bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
     el.className = "engine ok";
   } catch (e) {
+    bar.done();
     el.textContent = e instanceof EngineInUseError ? e.message : `The rules engine didn't start: ${problem(e)}`;
     el.className = "engine bad";
     return;

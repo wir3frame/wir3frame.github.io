@@ -3,6 +3,7 @@
   "osrlib": "2.25.0",
   "bxapi": "0.15.0",
   "bxapiCommit": "a76c7214841f833c3a3e72aab1a6ec2149b0a97a",
+  "pyodideDir": "pyodide-314.0.8",
   "pyodidePackages": [
     "pydantic"
   ],
@@ -18,5 +19,26 @@
     "pydantic_settings-2.16.3-py3-none-any.whl",
     "python_dotenv-1.2.4-py3-none-any.whl",
     "bxapi-0.15.0-py3-none-any.whl"
-  ]
+  ],
+  "sizes": {
+    "pyodide-314.0.8/pyodide.asm.wasm": 9597892,
+    "pyodide-314.0.8/python_stdlib.zip": 2545550,
+    "pyodide-314.0.8/pyodide-lock.json": 119077,
+    "pyodide-314.0.8/pydantic-2.12.5-py3-none-any.whl": 463578,
+    "pyodide-314.0.8/typing_inspection-0.4.2-py3-none-any.whl": 14610,
+    "pyodide-314.0.8/annotated_types-0.7.0-py3-none-any.whl": 11963,
+    "pyodide-314.0.8/pydantic_core-2.41.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl": 1310164,
+    "pyodide-314.0.8/typing_extensions-4.15.0-py3-none-any.whl": 44613,
+    "wheels/typing_extensions-4.16.0-py3-none-any.whl": 45571,
+    "wheels/osrlib-2.25.0-py3-none-any.whl": 1546446,
+    "wheels/fastapi-0.165.0-py3-none-any.whl": 159475,
+    "wheels/starlette-1.10.0-py3-none-any.whl": 80571,
+    "wheels/anyio-4.16.0-py3-none-any.whl": 134521,
+    "wheels/idna-3.20-py3-none-any.whl": 69583,
+    "wheels/annotated_doc-0.0.7-py3-none-any.whl": 5286,
+    "wheels/opentelemetry_api-1.45.2-py3-none-any.whl": 60335,
+    "wheels/pydantic_settings-2.16.3-py3-none-any.whl": 82679,
+    "wheels/python_dotenv-1.2.4-py3-none-any.whl": 23266,
+    "wheels/bxapi-0.15.0-py3-none-any.whl": 1385283
+  }
 }

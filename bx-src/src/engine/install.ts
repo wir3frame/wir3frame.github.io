@@ -8,8 +8,12 @@ export interface EngineManifest {
   osrlib: string;
   bxapi: string;
   bxapiCommit: string;
+  /** The runtime's folder under public/engine/, named for its version (`pyodide-314.0.8`). */
+  pyodideDir: string;
   pyodidePackages: string[];
   wheels: string[];
+  /** The bytes of each file fetched at boot, by its path under public/engine/: the loader's progress. */
+  sizes: Record<string, number>;
 }
 
 /** The parts of the Pyodide API the installer uses (so this file needs no Pyodide types). */
@@ -33,6 +37,8 @@ export async function installEngine(
   database = ":memory:",
   client = "bx",
   maxParty?: number,
+  /** Told as each step starts: "packages" (pydantic), "unpack", "import", "start". */
+  onStep?: (step: "packages" | "unpack" | "import" | "start") => void,
 ): Promise<Record<string, number>> {
   const timings: Record<string, number> = {};
   let t = performance.now();
@@ -41,16 +47,21 @@ export async function installEngine(
     timings[name] = Math.round(now - t);
     t = now;
   };
+  onStep?.("packages");
   await py.loadPackage(manifest.pyodidePackages, { messageCallback: () => {} });
   lap("pydantic");
   const site = py.runPython("import site; site.getsitepackages()[0]") as string;
   const wheels = await Promise.all(manifest.wheels.map((w) => read(`wheels/${w}`)));
+  onStep?.("unpack");
   for (const w of wheels) py.unpackArchive(w, "zip", { extractDir: site });
   py.FS.writeFile(`${site}/bxhost.py`, bxhostSource);
   py.runPython("import importlib; importlib.invalidate_caches()");
   lap("wheels");
+  onStep?.("import");
+  await new Promise((r) => setTimeout(r, 0)); // let the step reach the page before the long import
   await py.runPythonAsync("import bxhost");
   lap("import");
+  onStep?.("start");
   py.runPython(`bxhost.start(${JSON.stringify(database)}, ${JSON.stringify(client)}${maxParty ? `, ${maxParty}` : ""})`);
   lap("start");
   return timings;

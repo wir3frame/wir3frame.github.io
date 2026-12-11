@@ -1,6 +1,7 @@
 // The character sheet: scores, fighting values, saves, thief skills, encumbrance, the inventory with
 // equip, unequip, give and drop, coins, and the spell book. Item names come from the view, which
 // masks unidentified magic items ("a potion"), so BX never shows what the party hasn't learned.
+import { spriteSvg } from "../art/sprites";
 import { itemIcon } from "../art/items";
 import type { AnyCommand, MemberView, PlayerView } from "../engine/api";
 import { act, h } from "./dom";
@@ -11,7 +12,7 @@ import type { Game } from "./store";
 export function itemPic(t: Carried): HTMLElement {
   const el = h("span", { class: "item-pic" });
   const id = t.kind === "item" ? t.ref : t.name;
-  el.innerHTML = itemIcon(id, { size: 32, magic: t.kind === "magic_item", seed: t.ref, kind: t.kind === "valuable" ? "gem" : t.type, title: t.name });
+  el.innerHTML = spriteSvg(itemIcon(id, { size: 32, magic: t.kind === "magic_item", seed: t.ref, kind: t.kind === "valuable" ? "gem" : t.type, title: t.name }));
   return el;
 }
 

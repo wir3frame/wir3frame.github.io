@@ -14,6 +14,7 @@ import {
   stringifyJson,
 } from "../engine/api";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { showBootProgress } from "../engine/boot-bar";
 import { createQuickParty, nextBarrowCommand } from "./barrow-script";
 import { jsonTree } from "./json-view";
 import { type Schema, type Suggestion, buildForm, h } from "./schema-form";
@@ -493,8 +494,10 @@ const debugHooks = {
 
 render();
 void (async () => {
+  const bar = showBootProgress(transport, $("engine"));
   try {
     const info = await transport.boot();
+    bar.done();
     $("engine").textContent = `bxapi ${info.bxapi} · osrlib ${info.osrlib} · Python ${info.python} · ready in ${((info.timings.total ?? 0) / 1000).toFixed(1)} s`;
     $("engine").className = "ok";
     const classes = await api.call("list_classes", { query: { limit: 100 } });
@@ -504,6 +507,7 @@ void (async () => {
     if (last) await openSession(last).catch(() => localStorage.removeItem("bx.session"));
     debugHooks.ready = true;
   } catch (e) {
+    bar.done();
     $("engine").textContent = e instanceof EngineInUseError ? e.message : `The engine failed to start: ${e instanceof Error ? e.message : String(e)}`;
     $("engine").className = "bad";
   }

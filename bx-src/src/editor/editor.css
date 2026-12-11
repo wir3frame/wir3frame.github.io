@@ -178,3 +178,4 @@ textarea.bad { outline: 2px solid var(--bad); }
 .ed-icon-pick button { padding: 2px; line-height: 0; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; }
 .ed-icon-pick button:hover { border-color: var(--line); }
 .ed-icon-pick button.on { border-color: var(--accent); }
+.ed-engine + .boot-bar { margin: 4px 14px; }
