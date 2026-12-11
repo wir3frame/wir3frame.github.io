@@ -8,9 +8,13 @@ import type { Pick } from "../view3d/pick";
 import { type Dir, type Edge, type Level } from "../view3d/map";
 import { Viewport } from "../game/viewport";
 import { isFloor } from "./model";
+import type { LevelSetPieces } from "../module/setpiece-place";
 
-/** The level as the 3D view draws it: every cell, every edge, arches where two areas meet. */
-export function levelForView(l: LevelSpec, seed: string, dressing?: LevelDressing): Level {
+/**
+ * The level as the 3D view draws it: every cell, every edge, arches where two areas meet, and its set
+ * pieces' things, with the cells they fill closed to the camera as they are to the party.
+ */
+export function levelForView(l: LevelSpec, seed: string, dressing?: LevelDressing, pieces?: LevelSetPieces): Level {
   const edges: Record<string, Edge> = {};
   for (const [key, e] of Object.entries(l.edges)) {
     if (!e) continue;
@@ -42,6 +46,8 @@ export function levelForView(l: LevelSpec, seed: string, dressing?: LevelDressin
     arches,
     stairs,
     dress: { seed, walls: dressing?.walls, doors: dressing?.doors, fixtures: dressing?.fixtures },
+    props: pieces?.props,
+    solid: pieces?.walls,
   };
 }
 
@@ -84,14 +90,14 @@ export class EditorView {
    * or module puts the camera at its start; the same one keeps the camera where it is, so edits
    * show around it.
    */
-  show(place: string, seed: string, l: LevelSpec, dressing: LevelDressing | undefined, wallset: string | undefined) {
+  show(place: string, seed: string, l: LevelSpec, dressing: LevelDressing | undefined, wallset: string | undefined, pieces?: LevelSetPieces) {
     const key = `${place}|${seed}`;
     // The map redraws on every hover; rebuild the 3D level only when the level itself changed.
-    const sig = JSON.stringify([l.width, l.height, l.edges, l.areas, l.transitions, l.entrance, l.light, dressing, wallset]);
+    const sig = JSON.stringify([l.width, l.height, l.edges, l.areas, l.transitions, l.entrance, l.light, dressing, wallset, pieces?.props, [...(pieces?.walls ?? [])]]);
     if (key === this.key && sig === this.sig) return;
     this.sig = sig;
     const n = Number(seed.slice(seed.lastIndexOf(":") + 1));
-    const level = levelForView(l, seed, dressing);
+    const level = levelForView(l, seed, dressing, pieces);
     let pose = key === this.key ? this.vp.pose : null;
     if (!pose || pose.x >= l.width || pose.y >= l.height) pose = startPose(l);
     this.vp.show(key, level, pose, "magic", key !== this.key, { light: l.light, levelNumber: n, hour: 12, wallset });

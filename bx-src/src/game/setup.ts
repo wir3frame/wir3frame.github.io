@@ -2,6 +2,8 @@
 import type { BxApi } from "../engine/api";
 import { registerBundled } from "../module/bxmod";
 import type { Sidecar } from "../module/sidecar";
+import type { AdventureDocument } from "../engine/bxapi";
+import { closeSetPieceCells } from "../module/setpiece-place";
 import blackspur from "./adventures/blackspur.bxmod.json";
 import sunstone from "./adventures/sunstone.bxmod.json";
 
@@ -37,8 +39,10 @@ export async function installBundledAdventures(api: BxApi) {
   registerBundledSidecars();
   const have = await api.call("list_adventures", { query: { limit: 200 } });
   for (const a of have.items) if (a.id && RETIRED.has(a.name)) await api.call("delete_adventure", { path: { adventure_id: a.id } });
-  for (const { doc } of BUNDLED) {
-    const name = doc.payload.name;
+  for (const b of BUNDLED) {
+    const name = b.doc.payload.name;
+    // osrlib plays it with each set piece's closed cells walled off (module/setpiece-place.ts).
+    const doc = closeSetPieceCells(b.doc as unknown as AdventureDocument, b.bx);
     const now = digest(doc);
     const installed = have.items.filter((a) => a.name === name && a.id);
     if (installed.length && localStorage.getItem(DIGEST_KEY(name)) === now) continue;

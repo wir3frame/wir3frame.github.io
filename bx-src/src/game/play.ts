@@ -14,7 +14,10 @@ import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
-import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf } from "./map";
+import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf, withSetPieces } from "./map";
+import { type LevelSetPieces, levelSetPieces } from "../module/setpiece-place";
+import type { Sidecar } from "../module/sidecar";
+import type { AdventureDocument, LevelSpec } from "../engine/bxapi";
 import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
@@ -40,6 +43,8 @@ export class PlayScreen {
   private shown = 0;
   private dungeonNames = new Map<string, string>();
   private adventureDungeons: { id: string; name: string }[] = [];
+  /** Each level's set pieces, by "dungeon:level": their things, and the cells they close (module/setpiece-place.ts). */
+  private setPieceLevels = new Map<string, { pieces: LevelSetPieces; level: LevelSpec }>();
   private catalog: CatalogItem[] | null = null;
   /** The battle screen: every fight is on the grid. */
   private grid: TacticalScreen;
@@ -105,6 +110,7 @@ export class PlayScreen {
     $("text").replaceChildren();
     // The module's pictures are cleaned again here, and its art choices go to the drawers.
     const bx = useModuleArt(this.game.view ? sidecarFor(this.game.view.adventure_name) : null);
+    await this.learnSetPieces(bx);
     this.dialog.sidecar = bx;
     this.events = bx?.events?.length || bx?.start_text
       ? new EventRuntime(
@@ -174,6 +180,22 @@ export class PlayScreen {
     this.drawSheet();
   }
 
+  /** Lay out each level's set pieces from the adventure, found by id, or by name for a restored game. */
+  private async learnSetPieces(bx: Sidecar | null) {
+    this.setPieceLevels.clear();
+    if (!bx?.set_pieces || !Object.keys(bx.set_pieces).length) return;
+    try {
+      let id = this.game.session?.adventure_id;
+      if (!id) id = (await this.game.api.call("list_adventures", { query: { limit: 200 } })).items.find((a) => a.name === this.game.view?.adventure_name)?.id ?? undefined;
+      if (!id) return;
+      // The document is the referee's to read, as the module's events' commands are the referee's to send.
+      const doc = (await this.game.api.call("get_adventure_document", { path: { adventure_id: id }, role: "referee" })) as unknown as AdventureDocument;
+      for (const d of doc.payload.dungeons) for (const l of d.levels) this.setPieceLevels.set(`${d.id}:${l.number}`, { pieces: levelSetPieces(l, d.id, bx), level: l });
+    } catch {
+      // Without the adventure, set pieces' things just aren't drawn; osrlib still keeps the party out of their cells.
+    }
+  }
+
   private drawViewport(c: Change | null) {
     const v = this.view;
     const h0 = here(v);
@@ -185,7 +207,8 @@ export class PlayScreen {
       $("compass").textContent = "";
       return;
     }
-    const level = levelFromView(ex, this.game.lore);
+    const sp = this.setPieceLevels.get(`${h0.dungeon}:${h0.level}`);
+    const level = sp ? withSetPieces(levelFromView(ex, this.game.lore), sp.pieces, sp.level) : levelFromView(ex, this.game.lore);
     const dressing = this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`];
     // A switch's fixture shows its state: the flag the switch keeps, true when it's on.
     const on = new Set(Object.keys(dressing?.fixtures ?? {}).filter((side) => this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true));

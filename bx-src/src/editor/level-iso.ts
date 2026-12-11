@@ -1,12 +1,13 @@
 // The editor's isometric preview of a whole level: the level drawn as the battle screen would draw it
 // (src/iso/iso.ts), in its wallset, with its stairs, caches and wall fixtures, each set piece's room
-// as its set piece lays it out, and the selected cell marked. A click on a square selects its cell,
+// as its set piece lays it out (module/setpiece-place.ts), and the selected cell marked. A click on a square selects its cell,
 // as on the map.
 import { fieldFromLevel } from "../iso/fields";
 import { type IsoField, type IsoMark, IsoView, type Side, type Square } from "../iso/iso";
 import type { LevelSpec } from "../engine/bxapi";
 import type { LevelDressing } from "../module/sidecar";
-import { compileSetPiece, type SetPiece, setPieceProblems } from "../module/setpiece";
+import type { SetPiece } from "../module/setpiece";
+import { placeSetPiece } from "../module/setpiece-place";
 import type { Wallset } from "../view3d/wallset";
 import { h } from "../game/dom";
 
@@ -19,68 +20,18 @@ export interface PlacedSetPiece {
 }
 
 /**
- * A set piece's rock and props laid over its room. A set piece isn't tied to the map, so its open
- * ground (all but the rock joined to its edge) is centred on the room. That rock is the room's
- * surround, which the map's walls already draw, so it isn't drawn; rock standing inside the field is.
- * Only the room's own squares change; the level's walls and doors stay as the map has them. A set
- * piece that can't be used isn't drawn.
+ * Each set piece's rock and props laid over its room, where module/setpiece-place.ts puts them. Only
+ * the room's own squares change; the level's walls and doors stay as the map has them. A set piece
+ * that can't be used isn't drawn.
  */
 export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[]): IsoField {
   const blocked = new Map((field.blocked ?? []).map((s) => [`${s[0]},${s[1]}`, s]));
   const props = [...(field.props ?? [])];
   for (const { cells, piece } of pieces) {
-    if (!cells.length || setPieceProblems(piece).length) continue;
-    const c = compileSetPiece(piece);
-    const { width: w, height: hgt } = c.battlefield;
-    const standing = new Set(c.props.map((p) => `${p.square[0]},${p.square[1]}`));
-    const rock = new Set(c.battlefield.blocked.map(([x, y]) => `${x},${y}`).filter((k) => !standing.has(k)));
-    // The rock joined to the field's edge, through rock.
-    const outer = new Set<string>();
-    const queue: Square[] = [];
-    for (const k of rock) {
-      const [x = 0, y = 0] = k.split(",").map(Number);
-      if (x === 0 || y === 0 || x === w - 1 || y === hgt - 1) (outer.add(k), queue.push([x, y]));
-    }
-    while (queue.length) {
-      const [x, y] = queue.pop()!;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ] as const) {
-        const k = `${x + dx},${y + dy}`;
-        if (rock.has(k) && !outer.has(k)) (outer.add(k), queue.push([x + dx, y + dy]));
-      }
-    }
-    // Centre the open ground's box on the room's.
-    const inside: Square[] = [];
-    for (let y = 0; y < hgt; y++) for (let x = 0; x < w; x++) if (!outer.has(`${x},${y}`)) inside.push([x, y]);
-    const box = (sq: readonly (readonly [number, number])[]) => ({
-      x0: Math.min(...sq.map((s) => s[0])),
-      y0: Math.min(...sq.map((s) => s[1])),
-      x1: Math.max(...sq.map((s) => s[0])),
-      y1: Math.max(...sq.map((s) => s[1])),
-    });
-    const roomSquares = cells.flatMap((cell) => squaresOf([cell[0], cell[1]]));
-    const r = box(roomSquares);
-    const p = box(inside);
-    const ox = r.x0 - p.x0 + Math.floor((r.x1 - r.x0 - (p.x1 - p.x0)) / 2);
-    const oy = r.y0 - p.y0 + Math.floor((r.y1 - r.y0 - (p.y1 - p.y0)) / 2);
-    const room = new Set(roomSquares.map((s) => `${s[0]},${s[1]}`));
-    const at = (s: readonly [number, number]): Square | null => {
-      const t: Square = [s[0] + ox, s[1] + oy];
-      return room.has(`${t[0]},${t[1]}`) ? t : null;
-    };
-    for (const s of c.battlefield.blocked) {
-      if (outer.has(`${s[0]},${s[1]}`)) continue;
-      const t = at(s as Square);
-      if (t) blocked.set(`${t[0]},${t[1]}`, t);
-    }
-    for (const pr of c.props) {
-      const t = at(pr.square);
-      if (t) props.push({ square: t, kind: pr.kind });
-    }
+    const placed = placeSetPiece(piece, cells);
+    if (!placed) continue;
+    for (const t of placed.blocked) blocked.set(`${t[0]},${t[1]}`, t);
+    props.push(...placed.props);
   }
   const floor = field.floor.filter((s) => !blocked.has(`${s[0]},${s[1]}`));
   return { ...field, floor, blocked: [...blocked.values()], props };

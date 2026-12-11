@@ -36,7 +36,7 @@ export interface IsoField {
 }
 
 /** The props that stand up from the floor (on blocked squares), rather than lie on it. */
-export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue"]);
+export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table"]);
 
 /**
  * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
@@ -78,6 +78,18 @@ function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: numb
         m += `<g class="cage" stroke="${iron()}">${bars}<ellipse cx="${cx.toFixed(1)}" cy="${top.toFixed(1)}" rx="9" ry="4.5" fill="none"/><ellipse cx="${cx.toFixed(1)}" cy="${(top - 22).toFixed(1)}" rx="5" ry="2.5" fill="${iron(0.9)}"/></g>`;
       }
       return `<g class="iso-prop altar">${m}</g>`;
+    }
+    case "table": {
+      // A board on four legs; squares of the same table join into one top.
+      const wood = (sh: number) => lit(ws, ws.wood, light, sh);
+      let m = "";
+      for (const [u, v] of [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]] as const) {
+        const joinU = u < 0.5 ? same(-1, 0) : same(1, 0);
+        const joinV = v < 0.5 ? same(0, -1) : same(0, 1);
+        if (joinU || joinV) continue;
+        m += `<polygon points="${pt(u - 0.04, v + 0.04, 0)} ${pt(u + 0.04, v + 0.04, 0)} ${pt(u + 0.04, v + 0.04, 17)} ${pt(u - 0.04, v + 0.04, 17)}" fill="${lit(ws, ws.woodDark, light, 0.84)}"/>`;
+      }
+      return `<g class="iso-prop table">${m}${box(0.06, 17, 21, wood, true)}</g>`;
     }
     case "brazier": {
       const [cx, cy] = project(x + 0.5, y + 0.5);
