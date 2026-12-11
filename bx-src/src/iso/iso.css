@@ -20,3 +20,12 @@ svg.iso:active { cursor: grabbing; }
 .iso-bar select { background: var(--panel); color: var(--fg); border: 1px solid var(--line); padding: 4px 8px; border-radius: 8px; font: inherit; }
 .iso-host { position: relative; height: 68vh; border-radius: 10px; overflow: hidden; }
 .iso-stat { text-align: left; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+/* Tactical modes (T4): exits, a back-stab's rear arc, an area and its aim, members caught in it. */
+svg.iso .iso-mark.exit { fill: rgb(125 211 140 / .22); stroke: rgb(125 211 140 / .7); stroke-width: 1.5; }
+svg.iso .iso-mark.exit.cur { fill: rgb(125 211 140 / .45); stroke-width: 2.5; }
+svg.iso .iso-mark.rear { fill: rgb(158 140 255 / .25); stroke: #9e8cff; stroke-width: 2; stroke-dasharray: 5 4; }
+svg.iso .iso-mark.area { fill: rgb(255 170 90 / .3); stroke: rgb(255 170 90 / .75); stroke-width: 1; }
+svg.iso .iso-mark.aim { fill: none; stroke: #ffd27a; stroke-width: 2.5; }
+svg.iso .iso-mark.friendly { fill: rgb(255 80 80 / .35); stroke: #ff6b6b; stroke-width: 2.5; }
+svg.iso .iso-mark.target.cur { fill: rgb(255 107 107 / .4); stroke: #ff6b6b; stroke-width: 3; }

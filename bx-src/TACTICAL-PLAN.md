@@ -188,10 +188,14 @@ Section 2, decision 1 covers how BX handles the first four rows.
   Clicking skips to the end.
 - **Fog:** squares outside `seen` are black. The view gives no "visible now", so seen ground stays lit and only monsters come and go.
 - **Keyboard:**
-  - the numpad or QWEADZXC move the cursor 8 ways;
+  - the arrows and the numpad move the cursor (Home, PgUp, End and PgDn for the diagonals); in a mode that cycles targets or exits, the arrows choose;
   - Enter confirms and Esc cancels;
-  - M, A, C and U open their modes;
+  - M (move), A (attack), C (magic and items), L (leave) and H (hide);
+  - K plays Quick for the member, R a Quick round;
+  - Tab or 1–6 picks a member, and [ ] turn the view;
   - Space ends the turn.
+
+  (QWEADZXC was dropped: its letters clash with the mode keys.)
 
   Every action is reachable without the mouse, and the message log doubles as screen-reader text.
 - **Touch:** tap a square to show its path or target, tap again to confirm. Press and hold a combatant for its details.
@@ -300,7 +304,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **Checkpoint:** a test plays back every command of two recorded Sunstone battles and finds no figure out of place at the end of any of them.
   - The art kit has a combat-figures tab (120 figures, front and back).
 
-### T4: The Gold Box UI
+### T4: The Gold Box UI ✅
 - **Controls:** the command bar, combatant card, message line, declaration panel, Move and Attack modes with the cursor and target cycling, keyboard and touch input.
 - **Rules support:**
   - delay;
@@ -313,6 +317,19 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Playback:** the monsters' turns play back at a chosen speed.
 - **Saves:** saving mid-round and restoring redraws the round from the view.
 - **Checkpoint:** the whole Sunstone dungeon can be fought tactically, Gorrash included. A save made mid-round loads and plays on.
+- ✅ **Done (2026-12-10):**
+  - **Side panel:** in a battle the side panel's status list gives way to the battle's: the declaration form between rounds (move, slow weapon, spell or scroll, gaze guard, from `tactical-round/preview`), the magic list, the combatant card (the member's HP, gear, moves left, declaration and conditions, or the monster under the cursor), and the order (individual initiative) or the side acting. The message line is the log; the command bar is the menu bar.
+  - **Modes:** Move (the default: reach, exits and targets tinted, the path and its cost), Attack (cycles foes and bodies; the rear arc is shaded when a back-stab is offered, and the panel says which kind), Magic (cast a declared spell, read a scroll, use an item, turn undead, give, wake; a target is cycled, an area is aimed with the cursor and shaded from `tactical-area/preview`, a line aimed twice, and catching a member asks for a second Enter), and Leave (exits cycled, confirmed).
+  - **Buttons:** Hide, a button for each door the member can open or close, Delay under individual initiative, Quick, Done, End round, Quick round, and Speed (1×, 2×, 4×, Skip; kept in `bx.game.battlespeed`).
+  - **Touch:** a first tap shows the path or target, a second on the same square acts.
+  - **Casting moved here from T5:** the area cursor is T4's; T5 keeps flasks, breath, and drawing spells and effects.
+  - **No "turn to face" command:** the engine turns combatants itself, so there's none in the bar.
+  - **Checkpoint:** a test steps a fourth-level party with a torch into each of the Sunstone's 20 keyed encounters and fights each with Quick to its end; Gorrash's battle is saved mid-round, restored, and fought on in the restored game. The party won 17 of the 20 on the seed used. In the browser, a save made mid-round reopened with the acting member and played on.
+  - **Found (for upstream):**
+    - in the dark, monsters the party can't see attack it but aren't on the field, so the party can't strike back even at an adjacent attacker;
+    - a carcass crawler can paralyse the whole party, and the battle then never ends: the crawler does no damage and the engine neither ends the battle nor lets anyone act. The test counts a helpless party as an ending;
+    - each paralysing hit adds another `paralysed` to the member's conditions.
+  - **Left:** "walk until blocked" over unseen ground (T1's finding) is still to do.
 
 ### T5: Areas, magic and flasks on the grid
 - **Areas:** the area cursor with `tactical-area/preview`, for all four shapes; friendly-fire warnings; disrupted spells shown.
