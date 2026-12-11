@@ -19,10 +19,11 @@ export interface PlacedSetPiece {
 }
 
 /**
- * A set piece's rock and props laid over its room. A set piece isn't tied to the map, so it's lined
- * up as "Draw a set piece from this room" draws one: the room's top-left square one in from the
- * piece's top-left, inside a border of rock. Only the room's own squares change; the level's walls
- * and doors stay as the map has them. A set piece that can't be used isn't drawn.
+ * A set piece's rock and props laid over its room. A set piece isn't tied to the map, so its open
+ * ground (all but the rock joined to its edge) is centred on the room. That rock is the room's
+ * surround, which the map's walls already draw, so it isn't drawn; rock standing inside the field is.
+ * Only the room's own squares change; the level's walls and doors stay as the map has them. A set
+ * piece that can't be used isn't drawn.
  */
 export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[]): IsoField {
   const blocked = new Map((field.blocked ?? []).map((s) => [`${s[0]},${s[1]}`, s]));
@@ -30,20 +31,55 @@ export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[]): IsoFiel
   for (const { cells, piece } of pieces) {
     if (!cells.length || setPieceProblems(piece).length) continue;
     const c = compileSetPiece(piece);
-    const ox = Math.min(...cells.map((x) => x[0])) * 2 - 1;
-    const oy = Math.min(...cells.map((x) => x[1])) * 2 - 1;
-    const room = new Set(cells.flatMap((cell) => squaresOf([cell[0], cell[1]]).map((s) => `${s[0]},${s[1]}`)));
+    const { width: w, height: hgt } = c.battlefield;
+    const standing = new Set(c.props.map((p) => `${p.square[0]},${p.square[1]}`));
+    const rock = new Set(c.battlefield.blocked.map(([x, y]) => `${x},${y}`).filter((k) => !standing.has(k)));
+    // The rock joined to the field's edge, through rock.
+    const outer = new Set<string>();
+    const queue: Square[] = [];
+    for (const k of rock) {
+      const [x = 0, y = 0] = k.split(",").map(Number);
+      if (x === 0 || y === 0 || x === w - 1 || y === hgt - 1) (outer.add(k), queue.push([x, y]));
+    }
+    while (queue.length) {
+      const [x, y] = queue.pop()!;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const k = `${x + dx},${y + dy}`;
+        if (rock.has(k) && !outer.has(k)) (outer.add(k), queue.push([x + dx, y + dy]));
+      }
+    }
+    // Centre the open ground's box on the room's.
+    const inside: Square[] = [];
+    for (let y = 0; y < hgt; y++) for (let x = 0; x < w; x++) if (!outer.has(`${x},${y}`)) inside.push([x, y]);
+    const box = (sq: readonly (readonly [number, number])[]) => ({
+      x0: Math.min(...sq.map((s) => s[0])),
+      y0: Math.min(...sq.map((s) => s[1])),
+      x1: Math.max(...sq.map((s) => s[0])),
+      y1: Math.max(...sq.map((s) => s[1])),
+    });
+    const roomSquares = cells.flatMap((cell) => squaresOf([cell[0], cell[1]]));
+    const r = box(roomSquares);
+    const p = box(inside);
+    const ox = r.x0 - p.x0 + Math.floor((r.x1 - r.x0 - (p.x1 - p.x0)) / 2);
+    const oy = r.y0 - p.y0 + Math.floor((r.y1 - r.y0 - (p.y1 - p.y0)) / 2);
+    const room = new Set(roomSquares.map((s) => `${s[0]},${s[1]}`));
     const at = (s: readonly [number, number]): Square | null => {
       const t: Square = [s[0] + ox, s[1] + oy];
       return room.has(`${t[0]},${t[1]}`) ? t : null;
     };
     for (const s of c.battlefield.blocked) {
+      if (outer.has(`${s[0]},${s[1]}`)) continue;
       const t = at(s as Square);
       if (t) blocked.set(`${t[0]},${t[1]}`, t);
     }
-    for (const p of c.props) {
-      const t = at(p.square);
-      if (t) props.push({ square: t, kind: p.kind });
+    for (const pr of c.props) {
+      const t = at(pr.square);
+      if (t) props.push({ square: t, kind: pr.kind });
     }
   }
   const floor = field.floor.filter((s) => !blocked.has(`${s[0]},${s[1]}`));
