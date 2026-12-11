@@ -269,6 +269,10 @@ select, input[type="text"] {
 .parties { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .battle-style { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--dim); }
 .battle-style select { flex: 1; }
+.sample-builder { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); }
+.sample-builder .hint { margin: 0 0 8px; }
+.sample-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 32px; margin: 0 0 10px; padding-left: 22px; }
+.sample-slots select { width: 100%; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 4px 8px; }
 .chip { display: inline-flex; gap: 2px; }
 
 /* The character sheet and town panels */

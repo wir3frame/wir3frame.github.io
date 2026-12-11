@@ -13,6 +13,8 @@ import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
 import { createSampleParty, installBundledAdventures, isBundled } from "./setup";
+import { DEFAULT_SLOTS } from "./premades/pool";
+import { CLASS_NAMES } from "./premades/spec";
 import { Game } from "./store";
 
 import { ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
@@ -460,11 +462,35 @@ async function drawSaves() {
   );
 }
 
-$("sample-party").addEventListener("click", async (e) => {
+// The sample party: a class for each of the six places, each filled with a premade of that class.
+const sampleSlots = [...DEFAULT_SLOTS];
+$("sample-party").addEventListener("click", () => {
+  const box = $("sample-builder");
+  box.hidden = !box.hidden;
+  if (box.hidden) return;
+  $("sample-slots").replaceChildren(
+    ...sampleSlots.map((cls, i) =>
+      h(
+        "li",
+        {},
+        h(
+          "select",
+          { "aria-label": `Place ${i + 1}`, onchange: (e: Event) => void (sampleSlots[i] = (e.target as HTMLSelectElement).value) },
+          ...Object.entries(CLASS_NAMES).map(([id, name]) => h("option", { value: id, textContent: name, selected: id === cls })),
+        ),
+      ),
+    ),
+  );
+  ($("sample-slots").querySelector("select") as HTMLSelectElement).focus();
+});
+$("sample-cancel").addEventListener("click", () => void ($("sample-builder").hidden = true));
+$("sample-create").addEventListener("click", async (e) => {
   const b = e.currentTarget as HTMLButtonElement;
   b.disabled = true;
   try {
-    partyOrder = await createSampleParty(player);
+    // Importing a character document is the referee's to do.
+    partyOrder = await createSampleParty(referee, sampleSlots);
+    $("sample-builder").hidden = true;
     await drawRoster();
   } catch (err) {
     alert(`Couldn't create the party: ${problem(err)}`);
