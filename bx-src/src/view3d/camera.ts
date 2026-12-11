@@ -1,6 +1,6 @@
 // The party's pose on the grid (what osrlib reports: position and facing), and the smoothly
 // animated camera that the renderers draw from.
-import { type Dir, DIRS, VEC, type Level, edgeKind } from "./map";
+import { type Dir, DIRS, VEC, type Level, stepKind } from "./map";
 
 export interface Pose {
   x: number;
@@ -85,7 +85,7 @@ export class CameraRig {
       return;
     }
     const dir = a === "forward" ? p.facing : turned(p.facing, 2);
-    const kind = edgeKind(this.level, p.x, p.y, dir);
+    const kind = stepKind(this.level, p.x, p.y, dir);
     if (kind === "open" || (kind === "door" && this.doorsOpen)) {
       const [dx, dy] = VEC[dir];
       p.x += dx;
@@ -164,7 +164,7 @@ export function tour(level: Level, start: Pose, steps: number, seed = 7): Action
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
   const p = { ...start };
   const out: Action[] = [];
-  const passable = (d: Dir) => edgeKind(level, p.x, p.y, d) !== "wall";
+  const passable = (d: Dir) => stepKind(level, p.x, p.y, d) !== "wall";
   while (out.length < steps) {
     const left = turned(p.facing, -1);
     const right = turned(p.facing, 1);

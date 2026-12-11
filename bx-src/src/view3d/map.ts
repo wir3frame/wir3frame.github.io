@@ -47,6 +47,13 @@ export interface Level {
   stairs?: { x: number; y: number; kind: "up" | "down" }[];
   /** How the module dresses the level: looks picked by hand, and fixtures on wall sides. */
   dress?: LevelDress;
+  /**
+   * Things standing or lying on the floor, each on a 5-foot square (cell (x, y) holds squares (2x, 2y)
+   * to (2x+1, 2y+1)): a set piece's pillars, altars, braziers, statues, tables, rubble, chains and bones.
+   */
+  props?: { square: [number, number]; kind: string }[];
+  /** Edges drawn open that the camera can't step through: round a cell a set piece's things fill. */
+  solid?: Set<string>;
 }
 
 /** A level's dressing. Walls and doors not listed get a look at random, from `seed` and their edge. */
@@ -78,6 +85,11 @@ export function edgeKey(x: number, y: number, dir: Dir): string {
 
 export function inBounds(level: Level, x: number, y: number): boolean {
   return x >= 0 && y >= 0 && x < level.width && y < level.height;
+}
+
+/** The edge on side `dir` of cell (x, y) as the camera walks it: an open edge into a filled cell is a wall. */
+export function stepKind(level: Level, x: number, y: number, dir: Dir): EdgeKind {
+  return level.solid?.has(edgeKey(x, y, dir)) ? "wall" : edgeKind(level, x, y, dir);
 }
 
 export function edgeKind(level: Level, x: number, y: number, dir: Dir): EdgeKind {

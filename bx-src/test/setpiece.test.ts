@@ -12,6 +12,10 @@ import { SetPieces } from "../src/game/setpieces";
 import { buildSunstone } from "../src/game/adventures/sunstone-source";
 import { monsterFamilies, setPiecePicture } from "../src/editor/setpiece-iso";
 import { laySetPieces } from "../src/editor/level-iso";
+import { closeSetPieceCells, levelSetPieces, reopenSetPieceCells } from "../src/module/setpiece-place";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { unpack } from "../src/module/bxmod";
 import type { Game } from "../src/game/store";
 import { tacticalOf } from "../src/game/tactical";
 import { bootNodeEngine } from "./node-engine";
@@ -184,6 +188,45 @@ describe("the editor's iso preview of a whole level", () => {
     const cells: [number, number][] = [[2, 1]];
     const floor: [number, number][] = [[4, 2]];
     expect(laySetPieces({ floor }, [{ cells, piece: { rows: ["#P#"] } }]).blocked).toEqual([]);
+  });
+});
+
+describe("a set piece's things while exploring", () => {
+  const read = (name: string) => unpack(readFileSync(fileURLToPath(new URL(`../src/game/adventures/${name}.bxmod.json`, import.meta.url)), "utf8"));
+
+  it("close the cells they stand in, but not one with a door, or one whose closing cuts off another", () => {
+    const { adventure, bx } = read("blackspur");
+    const d = adventure.payload.dungeons[0]!;
+    const sp = levelSetPieces(d.levels[0]!, d.id, bx);
+    // Gharak's hall: the corner statues, the braziers, and the pillars, but not the two pillars in the
+    // doors' row, each of which would shut in the cell between it, a statue and a brazier.
+    expect([...sp.closed].sort()).toEqual(["12,1", "13,3", "13,5", "14,1", "14,5", "7,1", "7,5", "8,3", "8,5", "9,1"]);
+    expect(sp.closed.has("7,2") || sp.closed.has("14,2")).toBe(false);
+    // Each closed cell is walled off from the rest of the room.
+    for (const k of sp.walls) expect(k).toMatch(/^\d+,\d+:(north|west)$/);
+    expect(sp.walls.size).toBeGreaterThan(sp.closed.size);
+    // Twelve large things, all inside the hall.
+    expect(sp.props.filter((p) => ["pillar", "statue", "brazier"].includes(p.kind))).toHaveLength(12);
+  });
+
+  it("leave open a cell the sidecar needs the party to stand in", () => {
+    const { adventure, bx } = read("blackspur");
+    const d = adventure.payload.dungeons[0]!;
+    const withEvent = { ...bx!, events: [...(bx!.events ?? []), { id: "probe", trigger: { on: "cell" as const, dungeon: d.id, level: 1, x: 8, y: 3 }, steps: [] }] };
+    expect(levelSetPieces(d.levels[0]!, d.id, withEvent).closed.has("8,3")).toBe(false);
+    expect(levelSetPieces(d.levels[0]!, d.id, bx).closed.has("8,3")).toBe(true);
+  });
+
+  it("are walled off in the adventure osrlib plays, and the author's map comes back unchanged", () => {
+    for (const name of ["blackspur", "sunstone"]) {
+      const { adventure, bx } = read(name);
+      const played = closeSetPieceCells(adventure, bx);
+      expect(JSON.stringify(played)).not.toEqual(JSON.stringify(adventure));
+      expect(reopenSetPieceCells(played, bx), name).toEqual(adventure);
+      // The same cells come out of the played adventure as the author's.
+      for (const d of adventure.payload.dungeons)
+        for (const [i, l] of d.levels.entries()) expect([...levelSetPieces(played.payload.dungeons.find((x) => x.id === d.id)!.levels[i]!, d.id, bx).closed]).toEqual([...levelSetPieces(l, d.id, bx).closed]);
+    }
   });
 });
 

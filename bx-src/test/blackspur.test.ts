@@ -19,6 +19,7 @@ import { SetPieces } from "../src/game/setpieces";
 import type { Game } from "../src/game/store";
 import { quickPartyCommand, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { bootNodeEngine } from "./node-engine";
+import { closeSetPieceCells } from "../src/module/setpiece-place";
 
 const FILE = fileURLToPath(new URL("../src/game/adventures/blackspur.bxmod.json", import.meta.url));
 const body = (doc: AdventureDocument) => doc as unknown as Record<string, unknown>;
@@ -128,7 +129,8 @@ describe("The Iron Teeth of Blackspur", () => {
   it("plays: the quests, the pens, the mint, the vault, and Gharak's battle on its own field", async () => {
     const { player: api } = await bootNodeEngine();
     const { doc, bx } = await build(api);
-    const info = await api.call("upload_adventure", { body: body(doc), role: "referee" });
+    // As BX installs it: the set piece's closed cells walled off (module/setpiece-place.ts).
+    const info = await api.call("upload_adventure", { body: body(closeSetPieceCells(doc, bx)), role: "referee" });
     const character_ids = await premadeParty(api, SIX);
     const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 3, ruleset: rulesetFor(bx.ruleset) }, role: "referee" });
     const path = { session_id: session.id };
@@ -271,6 +273,13 @@ describe("The Iron Teeth of Blackspur", () => {
     await place(9, 2, "north");
     await must({ command_type: "take_treasure", feature_id: "war-chest" });
     expect((await flags())["helm.taken"]).toBe(true);
+    // A pillar stands in the cell south-west: the party can't walk into it, but can go round. (The
+    // one due west stays open, or the cell between it, the statue and the brazier would be cut off.)
+    await must({ command_type: "move_party", direction: "south" });
+    expect((await send({ command_type: "move_party", direction: "west" })).accepted).toBe(false);
+    expect(view.location.position).toEqual([9, 3]);
+    for (const dir of ["south", "west", "west", "north", "north"]) await must({ command_type: "move_party", direction: dir });
+    expect(view.location.position).toEqual([7, 2]);
     await place(5, 2, "west");
     await must({ command_type: "open_door", direction: "west" });
     await must({ command_type: "move_party", direction: "west" });

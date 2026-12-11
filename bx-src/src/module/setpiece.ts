@@ -8,8 +8,10 @@
 //   P  a pillar        A  an altar (blocked)         M  where the monsters gather
 //   B  a brazier       S  a statue (blocked)         >  floor with a way out on the field's edge
 //   ,  rubble          ~  chains on the floor        %  bones
-// Pillars, altars, braziers and statues block movement and sight like rock, and are drawn as
-// themselves; rubble, chains and bones are only floor dressing.
+//   T  a table (blocked)
+// Pillars, altars, braziers, statues and tables block movement and sight like rock, and are drawn as
+// themselves; rubble, chains and bones are only floor dressing. While exploring, a 10-foot cell with
+// one of the large ones in it is closed to the party (module/setpiece-place.ts).
 import type { AnyCommand } from "../engine/api";
 import type { BattlefieldInput } from "../engine/bxapi";
 
@@ -31,6 +33,7 @@ export const SET_PIECE_LEGEND: Record<string, { name: string; blocked: boolean; 
   A: { name: "altar", blocked: true, prop: "altar" },
   B: { name: "brazier", blocked: true, prop: "brazier" },
   S: { name: "statue", blocked: true, prop: "statue" },
+  T: { name: "table", blocked: true, prop: "table" },
   ",": { name: "rubble", blocked: false, prop: "rubble" },
   "~": { name: "chains", blocked: false, prop: "chains" },
   "%": { name: "bones", blocked: false, prop: "bones" },

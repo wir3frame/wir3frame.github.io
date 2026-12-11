@@ -5,6 +5,7 @@
 import type { AdventureDocument, BxApi } from "../engine/api";
 import { ApiError } from "../engine/api";
 import { type Catalogs, type Issue, SIDECAR_KIND, SIDECAR_VERSION, type Sidecar, validateSidecar } from "./sidecar";
+import { closeSetPieceCells, reopenSetPieceCells } from "./setpiece-place";
 
 export const BXMOD_KIND = "bxmod";
 export const BXMOD_VERSION = 1;
@@ -133,16 +134,19 @@ export async function importModule(api: BxApi, text: string): Promise<ImportResu
       if (!(e instanceof ApiError)) throw e;
     }
   }
-  const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown> });
+  // osrlib plays it with each set piece's closed cells walled off (module/setpiece-place.ts).
+  const info = await api.call("upload_adventure", { body: closeSetPieceCells(adventure, bx) as unknown as Record<string, unknown> });
   if (bx) storeSidecar(bx);
   return { adventureId: info.id ?? "", name: adventure.payload.name, issues, hasSidecar: !!bx };
 }
 
 /** An installed adventure and its sidecar as a .bxmod file's text. */
 export async function exportModule(api: BxApi, adventureId: string): Promise<{ name: string; text: string }> {
-  const doc = (await api.call("get_adventure_document", { path: { adventure_id: adventureId } })) as unknown as AdventureDocument;
-  const mod = pack(doc, sidecarFor(doc.payload.name));
-  return { name: doc.payload.name, text: `${JSON.stringify(mod, null, 2)}\n` };
+  const played = (await api.call("get_adventure_document", { path: { adventure_id: adventureId } })) as unknown as AdventureDocument;
+  const bx = sidecarFor(played.payload.name);
+  // The author's map, without the walls osrlib plays round set pieces' closed cells.
+  const mod = pack(reopenSetPieceCells(played, bx), bx);
+  return { name: played.payload.name, text: `${JSON.stringify(mod, null, 2)}\n` };
 }
 
 export class ModuleError extends Error {

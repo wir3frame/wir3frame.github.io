@@ -10,6 +10,7 @@ import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { SET_PIECE_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
 import { layoutLevel } from "./layout";
 import { monsterFamilies, setPieceIsoPreview } from "./setpiece-iso";
+import { levelSetPieces, reopenSetPieceCells } from "../module/setpiece-place";
 import { LevelIso } from "./level-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
@@ -327,9 +328,12 @@ $("new-form").addEventListener("submit", async (e) => {
   dlg.close();
   try {
     if (!from) return void (await createProject(blankAdventure(name), null));
-    const d = (await api.call("get_adventure_document", { path: { adventure_id: from } })) as unknown as AdventureDocument;
-    // BX's extras live beside the engine's adventure, by its name: copy them along with it.
-    const extras = copySidecar(sidecarFor(payloadOf(d).name), name);
+    const played = (await api.call("get_adventure_document", { path: { adventure_id: from } })) as unknown as AdventureDocument;
+    // BX's extras live beside the engine's adventure, by its name: copy them along with it. The map
+    // comes back as the author drew it, without the walls osrlib plays round set pieces' closed cells.
+    const original = sidecarFor(payloadOf(played).name);
+    const d = reopenSetPieceCells(played, original);
+    const extras = copySidecar(original, name);
     payloadOf(d).name = name;
     await createProject(d, extras);
   } catch (err) {
@@ -623,7 +627,7 @@ function draw3d(l: LevelSpec) {
     });
   }
   const d = dressingOf(l);
-  view3d.show(project!.id, levelKey(l), l, d, d?.wallset);
+  view3d.show(project!.id, levelKey(l), l, d, d?.wallset, levelSetPieces(l, dungeon().id, bx()));
 }
 
 const WALK_KEYS: Record<string, Action> = {

@@ -3,6 +3,8 @@
 // which the view doesn't keep.
 import type { AnyCommand, CommandOutcome, ExploredLevelView, PlayerView } from "../engine/api";
 import { type Dir, type DoorLook, type Edge, type Level, edgeKey } from "../view3d/map";
+import type { LevelSetPieces } from "../module/setpiece-place";
+import type { LevelSpec } from "../engine/bxapi";
 
 /** What trying a door taught the party, keyed by `doorRef`. */
 export interface DoorLore {
@@ -140,4 +142,36 @@ export function learnDoors(lore: LoreBook, before: Here | null, cmd: AnyCommand,
     }
   }
   return changed;
+}
+
+/**
+ * Lay a level's set pieces over the party's map of it (module/setpiece-place.ts): their things, and
+ * the cells they close drawn as the author made them, open to the rest of the room, instead of the
+ * walls osrlib plays round them. Those walls also stop the party's light, so once the party knows a
+ * cell of a set piece's room, the whole room is drawn from the adventure (`authored`), as the light
+ * would show it with no walls in the way. The camera still can't step into a closed cell: those edges
+ * are `solid`, as osrlib's walls are.
+ */
+export function withSetPieces(level: Level, sp: LevelSetPieces, authored: LevelSpec): Level {
+  if (!sp.props.length && !sp.closed.size) return level;
+  const known = new Set(level.known ?? []);
+  const edges = { ...level.edges };
+  let { width, height } = level;
+  const rooms = authored.areas.filter((a) => sp.rooms.has(a.id) && a.cells.some(([x, y]) => level.known?.has(cellKey(x, y))));
+  for (const a of rooms)
+    for (const [x, y] of a.cells) {
+      known.add(cellKey(x, y));
+      width = Math.max(width, x + 1);
+      height = Math.max(height, y + 1);
+      for (const d of ["north", "east", "south", "west"] as const) {
+        const k = edgeKey(x, y, d);
+        if (sp.walls.has(k)) edges[k] = { kind: "open" };
+        else if (edges[k]) continue;
+        else {
+          const e = authored.edges[k];
+          edges[k] = e?.kind === "door" ? { kind: "door", look: { open: !!e.door?.starts_open } } : e?.kind === "open" ? { kind: "open" } : { kind: "wall" };
+        }
+      }
+    }
+  return { ...level, width, height, edges, known, props: sp.props, solid: sp.walls };
 }
