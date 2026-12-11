@@ -9,16 +9,18 @@
 - **Art:** every asset is SVG, in a modern style (open palette, rounded shapes, lighting and effects). BX copies UA's screen layout, not its VGA look.
 - **Party:** at most 6 members, so the roster and combat screens stay readable.
 - **Outdoors:** levels with `light: "open_sky"`.
+- **Battles:** Gold Box-style tactical battles on osrlib's grid of 5-foot squares, drawn in isometric 3D, in dungeons; osrlib's abstract rank battles on a board outdoors, or wherever a module or the player picks them.
 
 ---
 
 ## 1. What the research found
 
 ### bxapi (mmacy/bxapi, v0.13, osrlib 2.22)
+*This is what the research found at the start. BX now runs bxapi 0.15.0 on osrlib 2.25.0 (see §2.1 and Phase 13), which added tactical battles on a grid.*
 - bxapi is a thin FastAPI server over **osrlib**, a pure-Python rules engine. osrlib's only dependency is pydantic, and its wheel is about 6 MB including its data. Design rule #1 in bxapi: *osrlib applies every rule*. bxapi adds auth, SQLite storage, locking and error handling around it.
 - **The game loop is driven by the server.** The client reads `GET /sessions/{id}/commands` for the legal commands, sends `POST /commands?include=view`, and redraws from the returned **PlayerView** and **events**. The view lists the rejections for every per-member action (listen, pick lock, search, remove trap, wake, and others), so the UI can grey out a button and show the reason without asking the server first.
 - **Map model:** levels are grids of cells with typed **edges** (walls and doors). They hold areas, features (treasure caches), transitions (stairs) and an entrance. The party has a `position` and a `facing`. This is the same grid-and-facing model as UA's first-person view.
-- **Battle model:** osrlib's battles are *not* a free-movement tactical grid. They use ranks, a party line, `advance_feet` and `distance_feet`, front ranks, and per-round **declarations** (attack, cast, move close/hold/withdraw/retreat). `battle-round/preview` checks the declarations and the candidate targets before a round is sent.
+- **Battle model (in 0.13):** osrlib's battles are *not* a free-movement tactical grid. They use ranks, a party line, `advance_feet` and `distance_feet`, front ranks, and per-round **declarations** (attack, cast, move close/hold/withdraw/retreat). `battle-round/preview` checks the declarations and the candidate targets before a round is sent. bxapi 0.14 added a second mode, tactical battles on a grid of 5-foot squares with their own previews (turn, round, area); [TACTICAL-PLAN.md](TACTICAL-PLAN.md) §1 describes it.
 - **Adventure document:** a town (services, travel turns), dungeons, levels, areas (encounter, trap, treasure), features, transitions, wandering tables, bundled custom monsters, items and spells, **triggers** and **quests**.
   - Triggers fire on one of 8 patterns: `area_entered`, `level_entered`, `dungeon_entered`, `town_entered`, `item_acquired`, `monster_defeated`, `flag_set`, `dawn_dusk`.
   - Each trigger has conditions, `chance_in_six`, and a `repeatable` setting.
@@ -79,7 +81,7 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
          └─ RemoteTransport : fetch → a hosted bxapi (an API key per role)                  (optional)
 ```
 
-- **LocalTransport (default).** The worker runs **bxapi 0.13.0 itself**: its FastAPI app, on osrlib 2.22.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 68 operations (sessions, commands, views, battle previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
+- **LocalTransport (default).** The worker runs **bxapi 0.15.0 itself**: its FastAPI app, on osrlib 2.25.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 72 operations (sessions, commands, views, battle and tactical previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
   - Storage is bxapi's own SQLite database, kept in IndexedDB (an IDBFS folder written back after every request that changes data). It survives reloads.
   - It needs no server, so it suits GitHub Pages, and it works offline.
   - BX holds both roles' keys locally, so the editor and scripted events can act as the **referee**. Only one tab runs the engine at a time (a Web Lock), because each tab's worker keeps its own copy of the database.
@@ -88,7 +90,8 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
   - Pyodide **314.0.8** (Python 3.14.2, pydantic 2.12.5). bxapi's other dependencies are pure Python and vendored from PyPI at the versions in bxapi's `uv.lock`. bxapi isn't on PyPI, so it is packed into a wheel from its pinned release commit, checksum-verified.
   - Starlette runs plain handlers in a thread pool, and Pyodide has no threads: `bxhost.py` runs them inline, one request at a time.
   - The vendored engine is about 20 MB (Pyodide 16 MB, wheels 4 MB). Cold boot takes about 3.8 s in the browser; most requests take a few milliseconds.
-  - **Conformance:** bxapi ships 188 request/response exchanges recorded from a real CPython server. `test/conformance.test.ts` replays all of them through the in-browser engine under Node, and all 188 match (pydantic 2.12.5 instead of 2.14.4 makes no difference).
+  - **Conformance:** bxapi ships request/response exchanges recorded from a real CPython server (188 in 0.13, 223 in 0.15). `test/conformance.test.ts` replays all of them through the in-browser engine under Node, and all of them match (pydantic 2.12.5 instead of 2.14.4 makes no difference).
+  - **Upgrade (2026-12-10):** 0.13.0 and 2.22.0 were replaced by 0.15.0 and 2.25.0 (TACTICAL-PLAN T0). No new dependencies; games, saves and modules made on 2.22 load and play on 2.25, and schema 4 documents need no migration.
   - Save documents hold 128-bit integers (the dice generator's state), so the client parses and writes JSON losslessly (`parseJson`, `stringifyJson`): a save exported through a plain `JSON.parse` would no longer import.
 
 ### 2.2 Module format: the rules document plus a presentation sidecar
@@ -143,13 +146,18 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 - Target highlighting comes from the preview `candidates`.
 - When a round resolves, its events play back in order with animation: missiles, hits, spell effects, deaths, flight and morale.
 
-**Update (2026-12-10):** bxapi 0.14 added tactical battles on a grid of 5-foot squares, so the grid is now a rule osrlib has. [TACTICAL-PLAN.md](TACTICAL-PLAN.md) plans Gold Box-style tactical combat (Phase 13). Outdoor battles stay on this board.
+**Update (2026-12-10): the grid is now a rule osrlib has, and BX uses it.** bxapi 0.14 added tactical battles on a grid of 5-foot squares, and Phase 13 ([TACTICAL-PLAN.md](TACTICAL-PLAN.md)) built Gold Box-style combat on it:
+- A module picks its battle style with osrlib's `combat_mode` (the editor's Rules options), and the title screen's "Battles in dungeons" lets the player override it. The Sunstone fights on the grid.
+- The battlefield is drawn in isometric 3D in the level's own wallset, lit by the party's light, with quarter turns, a near-wall cutaway and a flat map view.
+- Full-body figures for every character and monster family walk, strike, shoot, fall and get back up as the events play back.
+- The Gold Box controls (Move, Attack, Magic, Leave, a command bar, a combatant card and a message line) take every choice from the engine's turn, round and area previews, as the board does. Nothing is faked: where the engine can't do something (items on the floor), BX waits for upstream.
+- The rank board above is still used for outdoor battles and for modules that choose `combat_mode: "abstract"`.
 
 ### 2.5 Tech stack
 - **TypeScript with Vite**, plain DOM and SVG, with no framework or a very light one such as Preact. Built SVGs are inlined or sprite-sheeted.
-- **Types:** generated from bxapi's OpenAPI document, which the vendored engine produces under Node (`npm run types` writes `src/engine/bxapi.ts`): 588 types (osrlib's models included) and an `Operations` map giving each of the 68 operations its path parameters, query, body and response. Every response field is required, because bxapi writes them all; a schema used by both requests and responses gets an `…Input` copy for the request side. Rerun it after every bxapi or osrlib upgrade.
+- **Types:** generated from bxapi's OpenAPI document, which the vendored engine produces under Node (`npm run types` writes `src/engine/bxapi.ts`): 637 types on 0.15 (osrlib's models included) and an `Operations` map giving each of the 72 operations its path parameters, query, body and response. Every response field is required, because bxapi writes them all; a schema used by both requests and responses gets an `…Input` copy for the request side. Rerun it after every bxapi or osrlib upgrade.
 - **Hosting (decided): committed builds.** Source lives in `bx-src/`, and `npm run build` writes the static output to `bx/`, which is committed. Pages publishes `main` as it is, with no Actions setup.
-- **Tests:** Vitest, booting the vendored engine under Node: the conformance replay of bxapi's 188 recorded exchanges, and the Barrow played to victory with saves restored (live, from an exported document, and across a restart). Playwright for end-to-end play comes later.
+- **Tests:** Vitest, booting the vendored engine under Node: the conformance replay of bxapi's 223 recorded exchanges, and the Barrow played to victory with saves restored (live, from an exported document, and across a restart). Tactical tests fight on the grid: the watch-post goblins, each of the Sunstone's 20 keyed encounters (Gorrash saved mid-round and restored), playback of recorded battles, every area spell in the Proving Grounds, and a walk into the dark. The tests that need characters import fixed premades (`test/premade-party.ts`), so they play the same way every run. Playwright for end-to-end play comes later.
 - **Hub:** a BX tile on the existing hub page `index.html`.
 
 ### 2.6 Art pipeline (all SVG)
@@ -164,6 +172,7 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
 - **Outdoors:** `open_sky` levels get sky and horizon backdrops that follow the time of day (`hour`, `daytime`). They use foliage, rock and building wallsets.
 - **Monsters at volume:** a *parametric* builder. Body archetypes (humanoid, quadruped, serpentine, insect or spider, amorphous, avian or winged, undead variants) are combined with parts (heads, weapons, armour, palette swaps). The builder produces a combat icon, a 3D-view sprite and a smallpic for each **monster family**. Monsters that matter most get hand-tuned work.
 - **Use of the Dungeon Craft art:** it is a *template* for categories and composition only. BX won't trace or copy it: the DungeonCraft repo is GPL-2.0, and the licence of the manikus default resources isn't clear.
+- **Tactical battles (Phase 13)** add the iso battlefield, drawn from each wallset's own floor and wall layouts, and full-body combat figures (front and back) from the same builders as the portraits and monsters.
 - **Every asset is listed in a manifest** (`art/manifest.json`) with id, category, size, author and source description, so the editor's art browser can read it.
 
 ---
@@ -211,9 +220,11 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
 - ✅ Character sheet (View): abilities, fighting values, saving throws, thief skills, languages, XP, load against the encumbrance limit, the inventory with equip, unequip, give and drop, gold to give, and the spell book with learnable spells. Unidentified items keep the view's masked names ("a potion"). Dropped piles show in Look with Pick up; the Party panel takes the things of a member who can't act.
 - ✅ Town screens from `town_services`: Shop (the equipment catalog, Buy and Buy & equip), Temple (healing at the town's prices, only the services that would help), treasure buyers (sell gems and jewellery) with a money changer (coins into the fewest coins: every coin weighs the same), Tavern (quests and the journal, for show), Inn (sleep or rest a day), and travel to the dungeon, greyed with the names of anyone too loaded down to move.
 - ✅ Party management: marching order, ranks (`set_party_columns`, with its refusals), and saved parties on the title screen.
+- ✅ **Sample parties and premades** (added since): "Create a sample party" picks six classes from drop-downs and fills each place from a pool of premade characters, kept in `bx.game.samplepicks`. Each premade also comes at levels 2 to 6 with gear, magic items and spells for its level, and a **Level Up** button on its slot switches it to the next level.
 - **Checkpoint:** ✅ a full loop in the Chapel: created two characters, equipped them in the shop, delved and fought the rats, took the treasure, returned, healed at the temple, sold the jewellery, changed the coins so the party could move again, and delved again.
 
 ### Phase 4: Combat ✅
+*This is the abstract battle on the rank board. Dungeon battles have since moved to the tactical grid (Phase 13); the board still serves outdoor battles and modules that choose abstract combat.*
 - ✅ Combat screen (§2.4, `src/game/battle.ts`): an SVG board over the viewport with the party's ranks at the bottom (front rank ringed, HP bars, the dead crossed out), the party line, and each monster group placed by its distance from the line, with its label, count and distance. Helpless monsters show asleep. Clicking a group aims the acting member at it.
 - ✅ Orders for each declarer: attack with each weapon (and close in and attack), throw oil or holy water (`use_item` at a group), back-stab once the thief is hidden, cast each memorized spell by usage (a group, single targets, or missiles spread over a group from `mode_missile_counts`), turn undead, use a magic item, wake a sleeping member, hide, close in on a group, fighting withdrawal, retreat and hold. Every choice goes through `preview_battle_round` with candidates for the acting member, so each target button is greyed with its refusal and each member's tab shows what's wrong. Defaults (attack, close and attack, shoot, close in, hold) fall back until the preview accepts one, so a round can be fought with one click. Battle refusal codes have their own wording.
 - ✅ Round playback from the round's events: round and initiative banners, lunges and missiles, misses and hit flashes, floating damage and healing, spell bursts and bolts, saving throws, conditions, deaths, turning, morale, flight and escape, rank and distance changes. The log, the roster and the board's HP bars keep pace with the playback; clicking the board skips to the end.
@@ -298,7 +309,7 @@ Each phase ends with a **demo checkpoint**, a version that can actually be playe
   - The game remembers which rumours a party has heard only until the page reloads.
 
 ### Phase 9: Art production II (dungeon levels 1 to 3) ✅
-The art phases now follow the dungeon levels: Phase 9 finishes the art for levels 1 to 3, Phase 10 does levels 4 to 6, and levels 7 and up come later (Phase 12).
+The art phases now follow the dungeon levels: Phase 9 finishes the art for levels 1 to 3, Phase 10 does levels 4 to 6, and Phase 12 does levels 7 and up.
 - ✅ Monsters (`src/art/monsters.ts`): every family on osrlib's encounter tables for levels 1 to 3 has a figure of its own. Gecko, draco and black widow had been drawn under other names and fell back to guessed figures, and now match osrlib's ids. 14 families that modules often place on these levels but the tables don't roll also got figures: normal rat, giant ferret, giant toad, normal and giant bats, giant centipede, giant leech, cave locust, insect swarm, yellow mould, shrieker, normal human, merchant and brigand. That makes 81 families, with new body kinds (toad, ferret, bat, centipede, leech, locust, swarm, mould and a giant mushroom). Humanoid families also get a head-and-shoulders **monster portrait** (44 of them), used when an NPC is drawn as a monster.
 - ✅ NPC portraits (`src/art/npcs.ts`): 24 presets for townsfolk and dungeon folk: innkeeper, barmaid, priest, priestess, acolyte, guard, captain, merchant, smith, sage, hedge witch, farmer, lord, lady, beggar, fence, hermit, minstrel, dwarf smith, elf scout, halfling cook, prisoner, lost adventurer and cult leader. The PC bust gained three NPC outfits (commoner, noble, priest) and 17 extras (hats, mitre, crown, veil, beards, eyepatch, scar, spectacles, apron, pipe and more). A sidecar NPC can name one (`portrait: { preset, skin?, hair?, garb? }`), the validator checks the name, and the editor's NPC panel has "a townsperson" with a picker and colours.
 - ✅ Magic item icons (`src/art/items.ts`, `src/art/emblems.ts`): a set of 52 emblems, and a look per magic item built from them: every potion (a coloured liquid and a labelled emblem), scroll (a seal, a spell level, or a numbered treasure map), ring, wand, staff and the rod, every magic weapon and armour (its weapon or armour with a +N badge and, for special swords, its power), cursed items marked in purple, and drawings of their own for the bag of holding, elven cloak and boots, rope of climbing, boots of levitation, gauntlets of ogre power, helm of reading, medallions of ESP, scarab and crystal ball. Items that differ only by bonus share a drawing, so the +2 and +3 versions came free. The game finds the look by template id or by shown name.
@@ -416,13 +427,30 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
 - Documentation (player guide, editor guide, module format), the OGL page and credits.
 - **Checkpoint:** v1.0 is public at `wir3frame.github.io/bx/`.
 
-### Phase 12: Art production IV (dungeon levels 7 and up, later)
-- Every remaining monster family (osrlib has 207; the wilderness and level 8+ ones include giants, dragons, golems, elementals, sea creatures and dinosaurs), spell FX for spell levels 7 to 9 where osrlib has them, and the last NPC and scene art.
-- **Checkpoint:** no monster, item or spell is left without art.
+### Phase 12: Art production IV (dungeon levels 7 and up) ✅
+- ✅ Monsters (`src/art/monsters.ts`): the last 102 of osrlib's 207 families have figures of their own, so all 233 monsters are drawn. New body plans: **fish** (sharks, whales, the narwhal and five giant fish), **cephalopod** (octopus and squid) and **biped** (tyrannosaurus). New kinds of the old ones:
+  - hoofed beasts (riding, war, draft and wild horses, the mule, pegasus, unicorn, camel, deer for the herd animals, hippogriff, griffon and centaur) and heavy beasts (elephant, mastodon, rhinos, titanothere, boar, devil swine, triceratops, stegosaurus);
+  - great cats (tiger, panther, sabre-tooth), and the chimera and manticore built on them; black, grizzly and polar bears;
+  - crocodiles, the horned chameleon, the frost salamander, the rattler, the rock python and the lesser sea serpent; hawks and rocs, pteranodon and pterodactyl, the giant vampire bat;
+  - the black, blue (a lightning breath), green, red, gold and sea dragons, the wyvern and the dragon turtle;
+  - the giant crab, the three termites and the purple worm; whirlwind, flame and wave for the air, fire and water elementals.
+- ✅ Humanoids: the hill, stone, frost, fire, cloud and storm giants and the cyclops (a one-eyed head); the treant (a bark face under a crown of leaves); the dryad; the nixie and merman (fish tails); the lesser djinni and efreeti (a column of smoke below the waist); the vampire (a high-collared cape); the werebear; the invisible stalker (a faint shimmer); the earth elemental and the amber, bone, bronze and wood golems; buccaneers, pirates, dervishes and nomads. 24 more monster portraits.
+- ✅ Spells and items needed nothing more: osrlib's spell lists stop at 6th level, and every spell already had an effect and an emblem; every equipment item and all 164 magic items already had icons. The NPC presets and event scenes from Phases 9 and 10 stand as the set.
+- **Checkpoint:** ✅ no monster, item or spell is left without art. `test/art-levels.test.ts` checks every family osrlib lists against a figure of its own, and that no spell is above 6th level.
 
-### Phase 13: Tactical combat
-- Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a command bar and an aiming cursor, areas of effect, thrown flasks, and items on the floor. Planned in [TACTICAL-PLAN.md](TACTICAL-PLAN.md), phases T0 to T7, starting with the upgrade to bxapi 0.15.0 and osrlib 2.25.0.
-- **Checkpoint:** the Sunstone's dungeon, Gorrash included, can be fought on the grid.
+### Phase 13: Tactical combat (T0–T5 ✅, T6–T7 to do)
+Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a command bar and an aiming cursor, areas of effect, thrown flasks, and items on the floor. Planned and recorded in detail in [TACTICAL-PLAN.md](TACTICAL-PLAN.md), phases T0 to T7.
+- ✅ **T0, the engine upgrade:** bxapi 0.15.0 and osrlib 2.25.0. All 223 recorded exchanges replay exactly; old games, saves and modules still load.
+- ✅ **T1, the flat grid** (`src/game/tactical.ts`, `src/game/grid.ts`): the turn loop, paths from the preview, Quick, and the battle style in the editor's Rules options and on the title screen. The Sunstone fights on the grid.
+- ✅ **T2, the isometric renderer** (`src/iso/`): every wallset's floors and walls in iso, lit by the party's light, with quarter turns, the cutaway, culling and a Map toggle back to the flat grid. The 128 × 128 worst case pans at 113 fps. The lab page is `bx/lab/iso.html`.
+- ✅ **T3, figures and animation** (`src/art/figures.ts`, `src/game/playback.ts`): full-body figures built from what each character wears and wields, back views for every monster family, the field's rings, bars and condition marks, and playback of walking, lunges, missiles, hits, falls and a troll getting back up. The art kit has a combat-figures tab.
+- ✅ **T4, the Gold Box UI:** the battle side panel (declarations, the magic list, the combatant card, the order), the Move, Attack, Magic and Leave modes, Hide, doors, Delay, Quick, Done, End round, Quick round, playback speed, and touch. Saving mid-round restores and plays on.
+- ✅ **T5, areas, magic and flasks:** spells, wands, scrolls and flasks aimed with the area preview, played as flares, flights and bursts over the previewed squares; the order in which *sleep* and its kind take creatures; webs and burning oil on the field; dragon breath and gazes; conditions per monster, read back after a reload. The test module "The Proving Grounds" has a set piece for each.
+- ✅ **Leftovers from T1–T5:** walking into the dark, the art kit's "iso ground" tab, stairs, caches and fixtures on the battlefield, burning oil's second die, and fixed test parties.
+- **Found upstream:** items on the battlefield were requested as [mmacy/osrlib-python#770](https://github.com/mmacy/osrlib-python/issues/770). Bugs found while building were filed as [#772](https://github.com/mmacy/osrlib-python/issues/772) (unseen attackers in the dark), [#773](https://github.com/mmacy/osrlib-python/issues/773) (a paralysed party's battle never ends), [#774](https://github.com/mmacy/osrlib-python/issues/774) (paralysis stacks), [#775](https://github.com/mmacy/osrlib-python/issues/775) (cast events don't carry their area) and [#776](https://github.com/mmacy/osrlib-python/issues/776) (monster conditions per creature).
+- **T6, items on the battlefield (to do):** drop, pick up, thrown weapons landing and recovered ammunition. It waits on #770 (path A); an emulated, opt-in version (path B) is the fallback if upstream declines.
+- **T7, the editor, set pieces and polish (to do):** an iso preview in the editor, hand-made set-piece battlefields per keyed encounter, sound hooks, reduced motion, high-contrast grid colours, and the battle chapters of the docs.
+- **Checkpoint:** ✅ the Sunstone's dungeon, Gorrash included, can be fought on the grid. A test fights all 20 of its keyed encounters with a fourth-level party, and Gorrash's battle is saved mid-round, restored and fought on.
 
 ---
 
@@ -430,14 +458,15 @@ Detail for the walls, worked out on the Grey Stone set first, then carried to th
 - Phases **0 → 1 → 2 → 3 → 4** form the critical path: the engine, then exploration, then the party, then combat.
 - **Art (5, 9, 10, 12)** can start once Spike 2 sets the slot geometry and the palette, and then runs alongside the other phases; from Phase 9 the art phases follow the dungeon levels (1–3, 4–6, 7 and up).
 - **Module format (6)** must come before **Editor (7, 8)**. The level editor can start after Phase 2, because it reuses the map renderer.
+- **Tactical combat (13)** came after Combat (4) and the art kit (5, 9, 10): it reuses the wallsets, the monster builder and the battle playback. T6 waits on upstream (osrlib-python#770); T7 needs the editor (7, 8) and feeds the sound and settings work in Phase 11.
 
 ## 5. Risks
 | Risk | Mitigation |
 |---|---|
 | Pyodide cold start (about 15 MB; 4 s on github.io) | Lazy load, service worker cache, title screen while it loads |
 | The committed build grows the repo by about 16 MB per engine upgrade | Upgrade Pyodide rarely, and only together with osrlib |
-| bxapi and osrlib change quickly (v0.13 has a long changelog) | Pin bxapi and osrlib together, rerun the conformance replay and `npm run types` on every upgrade, and keep `schema_version` checks |
-| Players expect UA's free-movement combat | Explain the rank model early in the UI. Don't fake rules |
+| bxapi and osrlib change quickly (v0.13 had a long changelog; 0.14 added a whole battle mode) | Pin bxapi and osrlib together, rerun the conformance replay and `npm run types` on every upgrade, and keep `schema_version` checks |
+| Players expect UA's free-movement combat | Done: since osrlib 2.25 dungeon battles are fought on the grid (Phase 13). Outdoor battles still use the rank model |
 | A scripted event needs a referee command osrlib lacks | Limit editor choices to commands that exist. Raise upstream issues |
 | SVG art volume (233 monsters) | Parametric builder plus per-family art, with priority by tier |
 | Licensing (OGL, OSE trademark, DC art) | Phase 0 audit, OGL page, original art only |
