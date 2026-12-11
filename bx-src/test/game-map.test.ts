@@ -88,6 +88,13 @@ describe("words", () => {
     expect(named("monster-0001 (giant_rat) is slain.", new Map([["monster-0001", "giant rat 1"]]))).toBe("Giant rat 1 is slain.");
     expect(named("The goblin monster-0003 stands at (14, 14), facing south.", new Map([["monster-0003", "goblin 3"]]))).toBe("The goblin 3 stands at (14, 14), facing south.");
     expect(named("The giant rat monster-0002 attacks.", new Map([["monster-0002", "giant rat"]]))).toBe("The giant rat attacks.");
+    // A named foe: its label is its name, which has a "the" of its own.
+    const gorrash = new Map([["monster-0007", "Gorrash the Chained"]]);
+    expect(named("The Gorrash the Chained monster-0007 stands at (9, 4), facing south.", gorrash)).toBe("Gorrash the Chained stands at (9, 4), facing south.");
+    expect(named("Sela attacks the Gorrash the Chained monster-0007.", gorrash)).toBe("Sela attacks Gorrash the Chained.");
+    expect(named("The Gorrash the Chained monster-0007 is done for the round.", gorrash)).toBe("Gorrash the Chained is done for the round.");
+    // Words before the label aren't taken for it.
+    expect(named("The party sees the goblin monster-0003.", new Map([["monster-0003", "goblin 3"]]))).toBe("The party sees the goblin 3.");
     expect(named("character-0001 searches (secret_doors) and finds nothing.", names)).toBe("Brenna searches for secret doors and finds nothing.");
     expect(named("character-0001 searches (secret_doors) and finds: secret_door:east.", names)).toBe(
       "Brenna searches for secret doors and finds a secret door to the east.",
