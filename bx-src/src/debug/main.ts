@@ -15,7 +15,7 @@ import {
 } from "../engine/api";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { showBootProgress } from "../engine/boot-bar";
-import { createQuickParty, nextBarrowCommand } from "./barrow-script";
+import { BARROW_RULES, QUICK_PARTY, barrowLeft, createQuickParty, nextBarrowCommand } from "./barrow-script";
 import { jsonTree } from "./json-view";
 import { type Schema, type Suggestion, buildForm, h } from "./schema-form";
 
@@ -271,9 +271,10 @@ function render() {
       }
     }
   }
-  // A restored session has no adventure_id (the save carries its own copy), so look for the barrow itself.
-  const barrow = !!view?.dungeons.some((d) => d.id === "barrow");
-  const canScript = barrow && !!view && !!nextBarrowCommand(view, legal?.mode ?? "");
+  // A restored session has no adventure_id (the save carries its own copy), so look for the barrow itself;
+  // in town the view lists no dungeons, so go by the adventure there.
+  const barrow = session?.adventure_id === "builtin-barrow" || !!view?.dungeons.some((d) => d.id === "barrow");
+  const canScript = barrow && !!view && barrowLeft(view, legal?.mode ?? "");
   $<HTMLButtonElement>("script-step").disabled = $<HTMLButtonElement>("script-run").disabled = !canScript;
   void renderInspect();
 }
@@ -302,27 +303,6 @@ async function pickCommand(type: string) {
   const body = () => (useRaw.checked ? (parseJson(raw.value) as AnyCommand) : ({ command_type: type, ...(form.get() as object) } as AnyCommand));
   sendBtn.onclick = () => void act(sendBtn, () => send(body()));
   const extras: HTMLElement[] = [];
-  if (type === "resolve_battle_round") {
-    const fill = h("button", { type: "button", textContent: "Fill: front rank attacks" });
-    fill.onclick = () => {
-      if (!view) return;
-      showRaw(true);
-      raw.value = stringifyJson(nextBarrowCommand(view, "battle"), 2);
-    };
-    const preview = h("button", { type: "button", textContent: "Preview round" });
-    preview.onclick = () =>
-      void act(preview, async () => {
-        const cmd = body() as { declarations?: unknown[] };
-        const p = await api.call("preview_battle_round", {
-          path: { session_id: session!.id },
-          body: { declarations: (cmd.declarations ?? []) as never },
-        });
-        tab = "preview";
-        showJson(p, "Battle round preview");
-        for (const b of document.querySelectorAll<HTMLButtonElement>(".tabs button")) b.setAttribute("aria-selected", "false");
-      });
-    extras.push(fill, preview);
-  }
   const summary = (schema.description ?? "").split("\n\n")[0] ?? "";
   $("command").replaceChildren(
     h("div", { className: "title", textContent: type }),
@@ -397,7 +377,7 @@ $("clear-log").onclick = () => $("log").replaceChildren();
 $("quick-party").onclick = (e) =>
   void act(e.target as HTMLButtonElement, async () => {
     partyOrder = await createQuickParty(api);
-    log("✓ created Brenna, Tomas and Wren", "ok");
+    log(`✓ created ${QUICK_PARTY.map((m) => m.name).join(", ")}`, "ok");
     await refreshLists();
   });
 
@@ -426,6 +406,8 @@ $("start").onclick = (e) =>
       body: {
         adventure_id: $<HTMLSelectElement>("adventure").value,
         character_ids,
+        // Battles on the grid, as BX fights them.
+        ruleset: BARROW_RULES,
         ...(seed && api.role === "referee" ? { seed: Number(seed) } : {}),
       },
     });
@@ -457,14 +439,14 @@ $<HTMLInputElement>("import").onchange = (e) => {
 
 $("script-step").onclick = (e) =>
   void act(e.target as HTMLButtonElement, async () => {
-    const cmd = view && nextBarrowCommand(view, legal?.mode ?? "");
+    const cmd = view && session && (await nextBarrowCommand(api, session.id, view, legal?.mode ?? ""));
     if (cmd) await send(cmd);
   });
 
 $("script-run").onclick = (e) =>
   void act(e.target as HTMLButtonElement, async () => {
     for (let i = 0; i < 200; i++) {
-      const cmd = view && nextBarrowCommand(view, legal?.mode ?? "");
+      const cmd = view && session && (await nextBarrowCommand(api, session.id, view, legal?.mode ?? ""));
       if (!cmd) break;
       await send(cmd);
       if (!refused()) continue;

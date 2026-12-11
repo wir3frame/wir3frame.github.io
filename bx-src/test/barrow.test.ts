@@ -1,15 +1,15 @@
 // Phase 1 checkpoint, end to end: the Barrow plays to victory through bxapi in Pyodide, and saves
 // restore play exactly, including from an exported save document and across an engine restart.
 import { describe, expect, it } from "vitest";
-import { nextBarrowCommand, playBarrow } from "../src/debug/barrow-script";
-import { premadeParty } from "./premade-party";
+import { BARROW_RULES, nextBarrowCommand, playBarrow } from "../src/debug/barrow-script";
+import { SIX, premadeParty } from "./premade-party";
 import { bootNodeEngine } from "./node-engine";
 
 describe("the Barrow", () => {
   it("plays to victory through the API", async () => {
     const { api } = await bootNodeEngine();
-    const character_ids = await premadeParty(api);
-    const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 7 } });
+    const character_ids = await premadeParty(api, SIX);
+    const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 7, ruleset: BARROW_RULES } });
     const { steps, mode } = await playBarrow(api, session.id);
     const last = steps.at(-1)!.outcome;
     expect(mode).toBe("victory");
@@ -17,18 +17,20 @@ describe("the Barrow", () => {
     const types = last.events.map((e) => e.event_type);
     expect(types).toContain("quest_completed");
     expect(types).toContain("adventure_completed");
-    expect(steps.some((s) => s.command.command_type === "resolve_battle_round")).toBe(true);
+    // The guard room's goblins are fought on the grid.
+    expect(steps.some((s) => s.command.command_type === "declare_tactical_round")).toBe(true);
+    expect(steps.some((s) => s.command.command_type === "resolve_battle_round")).toBe(false);
   }, 300_000);
 
   it("restores a save mid-battle and replays the same results", async () => {
     const { api } = await bootNodeEngine();
-    const character_ids = await premadeParty(api);
-    const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 11 } });
+    const character_ids = await premadeParty(api, SIX);
+    const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 11, ruleset: BARROW_RULES } });
     const sid = { session_id: session.id };
     // Play until the battle starts, then save.
     let view = await api.call("get_player_view", { path: sid });
-    while (view.mode !== "battle") {
-      const o = await api.call("send_command", { path: sid, query: { include: "view" }, body: nextBarrowCommand(view, view.mode)! });
+    while (view.mode !== "tactical") {
+      const o = await api.call("send_command", { path: sid, query: { include: "view" }, body: (await nextBarrowCommand(api, session.id, view, view.mode))! });
       view = o.view!;
     }
     const save = await api.call("save_session", { path: sid, body: { label: "before the first round" } });
