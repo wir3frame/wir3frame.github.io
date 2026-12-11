@@ -8,6 +8,17 @@ import { bootNodeEngine } from "./node-engine";
 
 const HD: Record<string, number> = { fighter: 8, dwarf: 8, cleric: 6, elf: 6, halfling: 6, thief: 4, magic_user: 4 };
 
+/** B/X's constitution adjustment to hit points. */
+const conBonus = (con: number) => (con <= 3 ? -3 : con <= 5 ? -2 : con <= 8 ? -1 : con <= 12 ? 0 : con <= 15 ? 1 : con <= 17 ? 2 : 3);
+
+/**
+ * The fewest hit points a first-level premade may start with: half the most it could have rolled (its
+ * Hit Die at its highest, with its constitution), rounded up, and never fewer than 3.
+ */
+function leastHp(classId: string, con: number): number {
+  return Math.max(3, Math.ceil(Math.max(1, HD[classId]! + conBonus(con)) / 2));
+}
+
 describe("premade characters", () => {
   it.runIf(process.env.MAKE_PREMADES)(
     "rolls each premade until the scores suit the class",
@@ -42,7 +53,7 @@ describe("premade characters", () => {
           const got = (await api.call("get_character", { path: { character_id: c.id } })) as unknown as { character: { scores: Record<string, number>; max_hp: number } };
           await api.call("delete_character", { path: { character_id: c.id } });
           const s = got.character.scores;
-          const good = prime.get(p.class_id)!.every((k) => s[k]! >= 13) && s.con! >= 9 && Object.values(s).every((v) => v >= 6) && got.character.max_hp >= HD[p.class_id]! / 2 + 1;
+          const good = prime.get(p.class_id)!.every((k) => s[k]! >= 13) && s.con! >= 9 && Object.values(s).every((v) => v >= 6) && got.character.max_hp >= leastHp(p.class_id, s.con!);
           if (good) made = got.character as unknown as Record<string, unknown>;
         }
         if (!made)
@@ -161,6 +172,22 @@ describe("premade characters", () => {
     },
     3_600_000,
   );
+
+  it("starts each first-level premade with at least half the hit points it could have, and never 1 or 2", async () => {
+    const pool = (await import("../src/game/premades/premades.json")).default as unknown as {
+      name: string;
+      class_id: string;
+      level: number;
+      max_hp: number;
+      current_hp: number;
+      scores: { con: number };
+    }[];
+    for (const p of pool) {
+      expect(p.level, p.name).toBe(1);
+      expect(p.current_hp, p.name).toBe(p.max_hp);
+      expect(p.max_hp, `${p.name} (${p.class_id}, con ${p.scores.con})`).toBeGreaterThanOrEqual(leastHp(p.class_id, p.scores.con));
+    }
+  });
 
   it("has four of each class, and each imports with its scores, hit points and kit", async () => {
     const pool = (await import("../src/game/premades/premades.json")).default as unknown as { name: string; class_id: string }[];
