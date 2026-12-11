@@ -46,7 +46,7 @@ interface CacheOpts {
   hidden?: boolean;
   guarded?: boolean;
 }
-function cache(id: string, description: string, o: CacheOpts = {}): FeatureSpec {
+export function cache(id: string, description: string, o: CacheOpts = {}): FeatureSpec {
   return {
     id,
     kind: "treasure_cache",
@@ -74,7 +74,7 @@ interface EncOpts {
   feet?: number;
 }
 /** A keyed encounter whose treasure is placed by hand: no rolled hoard, nothing rolled on the bodies. */
-function enc(lines: Line[], o: EncOpts = {}): KeyedEncounter {
+export function enc(lines: Line[], o: EncOpts = {}): KeyedEncounter {
   const monsters = lines.map(([template_id, n, hp]) => ({
     template_id,
     count_fixed: typeof n === "number" ? n : null,
@@ -143,7 +143,7 @@ function wandering(id: string, level: number, rows: [name: string, monster: stri
   return { chance_in_six: 1, interval_turns: 2, table, enabled: true };
 }
 
-interface Room {
+export interface Room {
   id: string;
   name: string;
   description: string;
@@ -152,13 +152,13 @@ interface Room {
   features?: FeatureSpec[];
   trap?: TrapSpec;
 }
-type Link = [x: number, y: number, dir: Dir, paint: EdgePaint, door?: { key?: string; look?: string; stuck?: boolean }];
+export type Link = [x: number, y: number, dir: Dir, paint: EdgePaint, door?: { key?: string; look?: string; stuck?: boolean }];
 
 /**
  * Lay a level out from its text map. Rooms are letters, passages `#`, rock `.`. Cells of one room
  * open onto each other, and passage cells onto passage cells; `links` adds every other way through.
  */
-function draw(l: LevelSpec, rows: string[], rooms: Record<string, Room>, links: Link[], dress: LevelDressing) {
+export function draw(l: LevelSpec, rows: string[], rooms: Record<string, Room>, links: Link[], dress: LevelDressing) {
   l.width = rows[0]!.length;
   l.height = rows.length;
   l.edges = {};

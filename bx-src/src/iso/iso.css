@@ -2,8 +2,17 @@
 svg.iso { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
 svg.iso:active { cursor: grabbing; }
 .iso .iso-effect { pointer-events: none; }
-.iso .iso-effect.web { fill: rgb(232 228 244 / .5); stroke: rgb(255 255 255 / .6); stroke-width: 1; stroke-dasharray: 3 3; }
-.iso .iso-effect.burning_oil_pool { fill: rgb(240 138 60 / .55); stroke: #ffcf70; stroke-width: 1; }
+.iso .iso-effect.web polygon { fill: rgb(232 228 244 / .16); }
+.iso .iso-effect.web .strands { fill: none; stroke: rgb(245 242 255 / .75); stroke-width: 1; }
+.iso .iso-effect.burning_oil_pool polygon { fill: rgb(240 138 60 / .5); stroke: #ffcf70; stroke-width: 1; }
+.iso .iso-effect .flame { fill: #ffb347; stroke: #ffe28a; stroke-width: .8; transform-box: fill-box; transform-origin: 50% 100%; animation: iso-flame .9s ease-in-out infinite alternate; }
+.iso .iso-effect .flame.f1 { animation-duration: .7s; fill: #ff8a3d; }
+.iso .iso-effect .flame.f2 { animation-duration: 1.1s; }
+@keyframes iso-flame { from { scale: 1 .8; opacity: .8; } to { scale: .85 1.15; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .iso .iso-effect .flame { animation: none; } }
+/* Playback (T5): spells bursting over their squares, breath. */
+.iso .iso-burst { pointer-events: none; mix-blend-mode: screen; }
+.iso .iso-breath { opacity: .55; mix-blend-mode: screen; }
 .iso .iso-exit { fill: #7fd18b; opacity: .85; }
 .iso .iso-mark { pointer-events: none; }
 .iso .iso-mark.reach { fill: rgb(233 196 106 / .2); stroke: rgb(233 196 106 / .5); stroke-width: 1; }

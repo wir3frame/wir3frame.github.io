@@ -279,3 +279,31 @@ export function spellIcon(spellId: string, size = 40): string {
     ' class="spell-icon" aria-hidden="true"',
   );
 }
+
+/** What a thrown flask looks like in flight: a small stoppered bottle. */
+export const FLASK = `<path d="M-4 -2 Q-6 7 0 8 Q6 7 4 -2 L2 -4 L2 -8 L-2 -8 L-2 -4 Z" fill="#c98a3a" stroke="#ffe0a6" stroke-width="1"/><rect x="-2.6" y="-10" width="5.2" height="3" rx="1" fill="#7a4a24"/>`;
+
+/**
+ * The look of magic on the battle grid: a spell by its id, or a flask, a breath or a wand by name.
+ * Oil burns, holy water shines, breath is fire unless said otherwise.
+ */
+export function spellFx(look: string): Fx {
+  switch (look) {
+    case "oil":
+      return K("fire", "#ff8a3d", true, true);
+    case "holy_water":
+      return K("holy", "#bff0ff", true);
+    case "breath":
+      return K("fire", "#ff6a2a", true, true);
+    case "cold":
+      return K("water", "#aee6ff", true, true);
+    case "fear":
+      return K("dark", "#9a4ae0", true, true);
+    case "wand":
+      return K("bolt", "#c6a6ff", true);
+    case "gaze":
+      return K("sight", "#b7f08a");
+    default:
+      return fxFor(look);
+  }
+}

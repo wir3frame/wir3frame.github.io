@@ -405,6 +405,7 @@ select, input[type="text"] {
 .iso .iso-float.dmg { fill: #ff7a6a; }
 .iso .iso-float.heal { fill: #8fe39a; }
 .iso .iso-float.miss { fill: #d8d2c4; font-size: 12px; font-style: italic; }
+.iso .iso-float.cond { fill: #c6a6ff; font-size: 12px; }
 .iso .iso-missile line { stroke: #e8dcc0; stroke-width: 2; }
 .iso .iso-missile path { fill: #cfd6e2; }
 .tg-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
@@ -534,3 +535,10 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 .tgrid .tg-mark.target.cur { fill: rgba(255, 107, 107, .3); stroke-width: 3; }
 .tgrid .tg-mark.hover, .tgrid .tg-mark.aim { fill: none; stroke: var(--accent); stroke-width: 2; }
 .menubar button.on { outline: 2px solid var(--accent); }
+
+/* Magic on the grid (T5): a spell being cast, one lost, and the order an area takes creatures in. */
+.iso .tg-disrupted { font: 700 10px var(--font, sans-serif); fill: #ff8a7a; text-anchor: middle; paint-order: stroke; stroke: #14121f; stroke-width: 3px; }
+.iso .tg-casting { animation: tg-cast 1.2s ease-in-out infinite alternate; }
+@keyframes tg-cast { from { opacity: .5; } to { opacity: 1; } }
+.iso .tg-order-badge circle { fill: #ff6b6b; stroke: #14121f; stroke-width: 1.5; }
+.iso .tg-order-badge text { font: 800 9px var(--font, sans-serif); fill: #fff; text-anchor: middle; }

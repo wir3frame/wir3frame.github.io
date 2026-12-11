@@ -19,10 +19,25 @@ function edgeKey(x: number, y: number, side: Side) {
 /** The two squares along a cell's side. */
 function squaresOnSide(cx: number, cy: number, side: Side): Square[] {
   const [x, y] = [cx * 2, cy * 2];
-  if (side === "north") return [[x, y], [x + 1, y]];
-  if (side === "south") return [[x, y + 1], [x + 1, y + 1]];
-  if (side === "west") return [[x, y], [x, y + 1]];
-  return [[x + 1, y], [x + 1, y + 1]];
+  if (side === "north")
+    return [
+      [x, y],
+      [x + 1, y],
+    ];
+  if (side === "south")
+    return [
+      [x, y + 1],
+      [x + 1, y + 1],
+    ];
+  if (side === "west")
+    return [
+      [x, y],
+      [x, y + 1],
+    ];
+  return [
+    [x + 1, y],
+    [x + 1, y + 1],
+  ];
 }
 
 /**
@@ -94,7 +109,7 @@ export function fieldFromTactical(t: TacticalView): IsoField {
 /** The worst case for speed: a full 64 × 64-cell level (128 × 128 squares) of rooms and corridors. */
 export function worstCaseField(seed = 1): IsoField {
   let s = seed;
-  const r = () => ((s = (s * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  const r = () => (s = (s * 1103515245 + 12345) >>> 0) / 2 ** 32;
   const floor: Square[] = [];
   const walls: { square: Square; side: Side }[] = [];
   const doors: { square: Square; side: Side; open: boolean }[] = [];
@@ -112,5 +127,24 @@ export function worstCaseField(seed = 1): IsoField {
         }
       }
     }
-  return { floor, walls, doors, blocked };
+  // A web and a burning-oil pool (each on a 10-foot cell) in every room, to draw and to time.
+  const web: Square[] = [];
+  const oil: Square[] = [];
+  for (let ry = 0; ry < 8; ry++)
+    for (let rx = 0; rx < 8; rx++)
+      for (const [list, cx, cy] of [
+        [web, rx * 8 + 1, ry * 8 + 1],
+        [oil, rx * 8 + 4, ry * 8 + 3],
+      ] as const)
+        for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) list.push([cx * 2 + i, cy * 2 + j]);
+  return {
+    floor,
+    walls,
+    doors,
+    blocked,
+    effects: [
+      { kind: "web", squares: web },
+      { kind: "burning_oil_pool", squares: oil },
+    ],
+  };
 }

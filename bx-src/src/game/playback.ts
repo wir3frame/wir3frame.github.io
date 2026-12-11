@@ -47,7 +47,7 @@ export interface Puppet {
 export interface Float {
   at: Pt;
   text: string;
-  cls: "dmg" | "heal" | "miss";
+  cls: "dmg" | "heal" | "miss" | "cond";
   /** When it appeared, on the playback clock. */
   born: number;
 }
@@ -60,10 +60,29 @@ export interface Missile {
   t: number;
 }
 
+/**
+ * Magic on the field, as it goes off: a flare at whoever cast it, then what flies to the targets (a
+ * bolt, or a flask in an arc), then a burst over the area or the targets.
+ */
+export interface Spell {
+  /** What it looks like: a spell id (for `fxFor`), or "oil", "holy_water" or "breath". */
+  look: string;
+  stage: "flare" | "fly" | "burst";
+  /** How far through the stage, 0 to 1. */
+  t: number;
+  from: Pt | null;
+  to: Pt[];
+  /** The squares it covers, when it covers an area. */
+  area: Pt[];
+  /** A flask is thrown in an arc; a breath is a cone or line from the mouth. */
+  path: "straight" | "arc" | "breath";
+}
+
 export interface Scene {
   puppets: Map<string, Puppet>;
   floats: Float[];
   missile: Missile | null;
+  spell: Spell | null;
   /** The playback clock, in ms. */
   now: number;
 }
@@ -88,14 +107,37 @@ export function sceneFrom(t: TacticalView): Scene {
   const puppets = new Map<string, Puppet>();
   for (const b of t.bodies) puppets.set(b.id, { ...puppet(b.id, b.group_id, "monsters", [b.square[0], b.square[1]], "south"), body: true, able: false, fall: 1 });
   for (const c of t.combatants) puppets.set(c.id, { ...puppet(c.id, c.group_id, c.side, [c.square[0], c.square[1]], c.facing), able: c.able, fall: c.able ? 0 : 1 });
-  return { puppets, floats: [], missile: null, now: 0 };
+  return { puppets, floats: [], missile: null, spell: null, now: 0 };
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
 
+/** Spells whose effect flies from the caster to its targets; the rest go off where they land. */
+const FLIES =
+  /magic_missile|fire_ball|lightning_bolt|cause|hold_|charm|sleep|web|confusion|death_spell|disintegrate|feeblemind|polymorph_others|striking|cold|fire_balls|lightning_bolts|paralysation|fear|negation/;
+
+/** What the party knows of its own command: the squares the area it aimed covers. */
+export interface Aimed {
+  area: Pt[];
+}
+
+/** The look of an item used in battle, from its name: a flask, a wand or staff's spell, or nothing. */
+export function itemLook(name: string): { look: string; path: Spell["path"] } | null {
+  const n = name.toLowerCase();
+  if (n.includes("oil")) return { look: "oil", path: "arc" };
+  if (n.includes("holy water")) return { look: "holy_water", path: "arc" };
+  if (n.includes("fire ball")) return { look: "fire_ball", path: "straight" };
+  if (n.includes("lightning")) return { look: "lightning_bolt", path: "straight" };
+  if (n.includes("cold")) return { look: "cold", path: "breath" };
+  if (n.includes("paralys")) return { look: "hold_monster", path: "breath" };
+  if (n.includes("fear")) return { look: "fear", path: "breath" };
+  if (/wand|staff|rod/.test(n)) return { look: "wand", path: "straight" };
+  return null;
+}
+
 /** The beats for a command's events, played on the scene they start from. */
-export function beatsFor(events: CommandOutcome["events"], scene: Scene): Beat[] {
+export function beatsFor(events: CommandOutcome["events"], scene: Scene, aimed: Aimed | null = null): Beat[] {
   const beats: Beat[] = [];
   // Monsters the party first sees mid-battle get a puppet when their first event names them.
   const ensure = (id: string, group_id: string | null, at: Pt, facing = "south"): Puppet => {
@@ -111,9 +153,106 @@ export function beatsFor(events: CommandOutcome["events"], scene: Scene): Beat[]
     if (p) s.floats.push({ at: [p.at[0], p.at[1]], text, cls, born: s.now });
   };
 
+  const at = (s: Scene, id: string | null | undefined): Pt | null => {
+    const p = id ? s.puppets.get(id) : null;
+    return p ? [p.at[0], p.at[1]] : null;
+  };
+  /** A spell going off: a flare, what flies, a burst. The party's own aimed area is used once. */
+  let aimUsed = false;
+  const magic = (look: string, caster: string | null, targets: string[], path: Spell["path"] = "straight", flies = FLIES.test(look) || path !== "straight", flare = true) => {
+    const area = !aimUsed && aimed?.area.length ? aimed.area : null;
+    if (area) aimUsed = true;
+    let from: Pt | null = null;
+    let to: Pt[] = [];
+    let squares: Pt[] = [];
+    const set = (s: Scene, stage: Spell["stage"], t: number) => {
+      s.spell = t < 1 || stage !== "burst" ? { look, stage, t, from, to, area: squares, path } : null;
+    };
+    beats.push({
+      ms: !flare ? 0 : path === "breath" ? 120 : 300,
+      start: (s) => {
+        from = at(s, caster);
+        to = targets.map((id) => at(s, id)).filter((x): x is Pt => !!x);
+        squares = area ?? to;
+        if (from && to[0]) {
+          const p = s.puppets.get(caster!);
+          if (p) p.facing = facingOf(to[0][0] - from[0], to[0][1] - from[1]);
+        }
+      },
+      at: (s, t) => set(s, "flare", t),
+    });
+    if (flies && targets.length) beats.push({ ms: path === "arc" ? 460 : path === "breath" ? 360 : 340, at: (s, t) => set(s, "fly", ease(t)) });
+    beats.push({ ms: 560, at: (s, t) => set(s, "burst", t) });
+  };
+  const names = (e: Record<string, unknown>) => (e.item_names ?? {}) as Record<string, string>;
+
+  /** Whose turn it is, and whether they've attacked or cast in it yet. */
+  let actor: string | null = null;
+  let cause = false;
+  const inRun = new Set<number>();
   for (let i = 0; i < events.length; i++) {
     const e = events[i]! as unknown as Record<string, unknown> & { event_type: string };
+    if (e.event_type === "tactical_turn") {
+      actor = (e.combatant_id as string) ?? null;
+      cause = false;
+    } else if (e.event_type === "attack_rolled" || e.event_type === "spell_cast" || e.event_type === "item_used" || e.event_type === "undead_turned" || e.event_type === "trap") cause = true;
     switch (e.event_type) {
+      case "spell_cast": {
+        magic(e.spell_id as string, e.caster_id as string, (e.target_ids as string[]) ?? []);
+        break;
+      }
+      case "item_used": {
+        // A scroll's spell has its own spell_cast to come; a potion just goes down.
+        const rest = events.slice(i + 1, i + 6) as unknown as { event_type: string; caster_id?: string }[];
+        if (rest.some((x) => x.event_type === "spell_cast" && x.caster_id === e.character_id)) break;
+        const look = itemLook(names(e)[e.instance_id as string] ?? "");
+        if (!look) break;
+        const target = e.target_id as string | null;
+        // Who it caught: the creatures the next events wound or affect.
+        const hit = target
+          ? [target]
+          : [
+              ...new Set(
+                (events.slice(i + 1) as unknown as { event_type: string; target_id?: string }[])
+                  .filter((x) => x.event_type === "damage_dealt" || x.event_type === "saving_throw_rolled" || x.event_type === "condition_gained")
+                  .map((x) => x.target_id!),
+              ),
+            ];
+        magic(look.look, e.character_id as string, hit, look.path, true);
+        break;
+      }
+      case "saving_throw_rolled": {
+        // A run of saves with no attack or spell before it in the turn: a dragon's breath (saves
+        // versus breath, then the damage), or a gaze (a basilisk's, versus paralysis). Either comes
+        // from the creature whose turn it is.
+        if (inRun.has(i) || (cause && e.category !== "breath")) break;
+        const run: string[] = [];
+        let by: string | null = null;
+        for (let j = i; j < events.length; j++) {
+          const x = events[j] as unknown as { event_type: string; category?: string; target_id?: string; attacker_id?: string | null };
+          if (x.event_type === "saving_throw_rolled") {
+            run.push(x.target_id!);
+            inRun.add(j);
+          } else if (x.event_type === "damage_dealt") by ??= x.attacker_id ?? null;
+          else if (x.event_type !== "death" && x.event_type !== "condition_gained" && x.event_type !== "equipment_destroyed") break;
+        }
+        by ??= actor;
+        if (!by || !by.startsWith("monster")) break;
+        if (e.category === "breath") magic("breath", by, [...new Set(run)], "breath", true);
+        else magic("gaze", by, [...new Set(run)], "straight", false);
+        break;
+      }
+      case "spell_disrupted": {
+        const id = e.caster_id as string;
+        beats.push({ ms: 200, at: (s, t) => void (t === 1 && float(s, id, "disrupted!", "miss")) });
+        break;
+      }
+      case "condition_gained": {
+        const id = e.target_id as string;
+        const word = String(e.condition).replace(/_/g, " ");
+        beats.push({ ms: 120, at: (s, t) => void (t === 1 && float(s, id, word, "cond")) });
+        break;
+      }
       case "combatant_placed": {
         const sq = e.square as Pt;
         const id = e.combatant_id as string;
@@ -191,6 +330,14 @@ export function beatsFor(events: CommandOutcome["events"], scene: Scene): Beat[]
       case "attack_rolled": {
         const a = e.attacker_id as string;
         const d = e.defender_id as string;
+        // A flask of oil or holy water is thrown: it arcs over and bursts, on the target or beside it.
+        const thrown = e.missile ? itemLook(String(e.attack_name ?? "")) : null;
+        if (thrown?.path === "arc") {
+          magic(thrown.look, a, [d], "arc", true, false);
+          const hit = e.total == null || (e.required != null && (e.total as number) >= (e.required as number));
+          if (!hit) beats.push({ ms: 60, at: (s, t) => void (t === 1 && float(s, d, "miss", "miss")) });
+          break;
+        }
         const hit = e.total == null || (e.required != null && (e.total as number) >= (e.required as number));
         // A hit is followed by the damage it did (or nothing, for a hit that did no harm).
         const missile = !!e.missile;
@@ -288,6 +435,7 @@ export function settle(s: Scene, t: TacticalView): string[] {
   for (const [id, p] of s.puppets) if (!want.has(id) && !p.gone) moved.push(id);
   s.puppets = want;
   s.missile = null;
+  s.spell = null;
   return moved;
 }
 
