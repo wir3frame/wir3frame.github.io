@@ -242,6 +242,13 @@ export function beatsFor(events: CommandOutcome["events"], scene: Scene, aimed: 
         else magic("gaze", by, [...new Set(run)], "straight", false);
         break;
       }
+      case "combatant_blocked": {
+        // A walk into unseen ground stopped: by a wall, or by a creature nobody could see.
+        const id = e.combatant_id as string;
+        const what = e.problem === "occupied" ? "someone's there!" : "blocked";
+        beats.push({ ms: 360, at: (s, t) => void (t === 1 && float(s, id, what, "miss")) });
+        break;
+      }
       case "spell_disrupted": {
         const id = e.caster_id as string;
         beats.push({ ms: 200, at: (s, t) => void (t === 1 && float(s, id, "disrupted!", "miss")) });
@@ -371,6 +378,12 @@ export function beatsFor(events: CommandOutcome["events"], scene: Scene, aimed: 
       }
       case "damage_dealt": {
         const id = e.target_id as string;
+        // Burning oil's second die, at the round's end: nobody threw it this time, the flames did.
+        if (e.attacker_id == null && ((e.keys as string[]) ?? []).includes("fire")) {
+          magic("burning", null, [id], "straight", false, false);
+          beats.push({ ms: 60, at: (s, t) => void (t === 1 && float(s, id, `−${e.amount as number} burning`, "dmg")) });
+          break;
+        }
         beats.push({ ms: 60, at: (s, t) => void (t === 1 && float(s, id, `−${e.amount as number}`, "dmg")) });
         break;
       }

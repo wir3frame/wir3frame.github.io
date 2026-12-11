@@ -6,7 +6,8 @@
 // format, and plays to victory.
 import { describe, expect, it } from "vitest";
 import { cleanSvg } from "../src/art/sanitize";
-import { battleDeclarations, createQuickParty } from "../src/debug/barrow-script";
+import { battleDeclarations } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import type { AdventureDocument, AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { QuestSpec, TriggerSpec } from "../src/engine/bxapi";
 import { addLevel, addStairs, blankAdventure, carve, customCopy, newArea, paintEdge, payloadOf } from "../src/editor/model";
@@ -251,7 +252,7 @@ describe("the Phase 8 checkpoint: The Sunken Shrine", () => {
     const { api: referee, player: api } = await bootNodeEngine();
     const { doc, bx } = await sunkenShrine(referee);
     const info = await api.call("upload_adventure", { body: body(doc), role: "referee" });
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 8 }, role: "referee" });
     const path = { session_id: session.id };
     let view = await api.call("get_player_view", { path });

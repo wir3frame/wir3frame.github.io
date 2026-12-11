@@ -11,7 +11,7 @@ import type { AnyCommand, CommandOutcome, MemberView, Rejection, TacticalAreaPre
 import { h } from "./dom";
 import { iconSvg, lookFor, pcLookOf } from "./looks";
 import { fieldFromTactical } from "../iso/fields";
-import { type IsoMark, type IsoToken, IsoView } from "../iso/iso";
+import { type IsoField, type IsoMark, type IsoToken, IsoView } from "../iso/iso";
 import { type Aimed, type Beat, FLOAT_MS, type Pt, type Puppet, type Scene, type Spell, beatsFor, runAll, sceneFrom } from "./playback";
 import { type Wallset, torchLight } from "../view3d/wallset";
 import type { Change, Game } from "./store";
@@ -30,6 +30,7 @@ import {
   magicUsable,
   parseEdge,
   pathTo,
+  darkPath,
   quickCommand,
   quickPartyCommand,
   rearArc,
@@ -62,6 +63,9 @@ const MARKS: Record<string, Parameters<typeof lingerMark>[0]> = {
 /** What a square's hazard does to a member who walks into it. */
 const HAZARD: Record<string, string> = { web: "web: stuck", burning_oil_pool: "burning oil" };
 
+/** The part of a condition event the grid keeps. */
+type ConditionEvent = { event_type: string; target_id?: string; condition?: string };
+
 /** Playback speeds, as a multiple of normal; 0 skips straight to the end. */
 const SPEEDS = [1, 2, 4, 0];
 const SPEED_NAMES: Record<number, string> = { 1: "1×", 2: "2×", 4: "4×", 0: "Skip" };
@@ -91,7 +95,7 @@ export class TacticalScreen {
   private svg: SVGSVGElement | null = null;
   private iso: IsoView | null = null;
   private isoHost: HTMLElement | null = null;
-  /** Set once the iso camera has been fitted to this battle, so each battle fits once. */
+  /** The game whose battle the iso camera was fitted to, so each battle fits once. */
   private fitted = "";
   /** Isometric, or the plain map; the player's choice, kept between games. */
   private look: "iso" | "map" = localStorage.getItem("bx.game.gridview") === "map" ? "map" : "iso";
@@ -105,6 +109,42 @@ export class TacticalScreen {
   private aimed: Aimed | null = null;
   /** Conditions each monster gained in this battle, from the events (the view gives them per group). */
   private conds = new Map<string, Set<string>>();
+  /** The session whose battle's conditions have been read back from its event log. */
+  private recalled = "";
+
+  private noteConditions(events: ConditionEvent[]) {
+    for (const e of events) {
+      if (e.event_type !== "condition_gained" && e.event_type !== "condition_removed") continue;
+      const set = this.conds.get(e.target_id!) ?? new Set<string>();
+      if (e.event_type === "condition_gained") set.add(e.condition!);
+      else set.delete(e.condition!);
+      this.conds.set(e.target_id!, set);
+    }
+  }
+
+  /**
+   * Read the battle's conditions back from the session's event log: from the end, a page at a time,
+   * to the battle's start. Then draw them.
+   */
+  private async recallConditions(sid: string) {
+    const api = this.game.api;
+    const path = { session_id: sid };
+    const PAGE = 500;
+    const { total } = await api.call("list_events", { path, query: { limit: 1 } });
+    const found: ConditionEvent[][] = [];
+    for (let end = total, pages = 0; end > 0 && pages < 20; pages++) {
+      const after = Math.max(0, end - PAGE);
+      const page = (await api.call("list_events", { path, query: { after, limit: end - after } })).events as unknown as ConditionEvent[];
+      const start = page.map((e) => e.event_type).lastIndexOf("battle_started");
+      found.unshift(page.slice(start + 1));
+      if (start >= 0) break;
+      end = after;
+    }
+    if (this.game.session?.id !== sid || !this.t) return;
+    this.conds.clear();
+    this.noteConditions(found.flat());
+    this.draw();
+  }
   private mode: Mode = { kind: "move" };
   /** The magic options are listed in the side panel. */
   private magicList = false;
@@ -125,7 +165,7 @@ export class TacticalScreen {
     private host: HTMLElement,
     private redraw: () => void,
     /** The wallset of the level the battle is on, and whether it's lit. */
-    private ground: () => { wallset: Wallset; lit: boolean },
+    private ground: () => { wallset: Wallset; lit: boolean; features?: IsoField["features"]; fixtures?: IsoField["fixtures"] },
     /** The side panel's battle part: the combatant card, the turn order, the declarations. */
     private side: HTMLElement,
   ) {}
@@ -147,18 +187,19 @@ export class TacticalScreen {
   update(c: Change | null) {
     const before = c?.viewBefore ? tacticalOf(c.viewBefore) : null;
     // A monster's conditions come per group, with counts; the events say which creature has which.
-    for (const e of (c?.outcome?.events ?? []) as unknown as { event_type: string; target_id?: string; condition?: string }[]) {
-      if (e.event_type !== "condition_gained" && e.event_type !== "condition_removed") continue;
-      const set = this.conds.get(e.target_id!) ?? new Set<string>();
-      if (e.event_type === "condition_gained") set.add(e.condition!);
-      else set.delete(e.condition!);
-      this.conds.set(e.target_id!, set);
+    this.noteConditions((c?.outcome?.events ?? []) as unknown as ConditionEvent[]);
+    // A battle this screen didn't see begin (a game opened or restored mid-battle): read back.
+    const sid = this.game.session?.id;
+    if (this.t && sid && this.recalled !== sid) {
+      this.recalled = sid;
+      if (!c?.outcome?.events.some((e) => e.event_type === "battle_started")) void this.recallConditions(sid);
     }
     if (before && c?.outcome?.events.length && this.look === "iso") this.play(before, c.outcome.events, this.aimed);
     this.aimed = null;
     const t = this.t;
     if (!t) {
       this.conds.clear();
+      this.recalled = "";
       this.fitted = "";
       this.selected = null;
       this.preview = null;
@@ -319,7 +360,7 @@ export class TacticalScreen {
   /** The battlefield in isometric view: the level's wallset, lit by the party's torches. */
   private drawIso(t: TacticalView) {
     const iso = this.iso!;
-    const { wallset, lit } = this.ground();
+    const { wallset, lit, features, fixtures } = this.ground();
     iso.setWallset(wallset);
     const party = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
     const light = (s: Square | readonly [number, number]) => {
@@ -330,10 +371,13 @@ export class TacticalScreen {
     // While events play back, there's floor wherever a figure stood or walked, seen or not.
     const sh = this.show;
     const ground = sh ? { ...t, bodies: [...t.bodies, ...[...sh.field.combatants.map((c) => c.square), ...sh.walked].map((square) => ({ id: "", group_id: null, square }))] } : t;
-    iso.setField(fieldFromTactical(ground as TacticalView), { light });
+    iso.setField({ ...fieldFromTactical(ground as TacticalView), features, fixtures }, { light });
     // Each battle opens with the whole field in view; after that the camera is the player's.
-    if (!this.fitted) {
-      this.fitted = "yes";
+    // Keyed to the game, so opening another game's battle (with no moment between them out of
+    // battle) fits that one too.
+    const game = this.game.session?.id ?? "-";
+    if (this.fitted !== game) {
+      this.fitted = game;
       iso.fit(1.5);
     }
     if (this.show) return iso.setDynamic(this.sceneTokens(this.show.scene, t, new Set()), [], null, null);
@@ -384,6 +428,13 @@ export class TacticalScreen {
         if (move) {
           path = pathTo(p, me.square, move.square);
           label = { square: move.square, text: move.hazards.length ? `${move.cost} · ${move.hazards.map((x) => HAZARD[x] ?? x).join(", ")}` : String(move.cost) };
+        } else if (this.hover) {
+          // Ground the party hasn't seen: feel the way in, until something stops the member.
+          const dark = darkPath(t, p, me.square, this.hover);
+          if (dark) {
+            path = dark.path;
+            label = { square: this.hover, text: `${dark.cost} · into the dark` };
+          }
         }
       } else if (mode.kind === "attack") {
         const cur = this.current(t);
@@ -1264,7 +1315,7 @@ export class TacticalScreen {
     }
     const me = t.combatants.find((c) => c.id === id);
     if (!me) return;
-    const route = pathTo(p, me.square, s);
+    const route = pathTo(p, me.square, s) ?? darkPath(t, p, me.square, s)?.path ?? null;
     if (route && route.length > 1) await this.send({ command_type: "move_combatant", character_id: id, path: route } as AnyCommand);
   }
 
@@ -1336,7 +1387,7 @@ export class TacticalScreen {
     const can = !!p && !p.rejection && !!id;
     const pressed = (on: boolean) => (on ? "on" : "");
     const out: HTMLElement[] = [...members, h("span", { class: "sep" })];
-    out.push(btn("Move", "M", "Walk: click a tinted square", () => this.setMode({ kind: "move" }), pressed(m.kind === "move"), !can));
+    out.push(btn("Move", "M", "Walk: click a tinted square, or into the dark beyond what's been seen", () => this.setMode({ kind: "move" }), pressed(m.kind === "move"), !can));
     out.push(btn("Attack", "A", "Choose a foe to strike", () => this.attackMode(), pressed(m.kind === "attack"), !can || !attackTargets(p!).length));
     if (p?.magic.length)
       out.push(

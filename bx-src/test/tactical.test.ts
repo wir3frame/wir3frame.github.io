@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { createQuickParty } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
@@ -87,7 +87,7 @@ async function toWatchPost(api: BxApi, seed: number) {
   const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
   expect(bx?.ruleset?.combat_mode).toBe("tactical");
   const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown> });
-  const character_ids = await createQuickParty(api);
+  const character_ids = await premadeParty(api);
   const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset, "") } });
   const sid = session.id;
   const send = async (body: AnyCommand) => {
@@ -202,7 +202,7 @@ describe("the whole Sunstone on the grid", () => {
     const { player: api } = await bootNodeEngine();
     const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
     const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const levels = (adventure.payload as unknown as Adventure).dungeons[0]!.levels;
     const fought: string[] = [];
     const ends: Record<string, number> = {};

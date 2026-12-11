@@ -38,3 +38,13 @@ svg.iso .iso-mark.area { fill: rgb(255 170 90 / .3); stroke: rgb(255 170 90 / .7
 svg.iso .iso-mark.aim { fill: none; stroke: #ffd27a; stroke-width: 2.5; }
 svg.iso .iso-mark.friendly { fill: rgb(255 80 80 / .35); stroke: #ff6b6b; stroke-width: 2.5; }
 svg.iso .iso-mark.target.cur { fill: rgb(255 107 107 / .4); stroke: #ff6b6b; stroke-width: 3; }
+
+/* Stairs, trapdoors, chutes, passages and caches on the ground. */
+svg.iso .iso-feature polyline { fill: none; stroke: rgb(255 240 210 / .75); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.iso .iso-feature.stairs_down polyline { stroke: rgb(255 240 210 / .55); }
+svg.iso .iso-feature.trapdoor polygon { fill: #6b4a2b; stroke: #2b1d10; stroke-width: 1.2; }
+svg.iso .iso-feature.trapdoor polyline { stroke: #2b1d10; stroke-width: 1; }
+svg.iso .iso-feature.chute polygon, svg.iso .iso-feature.passage polygon { fill: rgb(0 0 0 / .7); stroke: rgb(0 0 0 / .4); stroke-width: 3; }
+svg.iso .iso-feature.cache .side { fill: #7a4f24; stroke: #3a240e; stroke-width: .8; }
+svg.iso .iso-feature.cache .side.end { fill: #5e3c1a; }
+svg.iso .iso-feature.cache .lid { fill: #a8733a; stroke: #3a240e; stroke-width: .8; }

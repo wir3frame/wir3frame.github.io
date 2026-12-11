@@ -70,7 +70,18 @@ export class PlayScreen {
       const h0 = v ? here(v) : null;
       const ex = v ? currentLevel(v) : null;
       const light = ex?.light ?? "dark";
-      return { wallset: wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined), lit: light !== "dark" };
+      // What the party knows lies on the level: stairs and the like, caches not yet emptied, and the
+      // module's fixtures on the walls (a switch drawn by its flag).
+      const features = [
+        ...(ex?.transitions ?? []).map((t) => ({ kind: t.kind as string, cell: t.position })),
+        ...(ex?.features ?? []).filter((f) => f.cell && !f.emptied && (f.kind === "treasure_cache" || f.kind === "generated_cache")).map((f) => ({ kind: "cache", cell: f.cell! })),
+      ];
+      const dressing = h0 ? this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`] : undefined;
+      const fixtures = Object.entries(dressing?.fixtures ?? {}).flatMap(([side, id]) => {
+        const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(side);
+        return m && h0 ? [{ cell: [Number(m[1]), Number(m[2])] as [number, number], side: m[3] as "north", id, on: this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true }] : [];
+      });
+      return { wallset: wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined), lit: light !== "dark", features, fixtures };
     }, $("battle-side"));
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));

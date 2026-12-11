@@ -301,6 +301,8 @@ export function spellFx(look: string): Fx {
       return K("dark", "#9a4ae0", true, true);
     case "wand":
       return K("bolt", "#c6a6ff", true);
+    case "burning":
+      return K("fire", "#ff8a3d");
     case "gaze":
       return K("sight", "#b7f08a");
     default:

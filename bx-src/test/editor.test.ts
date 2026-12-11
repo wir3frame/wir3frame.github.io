@@ -3,7 +3,7 @@
 // a door and a keyed encounter, down the stairs to level 2 and back up. The generator's levels load
 // into the model, and validation errors point at cells.
 import { describe, expect, it } from "vitest";
-import { createQuickParty } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import type { AnyCommand, BxApi } from "../src/engine/api";
 import {
   addDungeon,
@@ -148,7 +148,7 @@ describe("the editor's model", () => {
 
 async function play(api: BxApi, doc: AdventureDocument) {
   const info = await api.call("upload_adventure", { body: body(doc) });
-  const character_ids = await createQuickParty(api);
+  const character_ids = await premadeParty(api);
   const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 3 } });
   const path = { session_id: s.id };
   const send = async (b: Record<string, unknown>) => {
@@ -254,7 +254,7 @@ describe("rules options from the sidecar", () => {
   it("lets the player start a game with the module's ruleset", async () => {
     const { api, player } = await bootNodeEngine();
     const info = await api.call("upload_adventure", { body: body(blankAdventure("Rules")) });
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const s = await player.call("create_session", { body: { adventure_id: info.id!, character_ids, ruleset: { encumbrance: "none", individual_initiative: true } } });
     expect(s.id).toBeTruthy();
   }, 120000);

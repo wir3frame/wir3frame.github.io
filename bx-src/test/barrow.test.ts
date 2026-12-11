@@ -1,13 +1,14 @@
 // Phase 1 checkpoint, end to end: the Barrow plays to victory through bxapi in Pyodide, and saves
 // restore play exactly, including from an exported save document and across an engine restart.
 import { describe, expect, it } from "vitest";
-import { createQuickParty, nextBarrowCommand, playBarrow } from "../src/debug/barrow-script";
+import { nextBarrowCommand, playBarrow } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import { bootNodeEngine } from "./node-engine";
 
 describe("the Barrow", () => {
   it("plays to victory through the API", async () => {
     const { api } = await bootNodeEngine();
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 7 } });
     const { steps, mode } = await playBarrow(api, session.id);
     const last = steps.at(-1)!.outcome;
@@ -21,7 +22,7 @@ describe("the Barrow", () => {
 
   it("restores a save mid-battle and replays the same results", async () => {
     const { api } = await bootNodeEngine();
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const session = await api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids, seed: 11 } });
     const sid = { session_id: session.id };
     // Play until the battle starts, then save.
@@ -54,7 +55,7 @@ describe("the Barrow", () => {
     const path = `/tmp/bx-restart-${Date.now()}.db`;
     // Pyodide's file system is per instance, so copy the file between the two engines.
     const first = await bootNodeEngine(path);
-    const ids = await createQuickParty(first.api);
+    const ids = await premadeParty(first.api);
     const session = await first.api.call("create_session", { body: { adventure_id: "builtin-barrow", character_ids: ids, seed: 3 } });
     await first.api.call("save_session", { path: { session_id: session.id }, body: { label: "kept" } });
     first.py.runPython("import bxhost; bxhost._app.state.db.close()");

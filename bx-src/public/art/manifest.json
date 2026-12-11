@@ -9935,6 +9935,138 @@
       "source": "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)"
     },
     {
+      "id": "iso.grey-stone",
+      "category": "iso ground",
+      "name": "Grey stone",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.red-dungeon",
+      "category": "iso ground",
+      "name": "Red dungeon",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.wood",
+      "category": "iso ground",
+      "name": "Wood",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.cave",
+      "category": "iso ground",
+      "name": "Cave rock",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.forest",
+      "category": "iso ground",
+      "name": "Forest",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.town",
+      "category": "iso ground",
+      "name": "Town",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.temple",
+      "category": "iso ground",
+      "name": "Temple",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.sewer",
+      "category": "iso ground",
+      "name": "Sewer",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.castle",
+      "category": "iso ground",
+      "name": "Castle",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.crypt",
+      "category": "iso ground",
+      "name": "Crypt",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.ice",
+      "category": "iso ground",
+      "name": "Ice cave",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
+      "id": "iso.lava",
+      "category": "iso ground",
+      "name": "Lava caves",
+      "size": [
+        360,
+        220
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures"
+    },
+    {
       "id": "walllook.grey-stone.ashlar",
       "category": "wall looks",
       "name": "Grey stone: Coursed ashlar",

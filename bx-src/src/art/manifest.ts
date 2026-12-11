@@ -13,6 +13,7 @@ import { NPC_PRESETS, npcPresetPortrait } from "./npcs";
 import { svg } from "./paint";
 import { CLASS_IDS, type PcLook, pcIcon, pcPortrait } from "./pcs";
 import { wallLookSwatch, wallsetSwatch } from "./walls";
+import { isoSwatch } from "./iso-swatch";
 import { WALL_LOOKS } from "../view3d/wall-looks";
 
 export interface Asset {
@@ -25,6 +26,8 @@ export interface Asset {
   source: string;
   /** Draw it, as an <svg> string. */
   render: () => string;
+  /** Drawn by a renderer that needs a browser's document (the iso view), so not in Node. */
+  browser?: boolean;
 }
 
 const AUTHOR = "BX (procedural SVG)";
@@ -112,6 +115,8 @@ function sceneAssets(): Asset[] {
 function placeAssets(): Asset[] {
   const out: Asset[] = WALLSETS.map((ws) => ({ id: `wallset.${ws.id}`, category: "wallsets", name: ws.name, size: [360, 200], author: AUTHOR, source: "3D view wallsets (src/view3d/wallset.ts, src/view3d/svg-view.ts)", render: () => wallsetSwatch(ws) }));
   for (const ws of WALLSETS)
+    out.push({ id: `iso.${ws.id}`, category: "iso ground", name: ws.name, size: [360, 220], author: AUTHOR, source: "Isometric battle ground (src/iso/iso.ts, src/art/iso-swatch.ts): walls, doors shut and open, an exit, rubble, a web, burning oil, stairs, a cache and wall fixtures", render: () => isoSwatch(ws), browser: true });
+  for (const ws of WALLSETS)
     for (const look of WALL_LOOKS[ws.id] ?? [])
       out.push({ id: `walllook.${ws.id}.${look.id}`, category: "wall looks", name: `${ws.name}: ${look.name}`, size: [240, 120], author: AUTHOR, source: "Wall looks (src/view3d/wall-looks.ts)", render: () => wallLookSwatch(ws, look) });
   for (const hour of [0, 6, 9, 12, 18, 21]) {
@@ -140,6 +145,6 @@ function adventureIconAssets(): Asset[] {
 export function manifest() {
   return {
     generated_by: "bx-src/src/art/manifest.ts",
-    assets: assets().map(({ render: _r, ...a }) => a),
+    assets: assets().map(({ render: _r, browser: _b, ...a }) => a),
   };
 }

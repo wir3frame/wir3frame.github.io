@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { createQuickParty } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import type { AdventureDocument, AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure, Coins, LevelSpec } from "../src/engine/bxapi";
 import { pack, unpack } from "../src/module/bxmod";
@@ -104,7 +104,7 @@ describe("The Sunstone of Wickhollow", () => {
     const { api: referee, player: api } = await bootNodeEngine();
     const { doc, bx } = await build(referee);
     const info = await api.call("upload_adventure", { body: body(doc), role: "referee" });
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 11 }, role: "referee" });
     const path = { session_id: session.id };
     let view = await api.call("get_player_view", { path });

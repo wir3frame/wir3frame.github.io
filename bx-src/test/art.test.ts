@@ -14,6 +14,7 @@ describe("art manifest", () => {
     const all = assets();
     expect(new Set(all.map((a) => a.id)).size).toBe(all.length);
     for (const a of all) {
+      if (a.browser) continue;
       const out = a.render();
       expect(out.startsWith("<svg"), a.id).toBe(true);
       expect(out.includes("NaN") || out.includes("undefined"), a.id).toBe(false);
@@ -26,6 +27,7 @@ describe("art manifest", () => {
     expect(assets().filter((a) => a.category === "pc portraits")).toHaveLength(14);
     expect(assets().filter((a) => a.category === "wallsets")).toHaveLength(12);
     expect(assets().filter((a) => a.category === "wall looks")).toHaveLength(96);
+    expect(assets().filter((a) => a.category === "iso ground")).toHaveLength(12);
   });
 
   it("matches public/art/manifest.json", () => {
