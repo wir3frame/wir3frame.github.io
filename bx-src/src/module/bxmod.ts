@@ -24,6 +24,14 @@ export function emptySidecar(adventure: string): Sidecar {
   return { kind: SIDECAR_KIND, schema_version: SIDECAR_VERSION, adventure, events: [] };
 }
 
+/**
+ * The sidecar for a copy of an adventure saved under a new name: everything BX adds to the original
+ * (events, people, level dressing, set pieces, art, rumours, rules), copied, and pointed at the copy.
+ */
+export function copySidecar(original: Sidecar | null, name: string): Sidecar {
+  return original ? { ...structuredClone(original), adventure: name } : emptySidecar(name);
+}
+
 /** A file's contents as a module: a .bxmod bundle, or a plain adventure document with no sidecar. */
 export function unpack(text: string): { adventure: AdventureDocument; bx: Sidecar | null } {
   let data: unknown;

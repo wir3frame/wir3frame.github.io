@@ -28,8 +28,13 @@ function digest(doc: unknown): string {
   return `${text.length.toString(36)}-${h.toString(36)}`;
 }
 
-export async function installBundledAdventures(api: BxApi) {
+/** Make the bundled adventures' sidecars known by name (bxmod's sidecarFor), without installing anything. */
+export function registerBundledSidecars() {
   for (const b of BUNDLED) if (b.bx) registerBundled(b.bx);
+}
+
+export async function installBundledAdventures(api: BxApi) {
+  registerBundledSidecars();
   const have = await api.call("list_adventures", { query: { limit: 200 } });
   for (const a of have.items) if (a.id && RETIRED.has(a.name)) await api.call("delete_adventure", { path: { adventure_id: a.id } });
   for (const { doc } of BUNDLED) {
