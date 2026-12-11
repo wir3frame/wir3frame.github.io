@@ -259,6 +259,11 @@ export class PlayScreen {
     el.hidden = false;
     const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
     const names = this.game.names;
+    // The battle's last blows play out on the grid before the scene comes back.
+    if (this.grid.busy) {
+      el.hidden = true;
+      return;
+    }
     // A module's event takes the scene until the player answers it.
     if (this.dialog.open) {
       this.dialog.draw(el);
@@ -526,7 +531,7 @@ export class PlayScreen {
     // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
     $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
     $("play").classList.toggle("in-town", this.game.view?.mode === "town");
-    $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.game.view?.mode === "tactical" || this.battle.busy);
+    $("play").classList.toggle("fighting", this.game.view?.mode === "battle" || this.game.view?.mode === "tactical" || this.battle.busy || this.grid.busy);
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
     if (this.menu === "area") mapview.replaceChildren(...this.areaSheet());

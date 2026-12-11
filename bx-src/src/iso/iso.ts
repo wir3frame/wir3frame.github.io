@@ -27,7 +27,12 @@ export interface IsoField {
 /** Something standing on a square: drawn with its feet at the square's centre, in depth order. */
 export interface IsoToken {
   id: string;
+  /** Its square; fractions put it between squares, as it walks. */
   square: Square;
+  /** Raised off the floor, in screen units (a hop, a fall). */
+  lift?: number;
+  /** Faded in or out, 0 to 1. */
+  opacity?: number;
   /** SVG markup with its origin at the feet; up is -y. */
   markup: string;
   cls?: string;
@@ -192,10 +197,14 @@ export class IsoView {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "iso");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    svg.innerHTML = `<defs class="iso-defs"></defs><g class="iso-floor"></g><g class="iso-depth"></g><g class="iso-top"></g>`;
+    svg.innerHTML = `<defs class="iso-defs"></defs><g class="iso-floor"></g><g class="iso-depth"></g><g class="iso-top"></g><g class="iso-fx"></g>`;
     host.append(svg);
     this.svg = svg;
-    new ResizeObserver(() => this.place()).observe(host);
+    new ResizeObserver(() => {
+      // A fit asked for while the view had no size (hidden, or not yet laid out) happens now.
+      if (this.pendingFit != null && this.host.getBoundingClientRect().width > 1) this.fit(this.pendingFit);
+      else this.place();
+    }).observe(host);
     this.bindPan();
   }
 
@@ -223,6 +232,83 @@ export class IsoView {
     this.place();
   }
 
+  /**
+   * Move figures without redrawing the ground: for animation. The figures' elements are kept, so a
+   * figure only costs its markup when that changes; the ground is redrawn only when a figure's
+   * place among the walls changes.
+   */
+  setTokens(tokens: IsoToken[]) {
+    this.tokens = tokens;
+    const order = this.tokenOrder();
+    if (!this.drawn) return this.place();
+    if (order !== this.lastOrder) return this.draw(this.drawn);
+    for (const t of tokens) this.placeToken(t);
+  }
+
+  /** Markup over everything (missiles, flashes, numbers), in screen units of the turned frame. */
+  setOverlay(markup: string) {
+    this.svg.querySelector(".iso-fx")!.innerHTML = markup;
+  }
+
+  /** The screen point of a point on the field (square coordinates, fractions allowed; centre at +0.5). */
+  screenAt(x: number, y: number): [number, number] {
+    const [rx, ry] = rotPoint(x + 0.5, y + 0.5, this.turn);
+    return project(rx, ry);
+  }
+
+  /** A direction on the field, as a unit vector on screen. */
+  screenDir(dx: number, dy: number): [number, number] {
+    const [rx, ry] = rotPoint(dx, dy, this.turn);
+    const [px, py] = project(rx, ry);
+    const len = Math.hypot(px, py) || 1;
+    return [px / len, py / len];
+  }
+
+  private tokenEls = new Map<string, { markup: string; el: SVGGElement }>();
+  private lastOrder = "";
+
+  /** Where each figure falls among the walls, as a string: when it changes, the depth layer is redrawn. */
+  private tokenOrder() {
+    return this.tokens
+      .map((t) => {
+        const d = this.tokenDepth(t);
+        let lo = 0;
+        let hi = this.statics.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (this.statics[mid]!.depth < d) lo = mid + 1;
+          else hi = mid;
+        }
+        return `${t.id}@${lo}`;
+      })
+      .sort()
+      .join(" ");
+  }
+
+  private tokenDepth(t: IsoToken) {
+    const [rx, ry] = rotPoint(t.square[0] + 0.5, t.square[1] + 0.5, this.turn);
+    return rx + ry;
+  }
+
+  /** The kept element for a figure, made afresh when its markup changes, moved to its place. */
+  private placeToken(t: IsoToken): SVGGElement {
+    let k = this.tokenEls.get(t.id);
+    if (!k || k.markup !== t.markup) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.innerHTML = t.markup;
+      g.setAttribute("data-id", t.id);
+      k?.el.replaceWith(g);
+      k = { markup: t.markup, el: g };
+      this.tokenEls.set(t.id, k);
+    }
+    k.el.setAttribute("class", `iso-tok ${t.cls ?? ""}`);
+    if (t.opacity != null && t.opacity < 1) k.el.setAttribute("opacity", t.opacity.toFixed(2));
+    else k.el.removeAttribute("opacity");
+    const [sx, sy] = this.screenAt(t.square[0], t.square[1]);
+    k.el.setAttribute("transform", `translate(${sx.toFixed(1)} ${(sy - (t.lift ?? 0)).toFixed(1)})`);
+    return k.el;
+  }
+
   rotate(by: number) {
     // Keep the square at the centre of the view where it is.
     const centre = this.squareAtScreen(this.cx, this.cy);
@@ -239,7 +325,14 @@ export class IsoView {
   }
 
   /** Centre the view on the whole field, and zoom so it fits (within limits). */
+  private pendingFit: number | null = null;
+
   fit(maxZoom = 1.4) {
+    if (this.host.getBoundingClientRect().width <= 1) {
+      this.pendingFit = maxZoom;
+      return;
+    }
+    this.pendingFit = null;
     const pts = this.field.floor.map((s) => rotSquare(s, this.turn)).map(([x, y]) => project(x + 0.5, y + 0.5));
     if (!pts.length) return;
     const xs = pts.map((p) => p[0]);
@@ -422,21 +515,17 @@ export class IsoView {
     }
     for (const m of this.marks) floor += `<polygon class="iso-mark ${m.cls}" points="${diamond(m.square, 0.06)}"/>`;
 
-    // The depth layer: walls and rock merged with the figures, back to front.
-    const toks = this.tokens
-      .map((t) => {
-        const [x, y] = rotSquare(t.square, q);
-        const [sx, sy] = project(x + 0.5, y + 0.5);
-        return { depth: x + y + 1, sx, sy, markup: `<g class="iso-tok ${t.cls ?? ""}" data-id="${t.id}" transform="translate(${sx} ${sy})">${t.markup}</g>` };
-      })
-      .sort((a, b) => a.depth - b.depth);
+    // The depth layer: walls and rock merged with the figures, back to front. The figures' kept
+    // elements go into slots left for them, so their art isn't parsed again.
+    const toks = this.tokens.map((t) => ({ t, depth: this.tokenDepth(t) })).sort((a, b) => a.depth - b.depth);
     let depth = "";
     let i = 0;
+    const slot = () => `<g class="iso-slot" data-slot="${i++}"/>`;
     for (const s of this.statics) {
-      while (i < toks.length && toks[i]!.depth < s.depth) depth += toks[i++]!.markup;
+      while (i < toks.length && toks[i]!.depth < s.depth) depth += slot();
       if (inBox(s.sx, s.sy)) depth += s.markup;
     }
-    while (i < toks.length) depth += toks[i++]!.markup;
+    while (i < toks.length) depth += slot();
 
     // On top: the path and its label.
     let top = "";
@@ -446,7 +535,13 @@ export class IsoView {
       top += `<text class="iso-label" x="${lx}" y="${ly + 5}">${this.label.text}</text>`;
     }
     this.svg.querySelector(".iso-floor")!.innerHTML = floor;
-    this.svg.querySelector(".iso-depth")!.innerHTML = depth;
+    const layer = this.svg.querySelector(".iso-depth")!;
+    for (const k of this.tokenEls.values()) k.el.remove();
+    layer.innerHTML = depth;
+    for (const el of [...layer.querySelectorAll(".iso-slot")]) el.replaceWith(this.placeToken(toks[Number(el.getAttribute("data-slot"))]!.t));
+    const live = new Set(this.tokens.map((t) => t.id));
+    for (const id of [...this.tokenEls.keys()]) if (!live.has(id)) this.tokenEls.delete(id);
+    this.lastOrder = this.tokenOrder();
     this.svg.querySelector(".iso-top")!.innerHTML = top;
     this.lastDrawMs = performance.now() - t0;
   }

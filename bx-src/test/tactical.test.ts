@@ -8,6 +8,7 @@ import { createQuickParty } from "../src/debug/barrow-script";
 import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import { unpack } from "../src/module/bxmod";
 import { bounds, parseEdge, pathTo, quickPartyCommand, rulesetFor, tacticalOf } from "../src/game/tactical";
+import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
 
 describe("tactical helpers", () => {
@@ -101,5 +102,33 @@ describe("a battle on the grid", () => {
     const end = await fight(api, sid, mid.view, send);
     expect(["exploring", "game_over"]).toContain(end.view.mode);
     if (end.view.mode === "exploring") expect(end.view.encounter).toBeNull();
+  }, 300_000);
+});
+
+describe("playing a battle back", () => {
+  it("animates every command of a recorded battle with no figure left to jump at the end", async () => {
+    const { api } = await bootNodeEngine();
+    let beats = 0;
+    for (const seed of [5, 11]) {
+      const { sid, view } = await toWatchPost(api, seed);
+      let v = view;
+      const gaps: string[] = [];
+      for (let n = 0; tacticalOf(v) && n < 400; n++) {
+        const cmd = (await quickPartyCommand(api, sid, v))!;
+        const o = await api.call("send_command", { path: { session_id: sid }, query: { include: "view" }, body: cmd });
+        const after = o.view!;
+        const t0 = tacticalOf(v)!;
+        const t1 = tacticalOf(after);
+        // The command that ends the battle is played back too, on the field as it was.
+        const scene = sceneFrom(t0);
+        const b = beatsFor(o.events, scene);
+        beats += b.length;
+        runAll(scene, b);
+        if (t1) for (const id of settle(scene, t1)) gaps.push(`${cmd.command_type} ${id}: ${o.events.map((e) => e.event_type).join(",")}`);
+        v = after;
+      }
+      expect(gaps).toEqual([]);
+    }
+    expect(beats).toBeGreaterThan(10);
   }, 300_000);
 });

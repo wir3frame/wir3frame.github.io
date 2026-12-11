@@ -1,6 +1,7 @@
 // The art manifest (PLAN §2.6): every asset BX draws, with its id, category, size and source. The
 // gallery at /bx/lab/art.html and the editor's art browser read this list, and a test keeps
 // art/manifest.json in step with it.
+import { monsterFigure, pcFigure, defaultGear } from "./figures";
 import { ADVENTURE_ICONS, adventureIcon } from "./adventure-icons";
 import { SCENES, SCENE_IDS, sceneArt } from "./scenes";
 import { WALLSETS } from "../view3d/wallset";
@@ -68,6 +69,26 @@ function pcAssets(): Asset[] {
   return out;
 }
 
+/** A figure as it stands on the battlefield, from the front and from behind, each on its square. */
+function figurePair(front: string, back: string): string {
+  const tile = `<path d="M0 -16 L32 0 L0 16 L-32 0 Z" fill="#3a3448" stroke="#4d4663"/><ellipse rx="17" ry="8.5" fill="#000" opacity="0.35"/>`;
+  return svg("0 0 160 120", `<g transform="translate(42 100)">${tile}${front}</g><g transform="translate(118 100)">${tile}${back}</g>`, 160);
+}
+
+function figureAssets(): Asset[] {
+  const out: Asset[] = [];
+  for (const c of CLASS_IDS)
+    for (const female of [false, true]) {
+      const sex = female ? "female" : "male";
+      const l = sampleLook(c, female);
+      const g = defaultGear(c);
+      out.push({ id: `figure.pc.${c}.${sex}`, category: "combat figures", name: `${title(c)} (${sex})`, size: [160, 120], author: AUTHOR, source: "Combat figures (src/art/figures.ts), front and back", render: () => figurePair(pcFigure(l, g, { base: 70 }).markup, pcFigure(l, g, { back: true, base: 70 }).markup) });
+    }
+  for (const id of Object.keys(FAMILIES))
+    out.push({ id: `figure.monster.${id}`, category: "combat figures", name: title(id), size: [160, 120], author: AUTHOR, source: `Combat figures (src/art/figures.ts), family "${id}", front and back`, render: () => figurePair(monsterFigure(id, { base: 70 }).markup, monsterFigure(id, { back: true, base: 70 }).markup) });
+  return out;
+}
+
 function npcAssets(): Asset[] {
   return Object.entries(NPC_PRESETS).map(([id, p]) => ({ id: `npc.${id}`, category: "npc portraits", name: `${p.name} (${p.role})`, size: [96, 96], author: AUTHOR, source: "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)", render: () => npcPresetPortrait(id, 96) }));
 }
@@ -107,7 +128,7 @@ function placeAssets(): Asset[] {
 }
 
 export function assets(): Asset[] {
-  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets(), ...adventureIconAssets()];
+  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...figureAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets(), ...adventureIconAssets()];
 }
 
 /** The pictures an adventure can choose for the title screen. */
