@@ -501,6 +501,7 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 .pick .grip { touch-action: none; width: 26px; padding: 4px 0; font-size: 16px; line-height: 1; color: var(--dim); cursor: grab; border-color: transparent; background: none; }
 .pick .grip:hover, .pick .grip:focus-visible { color: var(--accent); }
 .pick .grip-space { width: 26px; flex: none; }
+.pick .levelup { flex: none; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
 
 /* The battle's side panel (T4): declarations, magic, the combatant card, the turn order. */
 .battle-side { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; font-size: .92rem; }

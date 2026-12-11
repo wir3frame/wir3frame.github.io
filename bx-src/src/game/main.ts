@@ -13,7 +13,7 @@ import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
 import { createSampleParty, installBundledAdventures, isBundled } from "./setup";
-import { DEFAULT_SLOTS } from "./premades/pool";
+import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool";
 import { CLASS_NAMES } from "./premades/spec";
 import { Game } from "./store";
 
@@ -289,6 +289,36 @@ async function drawRoster() {
               textContent: `${c.class_id} ${c.level} · ${c.max_hp} hp`,
             }),
           ),
+          canLevelUp(c)
+            ? h("button", {
+                type: "button",
+                class: "small levelup",
+                textContent: "Level Up",
+                title: `Swap in the premade ${c.name} at level ${c.level + 1}`,
+                "aria-label": `Level up ${c.name} to level ${c.level + 1}`,
+                onclick: async (e: Event) => {
+                  e.stopPropagation();
+                  const button = e.currentTarget as HTMLButtonElement;
+                  button.disabled = true;
+                  try {
+                    if ((await hasChanged(player, c.id)) && !confirm(`${c.name} has changed since being made. Level up anyway? The premade level ${c.level + 1} ${c.name} takes this one's place, without what has changed. Games already started keep their copy.`)) {
+                      button.disabled = false;
+                      return;
+                    }
+                    const id = await levelUp(referee, c.id);
+                    // The new character takes the old one's place: in the marching order and in saved parties.
+                    partyOrder = partyOrder.map((x) => (x === c.id ? id : x));
+                    const parties = savedParties();
+                    if (parties.some((p) => p.ids.includes(c.id))) localStorage.setItem(PARTIES, JSON.stringify(parties.map((p) => ({ ...p, ids: p.ids.map((x) => (x === c.id ? id : x)) }))));
+                    await drawRoster();
+                    (document.querySelector(`#roster-pick [data-id="${id}"] .levelup`) as HTMLElement | null)?.focus();
+                  } catch (err) {
+                    alert(`Couldn't level up ${c.name}: ${problem(err)}`);
+                    button.disabled = false;
+                  }
+                },
+              })
+            : "",
           h("button", {
             type: "button",
             class: "quiet",
