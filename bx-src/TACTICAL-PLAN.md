@@ -285,7 +285,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Art:** iso floors, walls and blocked squares for all 12 wallsets; doors and exits.
 - **A lab page,** `bx/lab/iso.html`, renders any level of any installed module in iso, with a frame-time readout.
 - **Checkpoint:** all three Sunstone levels draw in iso in their own wallsets, panning at 60 fps on the 128×128 worst case.
-- ✅ **Done (2026-12-10):** `src/iso/iso.ts` (projection, picking, painter's order, cutaway, quarter turns, culling), `src/iso/fields.ts` (ground from a level, a battle's view, and the worst case), and `bx/lab/iso.html`. Every wallset's own floor and wall layouts are drawn once per light level as `<defs>` and placed with one affine `<use>` per wall or 10-foot floor cell. Battles draw in iso by default, lit by the party's torches in the dark, with ⟲ ⟳ ([ and ]), Fit, and a Map toggle back to the T1 grid. Measured: the 128 × 128 worst case pans at 113 fps (p95 frame 9.4 ms), with about 700 elements in the DOM and redraws under 5 ms; the Sunstone's levels draw as castle, cave and temple. Not yet: an iso tab in the art kit, and dungeon features (stairs, fixtures, caches) on the ground, which go with T3's figures and T7's editor preview.
+- ✅ **Done (2026-12-10):** `src/iso/iso.ts` (projection, picking, painter's order, cutaway, quarter turns, culling), `src/iso/fields.ts` (ground from a level, a battle's view, and the worst case), and `bx/lab/iso.html`. Every wallset's own floor and wall layouts are drawn once per light level as `<defs>` and placed with one affine `<use>` per wall or 10-foot floor cell. Battles draw in iso by default, lit by the party's torches in the dark, with ⟲ ⟳ ([ and ]), Fit, and a Map toggle back to the T1 grid. Measured: the 128 × 128 worst case pans at 113 fps (p95 frame 9.4 ms), with about 700 elements in the DOM and redraws under 5 ms; the Sunstone's levels draw as castle, cave and temple. Not yet: an iso tab in the art kit, and dungeon features (stairs, fixtures, caches) on the ground. ✅ Both done since: see "Leftovers from T1–T5".
 
 ### T3: Figures and animation ✅
 - **Figures:** PC and monster figures as described in §4, with overlays.
@@ -329,7 +329,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
     - in the dark, monsters the party can't see attack it but aren't on the field, so the party can't strike back even at an adjacent attacker;
     - a carcass crawler can paralyse the whole party, and the battle then never ends: the crawler does no damage and the engine neither ends the battle nor lets anyone act. The test counts a helpless party as an ending;
     - each paralysing hit adds another `paralysed` to the member's conditions.
-  - **Left:** "walk until blocked" over unseen ground (T1's finding) is still to do.
+  - **Left:** "walk until blocked" over unseen ground (T1's finding). ✅ Done since: see "Leftovers from T1–T5".
 
 ### T5: Areas, magic and flasks on the grid ✅
 - **Areas:** the area cursor with `tactical-area/preview`, for all four shapes; friendly-fire warnings; disrupted spells shown.
@@ -348,7 +348,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **Magic list:** items are named for what's done with them: Throw (oil, holy water), Read (a scroll, named "scroll of Fire Ball" once identified), Drink, Use (wands, staffs, rods). An aimed option's hint says to point or use the arrows; a line asks for its start before showing anything.
   - **Effects:** webs (strands and rings) and burning-oil pools (three animated flames per pool, drawn above every pool square) lie on the field. Move mode's label names the hazard ("web: stuck", "burning oil"). In the iso lab's worst case, 64 webs and 64 burning pools pan at 107 fps (116 without).
   - **Monsters:** a dragon's breath plays as a cone from the dragon to those who saved against it; a gaze (a basilisk's) as a look from the monster to those who saved. Both are found from the run of saves in the monster's turn, since neither has an attack or a spell event.
-  - **Conditions per monster:** the view gives a group's conditions with counts, so the grid tracks which creature gained what from the events. After a reload, only conditions the whole group has are shown.
+  - **Conditions per monster:** the view gives a group's conditions with counts, so the grid tracks which creature gained what from the events. After a reload (or a restore), the grid reads them back from the session's event log, from the battle's start.
   - **The Proving Grounds** (`src/game/adventures/proving-source.ts`, not installed in the game): six set pieces off one passage. Goblins in the fire hall, kobolds and a hobgoblin in the dorm for *sleep*, gnolls in the web pit, zombies in the oil crypt, a worn-down troll (12 hp) with kobold keepers, and orcs in a row for lightning bolts.
   - **Checkpoint:** `test/magic.test.ts` casts each of bless, confusion, death spell, dispel magic, fire ball, haste, invisibility 10' radius, lightning bolt, resist cold, sleep and web from a scroll in its set piece. Everything taken was in the preview, and the burst drawn is exactly the preview's squares. Flasks of oil and holy water are thrown at zombies, oil at the troll's body, and wands of fire balls, lightning bolts and cold are aimed the same way. A white dragon's breath and a basilisk's gaze play from the monster. In the browser, a fire-ball scroll (catching two members, so a second Enter) and a wand of lightning bolts were aimed, cast and played over the previewed squares.
   - **Also:** T4's files had been formatted at 80 columns; they're back to the project's 200-column style.
@@ -357,8 +357,19 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
     - the battle ends as soon as every monster is down, even a troll that would get up, so the troll's set piece has keepers;
     - *web* entangles the creatures in its area and leaves no web on the field; field webs come from elsewhere;
     - `spell_cast` and `item_used` don't carry the area's squares, so the drawing relies on the preview made before casting;
-    - characters can't be created from a seed, so the tests' parties differ each run.
-  - **Left:** the douse's second die isn't shown separately; the burn plays as one hit.
+    - the tests rolled their parties afresh each run. (Character creation does take a `seed`, referee only; the tests now import fixed premades instead.)
+  - **Left:** the douse's second die. ✅ Done since: see "Leftovers from T1–T5".
+
+### Leftovers from T1–T5 ✅
+- ✅ **Done (2026-12-10):**
+  - **Into the dark (T1):** the turn preview offers only squares the party has seen, but the engine lets a member walk on into unseen ground until a wall (`combatant_blocked`, with the terrain's problem) or an unseen creature (`occupied`) stops them. Move mode now offers that: pointing at an unseen square shows a path through seen ground to the cheapest jumping-off square, then a king's-move line into the dark, within the movement left, labelled "into the dark" (`darkPath` in `src/game/tactical.ts`). Playback floats "blocked" or "someone's there!" when the walk is stopped. `test/dark.test.ts` walks a member into the dark in an unlit battle.
+  - **Art kit (T2):** an "iso ground" tab draws a small room in each of the 12 wallsets with the real iso renderer: walls, a shut and an open door, an exit, rubble, a web, burning oil, stairs, a cache and four fixtures. It's drawn in the browser only; the Node art test lists it but doesn't draw it.
+  - **Features on the ground (T2):** stairs (up and down), trapdoors, chutes, passages and caches not yet emptied are drawn flat on their cell, from the explored level the player's view gives, so hidden ones stay hidden. The module's fixtures (alcove, sconce, lever, button, plaque, chains, grate) are drawn on far walls with the first-person view's own art; a switch shows its state.
+  - **Burning oil (T5):** the flames' second die comes at the round's end as `damage_dealt` with no attacker and the `fire` key; it now plays as flames on the creature and "−n burning".
+  - **Conditions after a reload (T5):** read back from the event log (above).
+  - **Fixed test parties:** the tests that rolled characters (the Barrow, the Sunstone, the grid battles, the editor and module tests, the Proving Grounds) now import premades from the sample party's pool (`test/premade-party.ts`), so they play the same way every run.
+  - **The sample party's picks** are kept in `bx.game.samplepicks`.
+  - **Also fixed:** opening another game's battle straight from a battle kept the old camera (a black view until Fit); the fit is now keyed to the game.
 
 ### T6: Items on the battlefield
 - **Path A, upstream (chosen; [mmacy/osrlib-python#770](https://github.com/mmacy/osrlib-python/issues/770)):** once osrlib has battlefield items, BX adds:

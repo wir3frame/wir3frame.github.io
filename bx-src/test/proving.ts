@@ -3,30 +3,18 @@
 import { expect } from "vitest";
 import type { AnyCommand, BxApi } from "../src/engine/api";
 import { sendAsReferee } from "../src/module/runtime";
+import { premadeParty } from "./premade-party";
 import { PROVING_DUNGEON, SET_PIECES, type SetPiece } from "../src/game/adventures/proving-source";
 
 const RULES = { combat_mode: "tactical", tactical_side_turns: "combatants" } as const;
 
-/** A party for the trials: a fighter, a cleric and a magic-user, at 9th level, with a torch lit. */
+/** A party for the trials: a fighter, a cleric and a magic-user with *sleep*, premades (fixed scores and kit). */
 export async function provingParty(api: BxApi) {
-  const out: string[] = [];
-  for (const [name, class_id] of [
-    ["Brakka", "fighter"],
-    ["Osric", "cleric"],
-    ["Imra", "magic_user"],
-  ] as const)
-    out.push(
-      (
-        await api.call("create_character", {
-          body: { name, class_id, alignment: "lawful", purchases: [], equip_item_ids: [], ...(class_id === "magic_user" ? { starting_spell_ids: ["sleep"] } : {}) } as never,
-        })
-      ).id,
-    );
-  return out;
+  return premadeParty(api, ["Brenna", "Tomas", "Imra"]);
 }
 
 /** A game in The Proving Grounds, the party levelled and lit, standing in the hall. */
-export async function startTrial(api: BxApi, adventureId: string, characters: string[], seed = 3) {
+export async function startTrial(api: BxApi, adventureId: string, characters: string[], seed = 3, dark = false) {
   const s = await api.call("create_session", { body: { adventure_id: adventureId, character_ids: characters, seed, ruleset: RULES }, role: "referee" });
   const sid = s.id;
   const path = { session_id: sid };
@@ -43,8 +31,10 @@ export async function startTrial(api: BxApi, adventureId: string, characters: st
   const ids = (await send({ command_type: "enter_dungeon", dungeon_id: PROVING_DUNGEON })).view!.party.map((m) => m.id);
   for (const id of ids)
     for (const amount of [3000, 6000, 12000, 25000, 50000, 100000, 150000, 250000]) await sendAsReferee(api, sid, { command_type: "award_xp", source: null, character_id: id, amount } as AnyCommand);
-  for (const item_id of ["torch", "tinder_box"]) await ref({ command_type: "grant_item", character_id: ids[0], item_id, quantity: 1, spell_ids: [] });
-  await send({ command_type: "light_source", character_id: ids[0], item_id: "torch", until_lit: true });
+  if (!dark) {
+    for (const item_id of ["torch", "tinder_box"]) await ref({ command_type: "grant_item", character_id: ids[0], item_id, quantity: 1, spell_ids: [] });
+    await send({ command_type: "light_source", character_id: ids[0], item_id: "torch", until_lit: true });
+  }
   /** Step into a set piece and engage: the battle on the grid. */
   const enter = async (piece: SetPiece) => {
     const { from, dir } = SET_PIECES[piece];

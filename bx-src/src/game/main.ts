@@ -463,7 +463,10 @@ async function drawSaves() {
 }
 
 // The sample party: a class for each of the six places, each filled with a premade of that class.
-const sampleSlots = [...DEFAULT_SLOTS];
+// The picks are kept for next time, in bx.game.samplepicks.
+const SAMPLE_PICKS = "bx.game.samplepicks";
+const sampleSlots = ((saved: unknown) =>
+  Array.isArray(saved) && saved.length === 6 && saved.every((c) => typeof c === "string" && c in CLASS_NAMES) ? (saved as string[]) : [...DEFAULT_SLOTS])(JSON.parse(localStorage.getItem(SAMPLE_PICKS) ?? "null"));
 $("sample-party").addEventListener("click", () => {
   const box = $("sample-builder");
   box.hidden = !box.hidden;
@@ -475,7 +478,13 @@ $("sample-party").addEventListener("click", () => {
         {},
         h(
           "select",
-          { "aria-label": `Place ${i + 1}`, onchange: (e: Event) => void (sampleSlots[i] = (e.target as HTMLSelectElement).value) },
+          {
+            "aria-label": `Place ${i + 1}`,
+            onchange: (e: Event) => {
+              sampleSlots[i] = (e.target as HTMLSelectElement).value;
+              localStorage.setItem(SAMPLE_PICKS, JSON.stringify(sampleSlots));
+            },
+          },
           ...Object.entries(CLASS_NAMES).map(([id, name]) => h("option", { value: id, textContent: name, selected: id === cls })),
         ),
       ),

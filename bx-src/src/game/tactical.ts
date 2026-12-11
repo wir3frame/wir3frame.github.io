@@ -38,6 +38,65 @@ export function pathTo(preview: Pick<TacticalTurnPreview, "moves" | "pass_throug
   return path;
 }
 
+/** A step's cost in movement points: 2 straight, 3 diagonal. */
+const stepCost = (a: Square, b: Square) => (a[0] !== b[0] && a[1] !== b[1] ? 3 : 2);
+
+/** King's moves from one square toward another, as straight as the grid allows (the end included). */
+export function lineTo(from: Square, to: Square): Square[] {
+  const out: Square[] = [];
+  let [x, y] = from;
+  while (x !== to[0] || y !== to[1]) {
+    const rx = to[0] - x;
+    const ry = to[1] - y;
+    const sx = Math.sign(rx);
+    const sy = Math.sign(ry);
+    if (Math.abs(rx) > 2 * Math.abs(ry)) x += sx;
+    else if (Math.abs(ry) > 2 * Math.abs(rx)) y += sy;
+    else [x, y] = [x + sx, y + sy];
+    out.push([x, y]);
+  }
+  return out;
+}
+
+/**
+ * A walk into ground the party hasn't seen: the turn preview offers only seen squares, but the
+ * engine lets a member feel their way on until a wall or an unseen creature stops them. The path
+ * goes through seen ground to the offered square (or the member's own) that leaves the cheapest
+ * line into the dark, then along that line, all within the movement left. Null when the square has
+ * been seen, the field is all in view, or it's out of reach.
+ */
+export function darkPath(
+  t: Pick<TacticalView, "seen" | "movement_left">,
+  p: Pick<TacticalTurnPreview, "character_id" | "moves" | "pass_through">,
+  from: Square,
+  to: Square,
+): { path: Square[]; cost: number } | null {
+  if (!t.seen) return null;
+  const seen = new Set(t.seen.map((q) => key(q)));
+  if (seen.has(key(to))) return null;
+  const budget = t.movement_left[p.character_id] ?? 0;
+  let best: { path: Square[]; cost: number } | null = null;
+  const starts: { square: Square; cost: number }[] = [
+    { square: from, cost: 0 },
+    ...p.moves.filter((m) => !m.ends_move && !m.hazards.length).map((m) => ({ square: m.square as Square, cost: m.cost })),
+  ];
+  for (const st of starts) {
+    const line = lineTo(st.square, to);
+    // The line must leave seen ground at once: anything seen on it, the preview would have offered.
+    if (!line.length || line.slice(0, -1).some((q) => seen.has(key(q))) || seen.has(key(line[0]!))) continue;
+    let cost = st.cost;
+    let at = st.square;
+    for (const q of line) {
+      cost += stepCost(at, q);
+      at = q;
+    }
+    if (cost > budget || (best && cost >= best.cost)) continue;
+    const lead = sameSquare(st.square, from) ? [from] : pathTo(p, from, st.square);
+    if (lead) best = { path: [...lead, ...line], cost };
+  }
+  return best;
+}
+
 /** An edge key such as "3,0:west": the square and the side of it the wall or exit is on. */
 export function parseEdge(edge: string): { square: Square; side: "north" | "east" | "south" | "west" } | null {
   const m = /^(-?\d+),(-?\d+):(north|east|south|west)$/.exec(edge);

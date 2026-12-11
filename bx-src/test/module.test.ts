@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { createQuickParty } from "../src/debug/barrow-script";
+import { premadeParty } from "./premade-party";
 import type { AnyCommand, PlayerView } from "../src/engine/api";
 import { pack, unpack } from "../src/module/bxmod";
 import { type EventUI, EventRuntime, type Page, sendAsReferee } from "../src/module/runtime";
@@ -89,7 +89,7 @@ describe("the event runtime", () => {
     const { player: api } = await bootNodeEngine();
     const { adventure, bx } = unpack(TEXT);
     const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
-    const character_ids = await createQuickParty(api);
+    const character_ids = await premadeParty(api);
     const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed: 5 }, role: "referee" });
     const path = { session_id: session.id };
     let view = await api.call("get_player_view", { path });

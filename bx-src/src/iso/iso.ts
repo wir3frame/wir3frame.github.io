@@ -9,6 +9,7 @@
 // - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
 //   inside a margin changes nothing but the viewBox.
 import { type Block, type RGB, type Wallset, floorLayout, lit, matColour, tone, wallLayout } from "../view3d/wallset";
+import { fixtureOf } from "../view3d/wall-looks";
 
 export type Square = readonly [number, number];
 export type Side = "north" | "east" | "south" | "west";
@@ -22,6 +23,10 @@ export interface IsoField {
   doors?: { square: Square; side: Side; open: boolean }[];
   exits?: { square: Square; side: Side }[];
   effects?: { kind: string; squares: Square[] }[];
+  /** Stairs, trapdoors, chutes, passages and caches, each on its 10-foot cell (squares 2x..2x+1). */
+  features?: { kind: string; cell: Square }[];
+  /** Fixtures on the wall on one side of a 10-foot cell, as the first-person view draws them. */
+  fixtures?: { cell: Square; side: Side; id: string; on?: boolean }[];
 }
 
 /** Something standing on a square: drawn with its feet at the square's centre, in depth order. */
@@ -82,6 +87,33 @@ export const project = (x: number, y: number): [number, number] => [((x - y) * T
  * An effect lying on a square: a web's strands, corner to corner and across, or a burning-oil pool with
  * flames licking up from it (animated by CSS).
  */
+/** A stair, trapdoor, chute, passage or cache, drawn flat on its 10-foot cell. */
+function featureMarkup(kind: string, cell: Square, q: number): string {
+  const [cx, cy] = [cell[0] * 2, cell[1] * 2];
+  const P = (u: number, v: number) => project(...rotPoint(cx + u, cy + v, q)).map((n) => n.toFixed(1)).join(",");
+  const quad = (u0: number, v0: number, u1: number, v1: number) => `${P(u0, v0)} ${P(u1, v0)} ${P(u1, v1)} ${P(u0, v1)}`;
+  if (kind === "stairs_down" || kind === "stairs_up") {
+    // Five steps across the cell, darker as they go down (or lighter as they climb), and an arrow.
+    let m = "";
+    for (let i = 0; i < 5; i++) {
+      const v0 = 0.2 + i * 0.32;
+      const shade = kind === "stairs_down" ? 0.55 - i * 0.1 : 0.15 + i * 0.1;
+      m += `<polygon class="step" points="${quad(0.2, v0, 1.8, v0 + 0.3)}" fill="rgb(${kind === "stairs_down" ? "0 0 0" : "255 240 210"} / ${shade.toFixed(2)})"/>`;
+    }
+    const [tip, l, r] = kind === "stairs_down" ? [P(1, 1.55), P(0.7, 1.05), P(1.3, 1.05)] : [P(1, 0.45), P(0.7, 0.95), P(1.3, 0.95)];
+    return `<g class="iso-feature ${kind}">${m}<polyline points="${l} ${tip} ${r}"/></g>`;
+  }
+  if (kind === "trapdoor") return `<g class="iso-feature trapdoor"><polygon points="${quad(0.45, 0.45, 1.55, 1.55)}"/><polyline points="${P(0.45, 0.82)} ${P(1.55, 0.82)}"/><polyline points="${P(0.45, 1.18)} ${P(1.55, 1.18)}"/></g>`;
+  if (kind === "chute" || kind === "passage") return `<g class="iso-feature ${kind}"><polygon points="${quad(0.55, 0.55, 1.45, 1.45)}"/></g>`;
+  // A cache: a small chest, its lid catching the light.
+  const lid = (h: number) => [P(0.7, 0.8), P(1.3, 0.8), P(1.3, 1.2), P(0.7, 1.2)].map((p) => p.split(",").map(Number)).map(([x, y]) => `${x},${(y! - h).toFixed(1)}`).join(" ");
+  const [ax, ay] = P(0.7, 1.2).split(",").map(Number);
+  const [bx, by] = P(1.3, 1.2).split(",").map(Number);
+  const [cx2, cy2] = P(1.3, 0.8).split(",").map(Number);
+  const H = 9;
+  return `<g class="iso-feature cache"><polygon class="side" points="${ax},${ay} ${bx},${by} ${bx},${by! - H} ${ax},${ay! - H}"/><polygon class="side end" points="${bx},${by} ${cx2},${cy2} ${cx2},${cy2! - H} ${bx},${by! - H}"/><polygon class="lid" points="${lid(H)}"/></g>`;
+}
+
 function effectMarkup(kind: string, s: Square, q: number, points: string): { under: string; over: string } {
   const [x, y] = rotSquare(s, q);
   const P = (u: number, v: number) => project(x + u, y + v).map((n) => n.toFixed(1)).join(" ");
@@ -211,6 +243,7 @@ export class IsoView {
   private cx = 0;
   private cy = 0;
   private floors: Drawable[] = [];
+  private seenFloor: Set<string> | null = null;
   private statics: Drawable[] = [];
   private tokens: IsoToken[] = [];
   private marks: IsoMark[] = [];
@@ -247,6 +280,7 @@ export class IsoView {
 
   setField(field: IsoField, opts: IsoOptions = {}) {
     this.field = field;
+    this.seenFloor = null;
     this.opts = opts;
     this.rebuild();
   }
@@ -485,6 +519,38 @@ export class IsoView {
       const face = `<use href="#${ref}" transform="matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})"/>`;
       statics.push({ depth: e.x + e.y + 0.5, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: face });
     }
+    // Fixtures, on far walls only (a near wall is cut away): the first-person view's art, mapped onto
+    // the 10-foot face with u along it, left to right as seen from the cell, and v up it.
+    for (const fx of this.field.fixtures ?? []) {
+      const fixture = fixtureOf(fx.id);
+      if (!fixture) continue;
+      const [cx, cy] = [fx.cell[0] * 2, fx.cell[1] * 2];
+      const sq: Square = fx.side === "north" || fx.side === "west" ? [cx, cy] : [cx + 1, cy + 1];
+      const e = turnEdge(sq, fx.side, q);
+      const back: [number, number] = e.axis === "n" ? [e.x, e.y - 1] : [e.x - 1, e.y];
+      if (!isFloor(e.x, e.y) || isFloor(...back)) continue;
+      const ends: Record<Side, [[number, number], [number, number]]> = {
+        north: [[cx, cy], [cx + 2, cy]],
+        east: [[cx + 2, cy], [cx + 2, cy + 2]],
+        south: [[cx + 2, cy + 2], [cx, cy + 2]],
+        west: [[cx, cy + 2], [cx, cy]],
+      };
+      const [a, b] = ends[fx.side].map(([x, y]) => project(...rotPoint(x, y, q)));
+      const Li = LIGHTS[L(sq)]!;
+      const shade = e.axis === "n" ? 1 : 0.84;
+      let m = "";
+      for (const part of (fx.on && fixture.on) || fixture.parts) {
+        const pts = part.poly.map(([u, v, out = 0]) => {
+          const x = a![0] + (b![0] - a![0]) * u;
+          const y = a![1] + (b![1] - a![1]) * u - FULL * v + out * 6;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const c = lit(ws, tone(matColour(ws, part.mat), part.tone ?? 0, part.mat === "stone" ? 0.18 : 0.12), Li * (part.light ?? 1), shade);
+        m += part.alpha !== undefined ? `<polygon points="${pts.join(" ")}" fill="${c}" fill-opacity="${part.alpha}"/>` : `<polygon points="${pts.join(" ")}" fill="${c}" stroke="${c}" stroke-width="0.4" stroke-linejoin="round"/>`;
+      }
+      // After both squares' walls along the side.
+      statics.push({ depth: e.x + e.y + 1.6, sx: (a![0] + b![0]) / 2, sy: (a![1] + b![1]) / 2, markup: `<g class="iso-fixture">${m}</g>` });
+    }
     // Solid rock: its two faces toward the viewer and its top, low unless a room lies in front of it.
     for (const b of this.field.blocked ?? []) {
       const [x, y] = rotSquare(b, q);
@@ -547,6 +613,9 @@ export class IsoView {
         flames += e.over;
       }
     floor += flames;
+    // Stairs and the like, on cells the party has seen.
+    const seenFloor = this.seenFloor ?? (this.seenFloor = new Set(this.field.floor.map((s) => k(s[0], s[1]))));
+    for (const f of this.field.features ?? []) if (seenFloor.has(k(f.cell[0] * 2, f.cell[1] * 2))) floor += featureMarkup(f.kind, f.cell, q);
     for (const x of this.field.exits ?? []) {
       const [ox, oy] = sideOff[x.side];
       const [dx, dy] = rotVec(ox, oy, q);

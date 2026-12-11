@@ -228,4 +228,20 @@ describe("magic on the grid", () => {
       await api.call("delete_session", { path: trial.path });
     }
   }, 600_000);
+
+  it("plays burning oil's second die, at the round's end, as flames on the creature", () => {
+    const t = { bodies: [], combatants: [{ id: "monster-0001", group_id: "group-0001", side: "monsters", square: [3, 4], facing: "south", able: true }] } as never;
+    const scene = sceneFrom(t);
+    const looks: string[] = [];
+    const floats: string[] = [];
+    for (const b of beatsFor([{ event_type: "damage_dealt", target_id: "monster-0001", attacker_id: null, amount: 3, rolls: [3], keys: ["fire"], non_regenerable: false }] as never, scene)) {
+      b.start?.(scene);
+      b.at(scene, 0.5);
+      if (scene.spell) looks.push(`${scene.spell.look}@${scene.spell.area.map((q) => q.join(",")).join(" ")}`);
+      b.at(scene, 1);
+    }
+    for (const f of scene.floats) floats.push(f.text);
+    expect(looks).toContain("burning@3,4");
+    expect(floats).toContain("−3 burning");
+  });
 });
