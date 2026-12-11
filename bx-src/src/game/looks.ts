@@ -50,7 +50,8 @@ export function lookFor(name: string, characterId?: string): Look {
   return (characterId && looks[characterId]) || looks[`name:${name}`] || defaultLook(name);
 }
 
-function pc(look: Look, classId: string): PcLook {
+/** A look as the art draws it, in a class's outfit. */
+export function pcLookOf(look: Look, classId: string): PcLook {
   return {
     skin: SKINS[look.skin % SKINS.length]!,
     hair: HAIR_COLOURS[look.hairColour % HAIR_COLOURS.length]!,
@@ -64,12 +65,12 @@ function pc(look: Look, classId: string): PcLook {
 
 /** A head-and-shoulders portrait in the class's outfit. */
 export function portraitSvg(look: Look, size = 96, classId = "fighter"): string {
-  return pcPortrait(pc(look, classId), size);
+  return pcPortrait(pcLookOf(look, classId), size);
 }
 
 /** The round token that stands for a member in battle: the face, the player's colour and the class emblem. */
 export function iconSvg(look: Look, classId: string, size = 40): string {
-  return pcIcon(pc(look, classId), size);
+  return pcIcon(pcLookOf(look, classId), size);
 }
 
 /** An element holding trusted SVG markup built above. */

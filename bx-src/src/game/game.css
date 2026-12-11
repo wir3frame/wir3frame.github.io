@@ -381,23 +381,32 @@ select, input[type="text"] {
 .tgrid .tg-hp { fill: var(--good); }
 .tgrid .tg-hp.low { fill: var(--bad); }
 .gridwrap .tg-iso { position: absolute; inset: 0; }
-.tgrid .tg-body, .iso .iso-body { opacity: .45; filter: grayscale(1); }
 .iso .iso-shadow { fill: rgb(0 0 0 / .4); }
-.iso .iso-stand { fill: #3a3350; }
 .iso .tg-tok { cursor: pointer; }
 .iso .tg-tok.down { opacity: .5; filter: grayscale(1); }
 .iso .tg-tok.spent { opacity: .75; }
-.iso .tg-ring { fill: rgb(20 18 31 / .7); stroke: #4a4368; stroke-width: 2.5; }
-.iso .tg-tok.party .tg-ring { stroke: #6f88c9; }
-.iso .tg-tok.monsters .tg-ring { stroke: #b5574b; }
-.iso .tg-tok.acting .tg-ring { stroke: var(--accent); stroke-dasharray: 4 3; }
-.iso .tg-tok.selected .tg-ring { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
-.iso .tg-tok.target .tg-ring { stroke: var(--bad); stroke-width: 4; stroke-dasharray: 5 4; animation: bd-spin 4s linear infinite; }
 .iso .tg-facing { fill: #e9c46a; stroke: #14121f; stroke-width: 1; }
 .iso .tg-tok.monsters .tg-facing { fill: #ef8a7a; }
 .iso .tg-hpbg { fill: #2f2a4a; }
 .iso .tg-hp { fill: var(--good); }
 .iso .tg-hp.low { fill: var(--bad); }
+.tgrid .tg-body { opacity: .45; filter: grayscale(1); }
+.iso .tg-ring { fill: none; stroke: transparent; stroke-width: 2; }
+.iso .tg-tok.acting .tg-ring { stroke: var(--accent); stroke-dasharray: 5 4; }
+.iso .tg-tok.selected .tg-ring { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; }
+.iso .tg-tok.target .tg-ring { stroke: var(--bad); stroke-width: 3; stroke-dasharray: 6 4; animation: bd-spin 4s linear infinite; }
+.iso .iso-tok.hit .fig { filter: brightness(1.8) drop-shadow(0 0 3px #ff5a4a); }
+.iso .fig.hidden { opacity: .45; }
+.iso .fig.invisible { opacity: .25; animation: iso-shimmer 1.6s ease-in-out infinite; }
+.iso .fig.fleeing { filter: saturate(.6); }
+@keyframes iso-shimmer { 50% { opacity: .5; } }
+.iso .body .iso-body, .iso .iso-body { opacity: .55; filter: grayscale(.85) brightness(.8); }
+.iso .iso-float { font: 800 15px var(--font, sans-serif); text-anchor: middle; paint-order: stroke; stroke: #14121f; stroke-width: 3.5px; pointer-events: none; }
+.iso .iso-float.dmg { fill: #ff7a6a; }
+.iso .iso-float.heal { fill: #8fe39a; }
+.iso .iso-float.miss { fill: #d8d2c4; font-size: 12px; font-style: italic; }
+.iso .iso-missile line { stroke: #e8dcc0; stroke-width: 2; }
+.iso .iso-missile path { fill: #cfd6e2; }
 .tg-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
 .tg-controls button { padding: 4px 10px; background: rgb(20 18 31 / .85); }
 .tg-info { position: absolute; bottom: 10px; left: 10px; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; background: rgb(20 18 31 / .85); border: 1px solid var(--line); font-size: 13px; pointer-events: none; max-width: 60%; }

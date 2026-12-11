@@ -283,7 +283,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
 - **Checkpoint:** all three Sunstone levels draw in iso in their own wallsets, panning at 60 fps on the 128×128 worst case.
 - ✅ **Done (2026-12-10):** `src/iso/iso.ts` (projection, picking, painter's order, cutaway, quarter turns, culling), `src/iso/fields.ts` (ground from a level, a battle's view, and the worst case), and `bx/lab/iso.html`. Every wallset's own floor and wall layouts are drawn once per light level as `<defs>` and placed with one affine `<use>` per wall or 10-foot floor cell. Battles draw in iso by default, lit by the party's torches in the dark, with ⟲ ⟳ ([ and ]), Fit, and a Map toggle back to the T1 grid. Measured: the 128 × 128 worst case pans at 113 fps (p95 frame 9.4 ms), with about 700 elements in the DOM and redraws under 5 ms; the Sunstone's levels draw as castle, cave and temple. Not yet: an iso tab in the art kit, and dungeon features (stairs, fixtures, caches) on the ground, which go with T3's figures and T7's editor preview.
 
-### T3: Figures and animation
+### T3: Figures and animation ✅
 - **Figures:** PC and monster figures as described in §4, with overlays.
 - **Animation:**
   - walking along a path square by square, turning to face;
@@ -293,6 +293,12 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - a combatant waiting off the field and entering.
 - **The art kit** gets its combat-figure tab.
 - **Checkpoint:** a recorded battle's events replay with no gaps in the animation.
+- ✅ **Done (2026-12-10):**
+  - **Figures (`src/art/figures.ts`):** each character is a full-body figure built from their look and what they actually wear and wield (armour, shield, weapon), drawn by the same parametric builder as the monsters. Monster figures (all 106 families) gained a back view: the back of the head, with what they hold behind them. A figure faces the camera or away from it, and turns left or right, by its facing and the view's turn. Size class sets the height.
+  - **On the field:** a floor ring for the acting, selected and targeted, the facing wedge, HP bars, `turn_over` dimming, translucent when hidden, a shimmer when invisible, fleeing, and the condition marks (asleep, held, webbed, charmed, blessed, shielded). Bodies lie where they fell, greyed.
+  - **Playback (`src/game/playback.ts`):** each command's events become beats on puppets that start from the view before it: walking square by square, turning, the lunge and hit flash, a missile's flight, numbers for damage and healing and "miss", a fall (a monster into a body; a member who dies falls and fades), a troll getting back up, and arrivals and departures. The battle's last blows play out before the scene comes back. A click or Enter skips to the end, and Quick round waits for each command's playback. The iso view keeps each figure's element between frames and redraws the ground only when a figure's place among the walls changes.
+  - **Checkpoint:** a test plays back every command of two recorded Sunstone battles and finds no figure out of place at the end of any of them.
+  - The art kit has a combat-figures tab (120 figures, front and back).
 
 ### T4: The Gold Box UI
 - **Controls:** the command bar, combatant card, message line, declaration panel, Move and Attack modes with the cursor and target cycling, keyboard and touch input.

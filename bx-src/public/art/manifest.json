@@ -4754,6 +4754,1326 @@
       "source": "Parametric monster builder (src/art/monsters.ts), family \"hydra\""
     },
     {
+      "id": "figure.pc.fighter.male",
+      "category": "combat figures",
+      "name": "Fighter (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.fighter.female",
+      "category": "combat figures",
+      "name": "Fighter (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.cleric.male",
+      "category": "combat figures",
+      "name": "Cleric (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.cleric.female",
+      "category": "combat figures",
+      "name": "Cleric (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.magic_user.male",
+      "category": "combat figures",
+      "name": "Magic User (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.magic_user.female",
+      "category": "combat figures",
+      "name": "Magic User (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.thief.male",
+      "category": "combat figures",
+      "name": "Thief (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.thief.female",
+      "category": "combat figures",
+      "name": "Thief (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.dwarf.male",
+      "category": "combat figures",
+      "name": "Dwarf (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.dwarf.female",
+      "category": "combat figures",
+      "name": "Dwarf (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.elf.male",
+      "category": "combat figures",
+      "name": "Elf (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.elf.female",
+      "category": "combat figures",
+      "name": "Elf (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.halfling.male",
+      "category": "combat figures",
+      "name": "Halfling (male)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.pc.halfling.female",
+      "category": "combat figures",
+      "name": "Halfling (female)",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), front and back"
+    },
+    {
+      "id": "figure.monster.acolyte",
+      "category": "combat figures",
+      "name": "Acolyte",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"acolyte\", front and back"
+    },
+    {
+      "id": "figure.monster.bandit",
+      "category": "combat figures",
+      "name": "Bandit",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"bandit\", front and back"
+    },
+    {
+      "id": "figure.monster.berserker",
+      "category": "combat figures",
+      "name": "Berserker",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"berserker\", front and back"
+    },
+    {
+      "id": "figure.monster.trader",
+      "category": "combat figures",
+      "name": "Trader",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"trader\", front and back"
+    },
+    {
+      "id": "figure.monster.noble",
+      "category": "combat figures",
+      "name": "Noble",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"noble\", front and back"
+    },
+    {
+      "id": "figure.monster.medium",
+      "category": "combat figures",
+      "name": "Medium",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"medium\", front and back"
+    },
+    {
+      "id": "figure.monster.normal_human",
+      "category": "combat figures",
+      "name": "Normal Human",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"normal_human\", front and back"
+    },
+    {
+      "id": "figure.monster.merchant",
+      "category": "combat figures",
+      "name": "Merchant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"merchant\", front and back"
+    },
+    {
+      "id": "figure.monster.brigand",
+      "category": "combat figures",
+      "name": "Brigand",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"brigand\", front and back"
+    },
+    {
+      "id": "figure.monster.veteran",
+      "category": "combat figures",
+      "name": "Veteran",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"veteran\", front and back"
+    },
+    {
+      "id": "figure.monster.adventurer",
+      "category": "combat figures",
+      "name": "Adventurer",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"adventurer\", front and back"
+    },
+    {
+      "id": "figure.monster.dwarf_monster",
+      "category": "combat figures",
+      "name": "Dwarf Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"dwarf_monster\", front and back"
+    },
+    {
+      "id": "figure.monster.elf_monster",
+      "category": "combat figures",
+      "name": "Elf Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"elf_monster\", front and back"
+    },
+    {
+      "id": "figure.monster.halfling_monster",
+      "category": "combat figures",
+      "name": "Halfling Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"halfling_monster\", front and back"
+    },
+    {
+      "id": "figure.monster.gnome",
+      "category": "combat figures",
+      "name": "Gnome",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gnome\", front and back"
+    },
+    {
+      "id": "figure.monster.neanderthal_caveman",
+      "category": "combat figures",
+      "name": "Neanderthal Caveman",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"neanderthal_caveman\", front and back"
+    },
+    {
+      "id": "figure.monster.goblin",
+      "category": "combat figures",
+      "name": "Goblin",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"goblin\", front and back"
+    },
+    {
+      "id": "figure.monster.hobgoblin",
+      "category": "combat figures",
+      "name": "Hobgoblin",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"hobgoblin\", front and back"
+    },
+    {
+      "id": "figure.monster.orc",
+      "category": "combat figures",
+      "name": "Orc",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"orc\", front and back"
+    },
+    {
+      "id": "figure.monster.kobold",
+      "category": "combat figures",
+      "name": "Kobold",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"kobold\", front and back"
+    },
+    {
+      "id": "figure.monster.gnoll",
+      "category": "combat figures",
+      "name": "Gnoll",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gnoll\", front and back"
+    },
+    {
+      "id": "figure.monster.bugbear",
+      "category": "combat figures",
+      "name": "Bugbear",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"bugbear\", front and back"
+    },
+    {
+      "id": "figure.monster.ogre",
+      "category": "combat figures",
+      "name": "Ogre",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"ogre\", front and back"
+    },
+    {
+      "id": "figure.monster.thoul",
+      "category": "combat figures",
+      "name": "Thoul",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"thoul\", front and back"
+    },
+    {
+      "id": "figure.monster.troglodyte",
+      "category": "combat figures",
+      "name": "Troglodyte",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"troglodyte\", front and back"
+    },
+    {
+      "id": "figure.monster.lizard_man",
+      "category": "combat figures",
+      "name": "Lizard Man",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"lizard_man\", front and back"
+    },
+    {
+      "id": "figure.monster.doppelganger",
+      "category": "combat figures",
+      "name": "Doppelganger",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"doppelganger\", front and back"
+    },
+    {
+      "id": "figure.monster.medusa",
+      "category": "combat figures",
+      "name": "Medusa",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"medusa\", front and back"
+    },
+    {
+      "id": "figure.monster.harpy",
+      "category": "combat figures",
+      "name": "Harpy",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"harpy\", front and back"
+    },
+    {
+      "id": "figure.monster.gargoyle",
+      "category": "combat figures",
+      "name": "Gargoyle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gargoyle\", front and back"
+    },
+    {
+      "id": "figure.monster.pixie",
+      "category": "combat figures",
+      "name": "Pixie",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"pixie\", front and back"
+    },
+    {
+      "id": "figure.monster.sprite",
+      "category": "combat figures",
+      "name": "Sprite",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"sprite\", front and back"
+    },
+    {
+      "id": "figure.monster.skeleton",
+      "category": "combat figures",
+      "name": "Skeleton",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"skeleton\", front and back"
+    },
+    {
+      "id": "figure.monster.zombie",
+      "category": "combat figures",
+      "name": "Zombie",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"zombie\", front and back"
+    },
+    {
+      "id": "figure.monster.ghoul",
+      "category": "combat figures",
+      "name": "Ghoul",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"ghoul\", front and back"
+    },
+    {
+      "id": "figure.monster.wight",
+      "category": "combat figures",
+      "name": "Wight",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"wight\", front and back"
+    },
+    {
+      "id": "figure.monster.shadow",
+      "category": "combat figures",
+      "name": "Shadow",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"shadow\", front and back"
+    },
+    {
+      "id": "figure.monster.crystal_living_statue",
+      "category": "combat figures",
+      "name": "Crystal Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"crystal_living_statue\", front and back"
+    },
+    {
+      "id": "figure.monster.iron_living_statue",
+      "category": "combat figures",
+      "name": "Iron Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"iron_living_statue\", front and back"
+    },
+    {
+      "id": "figure.monster.rock_living_statue",
+      "category": "combat figures",
+      "name": "Rock Living Statue",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"rock_living_statue\", front and back"
+    },
+    {
+      "id": "figure.monster.ape_white",
+      "category": "combat figures",
+      "name": "Ape White",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"ape_white\", front and back"
+    },
+    {
+      "id": "figure.monster.rock_baboon",
+      "category": "combat figures",
+      "name": "Rock Baboon",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"rock_baboon\", front and back"
+    },
+    {
+      "id": "figure.monster.normal_wolf",
+      "category": "combat figures",
+      "name": "Normal Wolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"normal_wolf\", front and back"
+    },
+    {
+      "id": "figure.monster.dire_wolf",
+      "category": "combat figures",
+      "name": "Dire Wolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"dire_wolf\", front and back"
+    },
+    {
+      "id": "figure.monster.mountain_lion",
+      "category": "combat figures",
+      "name": "Mountain Lion",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"mountain_lion\", front and back"
+    },
+    {
+      "id": "figure.monster.lion",
+      "category": "combat figures",
+      "name": "Lion",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"lion\", front and back"
+    },
+    {
+      "id": "figure.monster.shrew_giant",
+      "category": "combat figures",
+      "name": "Shrew Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"shrew_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.giant_rat",
+      "category": "combat figures",
+      "name": "Giant Rat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"giant_rat\", front and back"
+    },
+    {
+      "id": "figure.monster.normal_rat",
+      "category": "combat figures",
+      "name": "Normal Rat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"normal_rat\", front and back"
+    },
+    {
+      "id": "figure.monster.ferret_giant",
+      "category": "combat figures",
+      "name": "Ferret Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"ferret_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.toad_giant",
+      "category": "combat figures",
+      "name": "Toad Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"toad_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.normal_bat",
+      "category": "combat figures",
+      "name": "Normal Bat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"normal_bat\", front and back"
+    },
+    {
+      "id": "figure.monster.giant_bat",
+      "category": "combat figures",
+      "name": "Giant Bat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"giant_bat\", front and back"
+    },
+    {
+      "id": "figure.monster.centipede_giant",
+      "category": "combat figures",
+      "name": "Centipede Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"centipede_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.leech_giant",
+      "category": "combat figures",
+      "name": "Leech Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"leech_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.cave_locust",
+      "category": "combat figures",
+      "name": "Cave Locust",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"cave_locust\", front and back"
+    },
+    {
+      "id": "figure.monster.insect_swarm",
+      "category": "combat figures",
+      "name": "Insect Swarm",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"insect_swarm\", front and back"
+    },
+    {
+      "id": "figure.monster.yellow_mould",
+      "category": "combat figures",
+      "name": "Yellow Mould",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"yellow_mould\", front and back"
+    },
+    {
+      "id": "figure.monster.shrieker",
+      "category": "combat figures",
+      "name": "Shrieker",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"shrieker\", front and back"
+    },
+    {
+      "id": "figure.monster.fire_beetle",
+      "category": "combat figures",
+      "name": "Fire Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"fire_beetle\", front and back"
+    },
+    {
+      "id": "figure.monster.oil_beetle",
+      "category": "combat figures",
+      "name": "Oil Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"oil_beetle\", front and back"
+    },
+    {
+      "id": "figure.monster.tiger_beetle",
+      "category": "combat figures",
+      "name": "Tiger Beetle",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"tiger_beetle\", front and back"
+    },
+    {
+      "id": "figure.monster.driver_ant",
+      "category": "combat figures",
+      "name": "Driver Ant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"driver_ant\", front and back"
+    },
+    {
+      "id": "figure.monster.killer_bee",
+      "category": "combat figures",
+      "name": "Killer Bee",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"killer_bee\", front and back"
+    },
+    {
+      "id": "figure.monster.robber_fly",
+      "category": "combat figures",
+      "name": "Robber Fly",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"robber_fly\", front and back"
+    },
+    {
+      "id": "figure.monster.crab_spider",
+      "category": "combat figures",
+      "name": "Crab Spider",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"crab_spider\", front and back"
+    },
+    {
+      "id": "figure.monster.black_widow",
+      "category": "combat figures",
+      "name": "Black Widow",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"black_widow\", front and back"
+    },
+    {
+      "id": "figure.monster.tarantella",
+      "category": "combat figures",
+      "name": "Tarantella",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"tarantella\", front and back"
+    },
+    {
+      "id": "figure.monster.spitting_cobra",
+      "category": "combat figures",
+      "name": "Spitting Cobra",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"spitting_cobra\", front and back"
+    },
+    {
+      "id": "figure.monster.pit_viper",
+      "category": "combat figures",
+      "name": "Pit Viper",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"pit_viper\", front and back"
+    },
+    {
+      "id": "figure.monster.sea_snake",
+      "category": "combat figures",
+      "name": "Sea Snake",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"sea_snake\", front and back"
+    },
+    {
+      "id": "figure.monster.gecko",
+      "category": "combat figures",
+      "name": "Gecko",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gecko\", front and back"
+    },
+    {
+      "id": "figure.monster.draco",
+      "category": "combat figures",
+      "name": "Draco",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"draco\", front and back"
+    },
+    {
+      "id": "figure.monster.stirge",
+      "category": "combat figures",
+      "name": "Stirge",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"stirge\", front and back"
+    },
+    {
+      "id": "figure.monster.carcass_crawler",
+      "category": "combat figures",
+      "name": "Carcass Crawler",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"carcass_crawler\", front and back"
+    },
+    {
+      "id": "figure.monster.green_slime",
+      "category": "combat figures",
+      "name": "Green Slime",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"green_slime\", front and back"
+    },
+    {
+      "id": "figure.monster.grey_ooze",
+      "category": "combat figures",
+      "name": "Grey Ooze",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"grey_ooze\", front and back"
+    },
+    {
+      "id": "figure.monster.ochre_jelly",
+      "category": "combat figures",
+      "name": "Ochre Jelly",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"ochre_jelly\", front and back"
+    },
+    {
+      "id": "figure.monster.gelatinous_cube",
+      "category": "combat figures",
+      "name": "Gelatinous Cube",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gelatinous_cube\", front and back"
+    },
+    {
+      "id": "figure.monster.wererat",
+      "category": "combat figures",
+      "name": "Wererat",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"wererat\", front and back"
+    },
+    {
+      "id": "figure.monster.werewolf",
+      "category": "combat figures",
+      "name": "Werewolf",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"werewolf\", front and back"
+    },
+    {
+      "id": "figure.monster.wereboar",
+      "category": "combat figures",
+      "name": "Wereboar",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"wereboar\", front and back"
+    },
+    {
+      "id": "figure.monster.weretiger",
+      "category": "combat figures",
+      "name": "Weretiger",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"weretiger\", front and back"
+    },
+    {
+      "id": "figure.monster.minotaur",
+      "category": "combat figures",
+      "name": "Minotaur",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"minotaur\", front and back"
+    },
+    {
+      "id": "figure.monster.troll",
+      "category": "combat figures",
+      "name": "Troll",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"troll\", front and back"
+    },
+    {
+      "id": "figure.monster.owl_bear",
+      "category": "combat figures",
+      "name": "Owl Bear",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"owl_bear\", front and back"
+    },
+    {
+      "id": "figure.monster.mummy",
+      "category": "combat figures",
+      "name": "Mummy",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"mummy\", front and back"
+    },
+    {
+      "id": "figure.monster.wraith",
+      "category": "combat figures",
+      "name": "Wraith",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"wraith\", front and back"
+    },
+    {
+      "id": "figure.monster.spectre",
+      "category": "combat figures",
+      "name": "Spectre",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"spectre\", front and back"
+    },
+    {
+      "id": "figure.monster.cave_bear",
+      "category": "combat figures",
+      "name": "Cave Bear",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"cave_bear\", front and back"
+    },
+    {
+      "id": "figure.monster.gorgon",
+      "category": "combat figures",
+      "name": "Gorgon",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"gorgon\", front and back"
+    },
+    {
+      "id": "figure.monster.blink_dog",
+      "category": "combat figures",
+      "name": "Blink Dog",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"blink_dog\", front and back"
+    },
+    {
+      "id": "figure.monster.hellhound",
+      "category": "combat figures",
+      "name": "Hellhound",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"hellhound\", front and back"
+    },
+    {
+      "id": "figure.monster.warp_beast",
+      "category": "combat figures",
+      "name": "Warp Beast",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"warp_beast\", front and back"
+    },
+    {
+      "id": "figure.monster.weasel_giant",
+      "category": "combat figures",
+      "name": "Weasel Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"weasel_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.tuatara",
+      "category": "combat figures",
+      "name": "Tuatara",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"tuatara\", front and back"
+    },
+    {
+      "id": "figure.monster.basilisk",
+      "category": "combat figures",
+      "name": "Basilisk",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"basilisk\", front and back"
+    },
+    {
+      "id": "figure.monster.flame_salamander",
+      "category": "combat figures",
+      "name": "Flame Salamander",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"flame_salamander\", front and back"
+    },
+    {
+      "id": "figure.monster.caecilia",
+      "category": "combat figures",
+      "name": "Caecilia",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"caecilia\", front and back"
+    },
+    {
+      "id": "figure.monster.rhagodessa",
+      "category": "combat figures",
+      "name": "Rhagodessa",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"rhagodessa\", front and back"
+    },
+    {
+      "id": "figure.monster.rust_monster",
+      "category": "combat figures",
+      "name": "Rust Monster",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"rust_monster\", front and back"
+    },
+    {
+      "id": "figure.monster.scorpion_giant",
+      "category": "combat figures",
+      "name": "Scorpion Giant",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"scorpion_giant\", front and back"
+    },
+    {
+      "id": "figure.monster.cockatrice",
+      "category": "combat figures",
+      "name": "Cockatrice",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"cockatrice\", front and back"
+    },
+    {
+      "id": "figure.monster.black_pudding",
+      "category": "combat figures",
+      "name": "Black Pudding",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"black_pudding\", front and back"
+    },
+    {
+      "id": "figure.monster.white_dragon",
+      "category": "combat figures",
+      "name": "White Dragon",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"white_dragon\", front and back"
+    },
+    {
+      "id": "figure.monster.hydra",
+      "category": "combat figures",
+      "name": "Hydra",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Combat figures (src/art/figures.ts), family \"hydra\", front and back"
+    },
+    {
       "id": "item.sword",
       "category": "items",
       "name": "Sword",

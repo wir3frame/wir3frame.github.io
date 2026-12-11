@@ -9,7 +9,7 @@ import { monsterRef, sizedSvg } from "./registry";
 export type Body = "humanoid" | "skeleton" | "quadruped" | "insect" | "spider" | "serpent" | "lizard" | "flyer" | "blob" | "cube" | "worm" | "dragon" | "hydra";
 type Head = "human" | "pig" | "dog" | "hyena" | "bear" | "lizard" | "ape" | "blank" | "hag" | "fey" | "gargoyle" | "bull" | "owl" | "boar" | "cat" | "troll" | "mummy";
 type Garb = "none" | "tunic" | "leather" | "mail" | "plate" | "robe" | "rags" | "loin" | "fur" | "dress" | "wraps" | "shroud";
-type Weapon = "sword" | "spear" | "club" | "axe" | "mace" | "bow" | "staff" | "dagger" | "claws" | "none";
+export type Weapon = "sword" | "spear" | "club" | "axe" | "mace" | "bow" | "staff" | "dagger" | "claws" | "none";
 
 export interface MonsterSpec {
   body: Body;
@@ -251,16 +251,19 @@ export function specFor(family: string): MonsterSpec {
 interface Ctx {
   id: string;
   defs: string[];
+  /** Drawn from behind: the back of the head, what it holds behind its body. */
+  back: boolean;
   /** Fill for a colour, shaded with a gradient. */
   g(c: Hex, key: string): string;
 }
 
-function ctx(id: string): Ctx {
+function ctx(id: string, back = false): Ctx {
   const defs: string[] = [];
   const seen = new Set<string>();
   return {
     id,
     defs,
+    back,
     g(c, key) {
       const gid = `${id}-${key}`;
       if (!seen.has(gid)) {
@@ -341,6 +344,7 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
   if (s.crest) back += `<path d="M${f1(cx - r * 0.3)} ${f1(cy - r * 0.8)} L${f1(cx)} ${f1(cy - r * 1.7)} L${f1(cx + r * 0.35)} ${f1(cy - r * 0.8)} L${f1(cx + r * 0.6)} ${f1(cy - r * 1.4)} L${f1(cx + r * 0.75)} ${f1(cy - r * 0.5)} Z" fill="${s.crest}" stroke="${line(s.crest)}" stroke-width="0.8" stroke-linejoin="round"/>`;
   if (s.hair && s.head !== "hag" && s.head !== "bull") back += `<ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.05)}" rx="${f1(r * 1.08)}" ry="${f1(r * 1.1)}" fill="${s.hair}"/>`;
   if (s.head === "hag" && s.hair) back += `<path d="M${f1(cx - r * 1.1)} ${f1(cy - r * 0.2)} Q${f1(cx - r * 1.6)} ${f1(cy + r * 1.6)} ${f1(cx - r * 0.6)} ${f1(cy + r * 2)} L${f1(cx + r * 0.6)} ${f1(cy + r * 2)} Q${f1(cx + r * 1.6)} ${f1(cy + r * 1.6)} ${f1(cx + r * 1.1)} ${f1(cy - r * 0.2)} Q${f1(cx)} ${f1(cy - r * 1.6)} ${f1(cx - r * 1.1)} ${f1(cy - r * 0.2)} Z" fill="${s.hair}"/>`;
+  if (c.back) return back + backOfHead(s, c, cx, cy, r);
   if (s.hood) back += `<path d="M${f1(cx - r * 1.25)} ${f1(cy + r * 1.1)} Q${f1(cx - r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx)} ${f1(cy - r * 1.45)} Q${f1(cx + r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx + r * 1.25)} ${f1(cy + r * 1.1)} Z" fill="${c.g(s.hood, "hood")}" stroke="${line(s.hood)}" stroke-width="1"/>`;
 
   // The face.
@@ -455,6 +459,19 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
   return back + out;
 }
 
+/** The back of a head: skin, then hair, a hood or a helm over it. No face. */
+function backOfHead(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): string {
+  const fill = c.g(s.skin, "skin");
+  let out = `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r * 0.95)}" ry="${f1(r)}" fill="${fill}" stroke="${line(s.skin)}" stroke-width="1.1"/>`;
+  const cap = (fillC: string, stroke: Hex, low: number) =>
+    `<path d="M${pt(cx - r * 1.02, cy + r * low)} Q${pt(cx - r * 1.08, cy - r * 1.2)} ${pt(cx, cy - r * 1.16)} Q${pt(cx + r * 1.08, cy - r * 1.2)} ${pt(cx + r * 1.02, cy + r * low)} Q${pt(cx, cy + r * (low + 0.25))} ${pt(cx - r * 1.02, cy + r * low)} Z" fill="${fillC}" stroke="${line(stroke)}" stroke-width="1"/>`;
+  if (s.hood) out += cap(c.g(s.hood, "hood"), s.hood, 1.05);
+  else if (s.helm) out += cap(c.g(s.helm, "helm"), s.helm, 0.2);
+  else if (s.hair && s.head !== "bull") out += cap(s.hair, s.hair, s.head === "hag" ? 1.6 : 0.75);
+  if (s.mane) out += cap(s.mane, s.mane, 0.9);
+  return out;
+}
+
 function wingsArt(s: MonsterSpec, c: Ctx, cx: number, top: number): string {
   if (!s.wings) return "";
   if (s.wings === "insect")
@@ -550,14 +567,20 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
   out += capsule(cx - sh + 1.5, shoulderY + 3, lx, ly, armW, c.g(armC, "arm"), line(armC));
   out += capsule(cx + sh - 1.5, shoulderY + 3, rx, ry, armW, c.g(armC, "arm"), line(armC));
   if (garb === "wraps") out += wrapLines(cx - sh + 1.5, shoulderY + 3, lx, ly, armW * 0.45) + wrapLines(cx + sh - 1.5, shoulderY + 3, rx, ry, armW * 0.45) + `<path d="M${pt(lx + 2, ly + 2)} q-2 8 3 12 M${pt(rx - 1, ry + 3)} q3 6 -1 11" stroke="${skin}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.9"/>`;
-  if (s.weapon === "bow") out += weaponArt("bow", lx, ly - 8, 1);
+  let held = "";
+  if (s.weapon === "bow") held += weaponArt("bow", lx, ly - 8, 1);
+  if (!c.back) out += held;
   out += `<circle cx="${f1(lx)}" cy="${f1(ly)}" r="${f1(armW * 0.62)}" fill="${skinFill}" stroke="${ol}" stroke-width="1"/><circle cx="${f1(rx)}" cy="${f1(ry)}" r="${f1(armW * 0.62)}" fill="${skinFill}" stroke="${ol}" stroke-width="1"/>`;
+  held = "";
   if (s.weapon && s.weapon !== "bow" && s.weapon !== "none") {
-    out += weaponArt(s.weapon, lx, ly, 1);
-    if (s.weapon === "claws") out += weaponArt("claws", rx, ry, 1);
+    held += weaponArt(s.weapon, lx, ly, 1);
+    if (s.weapon === "claws") held += weaponArt("claws", rx, ry, 1);
   }
-  if (s.shield) out += `<circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(10 * Math.max(1, bulk * 0.9))}" fill="${c.g(s.shield, "shield")}" stroke="${line(s.shield)}" stroke-width="1.3"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(6.5 * Math.max(1, bulk * 0.9))}" fill="none" stroke="#c9a14a" stroke-width="1.2" opacity="0.8"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="2.4" fill="#e3c36a"/>`;
+  if (s.shield) held += `<circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(10 * Math.max(1, bulk * 0.9))}" fill="${c.g(s.shield, "shield")}" stroke="${line(s.shield)}" stroke-width="1.3"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(6.5 * Math.max(1, bulk * 0.9))}" fill="none" stroke="#c9a14a" stroke-width="1.2" opacity="0.8"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="2.4" fill="#e3c36a"/>`;
 
+  // From the front, what it holds is in front of it; from behind, behind it.
+  if (c.back) out = (s.weapon === "bow" ? weaponArt("bow", lx, ly - 8, 1) : "") + held + out;
+  else out += held;
   // Neck and head.
   out += capsule(cx, shoulderY - 6, cx, shoulderY + 1, 6 * Math.min(bulk, 1.2), skinFill, ol, 0.9);
   out += headArt(s, c, cx, headY, headR);
@@ -588,9 +611,11 @@ function skeleton(s: MonsterSpec, c: Ctx): string {
   if (s.shield) out += `<circle cx="${cx + 20}" cy="57" r="9.5" fill="${c.g(s.shield, "shield")}" stroke="${line(s.shield)}" stroke-width="1.2"/><path d="M${cx + 14} 53 L${cx + 26} 61" stroke="${shade(s.shield, -0.4)}" stroke-width="1.2"/>`;
   // Skull.
   out += `<path d="M${cx - 9} 20 Q${cx - 10} 8 ${cx} 8 Q${cx + 10} 8 ${cx + 9} 20 Q${cx + 8} 25 ${cx + 5} 26 L${cx + 5} 30 L${cx - 5} 30 L${cx - 5} 26 Q${cx - 8} 25 ${cx - 9} 20 Z" fill="${c.g(bone, "skull")}" stroke="${ol}" stroke-width="1.1" stroke-linejoin="round"/>`;
-  out += `<ellipse cx="${cx - 4}" cy="18" rx="3" ry="3.4" fill="#1a1620"/><ellipse cx="${cx + 4}" cy="18" rx="3" ry="3.4" fill="#1a1620"/>`;
-  if (s.eyes) out += eyesAt(cx, 18, 4, 1.2, s.eyes, true);
-  out += `<path d="M${cx} 21 L${cx - 1.4} 24 L${cx + 1.4} 24 Z" fill="#1a1620"/><path d="M${cx - 4} 27.5 L${cx + 4} 27.5 M${cx - 2} 26 L${cx - 2} 29.5 M${cx} 26 L${cx} 29.5 M${cx + 2} 26 L${cx + 2} 29.5" stroke="${ol}" stroke-width="0.7"/>`;
+  if (!c.back) {
+    out += `<ellipse cx="${cx - 4}" cy="18" rx="3" ry="3.4" fill="#1a1620"/><ellipse cx="${cx + 4}" cy="18" rx="3" ry="3.4" fill="#1a1620"/>`;
+    if (s.eyes) out += eyesAt(cx, 18, 4, 1.2, s.eyes, true);
+    out += `<path d="M${cx} 21 L${cx - 1.4} 24 L${cx + 1.4} 24 Z" fill="#1a1620"/><path d="M${cx - 4} 27.5 L${cx + 4} 27.5 M${cx - 2} 26 L${cx - 2} 29.5 M${cx} 26 L${cx} 29.5 M${cx + 2} 26 L${cx + 2} 29.5" stroke="${ol}" stroke-width="0.7"/>`;
+  }
   return out;
 }
 
@@ -1151,7 +1176,7 @@ function worm(s: MonsterSpec, c: Ctx): string {
 }
 
 /** The figure in a 100 × 100 box, feet on y = 96, with its own gradients. */
-export function figureMarkup(family: string, opts: { fleeing?: boolean } = {}): { markup: string; spec: MonsterSpec } {
+export function figureMarkup(family: string, opts: { fleeing?: boolean; back?: boolean } = {}): { markup: string; spec: MonsterSpec } {
   // A module may draw this family as another family, or with a picture it imported.
   const ref = monsterRef(family);
   if (ref.svg) {
@@ -1160,8 +1185,12 @@ export function figureMarkup(family: string, opts: { fleeing?: boolean } = {}): 
     return { spec, markup: `<g${flip}>${sizedSvg(ref.svg, 100, 100)}</g>` };
   }
   if (ref.id) family = ref.id;
-  const spec = specFor(family);
-  const c = ctx(uniq(`m-${family}`));
+  return { spec: specFor(family), markup: specFigure(specFor(family), family, opts) };
+}
+
+/** A figure drawn from a spec, in a 100 × 100 box, feet on y = 96: a monster's, or a character's. */
+export function specFigure(spec: MonsterSpec, key: string, opts: { fleeing?: boolean; back?: boolean } = {}): string {
+  const c = ctx(uniq(`m-${key}`), !!opts.back);
   let body: string;
   switch (spec.body) {
     case "skeleton":
@@ -1217,7 +1246,7 @@ export function figureMarkup(family: string, opts: { fleeing?: boolean } = {}): 
   const aura = spec.glow && spec.body === "humanoid" ? `<ellipse cx="50" cy="55" rx="34" ry="44" fill="url(#${c.id}-aura)"/>` : "";
   if (aura) c.defs.push(radial(`${c.id}-aura`, spec.glow!, spec.glow!, 0.35, 0));
   const flip = opts.fleeing ? ` transform="translate(100 0) scale(-1 1)"` : "";
-  return { spec, markup: `<defs>${c.defs.join("")}</defs>${aura}${shadow}<g${flip}>${wrap}</g>` };
+  return `<defs>${c.defs.join("")}</defs>${aura}${shadow}<g${flip}>${wrap}</g>`;
 }
 
 /** The crop of the figure shown inside an icon or smallpic. */

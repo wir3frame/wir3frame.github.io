@@ -1,14 +1,18 @@
-// The tactical battle screen (TACTICAL-PLAN.md T1 and T2): the battlefield drawn from the view alone (so
-// a game saved mid-round draws the same), in isometric view in the level's wallset, or as a plain
-// top-down map. Move, Attack, Quick and Done for the member whose turn it is; every choice comes from
-// bxapi's turn preview: the squares a member can reach, the foes they can strike. Figures (T3) and the
-// full Gold Box command bar (T4) come later.
+// The tactical battle screen (TACTICAL-PLAN.md T1 to T3): the battlefield drawn from the view alone (so
+// a game saved mid-round draws the same), in isometric view in the level's wallset with a figure for
+// everyone on it, or as a plain top-down map. Each command's events play back as animation: walking,
+// turning, striking, missiles, wounds and falls. Move, Attack, Quick and Done for the member whose turn
+// it is; every choice comes from bxapi's turn preview: the squares a member can reach, the foes they can
+// strike. The full Gold Box command bar (T4) comes later.
+import { type Figure, type Gear, armourLook, defaultGear, monsterFigure, pcFigure, weaponLook } from "../art/figures";
+import { lingerMark } from "../art/fx";
 import { monsterIcon } from "../art/monsters";
-import type { AnyCommand, Rejection, TacticalCombatantView, TacticalTurnPreview, TacticalView } from "../engine/api";
+import type { AnyCommand, CommandOutcome, MemberView, Rejection, TacticalCombatantView, TacticalTurnPreview, TacticalView } from "../engine/api";
 import { h } from "./dom";
-import { iconSvg, lookFor } from "./looks";
+import { iconSvg, lookFor, pcLookOf } from "./looks";
 import { fieldFromTactical } from "../iso/fields";
-import { type IsoMark, type IsoToken, IsoView, project, rotVec } from "../iso/iso";
+import { type IsoMark, type IsoToken, IsoView } from "../iso/iso";
+import { type Beat, FLOAT_MS, type Puppet, type Scene, beatsFor, runAll, sceneFrom } from "./playback";
 import { type Wallset, torchLight } from "../view3d/wallset";
 import type { Change, Game } from "./store";
 import { type Square, bestAttack, attackCommand, bounds, fieldSquares, key, parseEdge, pathTo, quickCommand, quickPartyCommand, sameSquare, tacticalOf, turnPreview } from "./tactical";
@@ -18,6 +22,10 @@ const S = 40; // one 5-foot square, in SVG units
 const NS = "http://www.w3.org/2000/svg";
 const FACING: Record<string, number> = { north: 0, northeast: 45, east: 90, southeast: 135, south: 180, southwest: 225, west: 270, northwest: 315 };
 const FACE: Record<string, [number, number]> = { north: [0, -1], northeast: [1, -1], east: [1, 0], southeast: [1, 1], south: [0, 1], southwest: [-1, 1], west: [-1, 0], northwest: [-1, -1] };
+/** A figure's height for a man-sized creature, in screen units: a square is 64 wide. */
+const FIGURE = 58;
+/** The conditions a figure shows a mark for, and the mark. */
+const MARKS: Record<string, Parameters<typeof lingerMark>[0]> = { asleep: "asleep", held: "held", paralysed: "held", webbed: "webbed", charmed: "charmed", blessed: "blessed", shielded: "shielded" };
 const SIDE_LINE: Record<string, [number, number, number, number]> = { north: [0, 0, 1, 0], south: [0, 1, 1, 1], west: [0, 0, 0, 1], east: [1, 0, 1, 1] };
 
 export class TacticalScreen {
@@ -35,6 +43,12 @@ export class TacticalScreen {
   private fitted = "";
   /** Isometric, or the plain map; the player's choice, kept between games. */
   private look: "iso" | "map" = localStorage.getItem("bx.game.gridview") === "map" ? "map" : "iso";
+  /** The events of the last command, playing back on the field as it stood before it. */
+  private show: { field: TacticalView; walked: Square[]; scene: Scene; beats: Beat[]; i: number; begun: boolean; beatAt: number; t0: number; done: () => void; wait: Promise<void> } | null = null;
+  /** Numbers still rising off figures after the beats are done. */
+  private floats: Scene["floats"] = [];
+  private floatClock = 0;
+  private raf = 0;
 
   constructor(
     private game: Game,
@@ -49,11 +63,18 @@ export class TacticalScreen {
   }
 
   get active() {
-    return !!this.t;
+    return !!this.t || this.busy;
+  }
+
+  /** True while a command's events are playing back: the battle waits for them. */
+  get busy() {
+    return !!this.show;
   }
 
   /** Called on every change of the game. */
-  update(_c: Change | null) {
+  update(c: Change | null) {
+    const before = c?.viewBefore ? tacticalOf(c.viewBefore) : null;
+    if (before && c?.outcome?.events.length && this.look === "iso") this.play(before, c.outcome.events);
     const t = this.t;
     if (!t) {
       this.fitted = "";
@@ -116,7 +137,8 @@ export class TacticalScreen {
   // Drawing ---------------------------------------------------------------------------------------
 
   draw() {
-    const t = this.t;
+    // While the battle's last blows play back, the field they fell on stays up.
+    const t = this.t ?? this.show?.field ?? null;
     this.host.hidden = !t;
     if (!t) return;
     this.ensureSvg();
@@ -185,12 +207,16 @@ export class TacticalScreen {
       const d = Math.min(...party.map((p) => Math.max(Math.abs(p[0] - s[0]), Math.abs(p[1] - s[1]))));
       return Math.max(0.32, torchLight(d / 2));
     };
-    iso.setField(fieldFromTactical(t), { light });
+    // While events play back, there's floor wherever a figure stood or walked, seen or not.
+    const sh = this.show;
+    const ground = sh ? { ...t, bodies: [...t.bodies, ...[...sh.field.combatants.map((c) => c.square), ...sh.walked].map((square) => ({ id: "", group_id: null, square }))] } : t;
+    iso.setField(fieldFromTactical(ground as TacticalView), { light });
     // Each battle opens with the whole field in view; after that the camera is the player's.
     if (!this.fitted) {
       this.fitted = "yes";
       iso.fit(1.5);
     }
+    if (this.show) return iso.setDynamic(this.sceneTokens(this.show.scene, t, new Set()), [], null, null);
     const p = this.sending ? null : this.preview;
     const marks: IsoMark[] = (p?.moves ?? []).map((m) => ({ square: m.square, cls: m.hazards.length ? "hazard" : m.ends_move ? "ends" : "reach" }));
     const targets = new Set((p?.attacks ?? []).map((a) => a.target_id));
@@ -206,31 +232,178 @@ export class TacticalScreen {
       }
       marks.push({ square: this.hover, cls: "hover" });
     }
-    const tokens: IsoToken[] = t.bodies.map((bd) => ({ id: bd.id, square: bd.square, cls: "body", markup: `<g class="iso-body">${this.monsterArt(bd.group_id, 30).replace("<svg ", '<svg transform="scale(1 .5)" ')}</g>` }));
-    for (const c of t.combatants) tokens.push({ id: c.id, square: c.square, cls: this.tokenClass(c, t, targets.has(c.id)), markup: this.standee(c) });
-    iso.setDynamic(tokens, marks, path, label);
+    iso.setDynamic(this.sceneTokens(sceneFrom(t), t, targets), marks, path, label);
   }
 
-  /** A figure for T2: a round portrait on a stand, with its shadow, the way it faces, and its hit points. */
-  private standee(c: TacticalCombatantView) {
-    const m = this.game.view!.party.find((x) => x.id === c.id);
-    const size = 40;
-    const art = m ? iconSvg(lookFor(m.name), m.class_id, size) : this.monsterArt(c.group_id, size);
-    const [fx, fy] = FACE[c.facing] ?? [0, -1];
-    const [rx, ry] = rotVec(fx, fy, this.iso?.turn ?? 0);
-    const [px, py] = project(rx, ry);
-    const len = Math.hypot(px, py) || 1;
-    const [ux, uy] = [px / len, py / len];
-    const tip = `${(ux * 26).toFixed(1)},${(uy * 13).toFixed(1)}`;
-    const wing = (sgn: number) => `${(ux * 15 - uy * 9 * sgn).toFixed(1)},${(uy * 7.5 + ux * 4.5 * sgn).toFixed(1)}`;
-    const hp = m && m.max_hp ? `<rect class="tg-hpbg" x="-18" y="-58" width="36" height="4" rx="2"/><rect class="tg-hp${m.current_hp / m.max_hp < 0.34 ? " low" : ""}" x="-18" y="-58" width="${Math.max(0, (36 * m.current_hp) / m.max_hp).toFixed(1)}" height="4" rx="2"/>` : "";
-    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>
-      <path class="iso-stand" d="M-3 0 L-3 -14 L3 -14 L3 0 Z"/>
-      <g transform="translate(0 -34)"><circle class="tg-ring" r="21"/>${art.replace("<svg ", `<svg x="${-size / 2}" y="${-size / 2}" `)}</g>${hp}<title>${esc(this.game.names.get(c.id) ?? c.id)}</title>`;
+  /** The figures for a scene: the view's own, or playback's puppets part way through. */
+  private sceneTokens(scene: Scene, t: TacticalView, targets: Set<string>): IsoToken[] {
+    const out: IsoToken[] = [];
+    for (const p of scene.puppets.values()) {
+      if (p.gone && p.opacity <= 0) continue;
+      const c = t.combatants.find((x) => x.id === p.id);
+      const cls = p.body ? "body" : c ? this.tokenClass(c, t, targets.has(c.id)) : `tg-tok ${p.side}`;
+      out.push({ id: p.id, square: [p.at[0] + p.lunge[0], p.at[1] + p.lunge[1]], lift: p.lift, opacity: p.opacity, cls: `${cls}${p.hit ? " hit" : ""}`, markup: this.figureMarkup(p) });
+    }
+    return out;
+  }
+
+  /**
+   * A figure on its square: its shadow, a ring on the floor, a wedge the way it faces, the figure
+   * (from behind when it faces away, turned the way it faces), its hit points and the marks of what
+   * holds it. A body, or a member who has fallen, lies on the floor.
+   */
+  private figureMarkup(p: Puppet): string {
+    const v = this.game.view!;
+    const m = v.party.find((x) => x.id === p.id);
+    const [fx, fy] = FACE[p.facing] ?? [0, 1];
+    const [ux, uy] = this.iso!.screenDir(fx, fy);
+    const opts = { back: uy < -0.05, mirror: ux < -0.05, base: FIGURE };
+    let fig: Figure;
+    let conditions: string[] = [];
+    let cls = "";
+    if (m) {
+      fig = pcFigure(pcLookOf(lookFor(m.name), m.class_id), gearOf(m, v.item_names), opts);
+      conditions = m.conditions;
+    } else {
+      const g = v.encounter?.groups.find((x) => x.id === p.group_id);
+      fig = monsterFigure(g?.family_id ?? g?.label ?? "goblin", opts);
+      conditions = g?.visible_conditions ?? [];
+      if (g?.fleeing) cls = " fleeing";
+    }
+    if (conditions.includes("invisible")) cls += " invisible";
+    if (conditions.includes("hidden")) cls += " hidden";
+    const fall = p.fall;
+    const pose = fall ? ` transform="translate(${(fig.height * 0.5 * fall).toFixed(1)} 0) scale(1 ${(1 - 0.5 * fall).toFixed(2)}) rotate(${(-90 * fall).toFixed(1)})"` : "";
+    if (p.body) return `<g class="iso-body"><g${pose}>${fig.markup}</g></g>`;
+    const tip = `${(ux * 27).toFixed(1)},${(uy * 13.5).toFixed(1)}`;
+    const wing = (sgn: number) => `${(ux * 16 - uy * 9 * sgn).toFixed(1)},${(uy * 8 + ux * 4.5 * sgn).toFixed(1)}`;
+    const top = -fig.height - 8;
+    const hp = m && m.max_hp && !fall ? `<rect class="tg-hpbg" x="-16" y="${top.toFixed(1)}" width="32" height="4" rx="2"/><rect class="tg-hp${m.current_hp / m.max_hp < 0.34 ? " low" : ""}" x="-16" y="${top.toFixed(1)}" width="${Math.max(0, (32 * m.current_hp) / m.max_hp).toFixed(1)}" height="4" rx="2"/>` : "";
+    const marks = fall ? "" : [...new Set(conditions.map((c) => MARKS[c]).filter((k) => !!k))].map((k, i) => `<g transform="translate(${18 + i * 11} ${(top + 6).toFixed(1)})">${lingerMark(k!)}</g>`).join("");
+    const name = this.game.names.get(p.id) ?? p.id;
+    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><ellipse class="tg-ring" rx="22" ry="11"/>${fall ? "" : `<polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>`}<g class="fig${cls}"${pose}>${fig.markup}</g>${hp}${marks}<title>${esc(name)}</title>`;
   }
 
   private tokenClass(c: TacticalCombatantView, t: TacticalView, targeted: boolean) {
     return ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.selected ? "selected" : "", targeted ? "target" : ""].filter(Boolean).join(" ");
+  }
+
+  // Playback --------------------------------------------------------------------------------------
+
+  /** Play a command's events on the field as it was before it. */
+  private play(field: TacticalView, events: CommandOutcome["events"]) {
+    if (this.show) this.skip();
+    if (!this.iso) return;
+    const scene = sceneFrom(field);
+    const beats = beatsFor(events, scene);
+    if (!beats.length) return;
+    let done = () => {};
+    const wait = new Promise<void>((r) => (done = r));
+    const walked: Square[] = [];
+    for (const e of events as unknown as { event_type: string; path?: Square[]; square?: Square }[]) {
+      if (e.event_type === "combatant_moved") walked.push(...(e.path ?? []));
+      if (e.event_type === "combatant_placed" && e.square) walked.push(e.square);
+    }
+    this.show = { field, walked, scene, beats, i: 0, begun: false, beatAt: 0, t0: performance.now(), done, wait };
+    this.loop();
+  }
+
+  /** Wait for the playback now running, if any. */
+  private played(): Promise<void> {
+    return this.show?.wait ?? Promise.resolve();
+  }
+
+  /** Finish the playback at once: a click or a key while it plays. */
+  private skip() {
+    const sh = this.show;
+    if (!sh) return;
+    const rest = sh.beats.slice(sh.i);
+    if (sh.begun && rest.length) {
+      rest[0]!.at(sh.scene, 1);
+      rest.shift();
+    }
+    runAll(sh.scene, rest);
+    this.end();
+  }
+
+  private end() {
+    const sh = this.show;
+    if (!sh) return;
+    this.floats = sh.scene.floats.filter((f) => sh.scene.now - f.born < FLOAT_MS).map((f) => ({ ...f, born: f.born - sh.scene.now }));
+    this.floatClock = performance.now();
+    this.show = null;
+    this.iso?.setOverlay("");
+    sh.done();
+    this.draw();
+    this.redraw();
+  }
+
+  private loop() {
+    cancelAnimationFrame(this.raf);
+    const frame = () => {
+      const sh = this.show;
+      if (sh) {
+        const now = performance.now() - sh.t0;
+        sh.scene.now = now;
+        // Run the beats due by now: each starts where the last one ended.
+        while (sh.i < sh.beats.length) {
+          const b = sh.beats[sh.i]!;
+          if (!sh.begun) {
+            b.start?.(sh.scene);
+            sh.begun = true;
+          }
+          const u = b.ms ? (now - sh.beatAt) / b.ms : 1;
+          if (u < 1) {
+            b.at(sh.scene, Math.max(0, u));
+            break;
+          }
+          b.at(sh.scene, 1);
+          sh.beatAt += b.ms;
+          sh.i++;
+          sh.begun = false;
+        }
+        if (sh.i >= sh.beats.length) {
+          this.end();
+          this.raf = requestAnimationFrame(frame);
+          return;
+        }
+        const t = this.t ?? sh.field;
+        this.iso?.setTokens(this.sceneTokens(sh.scene, t, new Set()));
+        this.iso?.setOverlay(this.overlay(sh.scene.floats, now, sh.scene.missile));
+        this.raf = requestAnimationFrame(frame);
+        return;
+      }
+      // After the beats: the last numbers rise and fade.
+      const now = performance.now() - this.floatClock;
+      this.floats = this.floats.filter((f) => now - f.born < FLOAT_MS);
+      this.iso?.setOverlay(this.overlay(this.floats, now, null));
+      if (this.floats.length) this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  /** Numbers rising off figures, and a missile in flight. */
+  private overlay(floats: Scene["floats"], now: number, missile: Scene["missile"]): string {
+    const iso = this.iso;
+    if (!iso) return "";
+    let out = "";
+    for (const f of floats) {
+      const age = Math.max(0, (now - f.born) / FLOAT_MS);
+      if (age >= 1) continue;
+      const [x, y] = iso.screenAt(f.at[0], f.at[1]);
+      out += `<text class="iso-float ${f.cls}" x="${x.toFixed(1)}" y="${(y - FIGURE - 6 - age * 26).toFixed(1)}" opacity="${(1 - age * age).toFixed(2)}">${esc(f.text)}</text>`;
+    }
+    if (missile) {
+      const [ax, ay] = iso.screenAt(missile.from[0], missile.from[1]);
+      const [bx, by] = iso.screenAt(missile.to[0], missile.to[1]);
+      const t = missile.t;
+      const x = ax + (bx - ax) * t;
+      const y = ay + (by - ay) * t - FIGURE * 0.5 - Math.sin(t * Math.PI) * 26;
+      const dy = by - ay - Math.cos(t * Math.PI) * Math.PI * 26;
+      const deg = (Math.atan2(dy, bx - ax) * 180) / Math.PI;
+      out += `<g class="iso-missile" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(1)})"><line x1="-11" y1="0" x2="7" y2="0"/><path d="M7 -3 L13 0 L7 3 Z"/></g>`;
+    }
+    return out;
   }
 
   /** Turn the view, flip between isometric and the map, and fit: small buttons in the corner. */
@@ -289,6 +462,7 @@ export class TacticalScreen {
       this.draw();
     });
     iso.svg.addEventListener("click", (e) => {
+      if (this.show) return this.skip();
       if (!iso.dragged) void this.click(pick(e));
     });
     this.iso = iso;
@@ -355,7 +529,7 @@ export class TacticalScreen {
 
   private async click(s: Square | null) {
     const t = this.t;
-    if (!t || !s || this.sending || this.game.busy) return;
+    if (!t || !s || this.sending || this.show || this.game.busy) return;
     const who = t.combatants.find((c) => sameSquare(c.square, s));
     // A member whose turn it is: give them the orders.
     if (who && who.side === "party" && t.acting.includes(who.id) && who.id !== this.selected) return this.select(who.id);
@@ -403,6 +577,7 @@ export class TacticalScreen {
       if (!cmd) break;
       const out = await this.game.send(cmd);
       if (!out?.accepted) break;
+      await this.played();
     }
   }
 
@@ -410,7 +585,7 @@ export class TacticalScreen {
   menuItems(): HTMLElement[] {
     const t = this.t;
     if (!t) return [];
-    const busy = this.sending;
+    const busy = this.sending || !!this.show;
     const btn = (label: string, hint: string, title: string, fn: () => unknown, cls = "") =>
       h("button", { type: "button", class: cls, title, disabled: busy, onclick: () => void fn() }, label, hint ? h("kbd", { textContent: hint }) : null);
     if (!t.round_open)
@@ -434,9 +609,11 @@ export class TacticalScreen {
 
   /** Keys for the battle; true when the key was used. */
   key(e: KeyboardEvent): boolean {
-    const t = this.t;
-    if (!t || this.sending) return false;
     const k = e.key.toLowerCase();
+    // A key while the events play back finishes them.
+    if (this.show && (k === "escape" || k === "enter" || k === " ")) return this.skip(), true;
+    const t = this.t;
+    if (!t || this.sending || this.show) return false;
     if (!t.round_open && k === "enter") return void this.send({ command_type: "declare_tactical_round", declarations: [] } as AnyCommand), true;
     if (k === "r") return void this.quickRound(), true;
     if ((k === "[" || k === "]") && this.look === "iso") return this.iso?.rotate(k === "[" ? -1 : 1), true;
@@ -450,6 +627,20 @@ export class TacticalScreen {
     }
     return false;
   }
+}
+
+/** What a member's figure wears and wields, from their inventory. */
+function gearOf(m: MemberView, names: Record<string, string | undefined>): Gear {
+  type Raw = { template?: { id?: string }; instance_id?: string; name?: string; display?: string } | null | undefined;
+  const inv = m.inventory as { wielded?: Raw[]; worn_armour?: Raw; shield?: Raw };
+  const text = (i: Raw) => (i ? [i.template?.id, i.name, i.display, names[i.template?.id ?? ""]].filter(Boolean).join(" ") : "");
+  const fallback = defaultGear(m.class_id);
+  const wielded = (inv.wielded ?? []).map(text).join(" ");
+  return {
+    weapon: wielded ? weaponLook(wielded) : fallback.weapon === "staff" ? "staff" : "none",
+    shield: !!inv.shield,
+    armour: inv.worn_armour ? armourLook(text(inv.worn_armour)) : "none",
+  };
 }
 
 function esc(s: string) {
