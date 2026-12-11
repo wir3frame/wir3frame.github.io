@@ -489,17 +489,21 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
   bx.set_pieces = {
     [`${D}:1:warlord-hall`]: {
       notes: "Gharak and his bodyguards at the north end, by his seat. The party comes in at the war doors on the east side; the pillars break up the bodyguards' charge.",
+      // The hall's own 16 by 10 squares inside a border of rock, as the editor draws a set piece from
+      // a room, with its doors where the map has them: both in the hall's second cell row.
       rows: [
-        "####################",
-        "#S..B...%%...B...S##",
-        ">......,M,.........#",
-        "#..P....~~....P....#",
-        "#..................#",
-        "#..P..........P...@>",
-        "#.......,..........>",
-        "#..P....%.....P....#",
-        "#S................S#",
-        "####################",
+        "##################",
+        "#S....B.%%.B....S#",
+        "#......,M,.......#",
+        ">..P....~~....P..>",
+        ">...............@>",
+        "#................#",
+        "#..P..........P..#",
+        "#.......,........#",
+        "#.......%........#",
+        "#..P..........P..#",
+        "#S..............S#",
+        "##################",
       ],
     },
   };

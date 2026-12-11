@@ -144,8 +144,8 @@ describe("the editor's iso preview of a whole level", () => {
   });
 
   it("centres a hand-drawn piece on its room, and leaves the rock round its edge to the map's walls", () => {
-    // Gharak's hall in Blackspur: 20 squares by 10, rock only along the top and bottom, in a room of
-    // 8 by 5 cells (16 by 10 squares).
+    // A piece drawn by hand, as Gharak's hall in Blackspur first was: 20 squares by 10, rock only along
+    // the top and bottom, in a room of 8 by 5 cells (16 by 10 squares).
     const rows = [
       "####################",
       "#S..B...%%...B...S##",

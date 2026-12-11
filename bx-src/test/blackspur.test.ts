@@ -252,7 +252,7 @@ describe("The Iron Teeth of Blackspur", () => {
     expect(pieces.active?.ref).toBe(`${D}:1:warlord-hall`);
     if (view.mode === "encounter") await must({ command_type: "engage_battle" });
     const t = tacticalOf(view)!;
-    expect([t.width, t.height]).toEqual([20, 10]);
+    expect([t.width, t.height]).toEqual([18, 12]);
     // Gharak and his two bodyguards, at the north end by his seat (the referee sees them all; the party only what the torch lights).
     const grid = ((await api.call("get_referee_view", { path, role: "referee" })) as unknown as { battle: { grid: { positions: Record<string, { square: [number, number] }> } } }).battle.grid;
     const foes = Object.entries(grid.positions).filter(([id]) => id.startsWith("monster-"));
@@ -321,7 +321,7 @@ describe("Gharak's set piece", () => {
       await send({ command_type: "move_party", direction: "west" });
       if (view.mode === "encounter") await send({ command_type: "engage_battle" });
       const t = tacticalOf(view)!;
-      expect([t.width, t.height], `seed ${seed}`).toEqual([20, 10]);
+      expect([t.width, t.height], `seed ${seed}`).toEqual([18, 12]);
     }
   }, 300000);
 });
