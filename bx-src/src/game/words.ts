@@ -35,10 +35,22 @@ function plain(text: string, names: Map<string, string>): string {
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)
     .replace(/ begins casting ([a-z_]+)/g, (_, spell: string) => ` begins casting ${spell.replace(/_/g, " ")}`)
     .replace(/ casts ([a-z_]+) \[([^\]]+)\]/g, (_, spell: string, mode: string) => ` casts ${spell.replace(/_/g, " ")} (${mode.toLowerCase()})`)
-    // "the goblin monster-0003": the name already says goblin ("goblin 1"), so say it once.
-    .replace(/\b([Tt]he) ((?:[a-z'-]+ ){1,3})(monster-\d{4})\b/g, (all, the: string, label: string, id: string) => {
+    // "the goblin monster-0003": the name already says goblin ("goblin 1"), so say it once. A named
+    // foe's label is the name itself ("the Gorrash the Chained monster-0007"): say just the name.
+    .replace(/(^|[^\n]*?)(monster-\d{4})\b/g, (all, before: string, id: string) => {
       const name = names.get(id);
-      return name && name.toLowerCase().startsWith(label.trim().toLowerCase()) ? `${the} ${name}` : all;
+      if (!name) return all;
+      const words = before.split(" ");
+      // The words before the id end with a space: the label is the last 1 to 4 of them, after a "the".
+      if (words.pop() !== "") return all;
+      for (let n = 1; n <= 4 && n < words.length; n++) {
+        const label = words.slice(-n).join(" ");
+        const the = words[words.length - n - 1]!;
+        if (!/^[Tt]he$/.test(the) || !name.toLowerCase().startsWith(label.toLowerCase())) continue;
+        const head = words.slice(0, -n - 1).join(" ");
+        return `${head}${head ? " " : ""}${/^[A-Z]/.test(label) ? "" : `${the} `}${name}`;
+      }
+      return all;
     })
     .replace(ID, (id) => names.get(id) ?? id);
 }
