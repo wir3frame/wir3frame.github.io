@@ -5891,7 +5891,7 @@
          "id": "sanctum",
          "name": "Sanctum of the Hollow King",
          "description": "A high, dark sanctum. On the altar, under a cage of black iron, a stone the size of a fist glows like a coal: the Sunstone. Before it crouches an ogre with broken chains hanging from his wrists, and the iron rings that held him are torn out of the floor.",
-         "referee_notes": "Gorrash guards the Sunstone and the cult's hoard, with two skeletons the cult set at his side. A sun disc on the north wall opens the secret door to the treasury.",
+         "referee_notes": "Gorrash guards the Sunstone and the cult's hoard, with two skeletons the cult set at his side. His bellowing carries through the doors, so the party can't be surprised here. A sun disc on the north wall opens the secret door to the treasury.",
          "cells": [
           [
            8,
@@ -6047,7 +6047,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": true,
           "distance_feet": null,
           "in_lair": true

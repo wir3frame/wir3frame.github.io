@@ -1,0 +1,4479 @@
+{
+ "kind": "bxmod",
+ "format_version": 1,
+ "adventure": {
+  "kind": "adventure",
+  "schema_version": 4,
+  "engine_version": "2.4.0",
+  "payload": {
+   "name": "The Iron Teeth of Blackspur",
+   "description": "A hobgoblin war-band, the Iron Teeth, has taken Blackspur Hold, the dwarves' old toll-hall in the cliff above the Kingsroad. Every caravan for a month has been robbed or has vanished, and the last one took Hulda Marr, the caravan master, with it.",
+   "hooks": [
+    "Reeve Marta of Ferrow's Crossing will pay for the end of the Iron Teeth, and wants their warlord's helm to prove it.",
+    "Brannoc the drover's wife Hulda was taken with the last caravan. He thinks she's still alive.",
+    "Blackspur Hold was a dwarven toll-hall, and dwarves never left a hall without a strongroom."
+   ],
+   "party": {
+    "min_level": 1,
+    "max_level": 1,
+    "min_size": 4,
+    "max_size": 6
+   },
+   "referee_sections": [],
+   "roster": [],
+   "town": {
+    "name": "Ferrow's Crossing",
+    "description": "A toll-bridge town where the Kingsroad crosses the Ferrow. The inn's yard is full of wagons that won't go any further, and their drivers drink and wait.",
+    "referee_notes": "",
+    "services": [
+     "equipment",
+     "temple healing",
+     "treasure buyers"
+    ],
+    "travel_turns": {
+     "blackspur": 1
+    },
+    "healing_prices": {}
+   },
+   "dungeons": [
+    {
+     "id": "blackspur",
+     "name": "Blackspur Hold",
+     "description": "The dwarves' toll-hall in the cliff above the Kingsroad, now the Iron Teeth's war-camp.",
+     "referee_notes": "",
+     "levels": [
+      {
+       "number": 1,
+       "width": 26,
+       "height": 20,
+       "edges": {
+        "2,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,13:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "22,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,14:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "14,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,15:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "9,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,12:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "3,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,13:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "2,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "9,9:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "13,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "21,9:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "18,12:north": {
+         "kind": "door",
+         "door": {
+          "kind": "secret",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "21,13:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "18,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "15,2:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "18,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": true,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": "vault-key",
+          "wizard_lock_level": null
+         }
+        }
+       },
+       "areas": [
+        {
+         "id": "toll-gate",
+         "name": "Toll gate",
+         "description": "A road cut into the cliff ends at the hold's gate: two dwarven doors twice a man's height, one of them torn off its hinges and propped against the rock. Wagon wheels, broken crates and a dead mule lie where the Iron Teeth dumped them. A bronze plaque is set in the wall beside the gate.",
+         "referee_notes": "The way in and out. The plaque gives the dwarves' toll, and a hint of their strongroom.",
+         "cells": [
+          [
+           10,
+           17
+          ],
+          [
+           11,
+           17
+          ],
+          [
+           10,
+           18
+          ],
+          [
+           11,
+           18
+          ]
+         ],
+         "encounter": null,
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "gate-watch",
+         "name": "Gate watch",
+         "description": "The toll-hall's gatehouse. Murder holes pock the ceiling, and a barricade of wagon boards cuts the room in two. Behind it, four goblins in iron collars hold spears too long for them, and a hobgoblin with a whip stands behind them.",
+         "referee_notes": "The goblins are slaves, set in front to take the first blows. The hobgoblin drives them; if he falls, they break.",
+         "cells": [
+          [
+           9,
+           13
+          ],
+          [
+           10,
+           13
+          ],
+          [
+           11,
+           13
+          ],
+          [
+           12,
+           13
+          ],
+          [
+           13,
+           13
+          ],
+          [
+           9,
+           14
+          ],
+          [
+           10,
+           14
+          ],
+          [
+           11,
+           14
+          ],
+          [
+           12,
+           14
+          ],
+          [
+           13,
+           14
+          ],
+          [
+           9,
+           15
+          ],
+          [
+           10,
+           15
+          ],
+          [
+           11,
+           15
+          ],
+          [
+           12,
+           15
+          ],
+          [
+           13,
+           15
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "hobgoblin",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": [
+             7
+            ],
+            "leader_line": null
+           },
+           {
+            "template_id": "goblin",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": false
+         },
+         "features": [
+          {
+           "id": "watch-table",
+           "kind": "treasure_cache",
+           "description": "A table of dice, bones and a little heap of toll money.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 30,
+            "ep": 0,
+            "sp": 200,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "kennel",
+         "name": "Wolf kennel",
+         "description": "The old stables, rank with wolf. Two grey war-wolves in spiked collars lunge at the ends of their chains, and their keeper, a scarred hobgoblin with a goad, steps back to let them loose.",
+         "referee_notes": "The Iron Teeth ride these to the road. The collars are studded with silver from the caravans, and a drover's purse is buried in the straw.",
+         "cells": [
+          [
+           17,
+           15
+          ],
+          [
+           18,
+           15
+          ],
+          [
+           19,
+           15
+          ],
+          [
+           20,
+           15
+          ],
+          [
+           17,
+           16
+          ],
+          [
+           18,
+           16
+          ],
+          [
+           19,
+           16
+          ],
+          [
+           20,
+           16
+          ],
+          [
+           17,
+           17
+          ],
+          [
+           18,
+           17
+          ],
+          [
+           19,
+           17
+          ],
+          [
+           20,
+           17
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "normal_wolf",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "hobgoblin",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "wolf-collars",
+           "kind": "treasure_cache",
+           "description": "Two spiked collars studded with silver.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Silver-studded collar",
+             "phrase": "",
+             "value_gp": 60,
+             "weight_coins": 15
+            },
+            {
+             "kind": "jewellery",
+             "name": "Silver-studded collar",
+             "phrase": "",
+             "value_gp": 60,
+             "weight_coins": 15
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          },
+          {
+           "id": "straw-purse",
+           "kind": "treasure_cache",
+           "description": "A leather purse half-buried in the straw.",
+           "referee_notes": "",
+           "cell": [
+            20,
+            17
+           ],
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 150,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": true,
+           "guarded": false
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "muster-hall",
+         "name": "Muster hall",
+         "description": "The dwarves' toll-hall, now the war-band's barracks. Sleeping mats lie in neat rows, shields and spears hang on pegs above each one, and a war-banner of iron teeth on a red field hangs from the far wall. Hobgoblins are rising from their mats and reaching for their spears.",
+         "referee_notes": "Four warriors of the Iron Teeth, the rest of the band being out on the road. Their pay chest is under the banner, with bolts of silk from the last caravan.",
+         "cells": [
+          [
+           2,
+           8
+          ],
+          [
+           3,
+           8
+          ],
+          [
+           4,
+           8
+          ],
+          [
+           5,
+           8
+          ],
+          [
+           6,
+           8
+          ],
+          [
+           7,
+           8
+          ],
+          [
+           8,
+           8
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           9
+          ],
+          [
+           4,
+           9
+          ],
+          [
+           5,
+           9
+          ],
+          [
+           6,
+           9
+          ],
+          [
+           7,
+           9
+          ],
+          [
+           8,
+           9
+          ],
+          [
+           2,
+           10
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           10
+          ],
+          [
+           5,
+           10
+          ],
+          [
+           6,
+           10
+          ],
+          [
+           7,
+           10
+          ],
+          [
+           8,
+           10
+          ],
+          [
+           2,
+           11
+          ],
+          [
+           3,
+           11
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           11
+          ],
+          [
+           6,
+           11
+          ],
+          [
+           7,
+           11
+          ],
+          [
+           8,
+           11
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "hobgoblin",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "pay-chest",
+           "kind": "treasure_cache",
+           "description": "An iron-bound pay chest under the war-banner.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 600,
+            "ep": 0,
+            "sp": 1500,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          },
+          {
+           "id": "silk-bolts",
+           "kind": "treasure_cache",
+           "description": "Bolts of dyed silk, stacked like firewood.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Bolt of crimson silk",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 100
+            },
+            {
+             "kind": "jewellery",
+             "name": "Bolt of crimson silk",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 100
+            },
+            {
+             "kind": "jewellery",
+             "name": "Bolt of saffron silk",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 100
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "mess",
+         "name": "Mess hall",
+         "description": "Long tables and a cookfire with a whole sheep on the spit. Goblins in iron collars are cooking, and they turn with knives and cleavers in their hands, not sure whether to fight or to run.",
+         "referee_notes": "Slave cooks. The war-band eats off plate taken from the caravans.",
+         "cells": [
+          [
+           1,
+           13
+          ],
+          [
+           2,
+           13
+          ],
+          [
+           3,
+           13
+          ],
+          [
+           4,
+           13
+          ],
+          [
+           5,
+           13
+          ],
+          [
+           1,
+           14
+          ],
+          [
+           2,
+           14
+          ],
+          [
+           3,
+           14
+          ],
+          [
+           4,
+           14
+          ],
+          [
+           5,
+           14
+          ],
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           15
+          ],
+          [
+           5,
+           15
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "goblin",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": false
+         },
+         "features": [
+          {
+           "id": "mess-plate",
+           "kind": "treasure_cache",
+           "description": "Silver plate and a drinking horn on the warlord's end of the table.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Silver platter",
+             "phrase": "",
+             "value_gp": 100,
+             "weight_coins": 20
+            },
+            {
+             "kind": "jewellery",
+             "name": "Silver platter",
+             "phrase": "",
+             "value_gp": 100,
+             "weight_coins": 20
+            },
+            {
+             "kind": "jewellery",
+             "name": "Silver platter",
+             "phrase": "",
+             "value_gp": 100,
+             "weight_coins": 20
+            },
+            {
+             "kind": "jewellery",
+             "name": "Dwarven drinking horn, banded in gold",
+             "phrase": "",
+             "value_gp": 150,
+             "weight_coins": 10
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "larder",
+         "name": "Larder",
+         "description": "Hooks of meat, sacks of grain and barrels from the caravans, and over all of it, rats: rats as big as dogs, fat on the war-band's food.",
+         "referee_notes": "Giant rats. Among the barrels is a small cask of pepper the hobgoblins took for gunpowder and left alone.",
+         "cells": [
+          [
+           1,
+           17
+          ],
+          [
+           2,
+           17
+          ],
+          [
+           3,
+           17
+          ],
+          [
+           4,
+           17
+          ],
+          [
+           1,
+           18
+          ],
+          [
+           2,
+           18
+          ],
+          [
+           3,
+           18
+          ],
+          [
+           4,
+           18
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "giant_rat",
+            "count_fixed": 8,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "pepper-cask",
+           "kind": "treasure_cache",
+           "description": "A little cask, sealed and stamped with a merchant's mark.",
+           "referee_notes": "",
+           "cell": [
+            1,
+            18
+           ],
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Cask of black pepper",
+             "phrase": "a cask of black pepper",
+             "value_gp": 400,
+             "weight_coins": 50
+            }
+           ],
+           "trap": null,
+           "hidden": true,
+           "guarded": false
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "forge",
+         "name": "Forge",
+         "description": "The dwarves' forge, hot again. The smith, a hobgoblin in a leather apron, is beating out spearheads, and the room is lit red by two fire beetles in iron cages hung from the ceiling. As he sees you, he knocks the cages open with his hammer.",
+         "referee_notes": "The smith and his lamp-beetles. Dwarven silver ingots are stacked by the anvil. The secret door to the mint is in the south wall, behind the coal heap.",
+         "cells": [
+          [
+           13,
+           8
+          ],
+          [
+           14,
+           8
+          ],
+          [
+           15,
+           8
+          ],
+          [
+           16,
+           8
+          ],
+          [
+           17,
+           8
+          ],
+          [
+           18,
+           8
+          ],
+          [
+           13,
+           9
+          ],
+          [
+           14,
+           9
+          ],
+          [
+           15,
+           9
+          ],
+          [
+           16,
+           9
+          ],
+          [
+           17,
+           9
+          ],
+          [
+           18,
+           9
+          ],
+          [
+           13,
+           10
+          ],
+          [
+           14,
+           10
+          ],
+          [
+           15,
+           10
+          ],
+          [
+           16,
+           10
+          ],
+          [
+           17,
+           10
+          ],
+          [
+           18,
+           10
+          ],
+          [
+           13,
+           11
+          ],
+          [
+           14,
+           11
+          ],
+          [
+           15,
+           11
+          ],
+          [
+           16,
+           11
+          ],
+          [
+           17,
+           11
+          ],
+          [
+           18,
+           11
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "hobgoblin",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": [
+             9
+            ],
+            "leader_line": null
+           },
+           {
+            "template_id": "fire_beetle",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "anvil-ingots",
+           "kind": "treasure_cache",
+           "description": "Silver ingots stacked by the anvil, and a fine dagger on the bench.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "dagger_plus_1"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Dwarven silver ingot",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 50
+            },
+            {
+             "kind": "jewellery",
+             "name": "Dwarven silver ingot",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 50
+            },
+            {
+             "kind": "jewellery",
+             "name": "Dwarven silver ingot",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 50
+            },
+            {
+             "kind": "jewellery",
+             "name": "Dwarven silver ingot",
+             "phrase": "",
+             "value_gp": 200,
+             "weight_coins": 50
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "pens",
+         "name": "Slave pens",
+         "description": "Iron pens line the walls, and in them sit the caravan's people, filthy and chained: two drovers and a broad, grey-haired woman who stands up as you come in. A hobgoblin jailer sits on a stool with the keys on his belt.",
+         "referee_notes": "Hulda Marr, the caravan master, and two of her drovers. The jailer fights.",
+         "cells": [
+          [
+           21,
+           8
+          ],
+          [
+           22,
+           8
+          ],
+          [
+           23,
+           8
+          ],
+          [
+           24,
+           8
+          ],
+          [
+           21,
+           9
+          ],
+          [
+           22,
+           9
+          ],
+          [
+           23,
+           9
+          ],
+          [
+           24,
+           9
+          ],
+          [
+           21,
+           10
+          ],
+          [
+           22,
+           10
+          ],
+          [
+           23,
+           10
+          ],
+          [
+           24,
+           10
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "hobgoblin",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": [
+             6
+            ],
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": false
+         },
+         "features": [
+          {
+           "id": "jailer-purse",
+           "kind": "treasure_cache",
+           "description": "The jailer's purse.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 40,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "war-shrine",
+         "name": "War-shrine",
+         "description": "The dwarves' chapel, defiled. The Iron Teeth have heaped their war trophies on the altar: helms, shields, skulls. An old hobgoblin in a cloak of bones chants over them, and at his word the skeletons of the hold's dwarves step down from their niches, axes in their hands.",
+         "referee_notes": "Ukrath the Bone-Speaker, the war-band's shaman, and the hold's dead, raised to guard his shrine. The gold war-masks of the dwarves' chieftains are among the trophies.",
+         "cells": [
+          [
+           18,
+           1
+          ],
+          [
+           19,
+           1
+          ],
+          [
+           20,
+           1
+          ],
+          [
+           21,
+           1
+          ],
+          [
+           22,
+           1
+          ],
+          [
+           18,
+           2
+          ],
+          [
+           19,
+           2
+          ],
+          [
+           20,
+           2
+          ],
+          [
+           21,
+           2
+          ],
+          [
+           22,
+           2
+          ],
+          [
+           18,
+           3
+          ],
+          [
+           19,
+           3
+          ],
+          [
+           20,
+           3
+          ],
+          [
+           21,
+           3
+          ],
+          [
+           22,
+           3
+          ],
+          [
+           18,
+           4
+          ],
+          [
+           19,
+           4
+          ],
+          [
+           20,
+           4
+          ],
+          [
+           21,
+           4
+          ],
+          [
+           22,
+           4
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "ukrath-the-bone-speaker",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": [
+             8
+            ],
+            "leader_line": null
+           },
+           {
+            "template_id": "skeleton",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": false,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "trophy-altar",
+           "kind": "treasure_cache",
+           "description": "The altar, heaped with trophies.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "potion_of_healing"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Gold war-mask of a dwarf chieftain",
+             "phrase": "",
+             "value_gp": 500,
+             "weight_coins": 10
+            },
+            {
+             "kind": "jewellery",
+             "name": "Gold war-mask of a dwarf chieftain",
+             "phrase": "",
+             "value_gp": 500,
+             "weight_coins": 10
+            },
+            {
+             "kind": "jewellery",
+             "name": "Idol of the Iron Mother, in bronze and garnets",
+             "phrase": "the idol of the Iron Mother",
+             "value_gp": 600,
+             "weight_coins": 30
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "warlord-hall",
+         "name": "Warlord's hall",
+         "description": "The great hall of Blackspur, where the dwarf lords sat. Their statues stand defaced at either end, braziers burn between the pillars, and chains and bones lie where the war-band feasted. Warlord Gharak rises from his seat with a great axe, and his two bodyguards close in at his sides.",
+         "referee_notes": "The braziers light the hall, and the party sees the war-band through the doors, so it can't be surprised here. Gharak fights to the death, and so do his bodyguards while he stands. The war chest by his seat holds his helm, the vault key and the band's war-chest.",
+         "cells": [
+          [
+           7,
+           1
+          ],
+          [
+           8,
+           1
+          ],
+          [
+           9,
+           1
+          ],
+          [
+           10,
+           1
+          ],
+          [
+           11,
+           1
+          ],
+          [
+           12,
+           1
+          ],
+          [
+           13,
+           1
+          ],
+          [
+           14,
+           1
+          ],
+          [
+           7,
+           2
+          ],
+          [
+           8,
+           2
+          ],
+          [
+           9,
+           2
+          ],
+          [
+           10,
+           2
+          ],
+          [
+           11,
+           2
+          ],
+          [
+           12,
+           2
+          ],
+          [
+           13,
+           2
+          ],
+          [
+           14,
+           2
+          ],
+          [
+           7,
+           3
+          ],
+          [
+           8,
+           3
+          ],
+          [
+           9,
+           3
+          ],
+          [
+           10,
+           3
+          ],
+          [
+           11,
+           3
+          ],
+          [
+           12,
+           3
+          ],
+          [
+           13,
+           3
+          ],
+          [
+           14,
+           3
+          ],
+          [
+           7,
+           4
+          ],
+          [
+           8,
+           4
+          ],
+          [
+           9,
+           4
+          ],
+          [
+           10,
+           4
+          ],
+          [
+           11,
+           4
+          ],
+          [
+           12,
+           4
+          ],
+          [
+           13,
+           4
+          ],
+          [
+           14,
+           4
+          ],
+          [
+           7,
+           5
+          ],
+          [
+           8,
+           5
+          ],
+          [
+           9,
+           5
+          ],
+          [
+           10,
+           5
+          ],
+          [
+           11,
+           5
+          ],
+          [
+           12,
+           5
+          ],
+          [
+           13,
+           5
+          ],
+          [
+           14,
+           5
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "warlord-gharak",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": [
+             20
+            ],
+            "leader_line": null
+           },
+           {
+            "template_id": "iron-tooth-bodyguard",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": [
+             11,
+             10
+            ],
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": "attacks",
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": true,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "war-chest",
+           "kind": "treasure_cache",
+           "description": "Gharak's war chest, beside his seat.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [
+            "gharak-helm",
+            "vault-key"
+           ],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 1000,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "jewellery",
+             "name": "Torc of the Iron Teeth, in red gold",
+             "phrase": "the torc of the Iron Teeth",
+             "value_gp": 900,
+             "weight_coins": 20
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "plunder-vault",
+         "name": "Plunder vault",
+         "description": "The dwarves' old strongroom, behind an iron door. The Iron Teeth have filled it with a month of caravans: chests of coin, rolls of cloth, a merchant's jewel box, a sword in a fine scabbard.",
+         "referee_notes": "Locked; the key is in Gharak's war chest.",
+         "cells": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           4,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           4,
+           2
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           3
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "caravan-chests",
+           "kind": "treasure_cache",
+           "description": "Chests of coin from a month of caravans.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 500,
+            "gp": 1400,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          },
+          {
+           "id": "jewel-box",
+           "kind": "treasure_cache",
+           "description": "A merchant's jewel box, its lock already broken.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "sword_plus_1",
+            "potion_of_healing"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 0,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "gem",
+             "name": "Topaz",
+             "phrase": "",
+             "value_gp": 500,
+             "weight_coins": 0
+            },
+            {
+             "kind": "gem",
+             "name": "Topaz",
+             "phrase": "",
+             "value_gp": 500,
+             "weight_coins": 0
+            },
+            {
+             "kind": "gem",
+             "name": "Pearl",
+             "phrase": "",
+             "value_gp": 500,
+             "weight_coins": 0
+            },
+            {
+             "kind": "jewellery",
+             "name": "Gold chain of office",
+             "phrase": "a gold chain of office",
+             "value_gp": 1000,
+             "weight_coins": 5
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "mint",
+         "name": "Dwarven mint",
+         "description": "A small, dry room the hobgoblins never found: the dwarves' mint, with its coin dies, scales and a counting table. On the table sit the last of the tolls the dwarves took, counted into neat stacks a hundred years ago.",
+         "referee_notes": "Behind a secret door in the forge's south wall.",
+         "cells": [
+          [
+           21,
+           12
+          ],
+          [
+           22,
+           12
+          ],
+          [
+           23,
+           12
+          ],
+          [
+           21,
+           13
+          ],
+          [
+           22,
+           13
+          ],
+          [
+           23,
+           13
+          ],
+          [
+           21,
+           14
+          ],
+          [
+           22,
+           14
+          ],
+          [
+           23,
+           14
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "counting-table",
+           "kind": "treasure_cache",
+           "description": "The counting table, with its stacks of old dwarven coin.",
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 1000,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "kind": "gem",
+             "name": "Bloodstone",
+             "phrase": "",
+             "value_gp": 250,
+             "weight_coins": 0
+            },
+            {
+             "kind": "gem",
+             "name": "Bloodstone",
+             "phrase": "",
+             "value_gp": 250,
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        }
+       ],
+       "features": [],
+       "transitions": [],
+       "wandering": {
+        "chance_in_six": 1,
+        "interval_turns": 2,
+        "table": {
+         "id": "blackspur-1",
+         "label": "Blackspur wanderers",
+         "min_level": 1,
+         "max_level": 1,
+         "dice": "1d6",
+         "rows": [
+          {
+           "roll": 1,
+           "roll_max": null,
+           "name": "Iron Teeth patrol",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "hobgoblin"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null
+          },
+          {
+           "roll": 2,
+           "roll_max": null,
+           "name": "Iron Teeth patrol",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "hobgoblin"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null
+          },
+          {
+           "roll": 3,
+           "roll_max": null,
+           "name": "Goblin slaves on an errand",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "goblin"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d4",
+           "count_fixed": null
+          },
+          {
+           "roll": 4,
+           "roll_max": null,
+           "name": "Rats from the larder",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "giant_rat"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d6",
+           "count_fixed": null
+          },
+          {
+           "roll": 5,
+           "roll_max": null,
+           "name": "Loose fire beetles",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "fire_beetle"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null
+          },
+          {
+           "roll": 6,
+           "roll_max": null,
+           "name": "War-wolves off their chains",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "normal_wolf"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null
+          }
+         ],
+         "overrides_applied": []
+        },
+        "enabled": true
+       },
+       "entrance": [
+        10,
+        18
+       ],
+       "name": "Blackspur Hold",
+       "description": "A dwarven toll-hall cut into the cliff, held by the hobgoblins of the Iron Teeth.",
+       "referee_notes": "The Iron Teeth are disciplined: goblin slaves at the gate, warriors in the muster hall, the smith at the forge, the shaman in the war-shrine, and Warlord Gharak with two bodyguards in the great hall. The war-wolves in the kennel and the rats in the larder are theirs, more or less. Hulda Marr and two drovers are in the pens. The dwarves' mint, behind a secret door in the forge's south wall, still holds the last toll the dwarves took.",
+       "guidance": "",
+       "light": "dark"
+      }
+     ]
+    }
+   ],
+   "monsters": [
+    {
+     "id": "warlord-gharak",
+     "name": "Warlord Gharak",
+     "display_name": "Warlord Gharak",
+     "display_name_plural": "Warlord Gharaks",
+     "family_id": "warlord-gharak",
+     "appears_as": null,
+     "page": "Hobgoblin.md",
+     "intro": "A hobgoblin as big as an ogre's son, in blackened mail, a tusked iron helm on his head and a great axe across his knees.",
+     "ac": 6,
+     "ac_ascending": 13,
+     "ac_alternates": [],
+     "attack_roll_required": true,
+     "hit_dice": {
+      "count": 5,
+      "die": 8,
+      "modifier": 0,
+      "asterisks": 0,
+      "average_hp": 22,
+      "fixed_hp": null
+     },
+     "attacks": [
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "weapon",
+         "damage": "1d8",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": true,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "primary"
+      }
+     ],
+     "thac0": 15,
+     "attack_bonus": 4,
+     "movement": [
+      {
+       "rate_feet": 90,
+       "encounter_rate_feet": 30,
+       "descriptor": null
+      }
+     ],
+     "saves": {
+      "values": {
+       "death": 12,
+       "wands": 13,
+       "paralysis": 14,
+       "breath": 15,
+       "spells": 16
+      },
+      "save_as": "1"
+     },
+     "morale": 8,
+     "morale_alternates": [
+      {
+       "score": 10,
+       "condition": "with king"
+      }
+     ],
+     "alignment": {
+      "options": [
+       "chaotic"
+      ],
+      "usual": null
+     },
+     "xp": 175,
+     "xp_notes": [
+      {
+       "role": "bodyguard",
+       "xp": 75
+      },
+      {
+       "role": "king",
+       "xp": 175
+      }
+     ],
+     "number_appearing": {
+      "dungeon": {
+       "dice": "1d6",
+       "fixed": null,
+       "see_below": false
+      },
+      "lair": {
+       "dice": "4d6",
+       "fixed": null,
+       "see_below": false
+      }
+     },
+     "treasure": {
+      "letters": [
+       "D"
+      ],
+      "parenthetical": [],
+      "extra_gp": 0,
+      "multiplier": 1,
+      "special": [],
+      "see_below": false
+     },
+     "abilities": [
+      {
+       "tag": "hobgoblin_king_and_bodyguards",
+       "name": "Hobgoblin king and bodyguards",
+       "prose": "A 5HD (22hp) king and 1d4 4HD (3d6hp) bodyguards live in the hobgoblin lair. The king gains a +2 bonus to damage rolls. A thoul may sometimes be found among the king’s bodyguards.",
+       "manual": true,
+       "params": {}
+      }
+     ],
+     "defenses": {
+      "harmed_only_by": [],
+      "reductions": [],
+      "energy": {},
+      "condition_immunities": []
+     },
+     "categories": [
+      "person"
+     ],
+     "intelligent": null,
+     "always_attacks": false,
+     "large": false,
+     "overrides_applied": []
+    },
+    {
+     "id": "iron-tooth-bodyguard",
+     "name": "Iron Tooth bodyguard",
+     "display_name": "Iron Tooth bodyguard",
+     "display_name_plural": "Iron Tooth bodyguards",
+     "family_id": "iron-tooth-bodyguard",
+     "appears_as": null,
+     "page": "Hobgoblin.md",
+     "intro": "A hobgoblin veteran in heavy mail, his teeth filed and capped with iron.",
+     "ac": 6,
+     "ac_ascending": 13,
+     "ac_alternates": [],
+     "attack_roll_required": true,
+     "hit_dice": {
+      "count": 3,
+      "die": 8,
+      "modifier": 0,
+      "asterisks": 0,
+      "average_hp": 13,
+      "fixed_hp": null
+     },
+     "attacks": [
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "weapon",
+         "damage": "1d8",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": true,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "primary"
+      }
+     ],
+     "thac0": 17,
+     "attack_bonus": 2,
+     "movement": [
+      {
+       "rate_feet": 90,
+       "encounter_rate_feet": 30,
+       "descriptor": null
+      }
+     ],
+     "saves": {
+      "values": {
+       "death": 12,
+       "wands": 13,
+       "paralysis": 14,
+       "breath": 15,
+       "spells": 16
+      },
+      "save_as": "1"
+     },
+     "morale": 8,
+     "morale_alternates": [
+      {
+       "score": 10,
+       "condition": "with king"
+      }
+     ],
+     "alignment": {
+      "options": [
+       "chaotic"
+      ],
+      "usual": null
+     },
+     "xp": 35,
+     "xp_notes": [
+      {
+       "role": "bodyguard",
+       "xp": 75
+      },
+      {
+       "role": "king",
+       "xp": 175
+      }
+     ],
+     "number_appearing": {
+      "dungeon": {
+       "dice": "1d6",
+       "fixed": null,
+       "see_below": false
+      },
+      "lair": {
+       "dice": "4d6",
+       "fixed": null,
+       "see_below": false
+      }
+     },
+     "treasure": {
+      "letters": [
+       "D"
+      ],
+      "parenthetical": [],
+      "extra_gp": 0,
+      "multiplier": 1,
+      "special": [],
+      "see_below": false
+     },
+     "abilities": [
+      {
+       "tag": "hobgoblin_king_and_bodyguards",
+       "name": "Hobgoblin king and bodyguards",
+       "prose": "A 5HD (22hp) king and 1d4 4HD (3d6hp) bodyguards live in the hobgoblin lair. The king gains a +2 bonus to damage rolls. A thoul may sometimes be found among the king’s bodyguards.",
+       "manual": true,
+       "params": {}
+      }
+     ],
+     "defenses": {
+      "harmed_only_by": [],
+      "reductions": [],
+      "energy": {},
+      "condition_immunities": []
+     },
+     "categories": [
+      "person"
+     ],
+     "intelligent": null,
+     "always_attacks": false,
+     "large": false,
+     "overrides_applied": []
+    },
+    {
+     "id": "ukrath-the-bone-speaker",
+     "name": "Ukrath the Bone-Speaker",
+     "display_name": "Ukrath the Bone-Speaker",
+     "display_name_plural": "Ukrath the Bone-Speakers",
+     "family_id": "ukrath-the-bone-speaker",
+     "appears_as": null,
+     "page": "Medium.md",
+     "intro": "A stooped old hobgoblin in a cloak of finger bones, with a dwarf's skull for a lantern.",
+     "ac": 9,
+     "ac_ascending": 10,
+     "ac_alternates": [],
+     "attack_roll_required": true,
+     "hit_dice": {
+      "count": 1,
+      "die": 8,
+      "modifier": 0,
+      "asterisks": 2,
+      "average_hp": 4,
+      "fixed_hp": null
+     },
+     "attacks": [
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "dagger",
+         "damage": "1d4",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "primary"
+      },
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "spell",
+         "damage": null,
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "special"
+      }
+     ],
+     "thac0": 19,
+     "attack_bonus": 0,
+     "movement": [
+      {
+       "rate_feet": 120,
+       "encounter_rate_feet": 40,
+       "descriptor": null
+      }
+     ],
+     "saves": {
+      "values": {
+       "death": 13,
+       "wands": 14,
+       "paralysis": 13,
+       "breath": 16,
+       "spells": 15
+      },
+      "save_as": "Magic-user 1"
+     },
+     "morale": 7,
+     "morale_alternates": [],
+     "alignment": {
+      "options": [
+       "lawful",
+       "neutral",
+       "chaotic"
+      ],
+      "usual": null
+     },
+     "xp": 25,
+     "xp_notes": [],
+     "number_appearing": {
+      "dungeon": {
+       "dice": "1d4",
+       "fixed": null,
+       "see_below": false
+      },
+      "lair": {
+       "dice": "1d12",
+       "fixed": null,
+       "see_below": false
+      }
+     },
+     "treasure": {
+      "letters": [
+       "V"
+      ],
+      "parenthetical": [],
+      "extra_gp": 0,
+      "multiplier": 1,
+      "special": [],
+      "see_below": false
+     },
+     "abilities": [
+      {
+       "tag": "spells",
+       "name": "Spells",
+       "prose": "Each individual has one 1st level arcane spell memorized. (Choose or select at random.)",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "master",
+       "name": "Master",
+       "prose": "50% of groups are led by a magic-user of 3rd level. The master has two 1st level spells and one 2nd level spell. (Choose or select at random.)",
+       "manual": true,
+       "params": {}
+      }
+     ],
+     "defenses": {
+      "harmed_only_by": [],
+      "reductions": [],
+      "energy": {},
+      "condition_immunities": []
+     },
+     "categories": [
+      "person"
+     ],
+     "intelligent": null,
+     "always_attacks": false,
+     "large": false,
+     "overrides_applied": []
+    }
+   ],
+   "items": [
+    {
+     "item_type": "gear",
+     "id": "vault-key",
+     "name": "Iron Vault Key",
+     "display_name": "iron vault key",
+     "display_name_plural": "iron vault keys",
+     "cost_gp": 0,
+     "lot_size": 1,
+     "capacity_coins": null,
+     "combat": null,
+     "params": {},
+     "overrides_applied": []
+    },
+    {
+     "item_type": "gear",
+     "id": "gharak-helm",
+     "name": "Gharak's Tusked Helm",
+     "display_name": "gharak's tusked helm",
+     "display_name_plural": "tusked helms",
+     "cost_gp": 0,
+     "lot_size": 1,
+     "capacity_coins": null,
+     "combat": null,
+     "params": {},
+     "overrides_applied": []
+    }
+   ],
+   "spells": [],
+   "triggers": [
+    {
+     "id": "helm-taken",
+     "name": "Gharak's helm",
+     "when": {
+      "pattern_type": "item_acquired",
+      "item_id": "gharak-helm"
+     },
+     "conditions": [],
+     "repeatable": false,
+     "chance_in_six": null,
+     "consequences": [
+      {
+       "command_type": "set_flag",
+       "source": null,
+       "key": "helm.taken",
+       "value": true
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "",
+      "progress": "",
+      "completion": "",
+      "journal": "Gharak's tusked helm, heavy and black. Reeve Marta wanted proof; this is it.",
+      "guidance": "",
+      "speaker": ""
+     }
+    }
+   ],
+   "quests": [
+    {
+     "id": "teeth",
+     "name": "Break the Iron Teeth",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "quest.teeth",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "hold",
+       "name": "Find the Iron Teeth's lair in Blackspur Hold",
+       "when": {
+        "pattern": {
+         "pattern_type": "area_entered",
+         "dungeon_id": "blackspur",
+         "level_number": 1,
+         "area_id": "gate-watch"
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      },
+      {
+       "id": "gharak",
+       "name": "Defeat Warlord Gharak",
+       "when": {
+        "pattern": {
+         "pattern_type": "monster_defeated",
+         "template_id": "warlord-gharak",
+         "outcome": null
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      },
+      {
+       "id": "helm",
+       "name": "Bring Gharak's helm to Reeve Marta",
+       "when": {
+        "pattern": {
+         "pattern_type": "town_entered"
+        },
+        "conditions": [
+         {
+          "condition_type": "has_item",
+          "item_id": "gharak-helm",
+          "consumes": false,
+          "negate": false
+         }
+        ]
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 200
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": true,
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "Reeve Marta asked us to break the Iron Teeth and bring back their warlord's helm.",
+      "progress": "",
+      "completion": "Reeve Marta hangs the tusked helm over the toll-house door, and by noon the first wagons are rolling out of the inn yard and up the Kingsroad.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Reeve Marta"
+     }
+    },
+    {
+     "id": "hulda",
+     "name": "The Lost Caravan",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "hulda.sought",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "free",
+       "name": "Find Hulda Marr and free her",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "hulda.freed",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      },
+      {
+       "id": "home",
+       "name": "See Hulda home to Ferrow's Crossing",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "hulda.home",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 100
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": false,
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "Brannoc the drover asked us to find his wife Hulda, taken with the last caravan.",
+      "progress": "",
+      "completion": "Brannoc lifts Hulda clean off her feet.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Brannoc"
+     }
+    }
+   ],
+   "start_hour": 8,
+   "dawn_hour": 6,
+   "dusk_hour": 18
+  }
+ },
+ "bx": {
+  "kind": "bx-sidecar",
+  "schema_version": 1,
+  "adventure": "The Iron Teeth of Blackspur",
+  "events": [
+   {
+    "id": "marta",
+    "name": "Reeve Marta",
+    "trigger": {
+     "on": "action",
+     "label": "Go to the toll-house",
+     "where": "town"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "quest.teeth",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "helm.taken",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "say",
+          "npc": "marta",
+          "text": "That's his helm. That's Gharak's helm! I'll hang it over the door, where every drover on the road can see it."
+         }
+        ],
+        "else": [
+         {
+          "do": "say",
+          "npc": "marta",
+          "text": "Up the Kingsroad to Blackspur cliff; you can't miss the gate. Bring me the warlord's helm."
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "do": "say",
+        "npc": "marta",
+        "text": "Forty wagons in the yard, and not one driver will take the road. A month of it. The Iron Teeth hit a caravan, take what they like and whoever they like, and go back up into that dwarf hold in the cliff."
+       },
+       {
+        "do": "ask",
+        "npc": "marta",
+        "text": "Break them, and bring me their warlord's helm, and the crossing will pay you a hundred crowns. Whatever's in the hold is yours. Will you go?",
+        "choices": [
+         {
+          "label": "We'll go.",
+          "steps": [
+           {
+            "do": "flag",
+            "key": "quest.teeth",
+            "value": true
+           },
+           {
+            "do": "journal",
+            "text": "Reeve Marta asked us to break the Iron Teeth in Blackspur Hold and bring back Warlord Gharak's helm.",
+            "npc": "marta"
+           },
+           {
+            "do": "say",
+            "npc": "marta",
+            "text": "Good. The hold's an hour up the road. Gharak wears a helm with tusks; you'll know him."
+           }
+          ]
+         },
+         {
+          "label": "Hobgoblins? How many?",
+          "steps": [
+           {
+            "do": "say",
+            "npc": "marta",
+            "text": "Twenty, the drovers say, and slaves besides. They have wolves, and a chief twice the size of the rest."
+           }
+          ]
+         },
+         {
+          "label": "Not yet.",
+          "steps": [
+           {
+            "do": "say",
+            "npc": "marta",
+            "text": "Then go and drink with the drovers. You'll hear why we need you."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "brannoc",
+    "name": "Brannoc the drover",
+    "trigger": {
+     "on": "action",
+     "label": "Talk to the drovers in the inn yard",
+     "where": "town"
+    },
+    "conditions": [
+     {
+      "flag": "hulda.home",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "hulda.freed",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "say",
+        "npc": "brannoc",
+        "text": "She's free? Where is she? I'll go and meet her on the road!"
+       }
+      ],
+      "else": [
+       {
+        "do": "say",
+        "npc": "brannoc",
+        "text": "My wife Hulda ran the last caravan up the road. They found the wagons burned and the drovers gone. Not dead, gone. They take them for slaves up in that hold."
+       },
+       {
+        "do": "ask",
+        "npc": "brannoc",
+        "text": "If she's alive up there, will you bring her back?",
+        "choices": [
+         {
+          "label": "We'll find her.",
+          "steps": [
+           {
+            "do": "flag",
+            "key": "hulda.sought",
+            "value": true
+           },
+           {
+            "do": "journal",
+            "text": "Brannoc the drover's wife Hulda Marr was taken with the last caravan. She may be a slave in Blackspur Hold.",
+            "npc": "brannoc"
+           }
+          ]
+         },
+         {
+          "label": "We'll look out for her.",
+          "steps": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "hulda-home",
+    "name": "Hulda comes home",
+    "trigger": {
+     "on": "town"
+    },
+    "conditions": [
+     {
+      "flag": "hulda.freed",
+      "set": true
+     },
+     {
+      "flag": "hulda.home",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "flag",
+      "key": "hulda.sought",
+      "value": true
+     },
+     {
+      "do": "text",
+      "text": "Hulda and her drovers walk into the inn yard, and every wagon driver in it stands up and cheers.",
+      "title": "Home"
+     },
+     {
+      "do": "say",
+      "npc": "hulda",
+      "text": "Brannoc, you great ox, put me down. Friends: the caravan's gone, but the company owes you, and the company pays its debts."
+     },
+     {
+      "do": "referee",
+      "command": {
+       "command_type": "grant_coins",
+       "source": null,
+       "character_id": "@first",
+       "coins": {
+        "pp": 0,
+        "gp": 100,
+        "ep": 0,
+        "sp": 0,
+        "cp": 0
+       },
+       "coins_dice": null
+      }
+     },
+     {
+      "do": "flag",
+      "key": "hulda.home",
+      "value": true
+     }
+    ]
+   },
+   {
+    "id": "arrive",
+    "name": "Blackspur",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "toll-gate"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "The road ends at a gate in the cliff. Somewhere inside, wolves are howling, and a hammer rings on an anvil, steady as a heartbeat.",
+      "title": "Blackspur Hold",
+      "pic": {
+       "scene": "dungeon_gate"
+      }
+     }
+    ]
+   },
+   {
+    "id": "plaque",
+    "name": "The toll plaque",
+    "trigger": {
+     "on": "action",
+     "label": "Read the plaque",
+     "where": {
+      "dungeon": "blackspur",
+      "level": 1,
+      "wall": "11,17:north"
+     }
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "The bronze plaque is in dwarvish and the trade tongue: 'BLACKSPUR. TOLL: ONE SILVER THE WHEEL, ONE COPPER THE HOOF. COIN OF THE HOLD STRUCK HERE, BEHIND THE FIRE.' Someone has scratched iron teeth across it.",
+      "title": "The plaque"
+     },
+     {
+      "do": "flag",
+      "key": "plaque.read",
+      "value": true
+     }
+    ]
+   },
+   {
+    "id": "muster",
+    "name": "The muster hall",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "muster-hall"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "Every mat has a shield and spear hung over it, every spear is sharp, and every shield is painted the same: iron teeth on red. This is no rabble."
+     }
+    ]
+   },
+   {
+    "id": "forge",
+    "name": "The forge",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "forge"
+    },
+    "conditions": [
+     {
+      "flag": "plaque.read",
+      "set": true
+     }
+    ],
+    "steps": [
+     {
+      "do": "text",
+      "text": "'Struck here, behind the fire,' the plaque said. The coal heap is piled against the south wall, and the wall behind it is dressed stone, not rough rock."
+     }
+    ]
+   },
+   {
+    "id": "hulda",
+    "name": "Hulda in the pens",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "pens"
+    },
+    "conditions": [
+     {
+      "flag": "hulda.freed",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "say",
+      "npc": "hulda",
+      "text": "You're not hobgoblins, so you'll do. Hulda Marr, caravan master. Get these chains off us."
+     },
+     {
+      "do": "ask",
+      "npc": "hulda",
+      "text": "The jailer's keys open every pen. Free the prisoners?",
+      "choices": [
+       {
+        "label": "Free them.",
+        "steps": [
+         {
+          "do": "flag",
+          "key": "hulda.freed",
+          "value": true
+         },
+         {
+          "do": "flag",
+          "key": "hulda.sought",
+          "value": true
+         },
+         {
+          "do": "journal",
+          "text": "We freed Hulda Marr and her drovers from the pens in Blackspur Hold. They'll make their own way down to Ferrow's Crossing.",
+          "npc": "hulda"
+         },
+         {
+          "do": "say",
+          "npc": "hulda",
+          "text": "Listen. Gharak keeps two bodyguards with filed iron teeth, and they don't leave his side. The shaman in the old chapel raises the dead dwarves; holy water hurts them. And the key to their plunder is in Gharak's chest. We'll go down the road now; don't die."
+         }
+        ]
+       },
+       {
+        "label": "Not yet.",
+        "steps": [
+         {
+          "do": "say",
+          "npc": "hulda",
+          "text": "Then be quick about it."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "shrine",
+    "name": "The war-shrine",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "war-shrine"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "Ukrath lifts a dwarf's skull high and screeches, and the niches in the walls rattle.",
+      "title": "Ukrath the Bone-Speaker",
+      "pic": {
+       "monster": "ukrath-the-bone-speaker"
+      }
+     }
+    ]
+   },
+   {
+    "id": "hall",
+    "name": "The warlord's hall",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "warlord-hall"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "Gharak stands, lifts his great axe, and laughs. 'Little soldiers. Come and pay the toll.'",
+      "title": "Warlord Gharak",
+      "pic": {
+       "monster": "warlord-gharak"
+      }
+     }
+    ]
+   },
+   {
+    "id": "vault",
+    "name": "The plunder vault",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "plunder-vault"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "A month of caravans, heaped in the dwarves' strongroom.",
+      "title": "The plunder vault",
+      "pic": {
+       "scene": "treasure_hoard"
+      }
+     }
+    ]
+   },
+   {
+    "id": "mint",
+    "name": "The mint",
+    "trigger": {
+     "on": "area",
+     "dungeon": "blackspur",
+     "level": 1,
+     "area": "mint"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "text": "The air is dry and still, and the coin on the table is stamped with a dwarf's head and a black spur. Nobody has been in here for a hundred years.",
+      "title": "The dwarves' mint"
+     }
+    ]
+   }
+  ],
+  "levels": {
+   "blackspur:1": {
+    "wallset": "grey-stone",
+    "doors": {
+     "10,16:north": "double",
+     "17,15:west": "braced",
+     "8,12:north": "planks",
+     "3,13:north": "planks",
+     "2,17:north": "planks",
+     "9,9:west": "studded",
+     "21,9:west": "iron",
+     "21,13:west": "banded",
+     "18,5:north": "arched",
+     "15,2:west": "double",
+     "5,2:west": "iron"
+    },
+    "fixtures": {
+     "11,17:north": "plaque",
+     "24,9:east": "chains",
+     "22,2:east": "sconce",
+     "13,11:west": "grate"
+    }
+   }
+  },
+  "ruleset": {
+   "combat_mode": "tactical",
+   "tactical_side_turns": "combatants"
+  },
+  "set_pieces": {
+   "blackspur:1:warlord-hall": {
+    "notes": "Gharak and his bodyguards at the north end, by his seat. The party comes in at the war doors on the east side; the pillars break up the bodyguards' charge.",
+    "rows": [
+     "####################",
+     "#S..B...%%...B...S##",
+     ">......,M,.........#",
+     "#..P....~~....P....#",
+     "#..................#",
+     "#..P..........P...@>",
+     "#.......,..........>",
+     "#..P....%.....P....#",
+     "#S................S#",
+     "####################"
+    ]
+   }
+  },
+  "title": {
+   "subtitle": "A one-level adventure for six characters of level 1",
+   "credits": "Written for BX.",
+   "icon": "warband"
+  },
+  "start_text": "Ferrow's Crossing, on market day, and no market. The inn yard is full of wagons that won't go any further, because for a month every caravan up the Kingsroad has been robbed under Blackspur cliff, or never seen again. The drovers say it's hobgoblins, the Iron Teeth, and that they've taken the old dwarf hold in the cliff. Reeve Marta is at the toll-house, looking for swords.",
+  "npcs": {
+   "marta": {
+    "name": "Reeve Marta",
+    "portrait": {
+     "preset": "captain",
+     "hair": "#8a5a3a"
+    }
+   },
+   "brannoc": {
+    "name": "Brannoc the drover",
+    "portrait": {
+     "preset": "farmer",
+     "hair": "#3a2a1a"
+    }
+   },
+   "hulda": {
+    "name": "Hulda Marr",
+    "portrait": {
+     "preset": "merchant",
+     "hair": "#b8b8b0"
+    }
+   }
+  },
+  "rumours": [
+   {
+    "text": "The hobgoblins don't just rob the wagons, they take the drovers too. For slaves, they say."
+   },
+   {
+    "text": "Hobgoblins aren't like goblins. They march in step, and they don't run."
+   },
+   {
+    "text": "The Iron Teeth keep wolves. You'll hear them before you see the hold."
+   },
+   {
+    "text": "My grandad said the dwarves of Blackspur minted their own coin, and hid the mint so well even they forgot where.",
+    "flag": {
+     "key": "rumour.mint",
+     "value": true
+    }
+   },
+   {
+    "text": "Their chief, Gharak, wears a helm with tusks on it. The Reeve wants it on her door."
+   },
+   {
+    "text": "There's an old hobgoblin with them who talks to bones. Talks to them, and they get up."
+   }
+  ],
+  "art": {
+   "monsters": {
+    "warlord-gharak": "hobgoblin",
+    "iron-tooth-bodyguard": "hobgoblin",
+    "ukrath-the-bone-speaker": "hobgoblin"
+   },
+   "areas": {
+    "blackspur:1:warlord-hall": "monster:warlord-gharak",
+    "blackspur:1:war-shrine": "monster:ukrath-the-bone-speaker",
+    "blackspur:1:kennel": "monster:normal_wolf"
+   }
+  }
+ }
+}

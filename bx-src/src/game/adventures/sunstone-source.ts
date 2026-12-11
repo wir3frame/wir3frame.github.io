@@ -756,8 +756,8 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Sanctum of the Hollow King",
         description:
           "A high, dark sanctum. On the altar, under a cage of black iron, a stone the size of a fist glows like a coal: the Sunstone. Before it crouches an ogre with broken chains hanging from his wrists, and the iron rings that held him are torn out of the floor.",
-        notes: "Gorrash guards the Sunstone and the cult's hoard, with two skeletons the cult set at his side. A sun disc on the north wall opens the secret door to the treasury.",
-        encounter: enc([[gorrash, 1, [32]], ["skeleton", 2]], { lair: true, stance: "attacks", fixed: true, aware: true }),
+        notes: "Gorrash guards the Sunstone and the cult's hoard, with two skeletons the cult set at his side. His bellowing carries through the doors, so the party can't be surprised here. A sun disc on the north wall opens the secret door to the treasury.",
+        encounter: enc([[gorrash, 1, [32]], ["skeleton", 2]], { lair: true, stance: "attacks", fixed: true, aware: true, seen: true }),
         features: [
           cache("sunstone-altar", "The altar, and the glowing stone under its iron cage.", {
             items: [sunstone],

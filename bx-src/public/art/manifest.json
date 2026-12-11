@@ -16150,6 +16150,17 @@
       "source": "Adventure icons (src/art/adventure-icons.ts)"
     },
     {
+      "id": "adventure.warband",
+      "category": "adventure icons",
+      "name": "War band",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
       "id": "adventure.skull",
       "category": "adventure icons",
       "name": "Skull and candles",
