@@ -9,7 +9,7 @@
 // pydantic is the one version that differs from bxapi's lock (2.12.5 here, 2.14.4 there): its core is
 // compiled, so only Pyodide's build runs in the browser. The conformance test checks the difference.
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,13 +39,16 @@ const PYPI_WHEELS = {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "public", "engine");
-const PYODIDE_OUT = join(OUT, "pyodide");
 const WHEELS_OUT = join(OUT, "wheels");
 const CACHE = join(ROOT, "node_modules", ".cache", "bx-vendor"); // downloads that don't ship
 
 const require = createRequire(import.meta.url);
 const pyodidePkgDir = dirname(require.resolve("pyodide/package.json"));
 const pyodideVersion = JSON.parse(await readFile(join(pyodidePkgDir, "package.json"), "utf8")).version;
+// The runtime's folder is named for its version, so a browser cache can never pair one version's
+// pyodide.asm.mjs with another's pyodide.asm.wasm: an upgrade changes every runtime URL.
+const PYODIDE_DIR = `pyodide-${pyodideVersion}`;
+const PYODIDE_OUT = join(OUT, PYODIDE_DIR);
 const WHEEL_BASE = `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`;
 
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
@@ -61,6 +64,7 @@ async function fetchVerified(url, dest, expected) {
   return true;
 }
 
+if (existsSync(OUT)) for (const old of await readdir(OUT)) if (/^pyodide(-|$)/.test(old) && old !== PYODIDE_DIR) await rm(join(OUT, old), { recursive: true });
 await mkdir(PYODIDE_OUT, { recursive: true });
 await mkdir(WHEELS_OUT, { recursive: true });
 await mkdir(CACHE, { recursive: true });
@@ -118,6 +122,12 @@ entries.push([distInfo + "RECORD", Buffer.from(entries.map(([p]) => `${p},,`).jo
 await writeFile(join(WHEELS_OUT, bxapiWheel), zip(entries));
 wheels.push(bxapiWheel);
 
+// The size of every file the engine downloads at boot, so the loader can show its progress.
+const sizes = {};
+const pydanticFiles = [...need].map((key) => lock.packages[key].file_name);
+for (const f of [...core.filter((f) => !f.endsWith(".mjs")), ...pydanticFiles]) sizes[`${PYODIDE_DIR}/${f}`] = (await stat(join(PYODIDE_OUT, f))).size;
+for (const w of wheels) sizes[`wheels/${w}`] = (await stat(join(WHEELS_OUT, w))).size;
+
 await writeFile(
   join(OUT, "manifest.json"),
   JSON.stringify(
@@ -126,8 +136,10 @@ await writeFile(
       osrlib: OSRLIB_VERSION,
       bxapi: BXAPI.version,
       bxapiCommit: BXAPI.commit,
+      pyodideDir: PYODIDE_DIR,
       pyodidePackages: ["pydantic"],
       wheels,
+      sizes,
     },
     null,
     2,

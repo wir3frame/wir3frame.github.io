@@ -8,6 +8,8 @@ import { titleBanner } from "../art/backdrops";
 import { ApiError, BxApi, type SessionInfo } from "../engine/api";
 import { rulesetFor } from "./tactical";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { showBootProgress } from "../engine/boot-bar";
+import { registerOfflineCache } from "../engine/offline";
 import { CreateScreen } from "./create";
 import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
@@ -46,12 +48,17 @@ function problem(e: unknown) {
 
 async function boot() {
   const status = $("engine");
+  const bar = showBootProgress(transport, status);
   try {
     const info = await transport.boot();
+    bar.done();
+    status.textContent = "Installing the adventures…";
     await installBundledAdventures(referee);
+    registerOfflineCache();
     status.textContent = `Ready · bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
     status.className = "engine ok";
   } catch (e) {
+    bar.done();
     status.textContent = e instanceof EngineInUseError ? e.message : `The rules engine didn't start: ${problem(e)}`;
     status.className = "engine bad";
     $("adventures").replaceChildren(

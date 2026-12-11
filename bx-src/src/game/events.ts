@@ -1,6 +1,7 @@
 // The play screen's side of a module's events: pages of text and dialog drawn over the viewport,
 // with the speaker's portrait or a picture, buttons for choices, a text box for passwords, and a
 // member picker for Who Tries. The event runtime waits on each until the player answers.
+import { spriteSvg } from "../art/sprites";
 import type { MemberView } from "../engine/api";
 import type { EventUI, Page } from "../module/runtime";
 import type { Pic, Sidecar } from "../module/sidecar";
@@ -83,7 +84,7 @@ export class DialogUI implements EventUI {
         { class: "actions pick" },
         ...p.members.map((m) => {
           const b = h("button", { type: "button", onclick: () => this.finish(p.done, m.id) });
-          b.innerHTML = iconSvg(lookFor(m.name), m.class_id, 28);
+          b.innerHTML = spriteSvg(iconSvg(lookFor(m.name), m.class_id, 28));
           b.append(h("span", { textContent: m.name }));
           return b;
         }),

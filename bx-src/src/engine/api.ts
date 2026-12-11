@@ -27,6 +27,12 @@ export interface Transport {
   request(req: ApiRequest): Promise<ApiResponse>;
 }
 
+/**
+ * How far the engine has got while it boots: the bytes of its files downloaded so far (the first and
+ * longest step on a first visit), then each step after. See LocalTransport.onProgress.
+ */
+export type BootProgress = { step: "download"; loaded: number; total: number } | { step: "storage" | "packages" | "unpack" | "import" | "start" };
+
 export interface EngineInfo {
   python: string;
   pydantic: string;

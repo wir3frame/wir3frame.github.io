@@ -1,11 +1,12 @@
 // LocalEngine worker: runs bxapi (on osrlib) under Pyodide and answers HTTP-shaped requests in-process.
 // Messages: {id, op: "boot", args: [engineBase]} then {id, op: "request", args: [ApiRequest]}; replies
-// are {id, ok: true, result} or {id, ok: false, error}. engineBase is the URL of the vendored engine
+// are {id, ok: true, result} or {id, ok: false, error}. While booting, the worker also posts
+// {progress: BootProgress} with no id: how much of the engine has downloaded, then each step after. engineBase is the URL of the vendored engine
 // folder (public/engine/), because a worker can't see the page's base URL.
 // bxapi's SQLite database lives in /data, an IndexedDB-backed folder: it is loaded at boot and written
 // back after every request that may have changed it.
 import bxhostSource from "../../engine/bxhost.py?raw";
-import type { ApiRequest, ApiResponse, EngineInfo } from "./api";
+import type { ApiRequest, ApiResponse, BootProgress, EngineInfo } from "./api";
 import { type EngineManifest, type PyodideLike, installEngine } from "./install";
 
 interface PyProxy {
@@ -28,15 +29,65 @@ function syncfs(py: Pyodide, populate: boolean) {
   return new Promise<void>((resolve, reject) => py.FS.syncfs(populate, (err) => (err ? reject(err) : resolve())));
 }
 
+const progress = (p: BootProgress) => self.postMessage({ progress: p });
+
+/**
+ * Count the bytes of the engine's files as they arrive, Pyodide's own fetches included, against the
+ * sizes the manifest lists. Each response is passed on as a stream, so nothing waits for the count.
+ */
+function countDownloads(engineBase: string, sizes: Record<string, number>) {
+  const total = Object.values(sizes).reduce((a, b) => a + b, 0);
+  let loaded = 0;
+  let last = 0;
+  const tick = (n: number) => {
+    loaded += n;
+    const now = performance.now();
+    if (now - last > 80 || loaded >= total) {
+      last = now;
+      progress({ step: "download", loaded: Math.min(loaded, total), total });
+    }
+  };
+  const plain = self.fetch.bind(self);
+  self.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await plain(input, init);
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const path = url.startsWith(engineBase) ? decodeURIComponent(url.slice(engineBase.length).split("?")[0]!) : "";
+    if (!(path in sizes) || !res.body) return res;
+    const counted = res.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, ctl) {
+          tick(chunk.byteLength);
+          ctl.enqueue(chunk);
+        },
+      }),
+    );
+    return new Response(counted, { status: res.status, statusText: res.statusText, headers: res.headers });
+  };
+  progress({ step: "download", loaded: 0, total });
+  return () => {
+    self.fetch = plain;
+  };
+}
+
 async function boot(engineBase: string) {
   const t0 = performance.now();
   const manifest: EngineManifest = await (await fetch(new URL("manifest.json", engineBase), { cache: "no-cache" })).json();
-  const pyodideBase = new URL("pyodide/", engineBase).href;
+  const done = countDownloads(engineBase, manifest.sizes ?? {});
+  const pyodideBase = new URL(`${manifest.pyodideDir ?? "pyodide"}/`, engineBase).href;
   const { loadPyodide } = (await import(/* @vite-ignore */ pyodideBase + "pyodide.mjs")) as {
     loadPyodide(opts: { indexURL: string }): Promise<Pyodide>;
   };
+  // The wheels download while Python starts, so the bar fills as one download.
+  const read = async (path: string) => {
+    const res = await fetch(new URL(path, engineBase));
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    return new Uint8Array(await res.arrayBuffer());
+  };
+  const wheels = new Map<string, Promise<Uint8Array>>(manifest.wheels.map((w) => [`wheels/${w}`, read(`wheels/${w}`)]));
+  for (const p of wheels.values()) p.catch(() => {});
   const py = await loadPyodide({ indexURL: pyodideBase });
   const timings: Record<string, number> = { pyodide: Math.round(performance.now() - t0) };
+  progress({ step: "storage" });
 
   let t = performance.now();
   py.FS.mkdirTree(DATA);
@@ -44,12 +95,9 @@ async function boot(engineBase: string) {
   await syncfs(py, true);
   timings.storage = Math.round(performance.now() - t);
 
-  const read = async (path: string) => {
-    const res = await fetch(new URL(path, engineBase));
-    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-    return new Uint8Array(await res.arrayBuffer());
-  };
-  Object.assign(timings, await installEngine(py, manifest, read, bxhostSource, `${DATA}/bx.db`));
+  const fetched = (path: string) => wheels.get(path) ?? read(path);
+  Object.assign(timings, await installEngine(py, manifest, fetched, bxhostSource, `${DATA}/bx.db`, "bx", undefined, (step) => progress({ step })));
+  done();
   timings.total = Math.round(performance.now() - t0);
 
   const versions = JSON.parse(

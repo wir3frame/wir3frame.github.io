@@ -4,6 +4,7 @@
 // turning, striking, missiles, wounds and falls. Move, Attack, Quick and Done for the member whose turn
 // it is; every choice comes from bxapi's turn preview: the squares a member can reach, the foes they can
 // strike. The full Gold Box command bar (T4) comes later.
+import { spriteUse } from "../art/sprites";
 import { type Figure, type Gear, armourLook, defaultGear, monsterFigure, pcFigure, weaponLook } from "../art/figures";
 import { FLASK, castFlare, impact, lingerMark, projectile, spellFx } from "../art/fx";
 import { monsterIcon } from "../art/monsters";
@@ -350,7 +351,7 @@ export class TacticalScreen {
     const bodies = t.bodies
       .map(
         (bd) =>
-          `<g class="tg-body" transform="translate(${(bd.square[0] + 0.5) * S} ${(bd.square[1] + 0.5) * S})">${this.monsterArt(bd.group_id, 26)}<title>${esc(`The body of ${names.get(bd.id) ?? "a foe"}`)}</title></g>`,
+          `<g class="tg-body" transform="translate(${(bd.square[0] + 0.5) * S} ${(bd.square[1] + 0.5) * S})">${spriteUse(this.monsterArt(bd.group_id, 26))}<title>${esc(`The body of ${names.get(bd.id) ?? "a foe"}`)}</title></g>`,
       )
       .join("");
     const tokens = t.combatants.map((c) => this.token(c, t, targets.has(c.id))).join("");
@@ -507,7 +508,7 @@ export class TacticalScreen {
     if (conditions.includes("hidden")) cls += " hidden";
     const fall = p.fall;
     const pose = fall ? ` transform="translate(${(fig.height * 0.5 * fall).toFixed(1)} 0) scale(1 ${(1 - 0.5 * fall).toFixed(2)}) rotate(${(-90 * fall).toFixed(1)})"` : "";
-    if (p.body) return `<g class="iso-body"><g${pose}>${fig.markup}</g></g>`;
+    if (p.body) return `<g class="iso-body"><g${pose}>${spriteUse(fig.markup)}</g></g>`;
     const tip = `${(ux * 27).toFixed(1)},${(uy * 13.5).toFixed(1)}`;
     const wing = (sgn: number) => `${(ux * 16 - uy * 9 * sgn).toFixed(1)},${(uy * 8 + ux * 4.5 * sgn).toFixed(1)}`;
     const top = -fig.height - 8;
@@ -529,7 +530,7 @@ export class TacticalScreen {
       ? ""
       : [...new Set(conditions.map((c) => MARKS[c]).filter((k) => !!k))].map((k, i) => `<g transform="translate(${18 + i * 11} ${(top + 6).toFixed(1)})">${lingerMark(k!)}</g>`).join("");
     const name = this.game.names.get(p.id) ?? p.id;
-    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><ellipse class="tg-ring" rx="22" ry="11"/>${fall ? "" : `<polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>`}<g class="fig${cls}"${pose}>${fig.markup}</g>${hp}${marks}${status}<title>${esc(name)}</title>`;
+    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><ellipse class="tg-ring" rx="22" ry="11"/>${fall ? "" : `<polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>`}<g class="fig${cls}"${pose}>${spriteUse(fig.markup)}</g>${hp}${marks}${status}<title>${esc(name)}</title>`;
   }
 
   /** Who the spell being aimed would take, in the order it takes them (sleep: the weakest first). */
@@ -794,7 +795,7 @@ export class TacticalScreen {
     const cx = (c.square[0] + 0.5) * S;
     const cy = (c.square[1] + 0.5) * S;
     const size = S - 8;
-    const art = m ? iconSvg(lookFor(m.name), m.class_id, size).replace("<svg ", `<svg x="${-size / 2}" y="${-size / 2}" `) : this.monsterArt(c.group_id, size);
+    const art = spriteUse(m ? iconSvg(lookFor(m.name), m.class_id, size).replace("<svg ", `<svg x="${-size / 2}" y="${-size / 2}" `) : this.monsterArt(c.group_id, size));
     const cls = ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.selected ? "selected" : "", targeted ? "target" : ""]
       .filter(Boolean)
       .join(" ");

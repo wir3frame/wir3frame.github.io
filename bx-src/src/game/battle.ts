@@ -3,6 +3,7 @@
 // the party's ranks at the bottom, each monster group further up by its distance from the party line.
 // Each member declares an action; every choice is checked with bxapi's round preview, whose candidate
 // judgements mark which targets each action reaches. A resolved round plays back event by event.
+import { spriteUse } from "../art/sprites";
 import { battleBackdrop } from "../art/backdrops";
 import { castFlare, fxFor, impact, projectile } from "../art/fx";
 import type {
@@ -793,7 +794,7 @@ export class Battle {
     g.setAttribute("class", "tok member");
     g.innerHTML = `<g class="body">
       <circle class="ring" r="25" />
-      ${icon}
+      ${spriteUse(icon)}
       <path class="x" d="M-12 -12 L12 12 M12 -12 L-12 12"/>
     </g>
     <text class="name" x="28" y="1">${escapeXml(m.name)}</text>
@@ -806,7 +807,7 @@ export class Battle {
     g.setAttribute("class", "tok monster");
     g.innerHTML = `<g class="body">
       <circle class="ring" r="23"/>
-      ${monsterIcon(family, 40).replace("<svg ", '<svg x="-20" y="-20" ')}
+      ${spriteUse(monsterIcon(family, 40).replace("<svg ", '<svg x="-20" y="-20" '))}
       <text class="zz" x="14" y="-14">z</text>
     </g><title>${escapeXml(name)}</title>`;
     return g;

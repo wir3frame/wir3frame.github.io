@@ -1,6 +1,7 @@
 // The first-person viewport: the pure-SVG 3D view of the party's map, a camera that animates to
 // wherever the engine puts the party, light from what the party carries (or the sky), the
 // wallset and sky for where it is, and the monsters of an encounter.
+import { spriteUse } from "../art/sprites";
 import type { EncounterGroupView, ExploredLevelView, PlayerView } from "../engine/api";
 import { type Action, CameraRig, type Pose } from "../view3d/camera";
 import type { Dir, Level } from "../view3d/map";
@@ -171,7 +172,7 @@ export class Viewport {
       for (let i = 0; i < n; i++) {
         const x = groupX + (i - (n - 1) / 2) * spread;
         const sx = vp.w / 2 + (x / z) * vp.f;
-        out += `<g class="monster" transform="translate(${(sx - size / 2).toFixed(1)} ${(floor - size * 0.96).toFixed(1)}) scale(${(size / 100).toFixed(3)})"><ellipse cx="50" cy="96" rx="26" ry="4" fill="#000" opacity="0.35"/>${sprite.markup}</g>`;
+        out += `<g class="monster" transform="translate(${(sx - size / 2).toFixed(1)} ${(floor - size * 0.96).toFixed(1)}) scale(${(size / 100).toFixed(3)})"><ellipse cx="50" cy="96" rx="26" ry="4" fill="#000" opacity="0.35"/>${spriteUse(sprite.markup)}</g>`;
       }
     });
     this.monsters.innerHTML = out;

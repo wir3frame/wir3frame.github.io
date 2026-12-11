@@ -1,6 +1,6 @@
-import type { ApiRequest, ApiResponse, EngineInfo, Transport } from "./api";
+import type { ApiRequest, ApiResponse, BootProgress, EngineInfo, Transport } from "./api";
 
-type Reply = { id: number; ok: true; result: unknown } | { id: number; ok: false; error: string };
+type Reply = { id: number; ok: true; result: unknown } | { id: number; ok: false; error: string } | { id?: undefined; progress: BootProgress };
 
 /** BX is already running bxapi in another tab of this browser. */
 export class EngineInUseError extends Error {
@@ -19,6 +19,8 @@ export class LocalTransport implements Transport {
   private nextId = 1;
   private pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
   private booted: Promise<EngineInfo> | null = null;
+  /** Told how the boot is going: set it before boot() to draw a progress bar. */
+  onProgress: ((p: BootProgress) => void) | null = null;
 
   constructor(private engineBase = new URL("engine/", document.baseURI).href) {}
 
@@ -28,6 +30,10 @@ export class LocalTransport implements Transport {
       await this.claimTab();
       this.worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
       this.worker.onmessage = (e: MessageEvent<Reply>) => {
+        if (e.data.id === undefined) {
+          if ("progress" in e.data) this.onProgress?.(e.data.progress);
+          return;
+        }
         const p = this.pending.get(e.data.id);
         if (!p) return;
         this.pending.delete(e.data.id);
