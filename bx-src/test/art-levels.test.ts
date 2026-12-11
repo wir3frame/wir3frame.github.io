@@ -1,6 +1,7 @@
 // The checkpoint of the art phases by dungeon level (Phase 9 for levels 1 to 3, Phase 10 for 4 to
 // 6): every monster on those levels' encounter tables has a figure of its own (not a guess), every
 // spell of levels 1 to 6 has an effect and an emblem, and every magic item has an icon of its own.
+// Phase 12 finishes the bestiary: every monster osrlib knows, wilderness and sea included.
 import { beforeAll, describe, expect, it } from "vitest";
 import { itemIcon, magicLook } from "../src/art/items";
 import { FAMILIES, monsterPortrait, monsterSprite, speaks } from "../src/art/monsters";
@@ -81,6 +82,29 @@ describe("art for dungeon levels 1 to 6", () => {
       if (look.emblem) expect(EMBLEMS[look.emblem], i.id).toBeTruthy();
       expect(itemIcon(i.id, { magic: true }), i.id).not.toMatch(/NaN|undefined/);
     }
+  });
+});
+
+describe("art for the whole bestiary (Phase 12)", () => {
+  it("draws every monster osrlib knows, and its disguise, with a figure of its own", async () => {
+    const monsters = await all<{ id: string }>("list_monsters");
+    const families = new Set<string>();
+    for (const { id } of monsters) {
+      const m = (await api.call("get_monster", { path: { monster_id: id } })) as { family_id: string; appears_as?: string | null };
+      families.add(m.family_id);
+      if (m.appears_as) families.add(m.appears_as);
+    }
+    expect(families.size).toBeGreaterThan(200);
+    expect([...families].filter((f) => !FAMILIES[f])).toEqual([]);
+    for (const f of families) {
+      expect(monsterSprite(f).markup, f).not.toMatch(/NaN|undefined/);
+      if (speaks(f)) expect(monsterPortrait(f), f).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  it("has no spells above 6th level to draw: osrlib's lists stop there", async () => {
+    const spells = await all<{ level: number }>("list_spells");
+    expect(Math.max(...spells.map((s) => s.level))).toBe(6);
   });
 });
 
