@@ -1,18 +1,58 @@
 // The editor's isometric preview of a whole level: the level drawn as the battle screen would draw it
-// (src/iso/iso.ts), in its wallset, with its stairs, caches and wall fixtures, the selected cell
-// marked. A click on a square selects its cell, as on the map.
+// (src/iso/iso.ts), in its wallset, with its stairs, caches and wall fixtures, each set piece's room
+// as its set piece lays it out, and the selected cell marked. A click on a square selects its cell,
+// as on the map.
 import { fieldFromLevel } from "../iso/fields";
 import { type IsoField, type IsoMark, IsoView, type Side, type Square } from "../iso/iso";
 import type { LevelSpec } from "../engine/bxapi";
 import type { LevelDressing } from "../module/sidecar";
+import { compileSetPiece, type SetPiece, setPieceProblems } from "../module/setpiece";
 import type { Wallset } from "../view3d/wallset";
 import { h } from "../game/dom";
 
 type Cell = [number, number];
 
-/** What the preview draws of a level: its ground from the map, and the things on it. */
-export function levelPicture(l: LevelSpec, dressing: LevelDressing | undefined): IsoField {
-  const field = fieldFromLevel(l);
+/** A set piece and the cells of the room it's fought in. */
+export interface PlacedSetPiece {
+  cells: readonly (readonly [number, number])[];
+  piece: SetPiece;
+}
+
+/**
+ * A set piece's rock and props laid over its room. A set piece isn't tied to the map, so it's lined
+ * up as "Draw a set piece from this room" draws one: the room's top-left square one in from the
+ * piece's top-left, inside a border of rock. Only the room's own squares change; the level's walls
+ * and doors stay as the map has them. A set piece that can't be used isn't drawn.
+ */
+export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[]): IsoField {
+  const blocked = new Map((field.blocked ?? []).map((s) => [`${s[0]},${s[1]}`, s]));
+  const props = [...(field.props ?? [])];
+  for (const { cells, piece } of pieces) {
+    if (!cells.length || setPieceProblems(piece).length) continue;
+    const c = compileSetPiece(piece);
+    const ox = Math.min(...cells.map((x) => x[0])) * 2 - 1;
+    const oy = Math.min(...cells.map((x) => x[1])) * 2 - 1;
+    const room = new Set(cells.flatMap((cell) => squaresOf([cell[0], cell[1]]).map((s) => `${s[0]},${s[1]}`)));
+    const at = (s: readonly [number, number]): Square | null => {
+      const t: Square = [s[0] + ox, s[1] + oy];
+      return room.has(`${t[0]},${t[1]}`) ? t : null;
+    };
+    for (const s of c.battlefield.blocked) {
+      const t = at(s as Square);
+      if (t) blocked.set(`${t[0]},${t[1]}`, t);
+    }
+    for (const p of c.props) {
+      const t = at(p.square);
+      if (t) props.push({ square: t, kind: p.kind });
+    }
+  }
+  const floor = field.floor.filter((s) => !blocked.has(`${s[0]},${s[1]}`));
+  return { ...field, floor, blocked: [...blocked.values()], props };
+}
+
+/** What the preview draws of a level: its ground from the map, the things on it, and its set pieces' rooms. */
+export function levelPicture(l: LevelSpec, dressing: LevelDressing | undefined, pieces: PlacedSetPiece[] = []): IsoField {
+  const field = laySetPieces(fieldFromLevel(l), pieces);
   const features = [
     ...l.transitions.map((t) => ({ kind: t.kind as string, cell: [t.position[0], t.position[1]] as Square })),
     ...l.features.filter((f) => f.cell && f.kind === "treasure_cache").map((f) => ({ kind: "cache", cell: [f.cell![0], f.cell![1]] as Square })),
@@ -70,8 +110,8 @@ export class LevelIso {
   private selected: Cell | null = null;
 
   /** Draw this level (its key names it, so a different level is fitted afresh), with this cell selected. */
-  show(key: string, l: LevelSpec, dressing: LevelDressing | undefined, wallset: Wallset, selected: Cell | null) {
-    const field = levelPicture(l, dressing);
+  show(key: string, l: LevelSpec, dressing: LevelDressing | undefined, wallset: Wallset, selected: Cell | null, pieces: PlacedSetPiece[] = []) {
+    const field = levelPicture(l, dressing, pieces);
     const sig = JSON.stringify([key, wallset.id, field]);
     if (sig !== this.drawn) {
       const sameLevel = this.drawn.startsWith(JSON.stringify([key]).slice(0, -1));

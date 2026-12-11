@@ -11,6 +11,7 @@ import { validateSidecar } from "../src/module/sidecar";
 import { SetPieces } from "../src/game/setpieces";
 import { buildSunstone } from "../src/game/adventures/sunstone-source";
 import { monsterFamilies, setPiecePicture } from "../src/editor/setpiece-iso";
+import { laySetPieces } from "../src/editor/level-iso";
 import type { Game } from "../src/game/store";
 import { tacticalOf } from "../src/game/tactical";
 import { bootNodeEngine } from "./node-engine";
@@ -112,6 +113,36 @@ describe("the editor's iso preview of a set piece", () => {
     ).toEqual(["ogre", "skeleton", "skeleton"]);
     expect(monsterFamilies([{ template_id: "goblin", count_fixed: null }], fam)).toEqual(["goblin", "goblin"]);
     expect(monsterFamilies([{ template_id: "giant_rat", count_fixed: 20 }], fam)).toHaveLength(8);
+  });
+});
+
+describe("the editor's iso preview of a whole level", () => {
+  it("lays each set piece's rock and props over its room, as the piece was drawn from the room", () => {
+    // A room of cells 2,1 and 3,1: squares 4..7 by 2..3. Its set piece, drawn from it, has a border of rock.
+    const cells: [number, number][] = [
+      [2, 1],
+      [3, 1],
+    ];
+    const piece = { rows: ["######", "#P.,@#", "#.MA.#", "######"] };
+    const floor: [number, number][] = [];
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) floor.push([x, y]);
+    const field = laySetPieces({ floor }, [{ cells, piece }]);
+    // The pillar is at the room's top-left square, the altar in its bottom row; both block.
+    expect(field.blocked).toEqual([
+      [4, 2],
+      [6, 3],
+    ]);
+    expect(field.props).toEqual([
+      { square: [4, 2], kind: "pillar" },
+      { square: [6, 2], kind: "rubble" },
+      { square: [6, 3], kind: "altar" },
+    ]);
+    expect(field.floor).not.toContainEqual([4, 2]);
+    // The piece's rock border falls outside the room, so the map's floor there is left as it is.
+    expect(field.floor).toContainEqual([3, 2]);
+    expect(field.floor).toContainEqual([4, 1]);
+    // A set piece with problems isn't drawn.
+    expect(laySetPieces({ floor }, [{ cells, piece: { rows: ["#P#"] } }]).blocked).toEqual([]);
   });
 });
 
