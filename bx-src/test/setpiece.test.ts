@@ -10,6 +10,7 @@ import { sendAsReferee } from "../src/module/runtime";
 import { validateSidecar } from "../src/module/sidecar";
 import { SetPieces } from "../src/game/setpieces";
 import { buildSunstone } from "../src/game/adventures/sunstone-source";
+import { monsterFamilies, setPiecePicture } from "../src/editor/setpiece-iso";
 import type { Game } from "../src/game/store";
 import { tacticalOf } from "../src/game/tactical";
 import { bootNodeEngine } from "./node-engine";
@@ -69,6 +70,49 @@ describe("a set piece", () => {
     expect(issues).toContain('error set_pieces.greymantle:3:nowhere: No area "nowhere" on greymantle level 3.');
     expect(issues).toContain("warning set_pieces.greymantle:3:treasury: The area has no keyed encounter, so its set piece is never used.");
   }, 120000);
+});
+
+describe("the editor's iso preview of a set piece", () => {
+  it("draws the open squares as floor, rock as rock, the props, the exits, and figures round each anchor", () => {
+    const sp: SetPiece = { rows: ["#######", "#P.M..#", "#..,..#", "#.@...#", "###>###"] };
+    const pic = setPiecePicture(sp, 4, 3);
+    const has = (list: readonly (readonly [number, number])[], x: number, y: number) => list.some((s) => s[0] === x && s[1] === y);
+    expect(has(pic.field.floor, 3, 1)).toBe(true);
+    expect(has(pic.field.floor, 0, 0)).toBe(false);
+    expect(has(pic.field.blocked!, 1, 1)).toBe(true);
+    expect(pic.field.props).toEqual(
+      expect.arrayContaining([
+        { square: [1, 1], kind: "pillar" },
+        { square: [3, 2], kind: "rubble" },
+      ]),
+    );
+    // A way out off the south edge, as osrlib keys it: the north side of the square beyond the field.
+    expect(pic.field.exits).toEqual([{ square: [3, 5], side: "north" }]);
+    expect(pic.marks).toEqual([{ square: [3, 4], cls: "exit" }]);
+    // The party round its anchor, the monsters round theirs, on open squares, none sharing.
+    expect(pic.party[0]).toEqual([2, 3]);
+    expect(pic.monsters[0]).toEqual([3, 1]);
+    expect(pic.party).toHaveLength(4);
+    expect(pic.monsters).toHaveLength(3);
+    const all = [...pic.party, ...pic.monsters].map((s) => `${s[0]},${s[1]}`);
+    expect(new Set(all).size).toBe(all.length);
+    for (const s of [...pic.party, ...pic.monsters]) expect(has(pic.field.floor, s[0], s[1]), `${s}`).toBe(true);
+  });
+
+  it("stands the encounter's monsters up: fixed counts as they are, dice as two, eight at most", () => {
+    const fam = (id: string) => (id === "boss-copy" ? "ogre" : id);
+    expect(
+      monsterFamilies(
+        [
+          { template_id: "boss-copy", count_fixed: 1 },
+          { template_id: "skeleton", count_fixed: 2 },
+        ],
+        fam,
+      ),
+    ).toEqual(["ogre", "skeleton", "skeleton"]);
+    expect(monsterFamilies([{ template_id: "goblin", count_fixed: null }], fam)).toEqual(["goblin", "goblin"]);
+    expect(monsterFamilies([{ template_id: "giant_rat", count_fixed: 20 }], fam)).toHaveLength(8);
+  });
 });
 
 describe("Gorrash's set piece", () => {

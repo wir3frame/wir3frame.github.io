@@ -183,4 +183,7 @@ textarea.bad { outline: 2px solid var(--bad); }
 /* Set pieces: drawn as text, previewed as a little map. */
 .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; line-height: 1.15; }
 .setpiece-preview svg { display: block; margin: 4px 0; image-rendering: pixelated; border: 1px solid #2a2733; }
+.setpiece-iso { position: relative; height: 260px; margin: 6px 0; border: 1px solid #2a2733; border-radius: 6px; overflow: hidden; }
+.setpiece-iso > svg.iso { width: 100%; height: 100%; display: block; }
+.setpiece-iso-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
 ul.bad { color: #ff8a8a; margin: 4px 0; padding-left: 18px; }

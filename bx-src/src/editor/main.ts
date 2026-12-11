@@ -9,6 +9,7 @@ import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, Leve
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
 import { SET_PIECE_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
 import { layoutLevel } from "./layout";
+import { monsterFamilies, setPieceIsoPreview } from "./setpiece-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
@@ -1067,8 +1068,19 @@ function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     editor,
     h("p", { class: "dim small", textContent: legend }),
     problems.length ? h("ul", { class: "bad small" }, ...problems.map((p) => h("li", { textContent: p }))) : setPiecePreview(sp),
+    problems.length ? null : setPieceIsoPreview(sp, wallsetOfLevel(l), monsterFamilies(a.encounter?.monsters ?? [], familyOf)),
     row(button("Start again from the room", () => confirm("Replace this set piece with one drawn from the room?") && store(setPieceFromCells(a.cells).rows), "quiet small"), button("Remove set piece", () => store(null), "quiet small danger")),
   );
+}
+
+/**
+ * How a monster is drawn: a monster of the module's own by its art choice, or the family of the
+ * engine's monster it was copied from; an engine monster by its own id.
+ */
+function familyOf(id: string): string {
+  if (bx()?.art?.monsters?.[id]) return id;
+  const own = payloadOf(doc()).monsters.find((m) => m.id === id) as { family_id?: string | null } | undefined;
+  return own?.family_id ?? id;
 }
 
 /** A small top-down picture of a set piece, to check it at a glance. */
