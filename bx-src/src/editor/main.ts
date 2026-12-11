@@ -7,6 +7,7 @@ import "@fontsource/nunito/700.css";
 import { ApiError, type AdventureDocument, BxApi } from "../engine/api";
 import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, LevelSpec, RulesetInput, TransitionSpec, TrapSpec } from "../engine/bxapi";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
+import { layoutLevel } from "./layout";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
@@ -1304,7 +1305,7 @@ function levelPanel(l: LevelSpec): HTMLElement {
   const key = `${d.id}:${l.number}`;
   const wallset = bx().levels?.[key]?.wallset ?? "";
   // osrlib's generator lays out at least 12 by 12.
-  const gen = { width: Math.max(12, l.width), height: Math.max(12, l.height), rooms: Math.max(1, Math.floor((Math.max(12, l.width) * Math.max(12, l.height)) / 36)), seed: null as number | null };
+  const gen: Generator = { style: "passages", width: Math.max(12, l.width), height: Math.max(12, l.height), rooms: Math.max(1, Math.floor((Math.max(12, l.width) * Math.max(12, l.height)) / 36)), seed: null };
   return section(
     `Level ${l.number}: ${l.name}`,
     !selected,
@@ -1335,7 +1336,18 @@ function levelPanel(l: LevelSpec): HTMLElement {
     section(
       "Generate",
       false,
-      h("p", { class: "dim small", textContent: "Lay out this level with osrlib's generator, then edit it by hand. This replaces the level's map, areas, features and stairs." }),
+      h("p", { class: "dim small", textContent: "Lay out this level, then edit it by hand. This replaces the level's map, areas, features and stairs." }),
+      field(
+        "Layout",
+        select<Generator["style"]>(
+          [
+            ["passages", "Rooms and passages: rooms set in rock, joined by passages"],
+            ["accretion", "osrlib's: rooms built against each other's walls"],
+          ],
+          gen.style,
+          (v) => void (gen.style = v),
+        ),
+      ),
       row(
         field("Width", num(gen.width, (v) => void (gen.width = v ?? gen.width), { min: 12, max: MAX_SIZE })),
         field("Height", num(gen.height, (v) => void (gen.height = v ?? gen.height), { min: 12, max: MAX_SIZE })),
@@ -1431,8 +1443,33 @@ function wanderingPanel(l: LevelSpec): HTMLElement {
   );
 }
 
-async function generateLevel(l: LevelSpec, gen: { width: number; height: number; rooms: number; seed: number | null }) {
+interface Generator {
+  /** "passages": BX's layout (src/editor/layout.ts), rooms in rock joined by passages, so no wall is
+   * shared by two floor cells. "accretion": osrlib's, which builds rooms against existing walls. */
+  style: "passages" | "accretion";
+  width: number;
+  height: number;
+  rooms: number;
+  seed: number | null;
+}
+
+async function generateLevel(l: LevelSpec, gen: Generator) {
   if ((l.areas.length || Object.keys(l.edges).length) && !confirm(`Replace the map of ${l.name}?`)) return;
+  if (gen.style === "passages") {
+    const g = layoutLevel({ width: gen.width, height: gen.height, rooms: gen.rooms, arrival: l.number === 1 ? "edge" : "anywhere", seed: gen.seed });
+    change(() => {
+      Object.assign(l, g.level, { features: [], transitions: [] });
+      if (l.number !== 1) l.entrance = null;
+      selected = g.stairsDown;
+    });
+    const arrival = g.level.entrance;
+    const short = g.placed < gen.rooms ? ` Only ${g.placed} of ${gen.rooms} rooms fitted: make the level bigger for more.` : "";
+    status(
+      `Generated with seed ${g.seed}.${short} ${l.number === 1 && arrival ? `The party arrives at ${arrival[0]},${arrival[1]}. ` : ""}Stairs down could go at ${g.stairsDown[0]},${g.stairsDown[1]} (selected): add them with Stairs.`,
+      short ? "" : "ok",
+    );
+    return;
+  }
   try {
     status("Generating…");
     // The layout needs 36 cells per room.
