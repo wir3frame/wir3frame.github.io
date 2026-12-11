@@ -598,7 +598,11 @@ function drawLevelIso(l: LevelSpec) {
     });
     $("iso-wrap").replaceChildren(levelIso.el);
   }
-  levelIso.show(`${project!.id}:${levelKey(l)}`, l, dressingOf(l), wallsetOfLevel(l), selected);
+  const pieces = l.areas.flatMap((a) => {
+    const piece = bx()?.set_pieces?.[`${dungeon().id}:${l.number}:${a.id}`];
+    return piece ? [{ cells: a.cells, piece }] : [];
+  });
+  levelIso.show(`${project!.id}:${levelKey(l)}`, l, dressingOf(l), wallsetOfLevel(l), selected, pieces);
 }
 
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mapview]"))
