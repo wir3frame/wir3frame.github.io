@@ -326,9 +326,9 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **No "turn to face" command:** the engine turns combatants itself, so there's none in the bar.
   - **Checkpoint:** a test steps a fourth-level party with a torch into each of the Sunstone's 20 keyed encounters and fights each with Quick to its end; Gorrash's battle is saved mid-round, restored, and fought on in the restored game. The party won 17 of the 20 on the seed used. In the browser, a save made mid-round reopened with the acting member and played on.
   - **Found (for upstream):**
-    - in the dark, monsters the party can't see attack it but aren't on the field, so the party can't strike back even at an adjacent attacker;
-    - a carcass crawler can paralyse the whole party, and the battle then never ends: the crawler does no damage and the engine neither ends the battle nor lets anyone act. The test counts a helpless party as an ending;
-    - each paralysing hit adds another `paralysed` to the member's conditions.
+    - in the dark, monsters the party can't see attack it but aren't on the field, so the party can't strike back even at an adjacent attacker ([mmacy/osrlib-python#772](https://github.com/mmacy/osrlib-python/issues/772));
+    - a carcass crawler can paralyse the whole party, and the battle then never ends: the crawler does no damage and the engine neither ends the battle nor lets anyone act. The test counts a helpless party as an ending ([mmacy/osrlib-python#773](https://github.com/mmacy/osrlib-python/issues/773));
+    - each paralysing hit adds another `paralysed` to the member's conditions ([mmacy/osrlib-python#774](https://github.com/mmacy/osrlib-python/issues/774)).
   - **Left:** "walk until blocked" over unseen ground (T1's finding). ✅ Done since: see "Leftovers from T1–T5".
 
 ### T5: Areas, magic and flasks on the grid ✅
@@ -348,7 +348,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
   - **Magic list:** items are named for what's done with them: Throw (oil, holy water), Read (a scroll, named "scroll of Fire Ball" once identified), Drink, Use (wands, staffs, rods). An aimed option's hint says to point or use the arrows; a line asks for its start before showing anything.
   - **Effects:** webs (strands and rings) and burning-oil pools (three animated flames per pool, drawn above every pool square) lie on the field. Move mode's label names the hazard ("web: stuck", "burning oil"). In the iso lab's worst case, 64 webs and 64 burning pools pan at 107 fps (116 without).
   - **Monsters:** a dragon's breath plays as a cone from the dragon to those who saved against it; a gaze (a basilisk's) as a look from the monster to those who saved. Both are found from the run of saves in the monster's turn, since neither has an attack or a spell event.
-  - **Conditions per monster:** the view gives a group's conditions with counts, so the grid tracks which creature gained what from the events. After a reload (or a restore), the grid reads them back from the session's event log, from the battle's start.
+  - **Conditions per monster:** the view gives a group's conditions with counts, so the grid tracks which creature gained what from the events. After a reload (or a restore), the grid reads them back from the session's event log, from the battle's start ([mmacy/osrlib-python#776](https://github.com/mmacy/osrlib-python/issues/776)).
   - **The Proving Grounds** (`src/game/adventures/proving-source.ts`, not installed in the game): six set pieces off one passage. Goblins in the fire hall, kobolds and a hobgoblin in the dorm for *sleep*, gnolls in the web pit, zombies in the oil crypt, a worn-down troll (12 hp) with kobold keepers, and orcs in a row for lightning bolts.
   - **Checkpoint:** `test/magic.test.ts` casts each of bless, confusion, death spell, dispel magic, fire ball, haste, invisibility 10' radius, lightning bolt, resist cold, sleep and web from a scroll in its set piece. Everything taken was in the preview, and the burst drawn is exactly the preview's squares. Flasks of oil and holy water are thrown at zombies, oil at the troll's body, and wands of fire balls, lightning bolts and cold are aimed the same way. A white dragon's breath and a basilisk's gaze play from the monster. In the browser, a fire-ball scroll (catching two members, so a second Enter) and a wand of lightning bolts were aimed, cast and played over the previewed squares.
   - **Also:** T4's files had been formatted at 80 columns; they're back to the project's 200-column style.
@@ -356,7 +356,7 @@ Each phase ends with a demo checkpoint, as in PLAN §3.
     - a thrown flask is an `attack_rolled` (missile, "Oil (1 flask)"), not an `item_used`, and can't be thrown at an adjacent creature or body;
     - the battle ends as soon as every monster is down, even a troll that would get up, so the troll's set piece has keepers;
     - *web* entangles the creatures in its area and leaves no web on the field; field webs come from elsewhere;
-    - `spell_cast` and `item_used` don't carry the area's squares, so the drawing relies on the preview made before casting;
+    - `spell_cast` and `item_used` don't carry the area's squares, so the drawing relies on the preview made before casting ([mmacy/osrlib-python#775](https://github.com/mmacy/osrlib-python/issues/775));
     - the tests rolled their parties afresh each run. (Character creation does take a `seed`, referee only; the tests now import fixed premades instead.)
   - **Left:** the douse's second die. ✅ Done since: see "Leftovers from T1–T5".
 
