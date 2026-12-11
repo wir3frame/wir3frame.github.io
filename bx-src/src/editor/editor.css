@@ -179,3 +179,8 @@ textarea.bad { outline: 2px solid var(--bad); }
 .ed-icon-pick button:hover { border-color: var(--line); }
 .ed-icon-pick button.on { border-color: var(--accent); }
 .ed-engine + .boot-bar { margin: 4px 14px; }
+
+/* Set pieces: drawn as text, previewed as a little map. */
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; line-height: 1.15; }
+.setpiece-preview svg { display: block; margin: 4px 0; image-rendering: pixelated; border: 1px solid #2a2733; }
+ul.bad { color: #ff8a8a; margin: 4px 0; padding-left: 18px; }

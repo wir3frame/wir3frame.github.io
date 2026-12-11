@@ -23,6 +23,8 @@ import { DIR_WORD, firstReason, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
 import { EventRuntime } from "../module/runtime";
 import { DialogUI } from "./events";
+import { SetPieces } from "./setpieces";
+import { FloorItems, floorItemsOn } from "./floor-items";
 import { areaArtMarkup, useModuleArt } from "./pictures";
 
 type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "orders" | "journal" | "shop" | "temple" | "sell" | "tavern" | "inn";
@@ -42,6 +44,8 @@ export class PlayScreen {
   private battle: Battle;
   /** A battle on the grid, when the ruleset fights in dungeons that way. */
   private grid: TacticalScreen;
+  private setPieces: SetPieces;
+  private floor: FloorItems;
   private textCap: number | null = null;
   private roundStart = 0;
   /** The module's events, when its adventure has a sidecar with any. */
@@ -64,6 +68,8 @@ export class PlayScreen {
         this.drawText();
       },
     );
+    this.setPieces = new SetPieces(game, () => this.dialog.sidecar ?? null);
+    this.floor = new FloorItems(game);
     this.grid = new TacticalScreen(game, $("grid"), () => this.render(null), () => {
       // The battle's ground: the level's wallset, and whether it's lit (else the party's torches light it).
       const v = this.game.view;
@@ -76,13 +82,20 @@ export class PlayScreen {
         ...(ex?.transitions ?? []).map((t) => ({ kind: t.kind as string, cell: t.position })),
         ...(ex?.features ?? []).filter((f) => f.cell && !f.emptied && (f.kind === "treasure_cache" || f.kind === "generated_cache")).map((f) => ({ kind: "cache", cell: f.cell! })),
       ];
+      // A set piece has its own ground: its props, and none of the level's features or fixtures.
+      const wallset = wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined);
+      // Items dropped in the battle (emulated, when the player turned it on), and a set piece's props.
+      const dropped = floorItemsOn() ? this.floor.props() : [];
+      const setPiece = this.setPieces.active;
+      if (setPiece) return { wallset, lit: light !== "dark", props: [...setPiece.piece.props, ...dropped] };
       const dressing = h0 ? this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`] : undefined;
       const fixtures = Object.entries(dressing?.fixtures ?? {}).flatMap(([side, id]) => {
         const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(side);
         return m && h0 ? [{ cell: [Number(m[1]), Number(m[2])] as [number, number], side: m[3] as "north", id, on: this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true }] : [];
       });
-      return { wallset: wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined), lit: light !== "dark", features, fixtures };
+      return { wallset, lit: light !== "dark", features, fixtures, props: dropped };
     }, $("battle-side"));
+    this.grid.floor = this.floor;
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
   }
@@ -145,6 +158,10 @@ export class PlayScreen {
     this.battle.update(c);
     this.grid.update(c);
     this.render(c);
+    // A keyed encounter with a hand-made battlefield: send it, then draw the battle on it.
+    void this.setPieces.update().then((changed) => changed && this.render(null));
+    // Items on the floor (emulated): a thrown weapon lands, and a won battle's leavings are gathered.
+    if (floorItemsOn()) void this.floor.afterChange(c).then(() => this.render(null));
     // A command the player sent may trigger the module's events; their own referee commands don't re-enter.
     if (this.events && c.cmd && !this.events.busy) void this.events.afterChange().then(() => this.render(null));
   }

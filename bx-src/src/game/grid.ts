@@ -41,6 +41,7 @@ import {
   turnPreview,
 } from "./tactical";
 import { reason } from "./words";
+import { type FloorItems, droppable, floorItemsOn, setFloorItemsOn } from "./floor-items";
 
 const S = 40; // one 5-foot square, in SVG units
 const NS = "http://www.w3.org/2000/svg";
@@ -149,6 +150,10 @@ export class TacticalScreen {
   private mode: Mode = { kind: "move" };
   /** The magic options are listed in the side panel. */
   private magicList = false;
+  /** The Items list is open: drop and pick up (emulated, off by default). */
+  private itemList = false;
+  /** Items on the battlefield, when the player has turned the emulation on. */
+  floor: FloorItems | null = null;
   /** A choice that waits for a second press: leaving the battle, an area over members, a touch tap. */
   private armed = "";
   /** The engine's preview of the area under the cursor, cached per aim. */
@@ -166,7 +171,7 @@ export class TacticalScreen {
     private host: HTMLElement,
     private redraw: () => void,
     /** The wallset of the level the battle is on, and whether it's lit. */
-    private ground: () => { wallset: Wallset; lit: boolean; features?: IsoField["features"]; fixtures?: IsoField["fixtures"] },
+    private ground: () => { wallset: Wallset; lit: boolean; features?: IsoField["features"]; fixtures?: IsoField["fixtures"]; props?: IsoField["props"] },
     /** The side panel's battle part: the combatant card, the turn order, the declarations. */
     private side: HTMLElement,
   ) {}
@@ -330,6 +335,9 @@ export class TacticalScreen {
     let floor = [...fieldSquares(t), ...under].map((s) => rect(s, "tg-floor")).join("");
     floor += t.blocked.map((s) => rect(s, "tg-blocked")).join("");
     for (const fx of t.effects) floor += fx.squares.map((s) => rect(s, `tg-effect ${fx.kind}`)).join("");
+    // A set piece's props and dropped items: a mark and a name.
+    for (const p of this.ground().props ?? [])
+      floor += `<g class="tg-prop ${p.kind}"><circle cx="${(p.square[0] + 0.5) * S}" cy="${(p.square[1] + 0.5) * S}" r="${p.kind === "item" ? 6 : 11}"/><title>${esc(p.kind === "item" ? `${p.count ?? 1} dropped ${(p.count ?? 1) > 1 ? "items" : "item"}` : p.kind)}</title></g>`;
     const reachable = over.marks.map((m) => rect(m.square, `tg-mark ${m.cls}`)).join("");
     let walls = t.walls
       .map((wk) => parseEdge(wk))
@@ -361,7 +369,7 @@ export class TacticalScreen {
   /** The battlefield in isometric view: the level's wallset, lit by the party's torches. */
   private drawIso(t: TacticalView) {
     const iso = this.iso!;
-    const { wallset, lit, features, fixtures } = this.ground();
+    const { wallset, lit, features, fixtures, props } = this.ground();
     iso.setWallset(wallset);
     const party = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
     const light = (s: Square | readonly [number, number]) => {
@@ -372,11 +380,12 @@ export class TacticalScreen {
     // While events play back, there's floor wherever a figure stood or walked, seen or not.
     const sh = this.show;
     const ground = sh ? { ...t, bodies: [...t.bodies, ...[...sh.field.combatants.map((c) => c.square), ...sh.walked].map((square) => ({ id: "", group_id: null, square }))] } : t;
-    iso.setField({ ...fieldFromTactical(ground as TacticalView), features, fixtures }, { light });
+    iso.setField({ ...fieldFromTactical(ground as TacticalView), features, fixtures, props }, { light });
     // Each battle opens with the whole field in view; after that the camera is the player's.
     // Keyed to the game, so opening another game's battle (with no moment between them out of
     // battle) fits that one too.
-    const game = this.game.session?.id ?? "-";
+    // A set piece sent as the battle opens replaces the field: fit that one too.
+    const game = `${this.game.session?.id ?? "-"}|${t.width}x${t.height}`;
     if (this.fitted !== game) {
       this.fitted = game;
       iso.fit(1.5);
@@ -731,6 +740,23 @@ export class TacticalScreen {
       b("⟲", "Turn the view left ([)", () => this.iso?.rotate(-1), this.look !== "iso"),
       b("⟳", "Turn the view right (])", () => this.iso?.rotate(1), this.look !== "iso"),
       b("Fit", "Show the whole battlefield", () => this.iso?.fit(1.5), this.look !== "iso"),
+      h(
+        "label",
+        {
+          class: "quiet small tg-floor-opt",
+          title: "BX's stand-in for items on the battlefield, until osrlib has them: drop, pick up, and thrown weapons landing. Kept in this browser beside the game, not in the engine.",
+        },
+        h("input", {
+          type: "checkbox",
+          checked: floorItemsOn(),
+          onchange: (e: Event) => {
+            setFloorItemsOn((e.target as HTMLInputElement).checked);
+            this.itemList = false;
+            this.redraw();
+          },
+        }),
+        " Floor items (emulated)",
+      ),
       b(this.look === "iso" ? "Map" : "3D", this.look === "iso" ? "Show a plain map of the battlefield" : "Show the battlefield in 3D", () => this.setLook(this.look === "iso" ? "map" : "iso")),
     );
   }
@@ -899,6 +925,7 @@ export class TacticalScreen {
       if (this.declEl?.key !== this.declKey || this.declEl.preview !== this.declPreview) this.declEl = { key: this.declKey, preview: this.declPreview, el: this.declarationPanel() };
       out.push(this.declEl.el);
     } else if (this.magicList && this.preview) out.push(this.magicPanel());
+    else if (this.itemList && floorItemsOn()) out.push(this.itemPanel(t));
     // The card: the creature under the cursor, else the member giving orders.
     const under = this.hover ? (t.combatants.find((c) => sameSquare(c.square, this.hover!))?.id ?? null) : null;
     const id = under ?? this.selected ?? t.combatants.find((c) => c.side === "party")?.id ?? null;
@@ -1041,6 +1068,38 @@ export class TacticalScreen {
     this.declaring.clear();
     this.declEl = null;
     return this.send({ command_type: "declare_tactical_round", declarations } as AnyCommand);
+  }
+
+  /** Items on the floor (emulated): what's in reach to pick up, and what the member can drop. Each spends the turn. */
+  private itemPanel(t: TacticalView): HTMLElement {
+    const v = this.game.view!;
+    const id = this.selected;
+    const me = t.combatants.find((c) => c.id === id);
+    const m = v.party.find((x) => x.id === id);
+    const can = !!this.preview && !this.preview.rejection && !!id && !this.sending;
+    const go = (fn: () => Promise<boolean>) => async () => {
+      if (this.sending) return;
+      this.sending = true;
+      this.itemList = false;
+      try {
+        await fn();
+      } finally {
+        this.sending = false;
+        this.redraw();
+      }
+    };
+    const up = me && this.floor ? this.floor.within(me.square) : [];
+    const down = m ? droppable(m, v) : [];
+    const row = (label: string, fn: () => Promise<boolean>) => h("button", { type: "button", class: "tg-magic", disabled: !can, onclick: go(fn) }, label);
+    return h(
+      "div",
+      { class: "tg-magic-list" },
+      h("strong", { textContent: "Items (emulated)" }),
+      h("small", { class: "dim", textContent: "Dropping or picking up takes the turn." }),
+      ...up.map((i) => row(`Pick up the ${i.name}${i.quantity > 1 ? ` (${i.quantity} here)` : ""}`, () => this.floor!.pickUp(id!, i))),
+      ...down.map((c) => row(`Drop ${c.quantity > 1 ? `a ${v.item_names[c.ref] ?? c.ref}` : `the ${c.name}`}${c.where === "wielded" ? " (in hand)" : ""}`, () => this.floor!.drop(id!, c))),
+      ...(!up.length && !down.length ? [h("span", { class: "dim", textContent: "Nothing to drop or pick up." })] : []),
+    );
   }
 
   /** The member's magic: spells declared, items, turning, give and wake, each with why it can't be done. */
@@ -1396,8 +1455,19 @@ export class TacticalScreen {
           "Magic",
           "C",
           "Cast a declared spell, use an item, turn undead, give or wake",
-          () => ((this.magicList = !this.magicList), this.redraw()),
+          () => ((this.magicList = !this.magicList), (this.itemList = false), this.redraw()),
           pressed(this.magicList || m.kind === "magic"),
+          !can,
+        ),
+      );
+    if (floorItemsOn() && this.floor)
+      out.push(
+        btn(
+          "Items",
+          "I",
+          "Drop an item, or pick one up from beside you (emulated: takes the turn)",
+          () => ((this.itemList = !this.itemList), (this.magicList = false), this.redraw()),
+          pressed(this.itemList),
           !can,
         ),
       );
@@ -1492,6 +1562,7 @@ export class TacticalScreen {
     if (k === "a") return (this.attackMode(), true);
     if (k === "c" && this.preview?.magic.length) return ((this.magicList = !this.magicList), this.redraw(), true);
     if (k === "l") return (this.leaveMode(), true);
+    if (k === "i" && floorItemsOn() && this.floor) return ((this.itemList = !this.itemList), (this.magicList = false), this.redraw(), true);
     if (k === "h" && this.preview?.can_hide && this.selected)
       return (void this.send({ command_type: "take_tactical_action", action: { character_id: this.selected, action: "hide" } } as AnyCommand), true);
     if (k === " " && this.selected) return (void this.send({ command_type: "end_tactical_turn", character_id: this.selected } as AnyCommand), true);

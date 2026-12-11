@@ -27,6 +27,100 @@ export interface IsoField {
   features?: { kind: string; cell: Square }[];
   /** Fixtures on the wall on one side of a 10-foot cell, as the first-person view draws them. */
   fixtures?: { cell: Square; side: Side; id: string; on?: boolean }[];
+  /**
+   * Things on single squares. Pillars, altars, braziers and statues stand on blocked squares and are
+   * drawn there instead of rock; rubble, chains and bones lie on the floor. Items dropped in a battle
+   * lie on the floor too ("item", with how many).
+   */
+  props?: { square: Square; kind: string; count?: number }[];
+}
+
+/** The props that stand up from the floor (on blocked squares), rather than lie on it. */
+export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue"]);
+
+/**
+ * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
+ * whether the square that way (in turned squares) holds the same prop, so a 2 × 2 altar is one block.
+ */
+function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: number, same: (dx: number, dy: number) => boolean): string {
+  const stone = (t: number, shade = 1) => lit(ws, tone(ws.stone, t, 0.2), light, shade);
+  const iron = (shade = 1) => lit(ws, ws.iron, light, shade);
+  const pt = (u: number, v: number, z: number) => {
+    const [sx, sy] = project(x + u, y + v);
+    return `${sx.toFixed(1)},${(sy - z).toFixed(1)}`;
+  };
+  // A box from z0 up to z1, inset from the square's sides; faces next to the same prop are left out.
+  const box = (a: number, z0: number, z1: number, colour: (shade: number) => string, joined = false) => {
+    const [a0, a1] = [a, 1 - a];
+    let m = "";
+    if (!(joined && same(0, 1))) m += `<polygon points="${pt(a0, a1, z0)} ${pt(a1, a1, z0)} ${pt(a1, a1, z1)} ${pt(a0, a1, z1)}" fill="${colour(0.84)}"/>`;
+    if (!(joined && same(1, 0))) m += `<polygon points="${pt(a1, a1, z0)} ${pt(a1, a0, z0)} ${pt(a1, a0, z1)} ${pt(a1, a1, z1)}" fill="${colour(0.66)}"/>`;
+    const t0 = joined && same(-1, 0) ? 0 : a0;
+    const t1 = joined && same(1, 0) ? 1 : a1;
+    const u0 = joined && same(0, -1) ? 0 : a0;
+    const u1 = joined && same(0, 1) ? 1 : a1;
+    return m + `<polygon points="${pt(t0, u0, z1)} ${pt(t1, u0, z1)} ${pt(t1, u1, z1)} ${pt(t0, u1, z1)}" fill="${colour(1.08)}"/>`;
+  };
+  switch (kind) {
+    case "pillar":
+      return `<g class="iso-prop pillar">${box(0.1, 0, 7, (sh) => stone(-0.1, sh))}${box(0.24, 7, 52, (sh) => stone(0, sh))}${box(0.14, 52, 58, (sh) => stone(0.1, sh))}</g>`;
+    case "altar": {
+      let m = box(0.04, 0, 17, (sh) => stone(-0.25, sh), true);
+      // The north-west square of a 2 × 2 altar (or a lone one) carries what's on it: an iron cage
+      // over a glowing stone, at the altar's middle.
+      const lone = !same(1, 0) && !same(0, 1) && !same(-1, 0) && !same(0, -1);
+      if (lone || (same(1, 0) && same(0, 1) && !same(-1, 0) && !same(0, -1))) {
+        const c = lone ? 0.5 : 1;
+        const [cx, cy] = project(x + c, y + c);
+        const top = cy - 17;
+        const bars = [-9, -4.5, 0, 4.5, 9].map((dx) => `<line x1="${(cx + dx).toFixed(1)}" y1="${top.toFixed(1)}" x2="${(cx + dx * 0.55).toFixed(1)}" y2="${(top - 22).toFixed(1)}"/>`).join("");
+        m += `<ellipse class="glow" cx="${cx.toFixed(1)}" cy="${(top - 8).toFixed(1)}" rx="16" ry="11"/><circle class="stone" cx="${cx.toFixed(1)}" cy="${(top - 7).toFixed(1)}" r="5"/>`;
+        m += `<g class="cage" stroke="${iron()}">${bars}<ellipse cx="${cx.toFixed(1)}" cy="${top.toFixed(1)}" rx="9" ry="4.5" fill="none"/><ellipse cx="${cx.toFixed(1)}" cy="${(top - 22).toFixed(1)}" rx="5" ry="2.5" fill="${iron(0.9)}"/></g>`;
+      }
+      return `<g class="iso-prop altar">${m}</g>`;
+    }
+    case "brazier": {
+      const [cx, cy] = project(x + 0.5, y + 0.5);
+      const legs = [-7, 0, 7].map((dx) => `<line x1="${(cx + dx).toFixed(1)}" y1="${(cy - (dx ? 1 : -3)).toFixed(1)}" x2="${(cx + dx * 0.5).toFixed(1)}" y2="${(cy - 16).toFixed(1)}"/>`).join("");
+      return (
+        `<g class="iso-prop brazier"><g stroke="${iron(0.8)}" stroke-width="2">${legs}</g>` +
+        `<ellipse cx="${cx.toFixed(1)}" cy="${(cy - 17).toFixed(1)}" rx="11" ry="5.5" fill="${iron()}"/>` +
+        `<ellipse class="glow" cx="${cx.toFixed(1)}" cy="${(cy - 24).toFixed(1)}" rx="18" ry="13"/>` +
+        `<path class="flame" d="M${cx - 7},${cy - 18} Q${cx - 6},${cy - 30} ${cx},${cy - 38} Q${cx + 2},${cy - 28} ${cx + 7},${cy - 18} Z"/>` +
+        `<path class="flame f1" d="M${cx - 3},${cy - 18} Q${cx - 1},${cy - 26} ${cx + 3},${cy - 31} Q${cx + 4},${cy - 24} ${cx + 4},${cy - 18} Z"/></g>`
+      );
+    }
+    case "statue": {
+      // A hooded figure on a plinth: the Hollow King, or whoever the room honours.
+      const [cx, cy] = project(x + 0.5, y + 0.5);
+      const b = cy - 11;
+      const robe = `M${cx - 10},${b} L${cx - 7},${b - 34} Q${cx},${b - 40} ${cx + 7},${b - 34} L${cx + 10},${b} Z`;
+      const hood = `M${cx - 7},${b - 33} Q${cx - 8},${b - 50} ${cx},${b - 53} Q${cx + 8},${b - 50} ${cx + 7},${b - 33} Q${cx},${b - 37} ${cx - 7},${b - 33} Z`;
+      return `<g class="iso-prop statue">${box(0.12, 0, 11, (sh) => stone(-0.15, sh))}<path d="${robe}" fill="${stone(-0.05, 0.84)}"/><path d="${robe} M${cx},${b} L${cx + 10},${b} L${cx + 7},${b - 34} Q${cx + 3},${b - 37} ${cx},${b - 38} Z" fill="${stone(-0.05, 0.66)}"/><path d="${hood}" fill="${stone(0.05)}"/><ellipse cx="${cx}" cy="${b - 42}" rx="3.5" ry="4.5" fill="rgb(0 0 0 / .75)"/></g>`;
+    }
+  }
+  return "";
+}
+
+/** A prop lying on the floor of a square (x, y after the view's turn). */
+function floorPropMarkup(kind: string, x: number, y: number, count = 1): string {
+  const P = (u: number, v: number) => project(x + u, y + v).map((n) => n.toFixed(1)).join(",");
+  switch (kind) {
+    case "rubble":
+      return `<g class="iso-prop rubble">${[[0.2, 0.3, 0.16], [0.55, 0.25, 0.12], [0.4, 0.62, 0.2], [0.72, 0.6, 0.1]].map(([u, v, r]) => `<polygon points="${P(u!, v!)} ${P(u! + r!, v! - r! * 0.3)} ${P(u! + r! * 1.1, v! + r! * 0.7)} ${P(u! + r! * 0.1, v! + r!)}"/>`).join("")}</g>`;
+    case "chains":
+      return `<g class="iso-prop chains"><circle cx="${P(0.5, 0.5).split(",")[0]}" cy="${P(0.5, 0.5).split(",")[1]}" r="4"/><polyline points="${[0.5, 0.42, 0.34, 0.24, 0.16, 0.1].map((u, i) => P(u, 0.5 + (i % 2 ? 0.07 : -0.03) + i * 0.06)).join(" ")}"/></g>`;
+    case "bones":
+      return `<g class="iso-prop bones"><polyline points="${P(0.25, 0.4)} ${P(0.7, 0.55)}"/><polyline points="${P(0.4, 0.7)} ${P(0.62, 0.3)}"/><circle cx="${P(0.3, 0.65).split(",")[0]}" cy="${P(0.3, 0.65).split(",")[1]}" r="3.5"/></g>`;
+    case "item": {
+      // A dropped thing: a little bundle and a glint, or a heap of them.
+      const pile = count >= 3;
+      const [cx, cy] = project(x + 0.5, y + 0.55);
+      const one = (dx: number, dy: number) => `<path class="bundle" d="M${cx + dx - 6},${cy + dy} Q${cx + dx - 7},${cy + dy - 8} ${cx + dx},${cy + dy - 9} Q${cx + dx + 7},${cy + dy - 8} ${cx + dx + 6},${cy + dy} Z"/>`;
+      return `<g class="iso-prop item">${pile ? one(-6, 2) + one(6, 2) + one(0, -4) : one(0, 0)}<path class="glint" d="M${cx + 7},${cy - 14} l2,4 l4,2 l-4,2 l-2,4 l-2,-4 l-4,-2 l4,-2 Z"/></g>`;
+    }
+  }
+  return "";
 }
 
 /** Something standing on a square: drawn with its feet at the square's centre, in depth order. */
@@ -551,9 +645,20 @@ export class IsoView {
       // After both squares' walls along the side.
       statics.push({ depth: e.x + e.y + 1.6, sx: (a![0] + b![0]) / 2, sy: (a![1] + b![1]) / 2, markup: `<g class="iso-fixture">${m}</g>` });
     }
+    // Standing props, on their blocked squares instead of rock.
+    const standing = new Map<string, string>();
+    for (const p of this.field.props ?? []) if (STANDING_PROPS.has(p.kind)) standing.set(k(...rotSquare(p.square, q)), p.kind);
+    for (const p of this.field.props ?? []) {
+      if (!STANDING_PROPS.has(p.kind)) continue;
+      const [x, y] = rotSquare(p.square, q);
+      const markup = propMarkup(p.kind, x, y, ws, LIGHTS[L(p.square)]!, (dx, dy) => standing.get(k(x + dx, y + dy)) === p.kind);
+      const [sx, sy] = project(x + 0.5, y + 0.5);
+      statics.push({ depth: x + y + 1, sx, sy, markup });
+    }
     // Solid rock: its two faces toward the viewer and its top, low unless a room lies in front of it.
     for (const b of this.field.blocked ?? []) {
       const [x, y] = rotSquare(b, q);
+      if (standing.has(k(x, y))) continue;
       const front = isFloor(x + 1, y) || isFloor(x, y + 1);
       const h = front ? FULL : LOW;
       const Lb = L(b);
@@ -613,6 +718,12 @@ export class IsoView {
         flames += e.over;
       }
     floor += flames;
+    // Rubble, chains, bones and dropped items lie on the floor.
+    for (const p of this.field.props ?? []) {
+      if (STANDING_PROPS.has(p.kind)) continue;
+      const [x, y] = rotSquare(p.square, q);
+      floor += floorPropMarkup(p.kind, x, y, p.count);
+    }
     // Stairs and the like, on cells the party has seen.
     const seenFloor = this.seenFloor ?? (this.seenFloor = new Set(this.field.floor.map((s) => k(s[0], s[1]))));
     for (const f of this.field.features ?? []) if (seenFloor.has(k(f.cell[0] * 2, f.cell[1] * 2))) floor += featureMarkup(f.kind, f.cell, q);

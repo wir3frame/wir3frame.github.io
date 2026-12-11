@@ -4,7 +4,10 @@
 //
 // The maps are drawn as text: one character per cell, a letter for each room and `#` for
 // passages, `.` for rock. Cells of the same room open onto each other, and so do passage cells;
-// every other way through (an opening, a door, a lock, a secret door) is listed by hand. The test
+// every other way through (an opening, a door, a lock, a secret door) is listed by hand. Like the
+// editor's generated levels (src/editor/layout.ts), rooms stand in solid rock and are joined by
+// passages: no room touches another, and a passage touches a room only where a link joins them, so
+// no wall has floor on both sides. `draw` refuses a map that breaks this. The test
 // in test/sunstone.test.ts builds the module from this file with the engine's own monsters, checks
 // it, and writes src/game/adventures/sunstone.bxmod.json, which the game installs.
 //
@@ -200,6 +203,15 @@ export function draw(l: LevelSpec, rows: string[], rooms: Record<string, Room>, 
     if (door?.stuck) setDoor(l, key, { stuck: true });
     if (door?.look) dress.doors[key] = door.look;
   }
+  // No wall of no thickness: floor cells side by side are always joined, and rooms never touch.
+  for (let y = 0; y < l.height; y++)
+    for (let x = 0; x < l.width; x++)
+      for (const [dir, nx, ny] of [["east", x + 1, y], ["south", x, y + 1]] as const) {
+        const [a, b] = [at(x, y), at(nx, ny)];
+        if (a === "." || b === "." || a === b) continue;
+        if (a !== "#" && b !== "#") throw new Error(`Level ${l.number}: rooms "${a}" and "${b}" touch at ${x},${y} ${dir}; put rock and a passage between them.`);
+        if (!l.edges[edgeKey(x, y, dir)]) throw new Error(`Level ${l.number}: a passage runs along room "${a === "#" ? b : a}" at ${x},${y} ${dir}, with no link.`);
+      }
 }
 
 /** A door-state command for an event: open a door and unlock it, or shut and lock it again. */
@@ -311,18 +323,24 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   draw(
     l1,
     [
-      "IIIIHHHHH..LLLL.",
-      "IIIIHHHHH..LLLL.",
-      ".......#.....#..",
-      ".GGG...#..JJJ#..",
-      ".GGG####..JJJ#..",
-      "....#..#.....#..",
-      "FFF.#..#KKKKK#EE",
-      "FFF##BBBB.....EE",
-      "FFF..BBBBDDD..EE",
-      ".CC##BBBBDDD....",
-      ".CC....AADDD....",
-      ".......AA.......",
+      "........................",
+      ".III...HHHH........LLLL.",
+      ".III###HHHH........LLLL.",
+      ".......HHHH.########....",
+      "........#...#...........",
+      ".GGG#####...##JJJ.......",
+      ".GGG.#......#.JJJ.......",
+      ".....#......#...........",
+      ".....#......#........EEE",
+      ".FFF.#......##KKKKK##EEE",
+      ".FFF##......#........EEE",
+      ".FFF.#......#...........",
+      ".....#.BBBB.#.DDD.......",
+      ".....##BBBB###DDD.......",
+      ".CCC##..#.....DDD.......",
+      ".CCC....#...............",
+      "........AA..............",
+      "........AA..............",
     ],
     {
       A: {
@@ -357,7 +375,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         encounter: enc([["goblin", 6]], { lair: true }),
         features: [
           cache("plunder-sack", "A lumpy sack of plunder.", { coins: { sp: 600, gp: 120 }, valuables: [gem("Polished agate", 50), gem("Polished agate", 50)] }),
-          cache("straw-pouch", "A pouch tied shut with a bootlace, pushed deep under the straw.", { cell: [11, 8], valuables: [gem("Garnet", 100), gem("Garnet", 100), gem("Garnet", 100)], hidden: true, guarded: false }),
+          cache("straw-pouch", "A pouch tied shut with a bootlace, pushed deep under the straw.", { cell: [16, 12], valuables: [gem("Garnet", 100), gem("Garnet", 100), gem("Garnet", 100)], hidden: true, guarded: false }),
         ],
       },
       E: {
@@ -381,7 +399,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description: "Black water to the knee, scummed with rotten grain. Barrels float against the far wall, and the water ripples with things swimming.",
         notes: "A strongbox lies on a sunken shelf at the north end; it has to be found.",
         encounter: enc([["giant_rat", 6]], { lair: true }),
-        features: [cache("sunken-strongbox", "A small strongbox, green with slime, on a sunken shelf.", { cell: [1, 6], coins: { gp: 300 }, valuables: [jewel("Gold bracelet", 400)], hidden: true, guarded: false })],
+        features: [cache("sunken-strongbox", "A small strongbox, green with slime, on a sunken shelf.", { cell: [1, 9], coins: { gp: 300 }, valuables: [jewel("Gold bracelet", 400)], hidden: true, guarded: false })],
       },
       G: {
         id: "wine-cellar",
@@ -391,7 +409,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         encounter: enc([["fire_beetle", 3]], { lair: true }),
         features: [
           cache("wine-rack", "An unbroken rack of dusty bottles.", { valuables: [jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75)] }),
-          cache("cashbox", "A tin cashbox wedged behind fallen stones.", { cell: [1, 3], coins: { gp: 250 }, hidden: true, guarded: false }),
+          cache("cashbox", "A tin cashbox wedged behind fallen stones.", { cell: [1, 5], coins: { gp: 250 }, hidden: true, guarded: false }),
         ],
       },
       H: {
@@ -443,29 +461,30 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description:
           "A round well, wide enough for a cart, drops into the dark. Iron rungs lead down its side. Cold air breathes up from below, and with it a faint smell of smoke and wet dog.",
         notes: "A portcullis shuts the room off; the winch in the watch post raises it. The well goes down to the mine. Someone dropped a purse on a ledge inside the rim.",
-        features: [cache("well-ledge", "A sodden purse on a ledge just inside the well's rim.", { cell: [14, 0], coins: { gp: 150 }, valuables: [gem("Aquamarine", 500)], hidden: true })],
+        features: [cache("well-ledge", "A sodden purse on a ledge just inside the well's rim.", { cell: [22, 1], coins: { gp: 150 }, valuables: [gem("Aquamarine", 500)], hidden: true })],
       },
     },
     [
-      [7, 10, "north", "open"],
-      [5, 7, "west", "open"],
-      [3, 7, "west", "door", { stuck: true, look: "planks" }],
-      [4, 9, "east", "open"],
-      [3, 9, "west", "door", { look: "braced" }],
-      [8, 8, "east", "door", { look: "planks" }],
-      [8, 7, "north", "open"],
-      [4, 4, "west", "door", { look: "planks" }],
-      [7, 2, "north", "door", { look: "double" }],
-      [7, 6, "east", "open"],
-      [12, 6, "east", "open"],
-      [13, 6, "east", "door", { look: "studded" }],
-      [13, 3, "west", "locked", { key: brassKey, look: "banded" }],
-      [13, 2, "north", "locked", { look: "iron" }],
-      [4, 0, "west", "secret"],
+      [8, 16, "north", "open"],
+      [8, 14, "north", "open"],
+      [7, 13, "west", "open"],
+      [4, 10, "west", "door", { stuck: true, look: "planks" }],
+      [4, 14, "west", "door", { look: "braced" }],
+      [10, 13, "east", "open"],
+      [13, 13, "east", "door", { look: "planks" }],
+      [4, 5, "west", "door", { look: "planks" }],
+      [8, 4, "north", "door", { look: "double" }],
+      [13, 9, "east", "open"],
+      [18, 9, "east", "open"],
+      [20, 9, "east", "door", { look: "studded" }],
+      [13, 5, "east", "locked", { key: brassKey, look: "banded" }],
+      [19, 3, "north", "locked", { look: "iron" }],
+      [7, 2, "west", "secret"],
+      [4, 2, "west", "door", { look: "iron" }],
     ],
     dress(1),
   );
-  l1.entrance = [7, 11];
+  l1.entrance = [8, 17];
   l1.wandering = wandering("greymantle-1", 1, [
     ["Goblin patrol", "goblin", "1d4+1"],
     ["Goblin patrol", "goblin", "1d4+1"],
@@ -483,20 +502,24 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   draw(
     l2,
     [
-      "AAA.....KKK.....",
-      "AAA.....KKK.....",
-      ".#.......#......",
-      "BBBB.....#..EEEE",
-      "BBBB######..EEEE",
-      ".#.......#..#...",
-      ".#..DDDDDDD##...",
-      ".#..DDDDDDD.#...",
-      ".#...#...#..CCC.",
-      "HHH..#...#..CCC.",
-      "HHH..FF..III..#.",
-      "HHH..FF..III..LL",
-      ".#....#.......LL",
-      "JJJ...#GGGG.....",
+      "........................",
+      ".AAA......KKK...........",
+      ".AAA......KKK...........",
+      "..#........#......EEEE..",
+      "..#........#......EEEE..",
+      ".BBBB#############EEEE..",
+      ".BBBB....#..............",
+      "..#....DDDDDDD..........",
+      "..#....DDDDDDD####CCC...",
+      ".HHH...#....#.....CCC...",
+      ".HHH...#....#.....CCC...",
+      ".HHH..FFF..III.....#....",
+      "..#...FFF..III.....#....",
+      "..#....#...........#....",
+      ".JJJ...#..........LLL...",
+      ".JJJ...#..........LLL...",
+      ".....GGGGGG.............",
+      "........................",
     ],
     {
       A: {
@@ -539,7 +562,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description: "A natural cave grown thick with pale mushrooms as tall as a man. The air is warm and wet, and something heavy clicks among the stalks.",
         notes: "Oil beetles graze here. A lump of amber with a beetle trapped inside lies in the mulch.",
         encounter: enc([["oil_beetle", 3]], { lair: true }),
-        features: [cache("amber", "Lumps of golden amber half-buried in the mulch.", { cell: [15, 4], valuables: [gem("Amber with a trapped beetle", 400), gem("Raw amber", 200), gem("Raw amber", 200)], hidden: true, guarded: false })],
+        features: [cache("amber", "Lumps of golden amber half-buried in the mulch.", { cell: [21, 3], valuables: [gem("Amber with a trapped beetle", 400), gem("Raw amber", 200), gem("Raw amber", 200)], hidden: true, guarded: false })],
       },
       F: {
         id: "web-shaft",
@@ -561,8 +584,8 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Collapsed gallery",
         description: "A gallery where the roof came down. The floor tilts toward a crack, and a dead dwarf lies against the far wall, one hand still clutching something green.",
         notes: "The floor is rotten over an old chute. It can drop the party into the temple's midden, on level 3.",
-        trap: trap("room", "enter", { damage: "1d6", save: "wands", to: { level: 3, at: [1, 13], facing: "north" } }, { party: true, chance: 2, from: [8, 13] }),
-        features: [cache("dead-dwarf", "A dead dwarf against the far wall.", { cell: [10, 13], coins: { gp: 200 }, valuables: [gem("Uncut emerald, as big as a fist", 1500)] })],
+        trap: trap("room", "enter", { damage: "1d6", save: "wands", to: { level: 3, at: [2, 17], facing: "north" } }, { party: true, chance: 2, from: [8, 16] }),
+        features: [cache("dead-dwarf", "A dead dwarf against the far wall.", { cell: [10, 16], coins: { gp: 200 }, valuables: [gem("Uncut emerald, as big as a fist", 1500)] })],
       },
       H: {
         id: "barracks",
@@ -570,7 +593,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description: "Rows of stone bunks. The miners still lie in them, or did: as you enter, grey figures sit up stiffly, picks in their hands.",
         notes: "The cult raised the dead miners. Their savings are hidden under a loose bunk slab.",
         encounter: enc([["zombie", 6]], { lair: true }),
-        features: [cache("bunk-slab", "A loose slab under a bunk, and a cloth bundle beneath it.", { cell: [0, 11], coins: { gp: 400, sp: 800 }, hidden: true, guarded: false })],
+        features: [cache("bunk-slab", "A loose slab under a bunk, and a cloth bundle beneath it.", { cell: [1, 11], coins: { gp: 400, sp: 800 }, hidden: true, guarded: false })],
       },
       I: {
         id: "foreman-office",
@@ -608,26 +631,26 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
       },
     },
     [
-      [1, 1, "south", "open"],
-      [1, 2, "south", "open"],
-      [3, 4, "east", "open"],
-      [9, 2, "north", "door", { look: "arched" }],
-      [9, 5, "south", "open"],
-      [10, 6, "east", "open"],
-      [12, 5, "north", "open"],
-      [12, 7, "south", "door", { look: "planks" }],
-      [14, 9, "south", "open"],
-      [14, 10, "south", "locked", { look: "iron" }],
-      [5, 7, "south", "open"],
-      [5, 9, "south", "open"],
-      [9, 7, "south", "open"],
-      [9, 9, "south", "locked", { key: silverKey, look: "banded" }],
-      [6, 11, "south", "open"],
-      [6, 13, "east", "open"],
-      [1, 4, "south", "open"],
-      [1, 8, "south", "door", { look: "braced" }],
-      [1, 11, "south", "open"],
-      [1, 12, "south", "door", { look: "iron" }],
+      [2, 2, "south", "open"],
+      [2, 4, "south", "open"],
+      [4, 5, "east", "open"],
+      [11, 3, "north", "door", { look: "arched" }],
+      [9, 6, "south", "open"],
+      [17, 5, "east", "open"],
+      [13, 8, "east", "open"],
+      [17, 8, "east", "door", { look: "planks" }],
+      [19, 10, "south", "open"],
+      [19, 13, "south", "locked", { look: "iron" }],
+      [7, 8, "south", "open"],
+      [7, 10, "south", "open"],
+      [12, 8, "south", "open"],
+      [12, 10, "south", "locked", { key: silverKey, look: "banded" }],
+      [7, 12, "south", "open"],
+      [7, 15, "south", "open"],
+      [2, 6, "south", "open"],
+      [2, 8, "south", "door", { look: "braced" }],
+      [2, 11, "south", "open"],
+      [2, 13, "south", "door", { look: "iron" }],
     ],
     dress(2),
   );
@@ -648,20 +671,26 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   draw(
     l3,
     [
-      "JJJ..IIII..KKK..",
-      "JJJ..IIII..KKK..",
-      ".#..HHHHHH...#..",
-      ".#..HHHHHH...#..",
-      ".#..HHHHHH...#..",
-      ".#.....#.....#..",
-      "FFF....#....GGG.",
-      "FFF.BBBBBBB.GGG.",
-      ".###BBBBBBB###..",
-      ".#..BBBBBBB..#..",
-      "CCC...AA....DDD.",
-      "CCC...AA....DDD.",
-      "EEEE............",
-      "EEEE............",
+      "........................",
+      ".JJJ......III.......KKK.",
+      ".JJJ##....III.....##KKK.",
+      ".....#.....#......#.....",
+      ".....#..HHHHHHHH..#.....",
+      ".FFF.#..HHHHHHHH..#.....",
+      ".FFF##..HHHHHHHH..#.GGG.",
+      ".FFF.#..HHHHHHHH..##GGG.",
+      ".....#.....#......#.GGG.",
+      ".....#.....#......#.....",
+      ".CCC.#..BBBBBBBB..#.....",
+      ".CCC####BBBBBBBB###.....",
+      ".CCC.#..BBBBBBBB..#.....",
+      ".....#....#.......#.....",
+      ".....#....#.......#.DDD.",
+      ".....#....AA......##DDD.",
+      ".EEE.#....AA........DDD.",
+      ".EEE##..................",
+      ".EEE....................",
+      "........................",
     ],
     {
       A: {
@@ -755,7 +784,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description: "Skulls stacked to the ceiling in neat walls. Skeletons step out of the stacks as you come in, the temple's dead turned to its guards.",
         notes: "A niche behind the skulls holds the relic of Saint Orsa.",
         encounter: enc([["skeleton", 6]], { lair: true }),
-        features: [cache("orsa-niche", "A niche behind the stacked skulls, with a little silver box.", { cell: [0, 0], valuables: [jewel("Reliquary of Saint Orsa", 1000, 5, "the reliquary of Saint Orsa")], magic: ["scroll_of_protection_from_undead"], hidden: true, guarded: false })],
+        features: [cache("orsa-niche", "A niche behind the stacked skulls, with a little silver box.", { cell: [1, 1], valuables: [jewel("Reliquary of Saint Orsa", 1000, 5, "the reliquary of Saint Orsa")], magic: ["scroll_of_protection_from_undead"], hidden: true, guarded: false })],
       },
       K: {
         id: "orsa-shrine",
@@ -764,21 +793,21 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
       },
     },
     [
-      [6, 10, "north", "open"],
-      [1, 7, "south", "door", { look: "studded" }],
-      [3, 8, "east", "open"],
-      [1, 9, "south", "door", { look: "planks" }],
-      [10, 8, "east", "open"],
-      [13, 8, "north", "door", { look: "arched" }],
-      [13, 9, "south", "door", { look: "braced" }],
-      [7, 7, "north", "open"],
-      [7, 5, "north", "locked", { key: boneKey, look: "double" }],
-      [6, 2, "north", "secret"],
-      [1, 1, "south", "door", { look: "iron" }],
-      [1, 5, "south", "open"],
-      [13, 6, "north", "open"],
-      [13, 2, "north", "door", { look: "arched" }],
-      [1, 12, "north", "door", { look: "planks" }],
+      [10, 15, "north", "open"],
+      [10, 13, "north", "open"],
+      [11, 10, "north", "open"],
+      [11, 8, "north", "locked", { key: boneKey, look: "double" }],
+      [11, 4, "north", "secret"],
+      [11, 3, "north", "open"],
+      [8, 11, "west", "open"],
+      [15, 11, "east", "open"],
+      [4, 2, "west", "door", { look: "iron" }],
+      [4, 6, "west", "door", { look: "studded" }],
+      [4, 11, "west", "door", { look: "planks" }],
+      [4, 17, "west", "door", { look: "planks" }],
+      [19, 2, "east", "door", { look: "arched" }],
+      [19, 7, "east", "door", { look: "arched" }],
+      [19, 15, "east", "door", { look: "braced" }],
     ],
     dress(3),
   );
@@ -792,14 +821,14 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   ]);
 
   // The ways down: the well's rungs, and the dwarves' stair.
-  addStairs(d, 1, 12, 0, 2, 0, 0);
-  addStairs(d, 2, 15, 12, 3, 7, 11);
+  addStairs(d, 1, 20, 1, 2, 1, 1);
+  addStairs(d, 2, 20, 15, 3, 11, 16);
 
   // Fixtures: the winch lever, the chapel alcove, the sun disc, chains in the sanctum.
-  dress(1).fixtures = { "5,8:west": "lever", "6,0:north": "alcove" };
-  dress(2).fixtures = { "14,11:north": "plaque" };
-  dress(3).fixtures = { "6,2:north": "button", "4,3:west": "chains", "9,3:east": "chains" };
-  dress(1).walls = { [edgeKey(0, 6, "north")]: "stained", [edgeKey(1, 3, "north")]: "crumbling" };
+  dress(1).fixtures = { "7,12:west": "lever", "9,1:north": "alcove" };
+  dress(2).fixtures = { "19,14:north": "plaque" };
+  dress(3).fixtures = { "11,4:north": "button", "8,5:west": "chains", "15,5:east": "chains" };
+  dress(1).walls = { [edgeKey(1, 9, "north")]: "stained", [edgeKey(2, 5, "north")]: "crumbling" };
 
   // ---- osrlib's triggers and quests --------------------------------------------------------------
   const triggers: TriggerSpec[] = [
@@ -909,6 +938,30 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   // ---- The sidecar: people, events, rumours ------------------------------------------------------
   // The showcase fights its battles on the grid (TACTICAL-PLAN.md).
   bx.ruleset = { combat_mode: "tactical", tactical_side_turns: "combatants" };
+  // Gorrash's fight is on a hand-made battlefield (module/setpiece.ts), not one built from the map:
+  // the caged altar in its apse between two braziers, the ogre's torn chains before it, three pairs of
+  // pillars and two statues of the Hollow King down the nave, and the way back out to the south.
+  bx.set_pieces = {
+    [`${D}:3:sanctum`]: {
+      notes: "Gorrash the Chained before the Sunstone's altar. The party comes in by the south door; the pillars give cover from his reach.",
+      rows: [
+        "####################",
+        "#######..AA..#######",
+        "#####B...AA...B#####",
+        "###......~~......###",
+        "##..P....M,....P..##",
+        "##.....~......%...##",
+        "##..P..........P..##",
+        "##......,.........##",
+        "##..P..........P..##",
+        "##...%............##",
+        "##..S..........S..##",
+        "###..............###",
+        "########.@..########",
+        "########>>>>########",
+      ],
+    },
+  };
   bx.title = { subtitle: "A three-level adventure for characters of levels 1 to 3", credits: "Written for BX as its showcase module.", icon: "sunstone" };
   bx.start_text =
     "Wickhollow, on a grey morning. For a hundred years the great lantern on the chapel tower burned every night. Three nights ago thieves climbed the tower and took the Sunstone from it, and the lantern has stood dark since. Now the wolves come right up to the fences. Elder Maren is looking for anyone brave enough to go up to Greymantle Keep.";
@@ -1028,14 +1081,14 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
     {
       id: "winch",
       name: "The winch",
-      trigger: { on: "action", label: "Pull the winch lever", where: { dungeon: D, level: 1, wall: "5,8:west" } },
+      trigger: { on: "action", label: "Pull the winch lever", where: { dungeon: D, level: 1, wall: "7,12:west" } },
       repeatable: true,
       steps: [
         {
           do: "if",
-          when: [{ flag: switchFlag(D, 1, "5,8:west"), equals: true }],
-          then: [flag(switchFlag(D, 1, "5,8:west"), false), referee(doorState(1, 13, 2, "north", false)), text("The lever swings back. Far off to the north-east, iron crashes down.")],
-          else: [flag(switchFlag(D, 1, "5,8:west"), true), referee(doorState(1, 13, 2, "north", true)), text("You heave on the lever, and the chain clanks up into the ceiling. Somewhere to the north-east, a portcullis grinds open.")],
+          when: [{ flag: switchFlag(D, 1, "7,12:west"), equals: true }],
+          then: [flag(switchFlag(D, 1, "7,12:west"), false), referee(doorState(1, 19, 3, "north", false)), text("The lever swings back. Far off to the north-east, iron crashes down.")],
+          else: [flag(switchFlag(D, 1, "7,12:west"), true), referee(doorState(1, 19, 3, "north", true)), text("You heave on the lever, and the chain clanks up into the ceiling. Somewhere to the north-east, a portcullis grinds open.")],
         },
       ],
     },
@@ -1062,7 +1115,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
     {
       id: "chapel-alcove",
       name: "The chapel alcove",
-      trigger: { on: "action", label: "Search the alcove", where: { dungeon: D, level: 1, wall: "6,0:north" } },
+      trigger: { on: "action", label: "Search the alcove", where: { dungeon: D, level: 1, wall: "9,1:north" } },
       steps: [text("Behind a fallen hanging in the alcove, two flasks of holy water sit where a priest left them a century ago, the wax seals unbroken."), grantItem("holy_water", 2)],
     },
     { id: "crypt", name: "The crypt", trigger: { on: "area", ...area(1, "crypt") }, steps: [text("Letters run around the vault: HERE LIE THE GREYMANTLES, WHO KEPT THE HILL. LET THEM KEEP IT STILL.", "The crypt")] },
@@ -1142,7 +1195,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         {
           do: "input",
           text: "The runes on the black door wait. What word do you speak?",
-          answers: [{ match: ["keldur"], steps: [referee(doorState(2, 14, 10, "south", true)), flag("gate.open"), text("The runes flare white, one after another, and the black door swings inward without a sound.")] }],
+          answers: [{ match: ["keldur"], steps: [referee(doorState(2, 19, 13, "south", true)), flag("gate.open"), text("The runes flare white, one after another, and the black door swings inward without a sound.")] }],
           otherwise: [text("The runes stay dark.")],
         },
       ],
@@ -1155,8 +1208,8 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
     {
       id: "sun-disc",
       name: "The sun disc",
-      trigger: { on: "action", label: "Press the sun disc", where: { dungeon: D, level: 3, wall: "6,2:north" } },
-      steps: [referee(doorState(3, 6, 2, "north", true)), text("The stone sun sinks into the wall with a click, and a section of the north wall swings back into darkness.")],
+      trigger: { on: "action", label: "Press the sun disc", where: { dungeon: D, level: 3, wall: "11,4:north" } },
+      steps: [referee(doorState(3, 11, 4, "north", true)), text("The stone sun sinks into the wall with a click, and a section of the north wall swings back into darkness.")],
     },
     { id: "treasury", name: "The treasury", trigger: { on: "area", ...area(3, "treasury") }, steps: [text("The cult's treasury: tithes from every village it has crept into, for a hundred years.", "The treasury", { scene: "treasure_hoard" })] },
     {

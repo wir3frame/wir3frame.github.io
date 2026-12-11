@@ -48,3 +48,18 @@ svg.iso .iso-feature.chute polygon, svg.iso .iso-feature.passage polygon { fill:
 svg.iso .iso-feature.cache .side { fill: #7a4f24; stroke: #3a240e; stroke-width: .8; }
 svg.iso .iso-feature.cache .side.end { fill: #5e3c1a; }
 svg.iso .iso-feature.cache .lid { fill: #a8733a; stroke: #3a240e; stroke-width: .8; }
+
+/* Set pieces' props (module/setpiece.ts) and items dropped in battle. */
+.iso .iso-prop { pointer-events: none; }
+.iso .iso-prop .glow { fill: rgb(255 190 90 / .22); }
+.iso .iso-prop .stone { fill: #ffd36b; stroke: #fff1b8; stroke-width: 1; }
+.iso .iso-prop .cage line, .iso .iso-prop .cage ellipse { stroke-width: 1.6; }
+.iso .iso-prop .flame { fill: #ffb347; stroke: #ffe28a; stroke-width: .8; transform-box: fill-box; transform-origin: 50% 100%; animation: iso-flame .9s ease-in-out infinite alternate; }
+.iso .iso-prop .flame.f1 { animation-duration: .7s; fill: #ff8a3d; }
+.iso .iso-prop.rubble polygon { fill: rgb(120 112 104 / .85); stroke: rgb(40 36 34 / .6); stroke-width: .8; }
+.iso .iso-prop.chains polyline, .iso .iso-prop.chains circle { fill: none; stroke: rgb(70 70 78); stroke-width: 2.4; stroke-dasharray: 3 1.5; }
+.iso .iso-prop.bones polyline { stroke: rgb(226 218 196 / .9); stroke-width: 2.2; stroke-linecap: round; }
+.iso .iso-prop.bones circle { fill: rgb(226 218 196 / .9); }
+.iso .iso-prop.item .bundle { fill: #8a6a3e; stroke: #3b2a16; stroke-width: 1; }
+.iso .iso-prop.item .glint { fill: #fff3c0; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .iso .iso-prop .flame { animation: none; } }

@@ -148,18 +148,18 @@ describe("The Sunstone of Wickhollow", () => {
     // Level 1: the portcullis is shut until the winch in the watch post raises it.
     await must({ command_type: "enter_dungeon", dungeon_id: "greymantle" });
     for (const a of ["watch-post", "gallery"]) await resolve(1, a);
-    await place(1, 13, 2, "north");
+    await place(1, 19, 3, "north");
     expect((await send({ command_type: "move_party", direction: "north" })).accepted).toBe(false);
     await rt.runAction("winch");
     expect(ui.saw(/portcullis grinds open/)).toBe(true);
     await must({ command_type: "move_party", direction: "north" });
-    expect(view.location.position).toEqual([13, 1]);
+    expect(view.location.position).toEqual([19, 2]);
 
     // Level 2: the rune gate wants its word. Thrain gives it for his father's hammer.
-    await must({ command_type: "move_party", direction: "west" });
+    await must({ command_type: "move_party", direction: "east" });
     await must({ command_type: "move_party", direction: "north" });
     await must({ command_type: "use_stairs" });
-    expect(view.location).toMatchObject({ level_number: 2, position: [0, 0] });
+    expect(view.location).toMatchObject({ level_number: 2, position: [1, 1] });
     await host.referee({ command_type: "grant_item", source: null, character_id: view.party[0]!.id, item_id: "ashbeard-hammer", quantity: 1, spell_ids: [] } as unknown as AnyCommand);
     await rt.afterChange();
     expect((await flags())["hammer.found"]).toBe(true);
@@ -168,7 +168,7 @@ describe("The Sunstone of Wickhollow", () => {
     expect(ui.saw(/The word is KELDUR/)).toBe(true);
     expect((await flags())["hammer.returned"]).toBe(true);
     await resolve(2, "gnoll-den");
-    await place(2, 14, 10, "south");
+    await place(2, 19, 13, "south");
     expect((await send({ command_type: "move_party", direction: "south" })).accepted).toBe(false);
     ui.answer = "silver";
     await rt.runAction("rune-gate");
@@ -176,26 +176,26 @@ describe("The Sunstone of Wickhollow", () => {
     ui.answer = "Keldur";
     await rt.runAction("rune-gate");
     await must({ command_type: "move_party", direction: "south" });
-    expect(view.location.position).toEqual([14, 11]);
+    expect(view.location.position).toEqual([19, 14]);
 
     // Level 3: past the stair to the sanctum, where Gorrash is dealt with, and the Sunstone taken.
     await must({ command_type: "move_party", direction: "east" });
     await must({ command_type: "move_party", direction: "south" });
     await must({ command_type: "use_stairs" });
-    expect(view.location).toMatchObject({ level_number: 3, position: [7, 11] });
+    expect(view.location).toMatchObject({ level_number: 3, position: [11, 16] });
     expect(view.quests.find((q) => q.id === "trail")!.objectives.find((o) => o.id === "temple")?.state).toBe("complete");
     await resolve(3, "sanctum");
-    await place(3, 6, 3, "north");
+    await place(3, 11, 5, "north");
     await must({ command_type: "take_treasure", feature_id: "sunstone-altar" });
     expect(view.party.some((m) => JSON.stringify(m.inventory).includes('"sunstone"'))).toBe(true);
     // The sun disc opens the treasury's secret door.
-    await place(3, 6, 2, "north");
+    await place(3, 11, 4, "north");
     await rt.runAction("sun-disc");
     await must({ command_type: "move_party", direction: "north" });
-    expect(view.location.position).toEqual([6, 1]);
+    expect(view.location.position).toEqual([11, 3]);
 
     // Home: back to the keep's stair foot and out. The quest ends the adventure.
-    await place(1, 7, 11, "south");
+    await place(1, 8, 17, "south");
     await must({ command_type: "travel_to_town" });
     expect(view.mode).toBe("victory");
     expect(view.journal.map((j) => j.text).join("\n")).toMatch(/Wickhollow rings every bell it has/);

@@ -356,6 +356,12 @@ select, input[type="text"] {
 .gridwrap svg.tgrid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
 .tgrid .tg-floor { fill: #2a2638; stroke: #35304a; stroke-width: 1; }
 .tgrid .tg-blocked { fill: #0d0c14; stroke: #1b1826; }
+.tgrid .tg-prop circle { fill: #4a4458; stroke: #8a8299; stroke-width: 2; }
+.tgrid .tg-prop.item circle { fill: #c9a25e; stroke: #3b2a16; }
+.tgrid .tg-prop.altar circle { fill: #7a5a2a; stroke: #ffd36b; }
+.tgrid .tg-prop.brazier circle { fill: #ff8a3d; stroke: #ffe28a; }
+.tgrid .tg-prop.rubble circle, .tgrid .tg-prop.chains circle, .tgrid .tg-prop.bones circle { fill: none; stroke: #6b6478; stroke-dasharray: 3 3; }
+.tg-floor-opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .tgrid .tg-effect { opacity: .55; pointer-events: none; }
 .tgrid .tg-effect.web { fill: #d8d4e8; }
 .tgrid .tg-effect.burning_oil_pool { fill: #f08a3c; }
