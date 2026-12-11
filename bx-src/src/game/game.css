@@ -435,7 +435,8 @@ select, input[type="text"] {
 @media (max-width: 820px) {
   .ua { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(160px, 1fr) auto; grid-template-areas: "view" "side" "text" "menu"; height: auto; min-height: 100%; }
   .view { max-height: none; }
-  .side { flex-direction: row; flex-wrap: wrap; }
+  .side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .side .battle-side { flex: 1 1 260px; margin-top: 0; }
   .roster { flex: 2; min-width: 260px; }
 }
 .board .fx-spell { pointer-events: none; }
@@ -495,3 +496,41 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 .pick .grip { touch-action: none; width: 26px; padding: 4px 0; font-size: 16px; line-height: 1; color: var(--dim); cursor: grab; border-color: transparent; background: none; }
 .pick .grip:hover, .pick .grip:focus-visible { color: var(--accent); }
 .pick .grip-space { width: 26px; flex: none; }
+
+/* The battle's side panel (T4): declarations, magic, the combatant card, the turn order. */
+.battle-side { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; font-size: .92rem; }
+.battle-side strong { display: block; margin-bottom: 4px; }
+.tg-card { border: 1px solid var(--line, #35304a); border-radius: 12px; padding: 10px; background: rgb(20 18 31 / .5); }
+.tg-card-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.tg-card-head .svgbox svg { width: 44px; height: 44px; display: block; }
+.tg-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+.tg-card dt { color: var(--dim, #9a93b5); }
+.tg-card dd { margin: 0; }
+.tg-hpbar { height: 6px; border-radius: 3px; background: #2f2a4a; overflow: hidden; }
+.tg-hpbar span { display: block; height: 100%; background: var(--good); }
+.tg-hpbar.low span { background: var(--bad); }
+.tg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tg-order ol { margin: 0; padding-left: 1.4em; }
+.tg-order-item { padding: 1px 0; }
+.tg-order-item.monsters { color: #ef8a7a; }
+.tg-order-item.acting { color: var(--accent); cursor: pointer; font-weight: 700; }
+.tg-order-item.selected::after { content: " ◂"; }
+.tg-order-item.spent { opacity: .55; }
+.tg-decl, .tg-magic-list { display: flex; flex-direction: column; gap: 8px; }
+.tg-decl-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; border-top: 1px solid var(--line, #35304a); }
+.tg-decl-row label { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px; align-items: center; }
+.tg-decl-row select { min-width: 0; }
+.tg-magic { text-align: left; display: flex; flex-direction: column; }
+.tg-magic small { color: var(--dim, #9a93b5); font-weight: 400; }
+.tgrid .tg-mark { pointer-events: none; }
+.tgrid .tg-mark.reach { fill: rgba(233, 196, 106, .16); stroke: rgba(233, 196, 106, .35); }
+.tgrid .tg-mark.ends { fill: rgba(239, 138, 122, .18); }
+.tgrid .tg-mark.hazard { fill: rgba(240, 138, 60, .3); }
+.tgrid .tg-mark.exit { fill: rgba(125, 211, 140, .25); }
+.tgrid .tg-mark.rear { fill: rgba(158, 140, 255, .25); stroke: #9e8cff; stroke-dasharray: 5 4; }
+.tgrid .tg-mark.area { fill: rgba(255, 170, 90, .3); }
+.tgrid .tg-mark.friendly { fill: rgba(255, 80, 80, .4); }
+.tgrid .tg-mark.target { fill: none; stroke: var(--bad); stroke-width: 2; }
+.tgrid .tg-mark.target.cur { fill: rgba(255, 107, 107, .3); stroke-width: 3; }
+.tgrid .tg-mark.hover, .tgrid .tg-mark.aim { fill: none; stroke: var(--accent); stroke-width: 2; }
+.menubar button.on { outline: 2px solid var(--accent); }
