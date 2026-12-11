@@ -153,6 +153,13 @@ select, input[type="text"] {
 .scene.center .actions { justify-content: center; }
 
 .side { grid-area: side; padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+/* A battle on the grid: the battlefield across the top, the log and the declarations under it, the party and the battle's panel on the right. */
+.decl-side { grid-area: decl; padding: 10px 12px; overflow: auto; min-height: 0; font-size: .92rem; }
+.decl-side strong { display: block; margin-bottom: 4px; }
+#play.in-grid .ua {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px) minmax(220px, 300px);
+  grid-template-areas: "view view side" "text decl side" "menu menu menu";
+}
 .roster { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 14px; }
 .roster th { text-align: left; color: var(--dim); font-weight: 500; font-size: 12px; padding: 0 8px; }
 .roster td { background: var(--panel-2); padding: 7px 8px; }
@@ -448,6 +455,7 @@ select, input[type="text"] {
   .view { max-height: none; }
   .side { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
   .side .battle-side { flex: 1 1 260px; margin-top: 0; }
+  #play.in-grid .ua { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(160px, 1fr) auto auto; grid-template-areas: "view" "side" "text" "decl" "menu"; }
   .roster { flex: 2; min-width: 260px; }
 }
 .board .fx-spell { pointer-events: none; }
