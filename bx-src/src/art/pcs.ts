@@ -1,6 +1,6 @@
 // Player characters: a head-and-shoulders portrait and a round combat icon for each of the 7
 // classes, in male and female variants, coloured by the player's choices (skin, hair, garb, icon).
-import { type Hex, bodyGrad, esc, frameFinish, hash, mix, shade, svg, uid as uniq } from "./paint";
+import { type Hex, bodyGrad, esc, frameFinish, hash, mix, shade, shadeFills, svg, uid as uniq } from "./paint";
 
 export type ClassId = "fighter" | "cleric" | "magic_user" | "thief" | "dwarf" | "elf" | "halfling";
 export const CLASS_IDS: ClassId[] = ["fighter", "cleric", "magic_user", "thief", "dwarf", "elf", "halfling"];
@@ -90,7 +90,13 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
 
   // Shoulders and outfit.
   const shoulders = `M10 96 Q12 ${fy + 26} 48 ${fy + 23} Q84 ${fy + 26} 86 96 Z`;
-  if (npc) body += npcBody(npc, l, fy, shoulders, garbF);
+  const smallMark = (tag: string) => /\sopacity=/.test(tag) || /<circle[^>]*\sr="(?:[01](?:\.\d+)?|2(?:\.\d+)?)"/.test(tag);
+  const shaded = (art: string, key: string) => {
+    const r = shadeFills(art, `${id}-${key}`, smallMark);
+    defs.push(r.defs);
+    return r.body;
+  };
+  if (npc) body += shaded(npcBody(npc, l, fy, shoulders, garbF), "nb");
   else switch (c) {
     case "fighter":
       body += `<path d="${shoulders}" fill="${steelF}" stroke="${shade(STEEL, -0.45)}" stroke-width="1.2"/>`;
@@ -199,8 +205,8 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
   // An NPC's extras: the face first, then what's worn over the hair.
   const ex = new Set(l.extras ?? []);
   const geo = { fx, fy, rx, ry, top, ey, hair, hairF, skin, garb, female: l.female };
-  if (ex.has("veil")) back = extraArt("veil", geo) + back;
-  for (const e of EXTRAS) if (e !== "veil" && ex.has(e)) front += extraArt(e, geo);
+  if (ex.has("veil")) back = shaded(extraArt("veil", geo), "veil") + back;
+  for (const e of EXTRAS) if (e !== "veil" && ex.has(e)) front += shaded(extraArt(e, geo), `x-${e}`);
   return { defs: defs.join(""), art: back + body + head + front };
 }
 
@@ -239,17 +245,17 @@ function extraArt(e: Extra, g: FaceGeo): string {
   const { fx, fy, rx, ry, top, ey, hair, hairF, skin, garb } = g;
   switch (e) {
     case "apron":
-      return `<path d="M30 96 L33 ${fy + 34} Q48 ${fy + 38} 63 ${fy + 34} L66 96 Z" fill="#ece4d0" stroke="#b0a488" stroke-width="1"/><path d="M33 ${fy + 34} L26 ${fy + 26} M63 ${fy + 34} L70 ${fy + 26}" stroke="#ece4d0" stroke-width="2.2"/><path d="M40 ${fy + 46} L56 ${fy + 46} L56 ${fy + 52} L40 ${fy + 52} Z" fill="none" stroke="#b0a488" stroke-width="0.9"/>`;
+      return `<path d="M30 96 L33 ${fy + 34} Q48 ${fy + 38} 63 ${fy + 34} L66 96 Z" fill="#ece4d0" stroke="#b0a488" stroke-width="1"/><path d="M33 ${fy + 34} L26 ${fy + 26} M63 ${fy + 34} L70 ${fy + 26}" stroke="#ece4d0" stroke-width="2.2"/><path d="M40 ${fy + 46} L56 ${fy + 46} L56 ${fy + 52} L40 ${fy + 52} Z" fill="none" stroke="#b0a488" stroke-width="0.9"/><path d="M41 ${fy + 47.5} L55 ${fy + 47.5}" stroke="#b0a488" stroke-width="0.5" stroke-dasharray="1 1"/><ellipse cx="58" cy="${fy + 60}" rx="3" ry="2" fill="#8a6a4a" opacity="0.3"/><path d="M34 ${fy + 40} Q35 ${fy + 60} 33 96 M62 ${fy + 40} Q61 ${fy + 60} 63 96" stroke="#b0a488" stroke-width="0.7" fill="none" opacity="0.6"/>`;
     case "mitre":
       return `<path d="M${fx - rx + 3} ${top + 8} L${fx - rx + 1} ${top - 12} Q${fx} ${top - 34} ${fx + rx - 1} ${top - 12} L${fx + rx - 3} ${top + 8} Q${fx} ${top + 4} ${fx - rx + 3} ${top + 8} Z" fill="#f2ead6" stroke="#b0a488" stroke-width="1"/><path d="M${fx} ${top - 24} L${fx} ${top + 5} M${fx - 6} ${top - 8} L${fx + 6} ${top - 8}" stroke="${GOLD}" stroke-width="2.4" stroke-linecap="round"/><path d="M${fx - rx + 2} ${top + 4} Q${fx} ${top} ${fx + rx - 2} ${top + 4}" stroke="${GOLD}" stroke-width="2" fill="none"/>`;
     case "crown":
-      return `<path d="M${fx - rx} ${top + 8} L${fx - rx - 1} ${top - 8} L${fx - rx / 2} ${top} L${fx} ${top - 12} L${fx + rx / 2} ${top} L${fx + rx + 1} ${top - 8} L${fx + rx} ${top + 8} Z" fill="${GOLD}" stroke="${shade(GOLD, -0.45)}" stroke-width="1" stroke-linejoin="round"/><circle cx="${fx}" cy="${top + 3}" r="2.4" fill="#d04a5a"/><circle cx="${fx - rx / 2 - 2}" cy="${top + 4}" r="1.6" fill="#4ab0e0"/><circle cx="${fx + rx / 2 + 2}" cy="${top + 4}" r="1.6" fill="#4ab0e0"/>`;
+      return `<path d="M${fx - rx} ${top + 8} L${fx - rx - 1} ${top - 8} L${fx - rx / 2} ${top} L${fx} ${top - 12} L${fx + rx / 2} ${top} L${fx + rx + 1} ${top - 8} L${fx + rx} ${top + 8} Z" fill="${GOLD}" stroke="${shade(GOLD, -0.45)}" stroke-width="1" stroke-linejoin="round"/><path d="M${fx - rx} ${top + 6.5} L${fx + rx} ${top + 6.5}" stroke="#fff3c4" stroke-width="0.9" opacity="0.7"/><path d="M${fx - rx} ${top + 1} L${fx + rx} ${top + 1}" stroke="${shade(GOLD, -0.4)}" stroke-width="0.7" opacity="0.6"/><circle cx="${fx - 0.8}" cy="${top + 2.2}" r="0.7" fill="#fff"/><circle cx="${fx}" cy="${top + 3}" r="2.4" fill="#d04a5a"/><circle cx="${fx - rx / 2 - 2}" cy="${top + 4}" r="1.6" fill="#4ab0e0"/><circle cx="${fx + rx / 2 + 2}" cy="${top + 4}" r="1.6" fill="#4ab0e0"/>`;
     case "circlet":
       return `<path d="M${fx - rx + 1} ${top + 11} Q${fx} ${top + 5} ${fx + rx - 1} ${top + 11}" stroke="${GOLD}" stroke-width="1.8" fill="none"/><path d="M${fx} ${top + 5} l2.4 3 l-2.4 3 l-2.4 -3 Z" fill="#c6a6ff" stroke="${GOLD}" stroke-width="0.7"/>`;
     case "wide_hat":
-      return `<ellipse cx="${fx}" cy="${top + 7}" rx="${rx + 15}" ry="5.5" fill="${shade(garb, -0.35)}" stroke="${shade(garb, -0.6)}" stroke-width="1"/><path d="M${fx - rx + 2} ${top + 6} Q${fx - rx + 2} ${top - 14} ${fx} ${top - 14} Q${fx + rx - 2} ${top - 14} ${fx + rx - 2} ${top + 6} Z" fill="${shade(garb, -0.3)}" stroke="${shade(garb, -0.6)}" stroke-width="1"/><path d="M${fx - rx + 2} ${top + 2} L${fx + rx - 2} ${top + 2}" stroke="${GOLD}" stroke-width="2.2"/><path d="M${fx + rx - 4} ${top - 2} Q${fx + rx + 14} ${top - 20} ${fx + rx + 6} ${top - 26}" stroke="#d84a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      return `<ellipse cx="${fx}" cy="${top + 7}" rx="${rx + 15}" ry="5.5" fill="${shade(garb, -0.35)}" stroke="${shade(garb, -0.6)}" stroke-width="1"/><path d="M${fx - rx - 13} ${top + 6} Q${fx} ${top + 0.5} ${fx + rx + 13} ${top + 6}" stroke="#fff" stroke-width="0.9" fill="none" opacity="0.25"/><path d="M${fx - rx + 2} ${top + 6} Q${fx - rx + 2} ${top - 14} ${fx} ${top - 14} Q${fx + rx - 2} ${top - 14} ${fx + rx - 2} ${top + 6} Z" fill="${shade(garb, -0.3)}" stroke="${shade(garb, -0.6)}" stroke-width="1"/><path d="M${fx - rx + 2} ${top + 2} L${fx + rx - 2} ${top + 2}" stroke="${GOLD}" stroke-width="2.2"/><path d="M${fx + rx - 4} ${top - 2} Q${fx + rx + 14} ${top - 20} ${fx + rx + 6} ${top - 26}" stroke="#d84a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
     case "straw_hat":
-      return `<ellipse cx="${fx}" cy="${top + 7}" rx="${rx + 13}" ry="5" fill="#e0c47a" stroke="#a88a48" stroke-width="1"/><path d="M${fx - rx + 4} ${top + 6} Q${fx - rx + 6} ${top - 9} ${fx} ${top - 9} Q${fx + rx - 6} ${top - 9} ${fx + rx - 4} ${top + 6} Z" fill="#e8cf88" stroke="#a88a48" stroke-width="1"/><path d="M${fx - rx + 4} ${top + 2} L${fx + rx - 4} ${top + 2}" stroke="#8a5a32" stroke-width="2"/><path d="M${fx - rx - 10} ${top + 8} L${fx + rx + 10} ${top + 8}" stroke="#a88a48" stroke-width="0.6" stroke-dasharray="1.5 2"/>`;
+      return `<ellipse cx="${fx}" cy="${top + 7}" rx="${rx + 13}" ry="5" fill="#e0c47a" stroke="#a88a48" stroke-width="1"/><ellipse cx="${fx}" cy="${top + 7}" rx="${rx + 9}" ry="3.4" fill="none" stroke="#a88a48" stroke-width="0.6" stroke-dasharray="1.4 1.2" opacity="0.7"/><path d="M${fx - rx + 4} ${top + 6} Q${fx - rx + 6} ${top - 9} ${fx} ${top - 9} Q${fx + rx - 6} ${top - 9} ${fx + rx - 4} ${top + 6} Z" fill="#e8cf88" stroke="#a88a48" stroke-width="1"/><path d="M${fx - rx + 4} ${top + 2} L${fx + rx - 4} ${top + 2}" stroke="#8a5a32" stroke-width="2"/><path d="M${fx - rx - 10} ${top + 8} L${fx + rx + 10} ${top + 8}" stroke="#a88a48" stroke-width="0.6" stroke-dasharray="1.5 2"/>`;
     case "cap":
       return `<path d="M${fx - rx - 1} ${top + 9} Q${fx - rx} ${top - 8} ${fx + 4} ${top - 7} Q${fx + rx + 10} ${top - 4} ${fx + rx + 6} ${top + 8} Z" fill="${shade(garb, -0.2)}" stroke="${shade(garb, -0.55)}" stroke-width="1"/><path d="M${fx - rx - 2} ${top + 9} L${fx + rx + 2} ${top + 9}" stroke="${shade(garb, -0.45)}" stroke-width="2.6" stroke-linecap="round"/>`;
     case "eyepatch":
@@ -267,7 +273,7 @@ function extraArt(e: Extra, g: FaceGeo): string {
     case "spectacles":
       return `<circle cx="${fx - 6.5}" cy="${ey}" r="4.4" fill="#e8f4ff" fill-opacity="0.25" stroke="#c9a14a" stroke-width="1.1"/><circle cx="${fx + 6.5}" cy="${ey}" r="4.4" fill="#e8f4ff" fill-opacity="0.25" stroke="#c9a14a" stroke-width="1.1"/><path d="M${fx - 2.1} ${ey} L${fx + 2.1} ${ey}" stroke="#c9a14a" stroke-width="1"/>`;
     case "veil":
-      return `<path d="M${fx - rx - 6} 96 Q${fx - rx - 9} ${top - 4} ${fx} ${top - 7} Q${fx + rx + 9} ${top - 4} ${fx + rx + 6} 96 Z" fill="#f2ead6" stroke="#b0a488" stroke-width="1"/>`;
+      return `<path d="M${fx - rx - 6} 96 Q${fx - rx - 9} ${top - 4} ${fx} ${top - 7} Q${fx + rx + 9} ${top - 4} ${fx + rx + 6} 96 Z" fill="#f2ead6" stroke="#b0a488" stroke-width="1"/><path d="M${fx - rx - 4} ${fy + 10} Q${fx - rx - 5} ${fy + 30} ${fx - rx - 2} 96 M${fx + rx + 4} ${fy + 10} Q${fx + rx + 5} ${fy + 30} ${fx + rx + 2} 96" stroke="#b0a488" stroke-width="0.8" fill="none" opacity="0.6"/>`;
     case "pipe":
       return `<path d="M${fx + 3} ${fy + 11} Q${fx + 12} ${fy + 16} ${fx + 18} ${fy + 14}" stroke="#5a3a22" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${fx + 16} ${fy + 8} L${fx + 22} ${fy + 8} L${fx + 21} ${fy + 15} L${fx + 17} ${fy + 15} Z" fill="#6b4527" stroke="#3a2414" stroke-width="0.8"/><path d="M${fx + 19} ${fy + 6} Q${fx + 16} ${fy} ${fx + 21} ${fy - 6} Q${fx + 25} ${fy - 11} ${fx + 22} ${fy - 16}" stroke="#d8d4e0" stroke-width="1.6" fill="none" opacity="0.5" stroke-linecap="round"/>`;
     case "rags":
