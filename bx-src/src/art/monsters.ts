@@ -1982,6 +1982,15 @@ export function speaks(family: string): boolean {
   return b === "humanoid" || b === "skeleton";
 }
 
+/** Dust in the light behind a portrait's subject, placed the same way each time for a family. */
+function portraitMotes(seed: string, c: string): string {
+  let n = hash(`pm${seed}`) || 1;
+  const next = () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+  let out = "";
+  for (let i = 0; i < 9; i++) out += `<circle cx="${f1(10 + next() * 76)}" cy="${f1(8 + next() * 50)}" r="${(0.4 + next() * 0.5).toFixed(2)}" fill="${mix(c, "#fff4dc", 0.7)}" opacity="${(0.2 + next() * 0.35).toFixed(2)}"/>`;
+  return out;
+}
+
 /** A square head-and-shoulders portrait of a monster, for NPC dialogs: humanoids close up. */
 export function monsterPortrait(family: string, size = 96): string {
   const { markup, spec } = figureMarkup(family);
@@ -1993,8 +2002,11 @@ export function monsterPortrait(family: string, size = 96): string {
   const fin = frameFinish(id, 96, 96, 18);
   return svg(
     "0 0 96 96",
-    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
-    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>${fin.over}`,
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath>
+    <radialGradient id="${id}-back"><stop offset="0" stop-color="${mix(spec.skin, "#ffe6b8", 0.6)}" stop-opacity="0.38"/><stop offset="1" stop-color="${mix(spec.skin, "#ffe6b8", 0.6)}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#0a0814" stop-opacity="0"/><stop offset="1" stop-color="#0a0814" stop-opacity="0.45"/></linearGradient>
+    <filter id="${id}-lift" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.2" dy="1.6" stdDeviation="1.6" flood-color="#05040a" flood-opacity="0.55"/></filter></defs>
+    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><circle cx="46" cy="${humanish ? 34 : 44}" r="38" fill="url(#${id}-back)"/>${portraitMotes(family, spec.skin)}<g filter="url(#${id}-lift)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g><rect width="96" height="96" fill="url(#${id}-fall)"/></g>${fin.over}`,
     size,
     ` class="portrait" aria-hidden="true"`,
   );
