@@ -1,6 +1,6 @@
 // Adventure icons: a small picture for each adventure on the title screen, chosen by name in the
 // module's sidecar (`title.icon`). Each is a little scene in a 96 × 96 tile with its own sky.
-import { frameFinish } from "./paint";
+import { frameFinish, shadeFills } from "./paint";
 
 export interface AdventureIcon {
   id: string;
@@ -167,5 +167,10 @@ let serial = 0;
 export function adventureIcon(id: string, size = 96): string {
   const icon = ADVENTURE_ICONS.find((i) => i.id === id) ?? ADVENTURE_ICONS[0]!;
   const u = `adv-${icon.id}-${++serial}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}" role="img" aria-label="${icon.name}"><defs><linearGradient id="${u}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${icon.sky[0]}"/><stop offset="1" stop-color="${icon.sky[1]}"/></linearGradient><clipPath id="${u}-clip"><rect width="96" height="96" rx="14"/></clipPath>${frameFinish(u, 96, 96, 14).defs}</defs><g clip-path="url(#${u}-clip)"><rect width="96" height="96" fill="url(#${u}-sky)"/>${icon.draw(u)}<rect width="96" height="96" fill="url(#${u}-vig)"/><rect width="96" height="96" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3" rx="14"/><rect x="1.5" y="1.5" width="93" height="93" rx="12.5" fill="none" stroke="url(#${u}-bevel)" stroke-width="1.5"/></g></svg>`;
+  // Every solid shape is shaded, lit from above and falling into cool shadow; see-through glows, stars and
+  // small marks keep their flat colour. A haze lies over the foot of the tile and a soft light over its top.
+  const keep = (tag: string) => /\sopacity=/.test(tag) || /<circle[^>]*\sr="(?:[01](?:\.\d+)?|2(?:\.[0-5]\d*)?)"/.test(tag) || /<(?:text|g)\b/.test(tag);
+  const scene = shadeFills(icon.draw(u), `${u}-sh`, keep);
+  const air = `<linearGradient id="${u}-air" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc" stop-opacity=".14"/><stop offset=".3" stop-color="#fff4dc" stop-opacity="0"/><stop offset=".72" stop-color="${icon.sky[1]}" stop-opacity="0"/><stop offset="1" stop-color="${icon.sky[1]}" stop-opacity=".3"/></linearGradient>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}" role="img" aria-label="${icon.name}"><defs><linearGradient id="${u}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${icon.sky[0]}"/><stop offset="1" stop-color="${icon.sky[1]}"/></linearGradient><clipPath id="${u}-clip"><rect width="96" height="96" rx="14"/></clipPath>${frameFinish(u, 96, 96, 14).defs}${scene.defs}${air}</defs><g clip-path="url(#${u}-clip)"><rect width="96" height="96" fill="url(#${u}-sky)"/>${scene.body}<rect width="96" height="96" fill="url(#${u}-air)"/><rect width="96" height="96" fill="url(#${u}-vig)"/><rect width="96" height="96" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="3" rx="14"/><rect x="1.5" y="1.5" width="93" height="93" rx="12.5" fill="none" stroke="url(#${u}-bevel)" stroke-width="1.5"/></g></svg>`;
 }
