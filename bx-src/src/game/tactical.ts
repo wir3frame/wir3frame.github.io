@@ -147,15 +147,43 @@ export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enem
 }
 
 /**
+ * The open squares of the field none of the party can see, judged by straight lines across the
+ * blocked squares: behind a pillar, a barricade or a heap of crates, where a foe out of sight may be.
+ */
+export function hiddenSquares(t: TacticalView): Square[] {
+  const blocked = new Set(t.blocked.map((q) => key(q)));
+  const eyes = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
+  const sees = (from: Square, to: Square) => lineTo(from, to).slice(0, -1).every((q) => !blocked.has(key(q)));
+  return fieldSquares(t).filter((q) => !blocked.has(key(q)) && !eyes.some((e) => sees(e, q)));
+}
+
+/**
+ * With no foe in sight, the offered move that brings a member nearest ground the party can't see.
+ * Only on a field the party knows whole (a set piece): on one it is still mapping, foes in the dark
+ * come to a party that waits, and one that wanders after them can wander for ever.
+ */
+export function search(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView): Square[] | null {
+  if (t.seen || !p.moves.length) return null;
+  const hidden = hiddenSquares(t);
+  if (!hidden.length) return null;
+  const near = (s: Square) => Math.min(...hidden.map((h) => reach(s, h)));
+  const best = [...p.moves.filter((m) => !m.hazards.length)].sort((a, b) => near(a.square) - near(b.square) || a.cost - b.cost)[0];
+  if (!best || near(best.square) >= near(me.square)) return null;
+  return pathTo(p, me.square, best.square);
+}
+
+/**
  * Quick: the command a plain fighter would give a member now: strike if someone is in reach, else
- * close in, else end the turn. It plays only what the preview offers, so it never fakes a rule.
+ * close in, else, with no foe in sight, go and look behind whatever hides them; else end the turn.
+ * It plays only what the preview offers, so it never fakes a rule.
  */
 export function quickCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
   const id = p.character_id;
   const attack = bestAttack(p);
   if (attack) return attackCommand(id, attack);
   const me = t.combatants.find((c) => c.id === id);
-  const path = me ? approach(p, me, enemiesOf(t)) : null;
+  const foes = enemiesOf(t);
+  const path = me ? (foes.length ? approach(p, me, foes) : search(t, p, me)) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
   return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
 }

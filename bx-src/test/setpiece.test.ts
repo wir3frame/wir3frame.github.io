@@ -12,7 +12,7 @@ import { SetPieces } from "../src/game/setpieces";
 import { buildSunstone } from "../src/game/adventures/sunstone-source";
 import { monsterFamilies, setPiecePicture } from "../src/editor/setpiece-iso";
 import { laySetPieces } from "../src/editor/level-iso";
-import { closeSetPieceCells, levelSetPieces, reopenSetPieceCells } from "../src/module/setpiece-place";
+import { closeSetPieceCells, LARGE_PROPS, levelSetPieces, reopenSetPieceCells } from "../src/module/setpiece-place";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { unpack } from "../src/module/bxmod";
@@ -73,7 +73,8 @@ describe("a set piece", () => {
     const issues = validateSidecar(broken, doc).map((i) => `${i.level} ${i.path}: ${i.message}`);
     expect(issues).toContain("error set_pieces.greymantle:3:sanctum: The party and the monsters can't reach each other: open a way between them.");
     expect(issues).toContain('error set_pieces.greymantle:3:nowhere: No area "nowhere" on greymantle level 3.');
-    expect(issues).toContain("warning set_pieces.greymantle:3:treasury: The area has no keyed encounter, so its set piece is never used.");
+    // A room with no fight can still have a set piece, for its things in the 3D view.
+    expect(issues.filter((i) => i.includes("treasury"))).toEqual([]);
   }, 120000);
 });
 
@@ -200,13 +201,36 @@ describe("a set piece's things while exploring", () => {
     const sp = levelSetPieces(d.levels[0]!, d.id, bx);
     // Gharak's hall: the corner statues, the braziers, and the pillars, but not the two pillars in the
     // doors' row, each of which would shut in the cell between it, a statue and a brazier.
-    expect([...sp.closed].sort()).toEqual(["12,1", "13,3", "13,5", "14,1", "14,5", "7,1", "7,5", "8,3", "8,5", "9,1"]);
+    const hall = new Set(d.levels[0]!.areas.find((a) => a.id === "warlord-hall")!.cells.map(([x, y]) => `${x},${y}`));
+    expect([...sp.closed].filter((c) => hall.has(c)).sort()).toEqual(["12,1", "13,3", "13,5", "14,1", "14,5", "7,1", "7,5", "8,3", "8,5", "9,1"]);
     expect(sp.closed.has("7,2") || sp.closed.has("14,2")).toBe(false);
     // Each closed cell is walled off from the rest of the room.
     for (const k of sp.walls) expect(k).toMatch(/^\d+,\d+:(north|west)$/);
     expect(sp.walls.size).toBeGreaterThan(sp.closed.size);
     // Twelve large things, all inside the hall.
-    expect(sp.props.filter((p) => ["pillar", "statue", "brazier"].includes(p.kind))).toHaveLength(12);
+    expect(sp.props.filter((p) => ["pillar", "statue", "brazier"].includes(p.kind) && hall.has(`${Math.floor(p.square[0] / 2)},${Math.floor(p.square[1] / 2)}`))).toHaveLength(12);
+  });
+
+  it("furnish every room of the Iron Teeth's hold, and every large thing outside Gharak's hall closes its cell", () => {
+    const { adventure, bx } = read("blackspur");
+    const d = adventure.payload.dungeons[0]!;
+    const l = d.levels[0]!;
+    const sp = levelSetPieces(l, d.id, bx);
+    expect([...sp.rooms].sort()).toEqual(l.areas.map((a) => a.id).sort());
+    const cellOf = (s: readonly [number, number]) => `${Math.floor(s[0] / 2)},${Math.floor(s[1] / 2)}`;
+    const large = new Set(sp.props.filter((p) => LARGE_PROPS.has(p.kind)).map((p) => cellOf(p.square)));
+    // The two pillars in the hall's doors' row are left open, so no cell is shut in.
+    expect([...large].filter((c) => !sp.closed.has(c)).sort()).toEqual(["13,2", "8,2"]);
+    // What each room is for: the forge's hearth and anvil, the mess's tables, the larder's barrels.
+    const kindsIn = (id: string) => {
+      const cells = new Set(l.areas.find((a) => a.id === id)!.cells.map(([x, y]) => `${x},${y}`));
+      return new Set(sp.props.filter((p) => cells.has(cellOf(p.square))).map((p) => p.kind));
+    };
+    expect([...kindsIn("forge")]).toEqual(expect.arrayContaining(["hearth", "anvil", "barrel"]));
+    expect([...kindsIn("mess")]).toEqual(expect.arrayContaining(["hearth", "table"]));
+    expect([...kindsIn("larder")]).toEqual(expect.arrayContaining(["barrel", "crate"]));
+    expect([...kindsIn("muster-hall")]).toEqual(expect.arrayContaining(["mat", "crate"]));
+    expect([...kindsIn("war-shrine")]).toEqual(expect.arrayContaining(["altar", "statue", "brazier"]));
   });
 
   it("leave open a cell the sidecar needs the party to stand in", () => {

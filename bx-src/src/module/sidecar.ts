@@ -435,7 +435,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
   for (const [key, sp] of Object.entries(s.set_pieces ?? {})) {
     const [d, n, a] = key.split(":");
     checkPlace(`set_pieces.${key}`, d, Number(n), a);
-    if (adv && levels.get(`${d}:${n}`)?.areas.has(String(a)) && !levels.get(`${d}:${n}`)!.keyed.has(String(a))) warn(`set_pieces.${key}`, "The area has no keyed encounter, so its set piece is never used.");
+    // A room with no keyed encounter can still have one: its things stand in the 3D view.
     // A surprised party loses its first round inside the move that opens the encounter, before BX can
     // lay out the set piece, and osrlib takes a battlefield only before the first round.
     if (adv && levels.get(`${d}:${n}`)?.surprisable.has(String(a)))

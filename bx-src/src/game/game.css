@@ -323,8 +323,9 @@ select, input[type="text"] {
 .tgrid .tg-prop circle { fill: #4a4458; stroke: #8a8299; stroke-width: 2; }
 .tgrid .tg-prop.item circle { fill: #c9a25e; stroke: #3b2a16; }
 .tgrid .tg-prop.altar circle { fill: #7a5a2a; stroke: #ffd36b; }
-.tgrid .tg-prop.brazier circle { fill: #ff8a3d; stroke: #ffe28a; }
-.tgrid .tg-prop.rubble circle, .tgrid .tg-prop.chains circle, .tgrid .tg-prop.bones circle { fill: none; stroke: #6b6478; stroke-dasharray: 3 3; }
+.tgrid .tg-prop.brazier circle, .tgrid .tg-prop.hearth circle { fill: #ff8a3d; stroke: #ffe28a; }
+.tgrid .tg-prop.barrel circle, .tgrid .tg-prop.crate circle, .tgrid .tg-prop.table circle { fill: #6a4c30; stroke: #a07a50; }
+.tgrid .tg-prop.rubble circle, .tgrid .tg-prop.chains circle, .tgrid .tg-prop.bones circle, .tgrid .tg-prop.straw circle, .tgrid .tg-prop.mat circle { fill: none; stroke: #6b6478; stroke-dasharray: 3 3; }
 .tg-floor-opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .tgrid .tg-effect { opacity: .55; pointer-events: none; }
 .tgrid .tg-effect.web { fill: #d8d4e8; }
