@@ -20,7 +20,7 @@ type Cell = readonly [number, number];
 type Dir = "north" | "east" | "south" | "west";
 
 /** The things that stand on the floor and block: drawn standing, and closing their cell while exploring. */
-export const LARGE_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth"]);
+export const LARGE_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth", "mushroom"]);
 
 export interface PlacedProp {
   square: Square;

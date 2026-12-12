@@ -159,8 +159,9 @@ export function hiddenSquares(t: TacticalView): Square[] {
 
 /**
  * With no foe in sight, the offered move that brings a member nearest ground the party can't see.
- * Only on a field the party knows whole (a set piece): on one it is still mapping, foes in the dark
- * come to a party that waits, and one that wanders after them can wander for ever.
+ * Only on a field the party knows whole (a set piece), and only by light (see `partyCanSee`): on a
+ * field it is still mapping, or in the dark, foes come to a party that waits, and one that wanders
+ * after them can wander for ever.
  */
 export function search(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView): Square[] | null {
   if (t.seen || !p.moves.length) return null;
@@ -177,19 +178,27 @@ export function search(t: TacticalView, p: TacticalTurnPreview, me: TacticalComb
  * close in, else, with no foe in sight, go and look behind whatever hides them; else end the turn.
  * It plays only what the preview offers, so it never fakes a rule.
  */
-export function quickCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
+export function quickCommand(t: TacticalView, p: TacticalTurnPreview, canSee = true): AnyCommand {
   const id = p.character_id;
   const attack = bestAttack(p);
   if (attack) return attackCommand(id, attack);
   const me = t.combatants.find((c) => c.id === id);
   const foes = enemiesOf(t);
-  const path = me ? (foes.length ? approach(p, me, foes) : search(t, p, me)) : null;
+  const path = me ? (foes.length ? approach(p, me, foes) : canSee ? search(t, p, me) : null) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
   return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
 }
 
 export async function turnPreview(api: BxApi, sessionId: string, characterId: string) {
   return api.call("preview_tactical_turn", { path: { session_id: sessionId, character_id: characterId } });
+}
+
+/** Whether the party has light to see by: a light burning, magic light, or daylight where it is. */
+export function partyCanSee(v: PlayerView): boolean {
+  if (v.supplies?.light_permanent || (v.supplies?.light_burning_rounds ?? 0) > 0) return true;
+  const at = v.location;
+  const here = at?.kind === "dungeon" ? v.explored.find((e) => e.dungeon_id === at.dungeon_id && e.level_number === at.level_number) : null;
+  return here?.light === "daylight" || (here?.light === "open_sky" && !!v.daytime);
 }
 
 /** The next command for the whole party under Quick: open the round, then each member in turn. */
@@ -199,7 +208,7 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  return quickCommand(t, await turnPreview(api, sessionId, id));
+  return quickCommand(t, await turnPreview(api, sessionId, id), partyCanSee(v));
 }
 
 /**

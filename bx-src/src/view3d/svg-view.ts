@@ -50,7 +50,7 @@ interface Prop {
 }
 
 /** The things that lie flat on the floor, drawn with it. */
-const FLAT = new Set(["rubble", "chains", "bones", "straw", "mat"]);
+const FLAT = new Set(["rubble", "chains", "bones", "straw", "mat", "web"]);
 
 /** A fixture on one side of a wall: an alcove, a sconce, a lever. */
 interface Fixed {
@@ -516,6 +516,26 @@ export class SvgView {
         return inset(0.05, 0, 0.34, wood(tone(ws.wood, 1, 0.1)));
       case "anvil":
         return [...inset(0.15, 0, 0.16, wood(ws.woodDark)), ...this.box(cam, x + 0.06, y + 0.17, x + 0.44, y + 0.33, 0.16, 0.24, iron, light)];
+      case "mushroom": {
+        // A flared foot and a pale stalk under a broad dome of a cap: its dark gills seen from below
+        // the rim, the dome over them, and pale spots.
+        const out = [...inset(0.14, 0, 0.06, wood([196, 188, 166])), ...inset(0.18, 0.06, 0.6, wood([206, 198, 176]))];
+        const rim = this.point(cam, p.X, p.Y, 0.6);
+        const top = this.point(cam, p.X, p.Y, 0.8);
+        if (rim && top) {
+          const X = (n: number) => n.toFixed(1);
+          const rx = (0.3 * this.vp.f) / rim.z;
+          const ry = rx * Math.min(0.45, Math.max(0.08, 0.12 / rim.z));
+          const L = light(p.X, p.Y, 0.7);
+          out.push(`<ellipse cx="${X(rim.x)}" cy="${X(rim.y)}" rx="${X(rx)}" ry="${X(ry)}" fill="${lit(ws, [110, 86, 70], L, 0.7)}"/>`);
+          out.push(`<path d="M${X(rim.x - rx)} ${X(rim.y)} Q${X(rim.x - rx)} ${X(top.y)} ${X(rim.x)} ${X(top.y)} Q${X(rim.x + rx)} ${X(top.y)} ${X(rim.x + rx)} ${X(rim.y)} Q${X(rim.x)} ${X(rim.y - ry * 0.6)} ${X(rim.x - rx)} ${X(rim.y)} Z" fill="${lit(ws, [178, 146, 118], L, 1)}"/>`);
+          for (const [u, v, r] of [[-0.45, 0.45, 0.09], [0.1, 0.75, 0.07], [0.5, 0.4, 0.08], [-0.1, 0.25, 0.06]] as const)
+            out.push(`<circle cx="${X(rim.x + u * rx)}" cy="${X(rim.y - v * (rim.y - top.y))}" r="${X(r * rx)}" fill="${lit(ws, [232, 224, 200], L, 1)}"/>`);
+        }
+        return out;
+      }
+      case "web":
+        return [flat([[0.05, 0.05], [0.95, 0.9], [0.93, 0.95], [0.03, 0.1]], lit(ws, [220, 220, 228], Lf)), flat([[0.9, 0.05], [0.1, 0.9], [0.07, 0.87], [0.87, 0.03]], lit(ws, [220, 220, 228], Lf))];
       case "straw":
         return [0, 1, 2].map((i) => flat([[0.1 + i * 0.25, 0.2 + i * 0.2], [0.5 + i * 0.15, 0.15 + i * 0.25], [0.52 + i * 0.15, 0.22 + i * 0.25], [0.12 + i * 0.25, 0.27 + i * 0.2]], lit(ws, [196, 168, 92], Lf)));
       case "mat":

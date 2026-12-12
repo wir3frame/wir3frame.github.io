@@ -32,6 +32,7 @@ import {
   parseEdge,
   pathTo,
   darkPath,
+  partyCanSee,
   quickCommand,
   quickPartyCommand,
   rearArc,
@@ -1389,7 +1390,7 @@ export class TacticalScreen {
   private async quick() {
     const t = this.t;
     if (!t || !this.preview) return;
-    await this.send(quickCommand(t, this.preview));
+    await this.send(quickCommand(t, this.preview, partyCanSee(this.game.view!)));
   }
 
   /** Quick for the whole party until the round is over (or the battle). */

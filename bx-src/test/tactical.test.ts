@@ -13,6 +13,8 @@ import { sendAsReferee } from "../src/module/runtime";
 import { attackTargets, bounds, hiddenSquares, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
+import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
+import { closeSetPieceCells } from "../src/module/setpiece-place";
 
 describe("tactical helpers", () => {
   it("with no foe in sight, Quick goes to look behind what hides them", () => {
@@ -39,6 +41,8 @@ describe("tactical helpers", () => {
     } as unknown as Parameters<typeof quickCommand>[1];
     // The cheapest move that comes next to the shadow: round the pillar's north side.
     expect(quickCommand(t, preview)).toEqual({ command_type: "move_combatant", character_id: "me", path: [[0, 1], [1, 0], [2, 0]] });
+    // In the dark, foes come to a party that waits: no wandering after them.
+    expect(quickCommand(t, preview, false)).toEqual({ command_type: "end_tactical_turn", character_id: "me" });
     // Everything in view: nothing to look for, so the turn ends.
     expect(quickCommand({ ...t, blocked: [] }, preview)).toEqual({ command_type: "end_tactical_turn", character_id: "me" });
   });
@@ -224,10 +228,11 @@ async function stepInto(api: BxApi, sid: string, level: number, area: { cells: [
 }
 
 describe("the whole Sunstone on the grid", () => {
-  it("fights every keyed encounter tactically to its end, Gorrash included, and a save mid-round plays on", async () => {
+  it("fights every keyed encounter tactically to its end on the room's set piece, Gorrash included, and a save mid-round plays on", async () => {
     const { player: api } = await bootNodeEngine();
     const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
-    const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
+    // As the game installs it: each set piece's closed cells walled off.
+    const info = await api.call("upload_adventure", { body: closeSetPieceCells(adventure, bx) as unknown as Record<string, unknown>, role: "referee" });
     const character_ids = await premadeParty(api);
     const levels = (adventure.payload as unknown as Adventure).dungeons[0]!.levels;
     const fought: string[] = [];
@@ -255,6 +260,10 @@ describe("the whole Sunstone on the grid", () => {
           await sendAsReferee(api, sid, { command_type: "grant_item", source: null, character_id: bearer, item_id, quantity: 1, spell_ids: [] } as AnyCommand);
         await send({ command_type: "light_source", character_id: bearer, item_id: "torch", until_lit: true } as AnyCommand);
         let view = await stepInto(api, sid, l.number, a);
+        // As the game does (game/setpieces.ts): the room's set piece, laid out before the first round.
+        const laid = await sendAsReferee(api, sid, setBattlefieldCommand(compileSetPiece(bx!.set_pieces![`greymantle:${l.number}:${a.id}`]!)));
+        expect(laid.outcome.accepted, `${a.id}: the set piece is laid out`).toBe(true);
+        view = await api.call("get_player_view", { path: { session_id: sid } });
         if (view?.mode === "encounter") view = await send({ command_type: "engage_battle" } as AnyCommand);
         expect(view?.mode, `${a.id} starts a battle on the grid`).toBe("tactical");
         if (a.id === "sanctum") {
