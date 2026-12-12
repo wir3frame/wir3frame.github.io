@@ -94,7 +94,25 @@ export function wallsetSwatch(ws: Wallset, size = 360): string {
 export function wallLookSwatch(ws: Wallset, look: WallLook, size = 240): string {
   const W = 240;
   const H = 120;
+  const id = `wl-${ws.id}-${look.id}`;
+  const wallH = H - 12;
   let out = `<rect width="${W}" height="${H}" fill="${ws.outdoor ? "#8ab4d8" : rgb(ws.mortar)}"/>`;
-  for (let i = 0; i < 2; i++) out += blocks(ws, look.layout(hash(`${look.id}${i}`)), i * 120, 0, 120, H);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" aria-hidden="true">${out}<line x1="120" y1="0" x2="120" y2="${H}" stroke="rgb(0 0 0 / .35)"/></svg>`;
+  for (let i = 0; i < 2; i++) out += blocks(ws, look.layout(hash(`${look.id}${i}`)), i * 120, 0, 120, wallH);
+  // Grain over the stone: fine specks, placed the same way each time for a look.
+  if (!ws.outdoor) {
+    let n = hash(`g${look.id}`) || 1;
+    const next = () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+    for (let i = 0; i < 70; i++) out += `<circle cx="${(next() * W).toFixed(1)}" cy="${(next() * wallH).toFixed(1)}" r="${(0.4 + next() * 0.6).toFixed(2)}" fill="${i % 3 ? "#000" : "#fff"}" opacity="${(0.08 + next() * 0.1).toFixed(2)}"/>`;
+  }
+  // A strip of floor along the foot, then the light: a torch's pool on each panel, shade at the top and
+  // the wall's foot, and the corner where the two panels meet.
+  out += `<rect y="${wallH}" width="${W}" height="${H - wallH}" fill="${rgb(ws.floor)}"/><rect y="${wallH}" width="${W}" height="${H - wallH}" fill="url(#${id}-floor)"/><path d="M0 ${wallH} L${W} ${wallH}" stroke="#fff" stroke-opacity="0.12"/>`;
+  out += `<rect width="${W}" height="${wallH}" fill="url(#${id}-light)"/><rect width="${W}" height="${wallH}" fill="url(#${id}-light)" transform="translate(120 0)"/><rect width="${W}" height="${wallH}" fill="url(#${id}-shade)"/>`;
+  out += `<rect x="112" width="16" height="${wallH}" fill="url(#${id}-corner)"/><line x1="120" y1="0" x2="120" y2="${wallH}" stroke="rgb(0 0 0 / .4)"/>`;
+  const defs = `<defs><clipPath id="${id}-clip"><rect width="${W}" height="${H}" rx="8"/></clipPath>
+<radialGradient id="${id}-light" cx="60" cy="${wallH * 0.35}" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd9a0" stop-opacity="${ws.outdoor ? 0.06 : 0.14}"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.35"/><stop offset="0.3" stop-color="#0a0812" stop-opacity="0"/><stop offset="0.8" stop-color="#0a0812" stop-opacity="0"/><stop offset="1" stop-color="#0a0812" stop-opacity="0.35"/></linearGradient>
+<linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0.1"/></linearGradient>
+<linearGradient id="${id}-corner" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#000" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${size}" height="${(size * H) / W}" aria-hidden="true">${defs}<g clip-path="url(#${id}-clip)">${out}</g><rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="7.5" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="1.5"/></svg>`;
 }
