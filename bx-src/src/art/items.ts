@@ -2,6 +2,19 @@
 // items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
 import { emblem } from "./emblems";
 import { type Hex, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
+
+/**
+ * The tile an item sits on: lit from above, with a bevel, and a soft shadow under the item so it
+ * lifts off the tile. `id` names the gradients and the shadow filter.
+ */
+function tile(id: string): { defs: string; back: string; front: string; lift: string } {
+  return {
+    defs: `<linearGradient id="${id}-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312b4a"/><stop offset="1" stop-color="#1c1930"/></linearGradient><filter id="${id}-lift" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="0.7" dy="1.3" stdDeviation="0.8" flood-color="#06050c" flood-opacity="0.6"/></filter>`,
+    back: `<rect x="1" y="1" width="46" height="46" rx="10" fill="url(#${id}-tile)" stroke="#463f66" stroke-width="1"/>`,
+    front: `<path d="M10 2 H38" stroke="#fff" stroke-opacity="0.16" stroke-width="1" stroke-linecap="round"/>`,
+    lift: `url(#${id}-lift)`,
+  };
+}
 import { itemRef, sizedSvg } from "./registry";
 
 const WOOD = "#9a6a3e";
@@ -330,7 +343,8 @@ export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolea
   // A module may draw this item with another drawing, or with a picture it imported.
   const ref = itemRef(idOrName);
   if (ref.svg) {
-    return svg("0 0 48 48", `<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${sizedSvg(ref.svg, 40, 40, 'x="4" y="4"')}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
+    const t = tile(uniq("it"));
+    return svg("0 0 48 48", `<defs>${t.defs}</defs>${t.back}<g filter="${t.lift}">${sizedSvg(ref.svg, 40, 40, 'x="4" y="4"')}</g>${t.front}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
   }
   const look = ref.id && ART[ref.id] ? null : magicFor(ref.id ?? idOrName, opts.seed);
   const art = ref.id && ART[ref.id] ? ref.id : (look?.art ?? itemArtId(idOrName, opts.kind));
@@ -339,6 +353,7 @@ export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolea
   const body = ART[art]!().replace(/__C__/g, colour) + (look ? magicMarks(look) : "");
   const gid = uniq(`ig-${art}`);
   const glow = opts.magic || magicShape ? `<circle cx="24" cy="24" r="20" fill="url(#${gid})" />` : "";
-  const defs = glow ? `<defs><radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient></defs>` : "";
-  return svg("0 0 48 48", `${defs}<rect x="1" y="1" width="46" height="46" rx="10" fill="#26223a" stroke="#3e3858" stroke-width="1"/>${glow}${body}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
+  const t = tile(gid);
+  const defs = `<defs>${t.defs}${glow ? `<radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>` : ""}</defs>`;
+  return svg("0 0 48 48", `${defs}${t.back}${glow}<g filter="${t.lift}">${body}</g>${t.front}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
 }

@@ -45,9 +45,29 @@ export function hash(text: string): number {
   return h >>> 0;
 }
 
-/** A light-from-the-top-left gradient for a body colour. */
+/** Warm torchlight on the lit side, and a cool dusk in the shadow, as a painter would shade. */
+const KEY_LIGHT = "#fff0d4";
+const SHADOW = "#1a1734";
+
+/**
+ * A light-from-the-top-left gradient for a body colour. The light side warms and the shadow side
+ * cools as well as darkens, so forms read as round without going muddy.
+ */
 export function bodyGrad(id: string, c: Hex): string {
-  return `<linearGradient id="${id}" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shade(c, 0.28)}"/><stop offset="0.55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.38)}"/></linearGradient>`;
+  return `<linearGradient id="${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${mix(c, KEY_LIGHT, 0.36)}"/><stop offset="0.24" stop-color="${mix(c, KEY_LIGHT, 0.12)}"/><stop offset="0.6" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, SHADOW, 0.48)}"/></linearGradient>`;
+}
+
+/**
+ * The finish over a framed picture (a portrait, a smallpic): a vignette that darkens the corners,
+ * and a bevel, light along the top edge and dark along the bottom, so it sits in its frame.
+ */
+export function frameFinish(id: string, w: number, h: number, rx: number, inset = 0): { defs: string; over: string } {
+  const defs =
+    `<radialGradient id="${id}-vig" cx="50%" cy="42%" r="72%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a0814" stop-opacity="0.55"/></radialGradient>` +
+    `<linearGradient id="${id}-bevel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.8" stop-color="#000" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></linearGradient>`;
+  const r = (k: number) => `x="${inset + k}" y="${inset + k}" width="${w - 2 * (inset + k)}" height="${h - 2 * (inset + k)}" rx="${Math.max(0, rx - k)}"`;
+  const over = `<rect ${r(0)} fill="url(#${id}-vig)"/><rect ${r(0.75)} fill="none" stroke="url(#${id}-bevel)" stroke-width="1.5"/>`;
+  return { defs, over };
 }
 
 export function radial(id: string, inner: Hex, outer: Hex, innerOpacity = 1, outerOpacity = 0): string {

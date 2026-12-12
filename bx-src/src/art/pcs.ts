@@ -1,6 +1,6 @@
 // Player characters: a head-and-shoulders portrait and a round combat icon for each of the 7
 // classes, in male and female variants, coloured by the player's choices (skin, hair, garb, icon).
-import { type Hex, bodyGrad, esc, shade, svg, uid as uniq } from "./paint";
+import { type Hex, bodyGrad, esc, frameFinish, hash, mix, shade, svg, uid as uniq } from "./paint";
 
 export type ClassId = "fighter" | "cleric" | "magic_user" | "thief" | "dwarf" | "elf" | "halfling";
 export const CLASS_IDS: ClassId[] = ["fighter", "cleric", "magic_user", "thief", "dwarf", "elf", "halfling"];
@@ -25,6 +25,8 @@ export const NPC_BODIES = ["commoner", "noble", "priest"] as const;
 export const EXTRAS = ["apron", "mitre", "crown", "circlet", "wide_hat", "straw_hat", "cap", "eyepatch", "scar", "wrinkles", "moustache", "long_beard", "earrings", "spectacles", "veil", "pipe", "rags"] as const;
 export type Extra = (typeof EXTRAS)[number];
 
+/** Eye colours, picked by the look's colours so a character keeps theirs. */
+const IRIS = ["#4f74a8", "#5d8a4c", "#7a5232", "#56506a", "#6c96a8", "#8a6a3a"];
 const STEEL = "#aab3c2";
 const GOLD = "#d9b24a";
 const LEATHER = "#6e4a2e";
@@ -127,25 +129,35 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
       body += `<circle cx="42" cy="${fy + 38}" r="1.8" fill="${GOLD}"/><circle cx="54" cy="${fy + 38}" r="1.8" fill="${GOLD}"/>`;
       break;
   }
-  // Neck.
-  body += `<rect x="${fx - 6.5}" y="${fy + 12}" width="13" height="14" rx="5" fill="${skinF}"/>`;
+  // Light falls off down the body, so the face is what catches the eye.
+  defs.push(`<linearGradient id="${id}-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0814" stop-opacity="0"/><stop offset="1" stop-color="#0a0814" stop-opacity="0.42"/></linearGradient>`);
+  body += `<rect x="0" y="${fy + 30}" width="96" height="${66 - fy}" fill="url(#${id}-fall)"/>`;
+  // Neck, in the shadow of the jaw.
+  body += `<rect x="${fx - 6.5}" y="${fy + 12}" width="13" height="14" rx="5" fill="${skinF}"/><ellipse cx="${fx}" cy="${fy + ry - 2}" rx="${rx * 0.55}" ry="5" fill="${shade(skin, -0.5)}" opacity="0.45"/>`;
 
   // Ears (elves' are long and pointed).
   if (c === "elf") head += `<path d="M${fx - rx + 2} ${fy - 2} L${fx - rx - 12} ${fy - 14} L${fx - rx + 1} ${fy + 7} Z M${fx + rx - 2} ${fy - 2} L${fx + rx + 12} ${fy - 14} L${fx + rx - 1} ${fy + 7} Z" fill="${skinF}" stroke="${ol}" stroke-width="0.9" stroke-linejoin="round"/>`;
   else head += `<ellipse cx="${fx - rx + 1}" cy="${fy + 2}" rx="3.4" ry="5" fill="${skinF}"/><ellipse cx="${fx + rx - 1}" cy="${fy + 2}" rx="3.4" ry="5" fill="${skinF}"/>`;
   // The face.
   head += `<ellipse cx="${fx}" cy="${fy}" rx="${rx}" ry="${ry}" fill="${skinF}" stroke="${ol}" stroke-width="0.8"/>`;
-  if (small) head += `<circle cx="${fx - 9}" cy="${fy + 7}" r="3.6" fill="#e87a7a" opacity="0.35"/><circle cx="${fx + 9}" cy="${fy + 7}" r="3.6" fill="#e87a7a" opacity="0.35"/>`;
+  // Model the face: lit from the upper left, turning into shadow at the far cheek and the jaw.
+  defs.push(`<radialGradient id="${id}-form" cx="40%" cy="34%" r="70%"><stop offset="0" stop-color="#fff6e6" stop-opacity="0.22"/><stop offset="0.45" stop-color="#fff6e6" stop-opacity="0"/><stop offset="0.78" stop-color="#1a1734" stop-opacity="0.05"/><stop offset="1" stop-color="#1a1734" stop-opacity="0.32"/></radialGradient>`);
+  head += `<ellipse cx="${fx}" cy="${fy}" rx="${rx}" ry="${ry}" fill="url(#${id}-form)"/>`;
+  const blush = small ? 0.35 : l.female ? 0.2 : 0.1;
+  head += `<circle cx="${fx - 9}" cy="${fy + 7}" r="${small ? 3.6 : 3.4}" fill="#e87a7a" opacity="${blush}"/><circle cx="${fx + 9}" cy="${fy + 7}" r="${small ? 3.6 : 3.4}" fill="#e87a7a" opacity="${blush}"/>`;
   const ey = fy + 1;
-  head += `<ellipse cx="${fx - 6.5}" cy="${ey}" rx="2.4" ry="${l.female ? 2.7 : 2.3}" fill="#2a2230"/><ellipse cx="${fx + 6.5}" cy="${ey}" rx="2.4" ry="${l.female ? 2.7 : 2.3}" fill="#2a2230"/><circle cx="${fx - 5.8}" cy="${ey - 0.8}" r="0.8" fill="#fff"/><circle cx="${fx + 7.2}" cy="${ey - 0.8}" r="0.8" fill="#fff"/>`;
+  // Eyes: whites, a coloured iris and a pupil with a catchlight, under a lid line.
+  const iris = IRIS[hash(`${l.hair}${l.skin}${l.garb}`) % IRIS.length]!;
+  const eye = (x: number) => `<ellipse cx="${x}" cy="${ey}" rx="3" ry="${l.female ? 2.5 : 2.2}" fill="#f3eee6"/><circle cx="${x}" cy="${ey + 0.1}" r="1.75" fill="${iris}"/><circle cx="${x}" cy="${ey + 0.1}" r="0.85" fill="#16121c"/><circle cx="${x + 0.6}" cy="${ey - 0.6}" r="0.55" fill="#fff"/><path d="M${x - 3.2} ${ey - 0.3} Q${x} ${ey - (l.female ? 3.4 : 3)} ${x + 3.2} ${ey - 0.3}" stroke="#2a2230" stroke-width="${l.female ? 1.2 : 1}" fill="none" stroke-linecap="round"/>`;
+  head += eye(fx - 6.5) + eye(fx + 6.5);
   head += l.female
-    ? `<path d="M${fx - 9.5} ${ey - 3} l-2 -1.4 M${fx + 9.5} ${ey - 3} l2 -1.4" stroke="#2a2230" stroke-width="1" stroke-linecap="round"/><path d="M${fx - 9} ${ey - 5.5} Q${fx - 6.5} ${ey - 7} ${fx - 4} ${ey - 5.6} M${fx + 9} ${ey - 5.5} Q${fx + 6.5} ${ey - 7} ${fx + 4} ${ey - 5.6}" stroke="${shade(hair, -0.2)}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${fx - 4} ${fy + 10} Q${fx} ${fy + 13} ${fx + 4} ${fy + 10}" stroke="#b5525a" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    ? `<path d="M${fx - 9.6} ${ey - 0.7} l-1.5 -1.3 M${fx + 9.6} ${ey - 0.7} l1.5 -1.3" stroke="#2a2230" stroke-width="1" stroke-linecap="round"/><path d="M${fx - 9} ${ey - 5.5} Q${fx - 6.5} ${ey - 7} ${fx - 4} ${ey - 5.6} M${fx + 9} ${ey - 5.5} Q${fx + 6.5} ${ey - 7} ${fx + 4} ${ey - 5.6}" stroke="${shade(hair, -0.2)}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${fx - 4} ${fy + 10} Q${fx} ${fy + 13} ${fx + 4} ${fy + 10}" stroke="#b5525a" stroke-width="2" fill="none" stroke-linecap="round"/>`
     : `<path d="M${fx - 10} ${ey - 5} Q${fx - 6.5} ${ey - 7.5} ${fx - 3.5} ${ey - 5.5} M${fx + 10} ${ey - 5} Q${fx + 6.5} ${ey - 7.5} ${fx + 3.5} ${ey - 5.5}" stroke="${shade(hair, -0.2)}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${fx - 4} ${fy + 10.5} Q${fx} ${fy + 12.5} ${fx + 4} ${fy + 10.5}" stroke="#7a4a3a" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
-  head += `<path d="M${fx} ${ey + 2} Q${fx + 2.4} ${fy + 6.5} ${fx - 0.5} ${fy + 7}" stroke="${shade(skin, -0.3)}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  head += `<path d="M${fx} ${ey + 2} Q${fx + 2.4} ${fy + 6.5} ${fx - 0.5} ${fy + 7}" stroke="${shade(skin, -0.3)}" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${fx - 1} ${ey + 2.5} L${fx - 1.2} ${fy + 5}" stroke="#fff" stroke-width="0.9" opacity="0.28" stroke-linecap="round"/>`;
   if (c === "thief" && style !== "helm") head += `<path d="M${fx - rx + 1} ${ey - 3} Q${fx} ${ey - 6} ${fx + rx - 1} ${ey - 3} L${fx + rx - 2} ${ey + 3} Q${fx} ${ey + 1} ${fx - rx + 2} ${ey + 3} Z" fill="${shade(garb, -0.6)}" opacity="0.92"/><ellipse cx="${fx - 6.5}" cy="${ey}" rx="2.4" ry="2.3" fill="#e8e4d8"/><ellipse cx="${fx + 6.5}" cy="${ey}" rx="2.4" ry="2.3" fill="#e8e4d8"/><circle cx="${fx - 6.5}" cy="${ey}" r="1.3" fill="#2a2230"/><circle cx="${fx + 6.5}" cy="${ey}" r="1.3" fill="#2a2230"/>`;
 
   // Beards: every male dwarf, and a male fighter or cleric with short hair.
-  if (c === "dwarf" && !l.female) front += `<path d="M${fx - rx + 1} ${fy + 2} Q${fx - rx} ${fy + 34} ${fx} ${fy + 40} Q${fx + rx} ${fy + 34} ${fx + rx - 1} ${fy + 2} Q${fx + 9} ${fy + 14} ${fx} ${fy + 14} Q${fx - 9} ${fy + 14} ${fx - rx + 1} ${fy + 2} Z" fill="${hairF}" stroke="${shade(hair, -0.4)}" stroke-width="0.8"/><path d="M${fx - 7} ${fy + 9} Q${fx} ${fy + 6} ${fx + 7} ${fy + 9}" stroke="${shade(hair, -0.2)}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${fx - 6} ${fy + 22} L${fx - 4} ${fy + 34} M${fx + 6} ${fy + 22} L${fx + 4} ${fy + 34}" stroke="${shade(hair, 0.2)}" stroke-width="1" opacity="0.6"/>`;
+  if (c === "dwarf" && !l.female) front += `<path d="M${fx - rx + 1} ${fy + 2} Q${fx - rx} ${fy + 34} ${fx} ${fy + 40} Q${fx + rx} ${fy + 34} ${fx + rx - 1} ${fy + 2} Q${fx + 9} ${fy + 14} ${fx} ${fy + 14} Q${fx - 9} ${fy + 14} ${fx - rx + 1} ${fy + 2} Z" fill="${hairF}" stroke="${shade(hair, -0.4)}" stroke-width="0.8"/><path d="M${fx - 7} ${fy + 9} Q${fx} ${fy + 6} ${fx + 7} ${fy + 9}" stroke="${shade(hair, -0.2)}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${fx - 6} ${fy + 22} L${fx - 4} ${fy + 34} M${fx + 6} ${fy + 22} L${fx + 4} ${fy + 34}" stroke="${shade(hair, 0.2)}" stroke-width="1" opacity="0.6"/><path d="M${fx - 12} ${fy + 14} Q${fx - 11} ${fy + 24} ${fx - 7} ${fy + 31} M${fx + 12} ${fy + 14} Q${fx + 11} ${fy + 24} ${fx + 7} ${fy + 31} M${fx} ${fy + 18} L${fx} ${fy + 37} M${fx - 3} ${fy + 26} L${fx - 2} ${fy + 38} M${fx + 3} ${fy + 26} L${fx + 2} ${fy + 38}" stroke="${shade(hair, -0.38)}" stroke-width="0.8" fill="none" opacity="0.55"/>`;
   if (c === "dwarf" && l.female) front += `<path d="M${fx - rx + 1} ${fy + 2} Q${fx - rx - 1} ${fy + 18} ${fx - rx + 6} ${fy + 22} M${fx + rx - 1} ${fy + 2} Q${fx + rx + 1} ${fy + 18} ${fx + rx - 6} ${fy + 22}" stroke="${hairF}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   if ((c === "fighter" || c === "cleric") && !npc && !l.female && (style === "cropped" || style === "bald")) front += `<path d="M${fx - rx + 3} ${fy + 4} Q${fx - rx + 4} ${fy + 20} ${fx} ${fy + 22} Q${fx + rx - 4} ${fy + 20} ${fx + rx - 3} ${fy + 4} Q${fx + 8} ${fy + 15} ${fx} ${fy + 14.5} Q${fx - 8} ${fy + 15} ${fx - rx + 3} ${fy + 4} Z" fill="${hairF}" opacity="0.92"/>`;
 
@@ -157,6 +169,13 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
         ? Array.from({ length: 7 }, (_, i) => `<circle cx="${fx - rx + 3 + i * ((2 * rx - 6) / 6)}" cy="${top + 6 + (i % 2) * 3}" r="5.6" fill="${hairF}"/>`).join("")
         : `<path d="M${fx - rx - 1} ${fy + 2} Q${fx - rx - 2} ${top - 2} ${fx} ${top - 3} Q${fx + rx + 2} ${top - 2} ${fx + rx + 1} ${fy + 2} Q${fx + rx - 4} ${top + 10} ${fx + 4} ${top + 9} Q${fx - 8} ${top + 9} ${fx - rx - 1} ${fy + 2} Z" fill="${hairF}"/>`;
   }
+  if ((style === "cropped" || style === "long" || style === "braids") && c !== "halfling") {
+    // A sheen where the light catches it, and a few strands.
+    const strand = shade(hair, -0.35);
+    front += `<path d="M${fx - rx + 3} ${top + 7} Q${fx - 6} ${top - 1} ${fx + 6} ${top}" stroke="${mix(hair, "#fff6e6", 0.45)}" stroke-width="1.8" fill="none" opacity="0.55" stroke-linecap="round"/>`;
+    front += `<path d="M${fx - 3} ${top - 1} Q${fx - 9} ${top + 2} ${fx - rx + 2} ${top + 9} M${fx + 2} ${top - 1} Q${fx + 9} ${top + 2} ${fx + rx - 2} ${top + 10} M${fx + 7} ${top + 1} Q${fx + 3} ${top + 4} ${fx - 1} ${top + 8}" stroke="${strand}" stroke-width="0.8" fill="none" opacity="0.6" stroke-linecap="round"/>`;
+  }
+  if (style === "long" || (l.female && style === "cropped" && c !== "dwarf")) back += `<path d="M${fx - rx - 2} ${fy + 6} Q${fx - rx - 4} ${fy + 26} ${fx - 14} ${fy + 34} M${fx + rx + 2} ${fy + 6} Q${fx + rx + 4} ${fy + 26} ${fx + 14} ${fy + 34}" stroke="${shade(hair, -0.35)}" stroke-width="0.9" fill="none" opacity="0.55"/>`;
   if (style === "bald") front += `<ellipse cx="${fx - 6}" cy="${top + 6}" rx="6" ry="3" fill="#ffffff" opacity="0.18"/>`;
   if (style === "hood") {
     if (c === "magic_user") front += `<path d="M${fx - rx - 9} ${top + 12} Q${fx} ${top + 4} ${fx + rx + 9} ${top + 12} Q${fx} ${top + 17} ${fx - rx - 9} ${top + 12} Z" fill="${shade(garb, -0.25)}"/><path d="M${fx - rx + 2} ${top + 11} Q${fx - 2} ${top - 10} ${fx + 14} ${top - 26} Q${fx + 8} ${top - 6} ${fx + rx - 2} ${top + 11} Z" fill="${garbF}" stroke="${shade(garb, -0.5)}" stroke-width="1"/><path d="M${fx - rx + 3} ${top + 9} Q${fx} ${top + 12} ${fx + rx - 3} ${top + 9}" stroke="${GOLD}" stroke-width="2" fill="none"/><path d="M${fx + 2} ${top - 4} l1.2 -3 l1.2 3 l3 0.4 l-3 1 l-1.2 3 l-1.2 -3 l-3 -1 Z" fill="${GOLD}"/>`;
@@ -251,10 +270,11 @@ export function pcPortrait(l: PcLook, size = 96, uid = ""): string {
   const id = uniq(`pc${uid}${l.classId}`);
   const { defs, art } = bust(l, id);
   const bg = shade(l.garb, -0.62);
+  const fin = frameFinish(id, 96, 96, 18);
   return svg(
     "0 0 96 96",
-    `<defs>${defs}<radialGradient id="${id}-bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${shade(bg, 0.25)}"/><stop offset="1" stop-color="${shade(bg, -0.35)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
-    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)">${art}</g>`,
+    `<defs>${defs}${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
+    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)">${art}</g>${fin.over}`,
     size,
     ` class="portrait" aria-hidden="true"`,
   );
@@ -270,6 +290,7 @@ export function pcIcon(l: PcLook, size = 48, uid = ""): string {
     <circle cx="32" cy="32" r="31" fill="${l.icon}"/><circle cx="32" cy="32" r="27" fill="${shade(l.garb, -0.6)}"/>
     <g clip-path="url(#${id}-clip)"><svg x="4" y="4" width="56" height="56" viewBox="14 4 68 68">${art}</svg></g>
     <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+    <path d="M8.5 24 A25 25 0 0 1 55.5 24" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>
     <circle cx="51" cy="51" r="11" fill="${l.icon}" stroke="#1b1826" stroke-width="2"/><svg x="44" y="44" width="14" height="14" viewBox="0 0 20 20">${classEmblem(l.classId)}</svg>`,
     size,
     ` class="token" aria-hidden="true"`,

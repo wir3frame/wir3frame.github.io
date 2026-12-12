@@ -172,6 +172,12 @@ UA used free tactical movement on a grid. **BX will not fake rules that osrlib d
   - Smooth animation (CSS and SVG) for movement, hits and spell effects.
   - Resolution-independent at any size.
 - **SVG component kit:** shared gradients, filters and material patterns (stone, wood, brick, foliage), and consistent stroke and corner radii.
+  - **Finish (quality pass, 2026-12-11):**
+    - `bodyGrad` shades in colour: warm torchlight on the lit side, a cool dusk in the shadow.
+    - `frameFinish` puts a vignette and a bevel on every framed picture: portraits, smallpics, scenes and adventure icons.
+    - Portraits get modelled faces, irises with catchlights, lids, hair sheen and strands, and light falling off down the body.
+    - Figures stand on soft contact shadows, and items sit on lit tiles with a drop shadow.
+    - In the UI, panels and buttons share a top sheen and edge light (`--sheen`, `--edge-light`), and card headings get a gilt rule.
 - **The 3D first-person view** keeps UA's grid: 3 to 4 visible depths, and left, centre and right positions. Wallset materials are drawn into precomputed perspective faces, with real depth lighting (darkness and fog falling off from the party's light source). Spike 2 chose pure SVG: every stone, flagstone and plank is projected as a polygon each frame, which keeps the texture perspective-correct. Moving and turning animate between cells instead of jumping. Doors, arches, stairs and overlays are layered by depth. Monsters seen in the 3D view are scaled by depth.
 - **Outdoors:** `open_sky` levels get sky and horizon backdrops that follow the time of day (`hour`, `daytime`). They use foliage, rock and building wallsets.
 - **Monsters at volume:** a *parametric* builder. Body archetypes (humanoid, quadruped, serpentine, insect or spider, amorphous, avian or winged, undead variants) are combined with parts (heads, weapons, armour, palette swaps). The builder produces a combat icon, a 3D-view sprite and a smallpic for each **monster family**. Monsters that matter most get hand-tuned work.
