@@ -406,9 +406,29 @@ function breathCloud(c: Ctx, colour: Hex, puffs: readonly (readonly [number, num
   return puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${gid})"/>`).join("");
 }
 
-function eyesAt(x: number, y: number, gap: number, r: number, c: Hex, glow = true): string {
-  const halo = glow ? `<circle cx="${f1(x - gap)}" cy="${f1(y)}" r="${f1(r * 2.4)}" fill="${c}" opacity="0.25"/><circle cx="${f1(x + gap)}" cy="${f1(y)}" r="${f1(r * 2.4)}" fill="${c}" opacity="0.25"/>` : "";
-  return `${halo}<circle cx="${f1(x - gap)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(x + gap)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}"/>`;
+/** Eye colours for faces whose eyes don't glow: people's, then beasts'. Picked by the spec's colours. */
+const HUMAN_IRIS = ["#4f74a8", "#5d8a4c", "#7a5232", "#56506a", "#6c96a8", "#8a6a3a"];
+const BEAST_IRIS = ["#8a5a2a", "#9a7a32", "#6a4a2a", "#a0682a"];
+
+/** A catchlight: the light's glint on a wet eye, up and to the left of where it looks. */
+function catchlight(x: number, y: number, r: number): string {
+  return `<circle cx="${f1(x - r * 0.32)}" cy="${f1(y - r * 0.34)}" r="${f1(Math.max(0.25, r * 0.28))}" fill="#fff" opacity="0.9"/>`;
+}
+
+/**
+ * A pair of eyes, `gap` either side of x, each of radius r. Glowing eyes burn: a halo, a hot pale
+ * core and a slit. A person's (`human`) have whites, an iris, a pupil and a lid; a beast's are an
+ * iris round a pupil. All catch the light.
+ */
+function eyesAt(x: number, y: number, gap: number, r: number, c: Hex, glow = true, human = false): string {
+  const one = (ex: number): string => {
+    if (glow)
+      return `<circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r * 2.4)}" fill="${c}" opacity="0.25"/><circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}"/><circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r * 0.55)}" fill="${mix(c, "#fff8e0", 0.6)}"/><ellipse cx="${f1(ex)}" cy="${f1(y)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.68)}" fill="#1e1a22" opacity="0.75"/>${catchlight(ex, y, r)}`;
+    if (human)
+      return `<ellipse cx="${f1(ex)}" cy="${f1(y)}" rx="${f1(r * 1.45)}" ry="${f1(r * 1.05)}" fill="#f3eee6"/><circle cx="${f1(ex)}" cy="${f1(y + r * 0.05)}" r="${f1(r * 0.85)}" fill="${c}"/><circle cx="${f1(ex)}" cy="${f1(y + r * 0.05)}" r="${f1(r * 0.42)}" fill="#16121c"/>${catchlight(ex, y, r)}<path d="M${pt(ex - r * 1.5, y - r * 0.1)} Q${pt(ex, y - r * 1.75)} ${pt(ex + r * 1.5, y - r * 0.1)}" stroke="#2a2230" stroke-width="${f1(Math.max(0.4, r * 0.26))}" fill="none" stroke-linecap="round"/>`;
+    return `<circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r)}" fill="${shade(c, -0.55)}"/><circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r * 0.78)}" fill="${c}"/><circle cx="${f1(ex)}" cy="${f1(y)}" r="${f1(r * 0.45)}" fill="#120e14"/>${catchlight(ex, y, r)}`;
+  };
+  return gap ? one(x - gap) + one(x + gap) : one(x);
 }
 
 function weaponArt(w: Weapon, hx: number, hy: number, k: number): string {
@@ -442,8 +462,10 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
   const skin = s.skin;
   const fill = c.g(skin, "skin");
   const ol = line(skin);
-  const eye = s.eyes ?? "#2a2230";
   const glowEyes = !!s.eyes;
+  const people = !s.head || s.head === "human" || s.head === "hag" || s.head === "fey" || s.head === "troll";
+  const palette = people ? HUMAN_IRIS : BEAST_IRIS;
+  const eye = s.eyes ?? palette[hash(`${s.skin}${s.cloth ?? ""}${s.hair ?? ""}`) % palette.length]!;
   let back = "";
   let out = "";
   // Ears behind the head.
@@ -487,7 +509,7 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
     case "lizard":
       out += `<path d="M${f1(cx - r * 0.9)} ${f1(cy - r * 0.2)} Q${f1(cx - r * 0.9)} ${f1(cy - r * 1.05)} ${f1(cx)} ${f1(cy - r * 1.05)} Q${f1(cx + r * 0.9)} ${f1(cy - r * 1.05)} ${f1(cx + r * 0.9)} ${f1(cy - r * 0.2)} Q${f1(cx + r * 0.75)} ${f1(cy + r * 1.2)} ${f1(cx)} ${f1(cy + r * 1.3)} Q${f1(cx - r * 0.75)} ${f1(cy + r * 1.2)} ${f1(cx - r * 0.9)} ${f1(cy - r * 0.2)} Z" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
       out += `<path d="M${f1(cx - r * 0.35)} ${f1(cy + r * 0.85)} Q${f1(cx)} ${f1(cy + r * 1.0)} ${f1(cx + r * 0.35)} ${f1(cy + r * 0.85)}" stroke="${ol}" stroke-width="0.9" fill="none"/>`;
-      out += `<ellipse cx="${f1(cx - r * 0.48)}" cy="${f1(cy - r * 0.3)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.13)}" fill="${eye}"/><ellipse cx="${f1(cx + r * 0.48)}" cy="${f1(cy - r * 0.3)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.13)}" fill="${eye}"/><path d="M${f1(cx - r * 0.48)} ${f1(cy - r * 0.42)} L${f1(cx - r * 0.48)} ${f1(cy - r * 0.18)} M${f1(cx + r * 0.48)} ${f1(cy - r * 0.42)} L${f1(cx + r * 0.48)} ${f1(cy - r * 0.18)}" stroke="#1e1a22" stroke-width="0.9"/>`;
+      out += `<ellipse cx="${f1(cx - r * 0.48)}" cy="${f1(cy - r * 0.3)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.13)}" fill="${eye}"/><ellipse cx="${f1(cx + r * 0.48)}" cy="${f1(cy - r * 0.3)}" rx="${f1(r * 0.2)}" ry="${f1(r * 0.13)}" fill="${eye}"/><path d="M${f1(cx - r * 0.48)} ${f1(cy - r * 0.42)} L${f1(cx - r * 0.48)} ${f1(cy - r * 0.18)} M${f1(cx + r * 0.48)} ${f1(cy - r * 0.42)} L${f1(cx + r * 0.48)} ${f1(cy - r * 0.18)}" stroke="#1e1a22" stroke-width="0.9"/>${catchlight(cx - r * 0.48, cy - r * 0.3, r * 0.15)}${catchlight(cx + r * 0.48, cy - r * 0.3, r * 0.15)}`;
       break;
     case "ape":
       out += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/><ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.32)}" rx="${f1(r * 0.62)}" ry="${f1(r * 0.48)}" fill="${shade(skin, -0.12)}"/><path d="M${f1(cx - r * 0.75)} ${f1(cy - r * 0.32)} Q${f1(cx)} ${f1(cy - r * 0.62)} ${f1(cx + r * 0.75)} ${f1(cy - r * 0.32)}" stroke="${ol}" stroke-width="${f1(r * 0.22)}" stroke-linecap="round" fill="none"/>`;
@@ -521,7 +543,7 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
       const disc = s.pattern ?? shade(skin, 0.4);
       for (const d of [-1, 1]) {
         out += `<circle cx="${f1(cx + d * r * 0.42)}" cy="${f1(cy - r * 0.08)}" r="${f1(r * 0.52)}" fill="${disc}" stroke="${shade(disc, -0.35)}" stroke-width="0.7"/>`;
-        out += `<circle cx="${f1(cx + d * r * 0.42)}" cy="${f1(cy - r * 0.08)}" r="${f1(r * 0.27)}" fill="${eye}"/><circle cx="${f1(cx + d * r * 0.42)}" cy="${f1(cy - r * 0.08)}" r="${f1(r * 0.13)}" fill="#1e1a22"/>`;
+        out += `<circle cx="${f1(cx + d * r * 0.42)}" cy="${f1(cy - r * 0.08)}" r="${f1(r * 0.27)}" fill="${eye}"/><circle cx="${f1(cx + d * r * 0.42)}" cy="${f1(cy - r * 0.08)}" r="${f1(r * 0.13)}" fill="#1e1a22"/>${catchlight(cx + d * r * 0.42, cy - r * 0.08, r * 0.27)}`;
       }
       out += `<path d="M${pt(cx - r * 0.2, cy + r * 0.25)} L${pt(cx + r * 0.2, cy + r * 0.25)} L${pt(cx, cy + r * 0.8)} Z" fill="#d8b84a" stroke="#6a5420" stroke-width="0.8" stroke-linejoin="round"/>`;
       break;
@@ -542,13 +564,13 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
       out += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r * 1.02)}" ry="${f1(r * 0.94)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
       if (s.pattern) out += `<path d="M${pt(cx, cy - r * 0.9)} L${pt(cx, cy - r * 0.5)} M${pt(cx - r * 0.3, cy - r * 0.86)} L${pt(cx - r * 0.2, cy - r * 0.55)} M${pt(cx + r * 0.3, cy - r * 0.86)} L${pt(cx + r * 0.2, cy - r * 0.55)} M${pt(cx - r * 1.0, cy + r * 0.05)} L${pt(cx - r * 0.6, cy + r * 0.1)} M${pt(cx - r * 0.98, cy + r * 0.35)} L${pt(cx - r * 0.62, cy + r * 0.3)} M${pt(cx + r * 1.0, cy + r * 0.05)} L${pt(cx + r * 0.6, cy + r * 0.1)} M${pt(cx + r * 0.98, cy + r * 0.35)} L${pt(cx + r * 0.62, cy + r * 0.3)}" stroke="${s.pattern}" stroke-width="${f1(r * 0.13)}" stroke-linecap="round"/>`;
       out += `<ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.45)}" rx="${f1(r * 0.52)}" ry="${f1(r * 0.34)}" fill="${shade(skin, 0.5)}"/><path d="M${pt(cx - r * 0.14, cy + r * 0.22)} L${pt(cx + r * 0.14, cy + r * 0.22)} L${pt(cx, cy + r * 0.38)} Z" fill="#3a2020"/><path d="M${pt(cx, cy + r * 0.38)} L${pt(cx, cy + r * 0.55)} M${pt(cx - r * 0.22, cy + r * 0.62)} Q${pt(cx, cy + r * 0.5)} ${pt(cx + r * 0.22, cy + r * 0.62)}" stroke="${ol}" stroke-width="0.8" fill="none"/>`;
-      for (const d of [-1, 1]) out += `<ellipse cx="${f1(cx + d * r * 0.38)}" cy="${f1(cy - r * 0.14)}" rx="${f1(r * 0.19)}" ry="${f1(r * 0.14)}" fill="${eye}"/><path d="M${pt(cx + d * r * 0.38, cy - r * 0.27)} L${pt(cx + d * r * 0.38, cy - r * 0.01)}" stroke="#1e1a22" stroke-width="${f1(r * 0.07)}"/>`;
+      for (const d of [-1, 1]) out += `<ellipse cx="${f1(cx + d * r * 0.38)}" cy="${f1(cy - r * 0.14)}" rx="${f1(r * 0.19)}" ry="${f1(r * 0.14)}" fill="${eye}"/><path d="M${pt(cx + d * r * 0.38, cy - r * 0.27)} L${pt(cx + d * r * 0.38, cy - r * 0.01)}" stroke="#1e1a22" stroke-width="${f1(r * 0.07)}"/>${catchlight(cx + d * r * 0.38, cy - r * 0.14, r * 0.15)}`;
       break;
     }
     case "troll": {
       // A long face with a drooping nose, warts and a wide mouth.
       out += `<ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.1)}" rx="${f1(r * 0.84)}" ry="${f1(r * 1.12)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
-      out += eyesAt(cx, cy - r * 0.28, r * 0.34, r * 0.12, eye, glowEyes);
+      out += eyesAt(cx, cy - r * 0.28, r * 0.34, r * (glowEyes ? 0.12 : 0.115), eye, glowEyes, true);
       out += `<path d="M${pt(cx - r * 0.4, cy + r * 0.86)} Q${pt(cx, cy + r * 1.02)} ${pt(cx + r * 0.4, cy + r * 0.86)}" stroke="${ol}" stroke-width="1" fill="none"/><path d="M${pt(cx - r * 0.3, cy + r * 0.9)} l${f1(r * 0.06)} ${f1(-r * 0.22)} l${f1(r * 0.08)} ${f1(r * 0.24)} M${pt(cx + r * 0.16, cy + r * 0.94)} l${f1(r * 0.06)} ${f1(-r * 0.22)} l${f1(r * 0.08)} ${f1(r * 0.22)}" fill="#f0ead0"/>`;
       out += `<path d="M${pt(cx - r * 0.14, cy - r * 0.18)} Q${pt(cx - r * 0.08, cy + r * 0.7)} ${pt(cx + r * 0.02, cy + r * 0.78)} Q${pt(cx + r * 0.38, cy + r * 0.72)} ${pt(cx + r * 0.14, cy - r * 0.18)} Z" fill="${shade(skin, 0.1)}" stroke="${ol}" stroke-width="0.9" stroke-linejoin="round"/>`;
       out += `<circle cx="${f1(cx - r * 0.5)}" cy="${f1(cy + r * 0.3)}" r="${f1(r * 0.08)}" fill="${shade(skin, -0.3)}"/><circle cx="${f1(cx + r * 0.55)}" cy="${f1(cy + r * 0.45)}" r="${f1(r * 0.07)}" fill="${shade(skin, -0.3)}"/>`;
@@ -557,7 +579,7 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
     case "cyclops": {
       out += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r * 0.92)}" ry="${f1(r)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
       out += `<path d="M${pt(cx - r * 0.6, cy - r * 0.42)} Q${pt(cx, cy - r * 0.72)} ${pt(cx + r * 0.6, cy - r * 0.42)}" stroke="${ol}" stroke-width="${f1(r * 0.16)}" fill="none" stroke-linecap="round"/>`;
-      out += `<ellipse cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" rx="${f1(r * 0.36)}" ry="${f1(r * 0.28)}" fill="#f4eedc" stroke="${ol}" stroke-width="0.8"/><circle cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" r="${f1(r * 0.16)}" fill="${s.eyes ?? "#3a6a8a"}"/><circle cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" r="${f1(r * 0.07)}" fill="#1e1a22"/>`;
+      out += `<ellipse cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" rx="${f1(r * 0.36)}" ry="${f1(r * 0.28)}" fill="#f4eedc" stroke="${ol}" stroke-width="0.8"/><circle cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" r="${f1(r * 0.16)}" fill="${s.eyes ?? "#3a6a8a"}"/><circle cx="${f1(cx)}" cy="${f1(cy - r * 0.12)}" r="${f1(r * 0.07)}" fill="#1e1a22"/>${catchlight(cx, cy - r * 0.12, r * 0.16)}<path d="M${pt(cx - r * 0.38, cy - r * 0.1)} Q${pt(cx, cy - r * 0.5)} ${pt(cx + r * 0.38, cy - r * 0.1)}" stroke="${ol}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
       out += `<path d="M${pt(cx - r * 0.1, cy + r * 0.1)} L${pt(cx + r * 0.05, cy + r * 0.35)} L${pt(cx - r * 0.12, cy + r * 0.32)}" stroke="${ol}" stroke-width="0.9" fill="none"/><path d="M${pt(cx - r * 0.38, cy + r * 0.6)} Q${pt(cx, cy + r * 0.48)} ${pt(cx + r * 0.38, cy + r * 0.6)}" stroke="${ol}" stroke-width="1" fill="none"/>`;
       break;
     }
@@ -586,7 +608,7 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
       // human, hag, fey
       const narrow = s.head === "fey" ? 0.86 : 1;
       out += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r * 0.9 * narrow)}" ry="${f1(r)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
-      out += eyesAt(cx, cy - r * 0.08, r * 0.34, r * (s.eyes ? 0.13 : 0.1), eye, glowEyes);
+      out += eyesAt(cx, cy - r * 0.08, r * 0.34, r * (s.eyes ? 0.13 : 0.115), eye, glowEyes, true);
       if (s.head === "hag") out += `<path d="M${f1(cx)} ${f1(cy)} L${f1(cx + r * 0.1)} ${f1(cy + r * 0.4)} L${f1(cx - r * 0.08)} ${f1(cy + r * 0.35)}" stroke="${ol}" stroke-width="0.9" fill="none" stroke-linejoin="round"/>`;
       out += `<path d="M${f1(cx - r * 0.28)} ${f1(cy + r * 0.52)} Q${f1(cx)} ${f1(cy + r * (s.tusks || s.eyes ? 0.48 : 0.64))} ${f1(cx + r * 0.28)} ${f1(cy + r * 0.52)}" stroke="${ol}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
     }
