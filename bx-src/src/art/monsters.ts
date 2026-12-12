@@ -718,14 +718,28 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
   } else if (garb === "robe" || garb === "dress") {
     out += `<path d="M${f1(cx - sh)} ${f1(shoulderY + 2)} Q${f1(cx)} ${f1(shoulderY - 4)} ${f1(cx + sh)} ${f1(shoulderY + 2)} L${f1(cx + sh + 6)} 94 Q${f1(cx)} 98 ${f1(cx - sh - 6)} 94 Z" fill="${c.g(cloth, "cloth")}" stroke="${line(cloth)}" stroke-width="1.1" stroke-linejoin="round"/>`;
     out += `<path d="M${f1(cx)} ${f1(shoulderY + 2)} L${f1(cx)} 94" stroke="${shade(cloth, -0.25)}" stroke-width="1"/><path d="M${f1(cx - hip)} ${f1(hipY - 6)} Q${f1(cx)} ${f1(hipY - 2)} ${f1(cx + hip)} ${f1(hipY - 6)}" stroke="#c9a14a" stroke-width="2.2" fill="none"/>`;
+    // Folds falling from the belt, lit on one edge, and a trimmed hem.
+    out += `<path d="M${pt(cx - hip * 0.55, hipY - 3)} Q${pt(cx - hip * 0.8, hipY + 14)} ${pt(cx - sh - 1, 93)} M${pt(cx + hip * 0.55, hipY - 3)} Q${pt(cx + hip * 0.8, hipY + 14)} ${pt(cx + sh + 1, 93)} M${pt(cx - hip * 0.2, hipY)} Q${pt(cx - hip * 0.3, hipY + 16)} ${pt(cx - hip * 0.45, 94)}" stroke="${shade(cloth, -0.35)}" stroke-width="0.9" fill="none" opacity="0.7"/><path d="M${pt(cx + hip * 0.2, hipY)} Q${pt(cx + hip * 0.3, hipY + 16)} ${pt(cx + hip * 0.45, 94)}" stroke="${mix(cloth, "#fff0d4", 0.4)}" stroke-width="0.8" fill="none" opacity="0.6"/><path d="M${pt(cx - sh - 5.4, 92.4)} Q${pt(cx, 96.4)} ${pt(cx + sh + 5.4, 92.4)}" stroke="#c9a14a" stroke-width="1.4" fill="none" opacity="0.85"/>`;
   } else {
     out += `<path d="${torso}" fill="${c.g(torsoC, "torso")}" stroke="${line(torsoC)}" stroke-width="1.1" stroke-linejoin="round"/>`;
     if (garb === "mail") {
       for (let y = shoulderY + 6; y < hipY; y += 4) out += `<path d="M${f1(cx - sh + 4)} ${f1(y)} Q${f1(cx)} ${f1(y + 2)} ${f1(cx + sh - 4)} ${f1(y)}" stroke="${shade(metal, -0.3)}" stroke-width="0.7" fill="none" stroke-dasharray="1.4 1.4"/>`;
       out += `<path d="M${f1(cx - hip - 2)} ${f1(hipY - 3)} L${f1(cx + hip + 2)} ${f1(hipY - 3)} L${f1(cx + hip + 4)} ${f1(hipY + 9)} L${f1(cx - hip - 4)} ${f1(hipY + 9)} Z" fill="${c.g(metal, "torso")}" stroke="${line(metal)}" stroke-width="1"/>`;
     }
+    if (garb === "plate") {
+      for (let i = 1; i <= 3; i++) {
+        const y = hipY - 2 - i * 4.2;
+        out += `<path d="M${pt(cx - hip, y)} Q${pt(cx, y + 2)} ${pt(cx + hip, y)}" stroke="${shade(metal, -0.35)}" stroke-width="0.8" fill="none"/>`;
+      }
+      out += [-1, 1].map((d) => `<circle cx="${f1(cx + d * (sh - 3))}" cy="${f1(shoulderY + 9)}" r="0.9" fill="${shade(metal, 0.45)}" stroke="${shade(metal, -0.4)}" stroke-width="0.4"/>`).join("");
+    }
     if (garb === "plate") out += `<path d="M${f1(cx - sh * 0.5)} ${f1(shoulderY + 6)} Q${f1(cx)} ${f1(shoulderY + 22)} ${f1(cx - 2)} ${f1(hipY - 6)}" stroke="${shade(metal, 0.5)}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${f1(cx - sh)}" cy="${f1(shoulderY + 3)}" r="${f1(6 * bulk)}" fill="${c.g(metal, "torso")}" stroke="${line(metal)}" stroke-width="1"/><circle cx="${f1(cx + sh)}" cy="${f1(shoulderY + 3)}" r="${f1(6 * bulk)}" fill="${c.g(metal, "torso")}" stroke="${line(metal)}" stroke-width="1"/>`;
     if (garb === "leather" || garb === "tunic" || garb === "cloak") out += `<path d="M${f1(cx - hip - 2)} ${f1(hipY - 4)} L${f1(cx + hip + 2)} ${f1(hipY - 4)} L${f1(cx + hip + 5)} ${f1(hipY + 9)} Q${f1(cx)} ${f1(hipY + 12)} ${f1(cx - hip - 5)} ${f1(hipY + 9)} Z" fill="${c.g(cloth, "cloth")}" stroke="${line(cloth)}" stroke-width="1"/><path d="M${f1(cx - hip - 1)} ${f1(hipY - 4)} L${f1(cx + hip + 1)} ${f1(hipY - 4)}" stroke="${garb === "leather" ? "#3a2414" : "#c9a14a"}" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (garb === "leather") {
+      out += `<path d="M${pt(cx, shoulderY + 3)} L${pt(cx, hipY - 5)}" stroke="${shade(cloth, -0.45)}" stroke-width="0.7" stroke-dasharray="1.2 1.2"/>`;
+      for (const [u, v] of [[-0.55, 0.3], [0.55, 0.3], [-0.45, 0.62], [0.45, 0.62], [-0.3, 0.9], [0.3, 0.9]] as const) out += `<circle cx="${f1(cx + u * sh)}" cy="${f1(shoulderY + 4 + v * (hipY - shoulderY - 10))}" r="0.9" fill="#c9b07a" stroke="#4a3220" stroke-width="0.4"/>`;
+    }
+    if (garb === "tunic") out += `<path d="M${pt(cx - 4, shoulderY + 1)} L${pt(cx, shoulderY + 7)} L${pt(cx + 4, shoulderY + 1)}" stroke="${shade(cloth, -0.45)}" stroke-width="1" fill="none" stroke-linejoin="round"/><path d="M${pt(cx - 1.5, shoulderY + 4)} l3 1 M${pt(cx - 1.2, shoulderY + 6)} l2.4 0.8" stroke="#e8dcc0" stroke-width="0.6"/>`;
     if (garb === "fur") out += `<path d="M${f1(cx - sh - 1)} ${f1(shoulderY + 2)} L${f1(cx + sh + 1)} ${f1(shoulderY + 2)} L${f1(cx + hip + 4)} ${f1(hipY + 8)} l-3 -3 l-3 4 l-3 -4 l-3 4 l-3 -4 l-3 4 l-3 -4 l-3 4 l-3 -3 L${f1(cx - hip - 4)} ${f1(hipY + 8)} Z" fill="${c.g(cloth, "cloth")}" stroke="${line(cloth)}" stroke-width="1" stroke-linejoin="round"/>`;
     if (garb === "rags" || garb === "loin") {
       const top = garb === "rags" ? hipY - 10 : hipY - 3;
@@ -755,7 +769,7 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
     held += weaponArt(s.weapon, lx, ly, 1);
     if (s.weapon === "claws") held += weaponArt("claws", rx, ry, 1);
   }
-  if (s.shield) held += `<circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(10 * Math.max(1, bulk * 0.9))}" fill="${c.g(s.shield, "shield")}" stroke="${line(s.shield)}" stroke-width="1.3"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(6.5 * Math.max(1, bulk * 0.9))}" fill="none" stroke="#c9a14a" stroke-width="1.2" opacity="0.8"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="2.4" fill="#e3c36a"/>`;
+  if (s.shield) held += `<circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(10 * Math.max(1, bulk * 0.9))}" fill="${c.g(s.shield, "shield")}" stroke="${line(s.shield)}" stroke-width="1.3"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="${f1(6.5 * Math.max(1, bulk * 0.9))}" fill="none" stroke="#c9a14a" stroke-width="1.2" opacity="0.8"/><circle cx="${f1(rx + 1)}" cy="${f1(ry - 4)}" r="2.4" fill="#e3c36a"/>${shieldDetail(rx + 1, ry - 4, 10 * Math.max(1, bulk * 0.9))}`;
 
   // From the front, what it holds is in front of it; from behind, behind it.
   if (c.back) out = (s.weapon === "bow" ? weaponArt("bow", lx, ly - 8, 1) : "") + held + out;
@@ -763,6 +777,17 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
   // Neck and head.
   out += capsule(cx, shoulderY - 6, cx, shoulderY + 1, 6 * Math.min(bulk, 1.2), skinFill, ol, 0.9);
   out += headArt(s, c, cx, headY, headR);
+  return out;
+}
+
+/** A round shield's finish: rivets round the rim, a glint along its lit edge, a shine on the boss. */
+function shieldDetail(x: number, y: number, r: number): string {
+  let out = "";
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.3;
+    out += `<circle cx="${f1(x + Math.cos(a) * r * 0.84)}" cy="${f1(y + Math.sin(a) * r * 0.84)}" r="0.7" fill="#e8e2d0" stroke="#5a5040" stroke-width="0.3"/>`;
+  }
+  out += `<path d="M${pt(x - r * 0.92, y - r * 0.3)} A${f1(r * 0.97)} ${f1(r * 0.97)} 0 0 1 ${pt(x - r * 0.2, y - r * 0.95)}" stroke="#fff" stroke-width="1" fill="none" opacity="0.5" stroke-linecap="round"/><circle cx="${f1(x - 0.7)}" cy="${f1(y - 0.8)}" r="0.8" fill="#fff8e0" opacity="0.9"/>`;
   return out;
 }
 
