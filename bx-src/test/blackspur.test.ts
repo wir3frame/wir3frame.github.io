@@ -20,6 +20,7 @@ import type { Game } from "../src/game/store";
 import { quickPartyCommand, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { bootNodeEngine } from "./node-engine";
 import { closeSetPieceCells } from "../src/module/setpiece-place";
+import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
 
 const FILE = fileURLToPath(new URL("../src/game/adventures/blackspur.bxmod.json", import.meta.url));
 const body = (doc: AdventureDocument) => doc as unknown as Record<string, unknown>;
@@ -336,10 +337,10 @@ describe("Gharak's set piece", () => {
 });
 
 describe("Blackspur's battles", () => {
-  it("can be won by six first-level characters fighting with Quick, the warlord's hall more than half the time", async () => {
+  it("can be won by six first-level characters fighting with Quick on each room's set piece, the warlord's hall more than half the time", async () => {
     const { player: api } = await bootNodeEngine();
     const { adventure, bx } = unpack(readFileSync(FILE, "utf8"));
-    const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown>, role: "referee" });
+    const info = await api.call("upload_adventure", { body: body(closeSetPieceCells(adventure, bx)), role: "referee" });
     const character_ids = await premadeParty(api, SIX);
     const l = (adventure.payload as unknown as Adventure).dungeons[0]!.levels[0]!;
     const results: Record<string, string> = {};
@@ -381,6 +382,14 @@ describe("Blackspur's battles", () => {
             if (view.mode === "exploring" && (await send({ command_type: "move_party", direction: dir } as AnyCommand)).accepted && view.mode !== "exploring") entered = true;
             if (view.mode !== "exploring") entered = true;
           }
+        // As the game does (game/setpieces.ts): the room's set piece, laid out before the first round.
+        const sp = bx!.set_pieces![`${D}:1:${a.id}`]!;
+        const laid = view.mode === "encounter" || view.mode === "tactical" ? await sendAsReferee(api, s.id, setBattlefieldCommand(compileSetPiece(sp))) : null;
+        if (!laid?.outcome.accepted) {
+          results[`${a.id}/${seed}`] = `set piece not laid out (${view.mode})`;
+          continue;
+        }
+        view = await api.call("get_player_view", { path });
         if (view.mode === "encounter") await send({ command_type: "engage_battle" } as AnyCommand);
         if (!tacticalOf(view)) {
           results[`${a.id}/${seed}`] = `no battle (${view.mode})`;
@@ -394,6 +403,7 @@ describe("Blackspur's battles", () => {
     // Every room but the last is won every time; Gharak's hall, a real boss fight even without spells
     // (Quick never casts sleep), at least half the time.
     const won = (id: string) => Object.entries(results).filter(([k, r]) => k.startsWith(`${id}/`) && r.startsWith("exploring")).length;
+    expect(Object.values(results).filter((r) => r.startsWith("set piece not")), JSON.stringify(results)).toEqual([]);
     for (const a of l.areas) if (a.encounter && a.id !== "warlord-hall") expect(won(a.id), `${a.id}: ${JSON.stringify(results)}`).toBe(3);
     expect(won("warlord-hall"), JSON.stringify(results)).toBeGreaterThanOrEqual(3);
   }, 900000);

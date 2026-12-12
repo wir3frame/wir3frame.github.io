@@ -36,7 +36,7 @@ export interface IsoField {
 }
 
 /** The props that stand up from the floor (on blocked squares), rather than lie on it. */
-export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table"]);
+export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth"]);
 
 /**
  * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
@@ -102,6 +102,36 @@ function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: numb
         `<path class="flame f1" d="M${cx - 3},${cy - 18} Q${cx - 1},${cy - 26} ${cx + 3},${cy - 31} Q${cx + 4},${cy - 24} ${cx + 4},${cy - 18} Z"/></g>`
       );
     }
+    case "barrel": {
+      // A cask on its end, with two iron hoops.
+      const [cx, cy] = project(x + 0.5, y + 0.5);
+      const [rx, ry, h] = [13, 6.5, 26];
+      const arc = (z: number) => `M${cx - rx},${cy - z} A${rx},${ry} 0 0 0 ${cx + rx},${cy - z}`;
+      const hoops = [5, h - 6].map((z) => `<path d="${arc(z)}" fill="none" stroke="${iron(0.8)}" stroke-width="2"/>`).join("");
+      return (
+        `<g class="iso-prop barrel"><path d="M${cx - rx},${cy - h} L${cx - rx},${cy} A${rx},${ry} 0 0 0 ${cx + rx},${cy} L${cx + rx},${cy - h} Z" fill="${lit(ws, ws.wood, light, 0.8)}"/>` +
+        `<path d="M${cx},${cy - h + ry} L${cx},${cy + ry} A${rx},${ry} 0 0 0 ${cx + rx},${cy} L${cx + rx},${cy - h} Z" fill="${lit(ws, ws.wood, light, 0.66)}"/>${hoops}` +
+        `<ellipse cx="${cx}" cy="${cy - h}" rx="${rx}" ry="${ry}" fill="${lit(ws, ws.woodDark, light, 1.05)}"/></g>`
+      );
+    }
+    case "crate": {
+      // A plank box with a brace across its south face.
+      const wood = (sh: number) => lit(ws, ws.wood, light, sh * 0.92);
+      return `<g class="iso-prop crate">${box(0.1, 0, 22, wood)}<line x1="${pt(0.1, 0.9, 0).split(",")[0]}" y1="${pt(0.1, 0.9, 0).split(",")[1]}" x2="${pt(0.9, 0.9, 22).split(",")[0]}" y2="${pt(0.9, 0.9, 22).split(",")[1]}" stroke="${lit(ws, ws.woodDark, light, 0.8)}" stroke-width="2"/></g>`;
+    }
+    case "anvil":
+      return `<g class="iso-prop anvil">${box(0.22, 0, 10, (sh) => lit(ws, ws.woodDark, light, sh))}${box(0.1, 10, 17, iron)}</g>`;
+    case "hearth": {
+      // A raised stone fire-bed, burning; squares of the same hearth join into one.
+      const [cx, cy] = project(x + 0.5, y + 0.5);
+      const t = cy - 12;
+      return (
+        `<g class="iso-prop hearth">${box(0.04, 0, 12, (sh) => stone(-0.25, sh), true)}` +
+        `<ellipse cx="${cx}" cy="${t}" rx="14" ry="7" fill="#5a2414"/><ellipse class="glow" cx="${cx}" cy="${t - 8}" rx="20" ry="14"/>` +
+        `<path class="flame" d="M${cx - 9},${t} Q${cx - 7},${t - 14} ${cx - 1},${t - 22} Q${cx + 2},${t - 12} ${cx + 9},${t} Z"/>` +
+        `<path class="flame f1" d="M${cx - 4},${t} Q${cx - 1},${t - 9} ${cx + 3},${t - 14} Q${cx + 5},${t - 7} ${cx + 5},${t} Z"/></g>`
+      );
+    }
     case "statue": {
       // A hooded figure on a plinth: the Hollow King, or whoever the room honours.
       const [cx, cy] = project(x + 0.5, y + 0.5);
@@ -124,6 +154,10 @@ function floorPropMarkup(kind: string, x: number, y: number, count = 1): string 
       return `<g class="iso-prop chains"><circle cx="${P(0.5, 0.5).split(",")[0]}" cy="${P(0.5, 0.5).split(",")[1]}" r="4"/><polyline points="${[0.5, 0.42, 0.34, 0.24, 0.16, 0.1].map((u, i) => P(u, 0.5 + (i % 2 ? 0.07 : -0.03) + i * 0.06)).join(" ")}"/></g>`;
     case "bones":
       return `<g class="iso-prop bones"><polyline points="${P(0.25, 0.4)} ${P(0.7, 0.55)}"/><polyline points="${P(0.4, 0.7)} ${P(0.62, 0.3)}"/><circle cx="${P(0.3, 0.65).split(",")[0]}" cy="${P(0.3, 0.65).split(",")[1]}" r="3.5"/></g>`;
+    case "straw":
+      return `<g class="iso-prop straw">${[[0.15, 0.3, 0.55, 0.4], [0.3, 0.6, 0.8, 0.5], [0.2, 0.75, 0.6, 0.85], [0.5, 0.2, 0.85, 0.3], [0.4, 0.45, 0.75, 0.7]].map(([a, b, c, d]) => `<polyline points="${P(a!, b!)} ${P(c!, d!)}"/>`).join("")}</g>`;
+    case "mat":
+      return `<g class="iso-prop mat"><polygon points="${P(0.15, 0.08)} ${P(0.85, 0.08)} ${P(0.85, 0.92)} ${P(0.15, 0.92)}"/></g>`;
     case "item": {
       // A dropped thing: a little bundle and a glint, or a heap of them.
       const pile = count >= 3;

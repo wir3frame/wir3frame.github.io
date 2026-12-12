@@ -1621,7 +1621,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": false
@@ -1730,7 +1730,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1935,7 +1935,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -2092,7 +2092,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": false
@@ -2207,7 +2207,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -2377,7 +2377,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -2512,7 +2512,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": false
@@ -2655,7 +2655,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -4394,6 +4394,151 @@
    "tactical_side_turns": "combatants"
   },
   "set_pieces": {
+   "blackspur:1:toll-gate": {
+    "notes": "Wreckage from the road: broken crates heaped by the gate, the dead mule under the plaque, a wagon wheel in pieces.",
+    "rows": [
+     "#>>###",
+     "#@.%%#",
+     "#.,.%#",
+     "#..XX#",
+     "#.MX,#",
+     "#>>###"
+    ]
+   },
+   "blackspur:1:gate-watch": {
+    "notes": "A barricade cuts the gatehouse in two: broken wagon boards across the middle, low enough to climb, and crates stacked at either end. The goblins hold it with their long spears; the hobgoblin stands behind them, by the watch table in the north-east corner.",
+    "rows": [
+     "#>>#########",
+     "#........TT#",
+     "#.......M..#",
+     "#XX,,,,,,XX#",
+     "#......,...#",
+     "#..,.......>",
+     "#..@.......>",
+     "###>>#######"
+    ]
+   },
+   "blackspur:1:kennel": {
+    "notes": "Straw, chains and gnawed bones; the water barrels in the north-east corner and a crate of feed in the south-west. The wolves come straight at the door.",
+    "rows": [
+     "##########",
+     ">.;;.~;;O#",
+     ">@.;%..;O#",
+     "#;.~...;;#",
+     "#.;..M.;.#",
+     "#;%.;;~.;#",
+     "#X;;..;%.#",
+     "##########"
+    ]
+   },
+   "blackspur:1:muster-hall": {
+    "notes": "Two rows of sleeping mats, north and south, and the pay chest and the silk under the war-banner on the west wall. The hobgoblins form up in the middle, between the rows.",
+    "rows": [
+     "################",
+     "#=.=.=.=.=.=...#",
+     "#=.=.=.=.=.=...#",
+     "#X.............>",
+     "#X....M.......@>",
+     "#X.............#",
+     "#X.............#",
+     "#=.=.=.=.=.=...#",
+     "#=.=.=.=.=.=..,#",
+     "###>>###########"
+    ]
+   },
+   "blackspur:1:mess": {
+    "notes": "The cookfire on the west wall, with its sheep on the spit, and two long tables at the east end. The cooks are at the fire.",
+    "rows": [
+     "#####>>#####",
+     "#.....@....#",
+     "#......TTTT#",
+     "#HH.%......#",
+     "#HH.M......#",
+     "#......TTTT#",
+     "#..,......%#",
+     "###>>#######"
+    ]
+   },
+   "blackspur:1:larder": {
+    "notes": "Sacks of grain by the door and barrels along the east wall, meat on hooks, spilt straw. The rats are everywhere.",
+    "rows": [
+     "###>>#####",
+     "#XX@.~.OO#",
+     "#X.....OO#",
+     "#;.%.M..O#",
+     "#;;.,...O#",
+     "##########"
+    ]
+   },
+   "blackspur:1:forge": {
+    "notes": "The great forge on the north wall, the anvil and the quench barrel in front of it, a bench on the south wall, and the coal heap in the south-east corner, over the secret door. The smith stands at his anvil.",
+    "rows": [
+     "###########>>#",
+     "#....HHHH....#",
+     "#....HHHH....#",
+     ">@...........>",
+     ">......M.....>",
+     "#.....N..O...#",
+     "#..........,,#",
+     "#.........,,,#",
+     "#.,TT.....,,,#",
+     "##############"
+    ]
+   },
+   "blackspur:1:pens": {
+    "notes": "Pens along the north and south walls, straw and chains in each; a water barrel in the corner. The jailer gets up from the middle of the room.",
+    "rows": [
+     "##########",
+     "#~;;~;;~;#",
+     "#;;.;;.;;#",
+     ">@......~#",
+     ">....M..;#",
+     "#;;.;;.;;#",
+     "#~;;~;;~O#",
+     "##########"
+    ]
+   },
+   "blackspur:1:war-shrine": {
+    "notes": "The altar heaped with trophies at the east end, braziers in the corners either side of it; the dwarves' dead stand in their niches along the north and south walls, with bones where some have already stepped down. Ukrath chants in front of the altar.",
+    "rows": [
+     "############",
+     "#...S..S..B#",
+     "#..%.......#",
+     ">@.........#",
+     ">.......%..#",
+     "#.......MAA#",
+     "#.%.,....AA#",
+     "#..........#",
+     "#..S..S...B#",
+     "#>>#########"
+    ]
+   },
+   "blackspur:1:plunder-vault": {
+    "notes": "Chests, casks and bales of a month of caravans stacked along the walls, and the jewel box on a trestle by the west wall.",
+    "rows": [
+     "##########",
+     "#XX.OO.XX#",
+     "#X......X#",
+     "#T.......>",
+     "#T......@>",
+     "#.M......#",
+     "#XX.,,.XX#",
+     "##########"
+    ]
+   },
+   "blackspur:1:mint": {
+    "notes": "The counting table in the middle, and the dies' striking anvil and the old coin chests in the north-east corner.",
+    "rows": [
+     "########",
+     "#....NX#",
+     "#.....X#",
+     ">@.TT..#",
+     ">..TT..#",
+     "#....M.#",
+     "#.,....#",
+     "########"
+    ]
+   },
    "blackspur:1:warlord-hall": {
     "notes": "Gharak and his bodyguards at the north end, by his seat. The party comes in at the war doors on the east side; the pillars break up the bodyguards' charge.",
     "rows": [

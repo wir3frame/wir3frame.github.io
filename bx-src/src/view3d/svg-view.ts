@@ -50,7 +50,7 @@ interface Prop {
 }
 
 /** The things that lie flat on the floor, drawn with it. */
-const FLAT = new Set(["rubble", "chains", "bones"]);
+const FLAT = new Set(["rubble", "chains", "bones", "straw", "mat"]);
 
 /** A fixture on one side of a wall: an alcove, a sconce, a lever. */
 interface Fixed {
@@ -281,8 +281,8 @@ export class SvgView {
   /** Light at a world point: the party's light, or a wall torch if that's brighter. */
   private lightFn(cam: Cam, now: number): Light {
     const near = this.decor.filter((d) => d.kind === "torch" && Math.hypot(d.X - cam.x, d.Y - cam.y) < RADIUS + 3);
-    // A brazier burns like a torch, a little lower and brighter.
-    const fires = this.props.filter((p) => p.kind === "brazier" && Math.hypot(p.X - cam.x, p.Y - cam.y) < RADIUS + 3);
+    // A brazier or a hearth burns like a torch, a little lower and brighter.
+    const fires = this.props.filter((p) => (p.kind === "brazier" || p.kind === "hearth") && Math.hypot(p.X - cam.x, p.Y - cam.y) < RADIUS + 3);
     return (X, Y, V = 0.5) => {
       let L = this.lightAt(Math.hypot(X - cam.x, Y - cam.y, (V - 0.5) * 0.6), now);
       for (const t of near) {
@@ -506,21 +506,20 @@ export class SvgView {
       }
       case "statue":
         return [...inset(0.06, 0, 0.12, stone(-0.15)), ...inset(0.14, 0.12, 0.62, stone(-0.05)), ...inset(0.17, 0.62, 0.76, stone(0.05))];
-      case "brazier": {
-        const out = [...this.box(cam, x + 0.23, y + 0.23, x + 0.27, y + 0.27, 0, 0.36, iron, light), ...this.box(cam, x + 0.14, y + 0.14, x + 0.36, y + 0.36, 0.36, 0.42, iron, light)];
-        const f = this.point(cam, p.X, p.Y, 0.42);
-        if (f) {
-          const s = (0.06 * this.vp.f) / f.z;
-          const t = now + (hash(`${p.sx},${p.sy}`) % 997);
-          const k = 1 + 0.12 * Math.sin(t * 0.021) + 0.07 * Math.sin(t * 0.047 + 1);
-          const sway = Math.sin(t * 0.013) * s * 0.12;
-          const X = (n: number) => n.toFixed(1);
-          out.push(`<circle cx="${X(f.x)}" cy="${X(f.y - s)}" r="${X(s * 3.4 * k)}" fill="url(#svgv-flame)"/>`);
-          out.push(`<path d="M${X(f.x - s)} ${X(f.y)} Q${X(f.x - s + sway)} ${X(f.y - s * 1.6 * k)} ${X(f.x + sway * 2)} ${X(f.y - s * 2.6 * k)} Q${X(f.x + s + sway)} ${X(f.y - s * 1.6 * k)} ${X(f.x + s)} ${X(f.y)} Z" fill="#ff9a3a"/>`);
-          out.push(`<path d="M${X(f.x - s * 0.45)} ${X(f.y)} Q${X(f.x + sway)} ${X(f.y - s * 1.7 * k)} ${X(f.x + s * 0.45)} ${X(f.y)} Z" fill="#ffe28a"/>`);
-        }
-        return out;
-      }
+      case "brazier":
+        return [...this.box(cam, x + 0.23, y + 0.23, x + 0.27, y + 0.27, 0, 0.36, iron, light), ...this.box(cam, x + 0.14, y + 0.14, x + 0.36, y + 0.36, 0.36, 0.42, iron, light), ...this.flame(cam, p, 0.42, 0.06, now)];
+      case "hearth":
+        return [...inset(0.02, 0, 0.18, stone(-0.25), true), ...this.flame(cam, p, 0.18, 0.075, now)];
+      case "barrel":
+        return [...inset(0.09, 0, 0.42, wood(ws.wood)), ...inset(0.085, 0.07, 0.1, iron), ...inset(0.085, 0.31, 0.34, iron)];
+      case "crate":
+        return inset(0.05, 0, 0.34, wood(tone(ws.wood, 1, 0.1)));
+      case "anvil":
+        return [...inset(0.15, 0, 0.16, wood(ws.woodDark)), ...this.box(cam, x + 0.06, y + 0.17, x + 0.44, y + 0.33, 0.16, 0.24, iron, light)];
+      case "straw":
+        return [0, 1, 2].map((i) => flat([[0.1 + i * 0.25, 0.2 + i * 0.2], [0.5 + i * 0.15, 0.15 + i * 0.25], [0.52 + i * 0.15, 0.22 + i * 0.25], [0.12 + i * 0.25, 0.27 + i * 0.2]], lit(ws, [196, 168, 92], Lf)));
+      case "mat":
+        return [flat([[0.15, 0.08], [0.85, 0.08], [0.85, 0.92], [0.15, 0.92]], lit(ws, [112, 64, 52], Lf))];
       case "rubble":
         return [flat([[0.15, 0.25], [0.4, 0.18], [0.45, 0.42], [0.2, 0.45]], lit(ws, tone(ws.stone, -0.1, 0.1), Lf)), flat([[0.55, 0.55], [0.8, 0.5], [0.85, 0.78], [0.6, 0.82]], lit(ws, tone(ws.stone, 0.1, 0.1), Lf))];
       case "chains":
@@ -529,6 +528,22 @@ export class SvgView {
         return [flat([[0.2, 0.35], [0.75, 0.55], [0.72, 0.61], [0.17, 0.41]], lit(ws, [220, 210, 190], Lf)), flat([[0.4, 0.75], [0.62, 0.25], [0.68, 0.28], [0.46, 0.78]], lit(ws, [200, 190, 170], Lf))];
     }
     return [];
+  }
+
+  /** A fire burning at height V over a prop's square, `size` its scale. */
+  private flame(cam: Cam, p: Prop, V: number, size: number, now: number): string[] {
+    const out: string[] = [];
+    const f = this.point(cam, p.X, p.Y, V);
+    if (!f) return out;
+    const s = (size * this.vp.f) / f.z;
+    const t = now + (hash(`${p.sx},${p.sy}`) % 997);
+    const k = 1 + 0.12 * Math.sin(t * 0.021) + 0.07 * Math.sin(t * 0.047 + 1);
+    const sway = Math.sin(t * 0.013) * s * 0.12;
+    const X = (n: number) => n.toFixed(1);
+    out.push(`<circle cx="${X(f.x)}" cy="${X(f.y - s)}" r="${X(s * 3.4 * k)}" fill="url(#svgv-flame)"/>`);
+    out.push(`<path d="M${X(f.x - s)} ${X(f.y)} Q${X(f.x - s + sway)} ${X(f.y - s * 1.6 * k)} ${X(f.x + sway * 2)} ${X(f.y - s * 2.6 * k)} Q${X(f.x + s + sway)} ${X(f.y - s * 1.6 * k)} ${X(f.x + s)} ${X(f.y)} Z" fill="#ff9a3a"/>`);
+    out.push(`<path d="M${X(f.x - s * 0.45)} ${X(f.y)} Q${X(f.x + sway)} ${X(f.y - s * 1.7 * k)} ${X(f.x + s * 0.45)} ${X(f.y)} Z" fill="#ffe28a"/>`);
+    return out;
   }
 
   /** An arch: two jambs and a rounded lintel, with a keystone. */

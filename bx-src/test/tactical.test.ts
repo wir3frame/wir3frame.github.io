@@ -10,11 +10,39 @@ import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
 import { sendAsReferee } from "../src/module/runtime";
-import { attackTargets, bounds, key, parseEdge, pathTo, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
+import { attackTargets, bounds, hiddenSquares, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
 
 describe("tactical helpers", () => {
+  it("with no foe in sight, Quick goes to look behind what hides them", () => {
+    // A 5 × 3 field with a pillar at (2,1): the member at (0,1) can't see the squares in its shadow.
+    const t = {
+      width: 5,
+      height: 3,
+      origin: [0, 0],
+      seen: null,
+      blocked: [[2, 1]],
+      combatants: [{ id: "me", side: "party", able: true, square: [0, 1], facing: "east" }],
+    } as unknown as Parameters<typeof hiddenSquares>[0];
+    expect(hiddenSquares(t).map((q) => key(q))).toEqual(["4,0", "3,1", "4,1", "4,2"]);
+    const preview = {
+      character_id: "me",
+      attacks: [],
+      body_attacks: [],
+      pass_through: [],
+      moves: [
+        { square: [1, 0], via: [0, 1], cost: 3, hazards: [] },
+        { square: [2, 0], via: [1, 0], cost: 5, hazards: [] },
+        { square: [3, 0], via: [2, 0], cost: 7, hazards: [] },
+      ],
+    } as unknown as Parameters<typeof quickCommand>[1];
+    // The cheapest move that comes next to the shadow: round the pillar's north side.
+    expect(quickCommand(t, preview)).toEqual({ command_type: "move_combatant", character_id: "me", path: [[0, 1], [1, 0], [2, 0]] });
+    // Everything in view: nothing to look for, so the turn ends.
+    expect(quickCommand({ ...t, blocked: [] }, preview)).toEqual({ command_type: "end_tactical_turn", character_id: "me" });
+  });
+
   it("builds a path back through each square's via, crossing an ally's square", () => {
     // From (0,0): east to (1,0), which an ally holds (pass through only), then to (2,0) and (2,1).
     const preview = {

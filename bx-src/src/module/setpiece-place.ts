@@ -20,7 +20,7 @@ type Cell = readonly [number, number];
 type Dir = "north" | "east" | "south" | "west";
 
 /** The things that stand on the floor and block: drawn standing, and closing their cell while exploring. */
-export const LARGE_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table"]);
+export const LARGE_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth"]);
 
 export interface PlacedProp {
   square: Square;
@@ -74,6 +74,12 @@ export function placeSetPiece(piece: SetPiece, cells: readonly Cell[]): PlacedPi
       if (rock.has(k) && !outer.has(k)) (outer.add(k), queue.push([x + dx, y + dy]));
     }
   }
+  // A way out drawn in a wall of rock along the field's edge is a doorway in the room's wall, not
+  // part of the room, so it's left out when the field is laid on the room.
+  const rows = piece.rows;
+  const wallLine = (sq: Square[]) => sq.every(([x, y]) => rows[y]![x] === ">" || rock.has(key(x, y)));
+  const line = (n: number, f: (i: number) => Square) => Array.from({ length: n }, (_, i) => f(i));
+  for (const edge of [line(w, (i) => [i, 0]), line(w, (i) => [i, h - 1]), line(h, (i) => [0, i]), line(h, (i) => [w - 1, i])]) if (wallLine(edge)) for (const [x, y] of edge) outer.add(key(x, y));
   const inside: Square[] = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!outer.has(key(x, y))) inside.push([x, y]);
   const box = (sq: readonly (readonly [number, number])[]) => ({

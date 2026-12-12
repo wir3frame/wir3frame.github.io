@@ -8,9 +8,12 @@
 //   P  a pillar        A  an altar (blocked)         M  where the monsters gather
 //   B  a brazier       S  a statue (blocked)         >  floor with a way out on the field's edge
 //   ,  rubble          ~  chains on the floor        %  bones
-//   T  a table (blocked)
-// Pillars, altars, braziers, statues and tables block movement and sight like rock, and are drawn as
-// themselves; rubble, chains and bones are only floor dressing. While exploring, a 10-foot cell with
+//   T  a table (blocked)       O  a barrel (blocked)        X  a crate (blocked)
+//   N  an anvil (blocked)      H  a hearth, burning (blocked)
+//   ;  straw on the floor      =  a sleeping mat
+// Pillars, altars, braziers, statues, tables, barrels, crates, anvils and hearths block movement and
+// sight like rock, and are drawn as themselves; rubble, chains, bones, straw and mats are only floor
+// dressing. While exploring, a 10-foot cell with
 // one of the large ones in it is closed to the party (module/setpiece-place.ts).
 import type { AnyCommand } from "../engine/api";
 import type { BattlefieldInput } from "../engine/bxapi";
@@ -34,9 +37,15 @@ export const SET_PIECE_LEGEND: Record<string, { name: string; blocked: boolean; 
   B: { name: "brazier", blocked: true, prop: "brazier" },
   S: { name: "statue", blocked: true, prop: "statue" },
   T: { name: "table", blocked: true, prop: "table" },
+  O: { name: "barrel", blocked: true, prop: "barrel" },
+  X: { name: "crate", blocked: true, prop: "crate" },
+  N: { name: "anvil", blocked: true, prop: "anvil" },
+  H: { name: "hearth", blocked: true, prop: "hearth" },
   ",": { name: "rubble", blocked: false, prop: "rubble" },
   "~": { name: "chains", blocked: false, prop: "chains" },
   "%": { name: "bones", blocked: false, prop: "bones" },
+  ";": { name: "straw", blocked: false, prop: "straw" },
+  "=": { name: "sleeping mat", blocked: false, prop: "mat" },
 };
 
 /** osrlib's limits: a side of at most 128 squares, and a command of at most 65,536 bytes. */

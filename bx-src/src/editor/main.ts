@@ -15,7 +15,7 @@ import { LevelIso } from "./level-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
-import { createSampleParty, registerBundledSidecars } from "../game/setup";
+import { createSampleParty, installBundledAdventures, registerBundledSidecars } from "../game/setup";
 import { ModuleError, copySidecar, emptySidecar, importModule, pack, sidecarFor, unpack } from "../module/bxmod";
 import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import { type Dir, edgeKey } from "../view3d/map";
@@ -1765,6 +1765,10 @@ async function boot() {
   try {
     const info = await transport.boot();
     bar.done();
+    // The built-in adventures as this build ships them, as the game installs them, so New… copies the
+    // current ones even when the editor is opened before the game after an update.
+    el.textContent = "Installing the adventures…";
+    await installBundledAdventures(api);
     registerOfflineCache();
     el.textContent = `bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
     el.className = "engine ok";

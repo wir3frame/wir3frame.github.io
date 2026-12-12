@@ -60,6 +60,8 @@ svg.iso .iso-feature.cache .lid { fill: #a8733a; stroke: #3a240e; stroke-width: 
 .iso .iso-prop.chains polyline, .iso .iso-prop.chains circle { fill: none; stroke: rgb(70 70 78); stroke-width: 2.4; stroke-dasharray: 3 1.5; }
 .iso .iso-prop.bones polyline { stroke: rgb(226 218 196 / .9); stroke-width: 2.2; stroke-linecap: round; }
 .iso .iso-prop.bones circle { fill: rgb(226 218 196 / .9); }
+.iso .iso-prop.straw polyline { stroke: rgb(196 168 92 / .85); stroke-width: 1.6; stroke-linecap: round; }
+.iso .iso-prop.mat polygon { fill: rgb(112 64 52 / .85); stroke: rgb(60 34 28 / .8); stroke-width: 1; }
 .iso .iso-prop.item .bundle { fill: #8a6a3e; stroke: #3b2a16; stroke-width: 1; }
 .iso .iso-prop.item .glint { fill: #fff3c0; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .iso .iso-prop .flame { animation: none; } }

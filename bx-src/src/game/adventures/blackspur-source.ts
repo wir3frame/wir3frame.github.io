@@ -177,7 +177,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
             ["hobgoblin", 1, [7]],
             ["goblin", 4],
           ],
-          { aware: true },
+          { aware: true, seen: true },
         ),
         features: [cache("watch-table", "A table of dice, bones and a little heap of toll money.", { coins: { gp: 30, sp: 200 } })],
       },
@@ -192,7 +192,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
             ["normal_wolf", 2],
             ["hobgoblin", 1],
           ],
-          { lair: true },
+          { lair: true, seen: true },
         ),
         features: [
           cache("wolf-collars", "Two spiked collars studded with silver.", { valuables: [jewel("Silver-studded collar", 60, 15), jewel("Silver-studded collar", 60, 15)] }),
@@ -205,7 +205,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
         description:
           "The dwarves' toll-hall, now the war-band's barracks. Sleeping mats lie in neat rows, shields and spears hang on pegs above each one, and a war-banner of iron teeth on a red field hangs from the far wall. Hobgoblins are rising from their mats and reaching for their spears.",
         notes: "Four warriors of the Iron Teeth, the rest of the band being out on the road. Their pay chest is under the banner, with bolts of silk from the last caravan.",
-        encounter: enc([["hobgoblin", 4]], { lair: true }),
+        encounter: enc([["hobgoblin", 4]], { lair: true, seen: true }),
         features: [
           cache("pay-chest", "An iron-bound pay chest under the war-banner.", { coins: { gp: 600, sp: 1500 } }),
           cache("silk-bolts", "Bolts of dyed silk, stacked like firewood.", {
@@ -219,7 +219,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
         description:
           "Long tables and a cookfire with a whole sheep on the spit. Goblins in iron collars are cooking, and they turn with knives and cleavers in their hands, not sure whether to fight or to run.",
         notes: "Slave cooks. The war-band eats off plate taken from the caravans.",
-        encounter: enc([["goblin", 4]]),
+        encounter: enc([["goblin", 4]], { seen: true }),
         features: [
           cache("mess-plate", "Silver plate and a drinking horn on the warlord's end of the table.", {
             valuables: [jewel("Silver platter", 100, 20), jewel("Silver platter", 100, 20), jewel("Silver platter", 100, 20), jewel("Dwarven drinking horn, banded in gold", 150, 10)],
@@ -231,7 +231,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
         name: "Larder",
         description: "Hooks of meat, sacks of grain and barrels from the caravans, and over all of it, rats: rats as big as dogs, fat on the war-band's food.",
         notes: "Giant rats. Among the barrels is a small cask of pepper the hobgoblins took for gunpowder and left alone.",
-        encounter: enc([["giant_rat", 8]], { lair: true }),
+        encounter: enc([["giant_rat", 8]], { lair: true, seen: true }),
         features: [
           cache("pepper-cask", "A little cask, sealed and stamped with a merchant's mark.", {
             cell: [1, 18],
@@ -252,7 +252,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
             ["hobgoblin", 1, [9]],
             ["fire_beetle", 2],
           ],
-          { lair: true },
+          { lair: true, seen: true },
         ),
         features: [
           cache("anvil-ingots", "Silver ingots stacked by the anvil, and a fine dagger on the bench.", {
@@ -267,7 +267,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
         description:
           "Iron pens line the walls, and in them sit the caravan's people, filthy and chained: two drovers and a broad, grey-haired woman who stands up as you come in. A hobgoblin jailer sits on a stool with the keys on his belt.",
         notes: "Hulda Marr, the caravan master, and two of her drovers. The jailer fights.",
-        encounter: enc([["hobgoblin", 1, [6]]], { aware: true }),
+        encounter: enc([["hobgoblin", 1, [6]]], { aware: true, seen: true }),
         features: [cache("jailer-purse", "The jailer's purse.", { coins: { gp: 40 } })],
       },
       I: {
@@ -281,7 +281,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
             [ukrath, 1, [8]],
             ["skeleton", 4],
           ],
-          { lair: true },
+          { lair: true, seen: true },
         ),
         features: [
           cache("trophy-altar", "The altar, heaped with trophies.", {
@@ -482,11 +482,73 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
 
   // ---- The sidecar: people, events, rumours, the warlord's battlefield ---------------------------
   bx.ruleset = { combat_mode: "tactical", tactical_side_turns: "combatants" };
+  // Every room has a set piece (module/setpiece.ts), furnished for what it's for: its battlefield when
+  // there's a fight there, and its things in the 3D view, where the large ones close their cells. Each
+  // is the room's own squares inside a border of rock, with its doors where the map has them; every
+  // keyed encounter has the party aware of it, so its set piece is always laid out.
   // Gharak's fight is on a hand-made battlefield (module/setpiece.ts): the dwarf lords' hall, its
   // pillars in two rows, braziers either side of the warlord's seat, a defaced statue in each corner,
   // the war-band's feast bones and chains on the floor, the war doors from the shrine on the east and
   // the iron door to the vault on the west.
   bx.set_pieces = {
+    [`${D}:1:toll-gate`]: {
+      notes: "Wreckage from the road: broken crates heaped by the gate, the dead mule under the plaque, a wagon wheel in pieces.",
+      rows: ["#>>###", "#@.%%#", "#.,.%#", "#..XX#", "#.MX,#", "#>>###"],
+    },
+    [`${D}:1:gate-watch`]: {
+      notes:
+        "A barricade cuts the gatehouse in two: broken wagon boards across the middle, low enough to climb, and crates stacked at either end. The goblins hold it with their long spears; the hobgoblin stands behind them, by the watch table in the north-east corner.",
+      rows: ["#>>#########", "#........TT#", "#.......M..#", "#XX,,,,,,XX#", "#......,...#", "#..,.......>", "#..@.......>", "###>>#######"],
+    },
+    [`${D}:1:kennel`]: {
+      notes: "Straw, chains and gnawed bones; the water barrels in the north-east corner and a crate of feed in the south-west. The wolves come straight at the door.",
+      rows: ["##########", ">.;;.~;;O#", ">@.;%..;O#", "#;.~...;;#", "#.;..M.;.#", "#;%.;;~.;#", "#X;;..;%.#", "##########"],
+    },
+    [`${D}:1:muster-hall`]: {
+      notes: "Two rows of sleeping mats, north and south, and the pay chest and the silk under the war-banner on the west wall. The hobgoblins form up in the middle, between the rows.",
+      rows: [
+        "################",
+        "#=.=.=.=.=.=...#",
+        "#=.=.=.=.=.=...#",
+        "#X.............>",
+        "#X....M.......@>",
+        "#X.............#",
+        "#X.............#",
+        "#=.=.=.=.=.=...#",
+        "#=.=.=.=.=.=..,#",
+        "###>>###########",
+      ],
+    },
+    [`${D}:1:mess`]: {
+      notes: "The cookfire on the west wall, with its sheep on the spit, and two long tables at the east end. The cooks are at the fire.",
+      rows: ["#####>>#####", "#.....@....#", "#......TTTT#", "#HH.%......#", "#HH.M......#", "#......TTTT#", "#..,......%#", "###>>#######"],
+    },
+    [`${D}:1:larder`]: {
+      notes: "Sacks of grain by the door and barrels along the east wall, meat on hooks, spilt straw. The rats are everywhere.",
+      rows: ["###>>#####", "#XX@.~.OO#", "#X.....OO#", "#;.%.M..O#", "#;;.,...O#", "##########"],
+    },
+    [`${D}:1:forge`]: {
+      notes:
+        "The great forge on the north wall, the anvil and the quench barrel in front of it, a bench on the south wall, and the coal heap in the south-east corner, over the secret door. The smith stands at his anvil.",
+      rows: ["###########>>#", "#....HHHH....#", "#....HHHH....#", ">@...........>", ">......M.....>", "#.....N..O...#", "#..........,,#", "#.........,,,#", "#.,TT.....,,,#", "##############"],
+    },
+    [`${D}:1:pens`]: {
+      notes: "Pens along the north and south walls, straw and chains in each; a water barrel in the corner. The jailer gets up from the middle of the room.",
+      rows: ["##########", "#~;;~;;~;#", "#;;.;;.;;#", ">@......~#", ">....M..;#", "#;;.;;.;;#", "#~;;~;;~O#", "##########"],
+    },
+    [`${D}:1:war-shrine`]: {
+      notes:
+        "The altar heaped with trophies at the east end, braziers in the corners either side of it; the dwarves' dead stand in their niches along the north and south walls, with bones where some have already stepped down. Ukrath chants in front of the altar.",
+      rows: ["############", "#...S..S..B#", "#..%.......#", ">@.........#", ">.......%..#", "#.......MAA#", "#.%.,....AA#", "#..........#", "#..S..S...B#", "#>>#########"],
+    },
+    [`${D}:1:plunder-vault`]: {
+      notes: "Chests, casks and bales of a month of caravans stacked along the walls, and the jewel box on a trestle by the west wall.",
+      rows: ["##########", "#XX.OO.XX#", "#X......X#", "#T.......>", "#T......@>", "#.M......#", "#XX.,,.XX#", "##########"],
+    },
+    [`${D}:1:mint`]: {
+      notes: "The counting table in the middle, and the dies' striking anvil and the old coin chests in the north-east corner.",
+      rows: ["########", "#....NX#", "#.....X#", ">@.TT..#", ">..TT..#", "#....M.#", "#.,....#", "########"],
+    },
     [`${D}:1:warlord-hall`]: {
       notes: "Gharak and his bodyguards at the north end, by his seat. The party comes in at the war doors on the east side; the pillars break up the bodyguards' charge.",
       // The hall's own 16 by 10 squares inside a border of rock, as the editor draws a set piece from
