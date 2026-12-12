@@ -2027,6 +2027,39 @@ export function monsterSprite(family: string, fleeing = false): { markup: string
 }
 
 /** A framed small picture of a monster family: the encounter panel's portrait. */
+/** The back wall of a smallpic: faint courses of stone, laid out the same way each time for a family. */
+function smallpicStones(seed: string, w: number, h: number): string {
+  let n = hash(seed) || 1;
+  const next = () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+  let out = "";
+  for (let y = 0, row = 0; y < h * 0.78; y += 13, row++)
+    for (let x = row % 2 ? -12 : 0; x < w; ) {
+      const bw = 20 + next() * 14;
+      const bh = Math.min(13, h * 0.78 - y) - 1.6;
+      if (bh > 2) out += `<rect x="${f1(x + 0.8)}" y="${f1(y + 0.8)}" width="${f1(bw - 1.6)}" height="${f1(bh)}" rx="1.4" fill="#fff" opacity="${(0.025 + next() * 0.03).toFixed(3)}"/><path d="M${f1(x + 2)} ${f1(y + bh + 0.6)} L${f1(x + bw - 2)} ${f1(y + bh + 0.6)}" stroke="#000" stroke-opacity="0.25" stroke-width="0.8"/>`;
+      x += bw;
+    }
+  return out;
+}
+
+/** Flagstones on a smallpic's floor, their joints running toward the back. */
+function smallpicFlags(w: number, h: number): string {
+  const y0 = h * 0.78;
+  let out = "";
+  for (let i = -4; i <= 4; i++) out += `<path d="M${f1(w / 2 + i * w * 0.09)} ${f1(y0)} L${f1(w / 2 + i * w * 0.2)} ${h}" stroke="#000" stroke-opacity="0.3" stroke-width="0.8"/>`;
+  for (const t of [0.3, 0.65]) out += `<path d="M0 ${f1(y0 + (h - y0) * t)} L${w} ${f1(y0 + (h - y0) * t)}" stroke="#000" stroke-opacity="0.25" stroke-width="0.8"/>`;
+  return out;
+}
+
+/** Dust hanging in the light round the creature. */
+function smallpicMotes(seed: string, w: number, h: number, c: string): string {
+  let n = hash(`m${seed}`) || 1;
+  const next = () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+  let out = "";
+  for (let i = 0; i < 12; i++) out += `<circle cx="${f1(w * (0.15 + next() * 0.7))}" cy="${f1(h * (0.15 + next() * 0.55))}" r="${(0.4 + next() * 0.6).toFixed(2)}" fill="${c}" opacity="${(0.25 + next() * 0.4).toFixed(2)}"/>`;
+  return out;
+}
+
 export function monsterSmallpic(family: string, label = "", w = 160, h = 120): string {
   const { markup, spec } = figureMarkup(family);
   const id = uniq(`ms-${family}`);
@@ -2037,10 +2070,11 @@ export function monsterSmallpic(family: string, label = "", w = 160, h = 120): s
   const smallFin = frameFinish(id, w, h, 12, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs>${smallFin.defs}<linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    `<defs>${smallFin.defs}<linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient><linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161422"/><stop offset="1" stop-color="#24203a"/></linearGradient><linearGradient id="${id}-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient><radialGradient id="${id}-pool"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="${id}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.35"/><stop offset="0.25" stop-color="#0a0812" stop-opacity="0"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
     <g clip-path="url(#${id}-clip)"><rect width="${w}" height="${h}" fill="url(#${id}-wall)"/>
-    <path d="M0 ${h * 0.78} L${w} ${h * 0.78} L${w} ${h} L0 ${h} Z" fill="#1d1a2c"/><ellipse cx="${w / 2}" cy="${h * 0.6}" rx="${w * 0.45}" ry="${h * 0.5}" fill="url(#${id}-glow)"/>
-    <svg x="${f1(fx)}" y="${f1(h - fh - 4)}" width="${f1(fh)}" height="${f1(fh)}" viewBox="0 0 100 100">${markup}</svg></g>
+    ${smallpicStones(family, w, h)}<path d="M0 ${h * 0.78} L${w} ${h * 0.78} L${w} ${h} L0 ${h} Z" fill="url(#${id}-floor)"/>${smallpicFlags(w, h)}<path d="M0 ${f1(h * 0.78)} L${w} ${f1(h * 0.78)}" stroke="#fff" stroke-opacity="0.1" stroke-width="1"/><rect y="${f1(h * 0.78 - 10)}" width="${w}" height="10" fill="url(#${id}-foot)"/><ellipse cx="${w / 2}" cy="${h * 0.6}" rx="${w * 0.45}" ry="${h * 0.5}" fill="url(#${id}-glow)"/>
+    <ellipse cx="${w / 2}" cy="${f1(h - 7)}" rx="${f1(fh * 0.36)}" ry="${f1(4 + big * 2)}" fill="url(#${id}-pool)"/>
+    <svg x="${f1(fx)}" y="${f1(h - fh - 4)}" width="${f1(fh)}" height="${f1(fh)}" viewBox="0 0 100 100">${markup}</svg>${smallpicMotes(family, w, h, glow)}<rect width="${w}" height="${h}" fill="url(#${id}-shade)"/></g>
     ${smallFin.over}<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
