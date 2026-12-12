@@ -332,11 +332,32 @@ function magicMarks(m: MagicLook): string {
   let out = "";
   if (m.emblem && m.art === "potion") out += `<circle cx="24" cy="33" r="6.6" fill="#f2e6c4" stroke="#a8946a" stroke-width="0.8"/>${emblem(m.emblem, 19, 28, 10, "#3a2a1e")}`;
   else if (m.emblem && m.art === "scroll") out += `<circle cx="24" cy="39" r="5.6" fill="${m.cursed ? "#4a1a3a" : "#b03a3a"}" stroke="#5a1a1a" stroke-width="0.8"/>${emblem(m.emblem, 20, 35, 8, "#f2e6c4")}`;
-  else if (m.emblem) out += `<circle cx="38" cy="38" r="8" fill="#1b1826" stroke="${m.colour}" stroke-width="1.4"/>${emblem(m.emblem, 32.5, 32.5, 11, m.colour)}`;
+  else if (m.emblem) out += `<circle cx="38" cy="38" r="8" fill="#1b1826" stroke="${m.colour}" stroke-width="1.4"/><path d="M32.4 35.2 A6.6 6.6 0 0 1 38.6 31.4" stroke="#fff" stroke-width="0.8" fill="none" opacity="0.4" stroke-linecap="round"/>${emblem(m.emblem, 32.5, 32.5, 11, m.colour)}`;
   if (m.badge) {
     const x = m.emblem && m.art !== "potion" && m.art !== "scroll" ? 10 : 38;
     const w = Math.max(14, m.badge.length * 6 + 4);
-    out += `<rect x="${x - w / 2}" y="32" width="${w}" height="12" rx="6" fill="${m.cursed ? "#4a1a3a" : "#1b1826"}" stroke="${m.cursed ? "#e05a8a" : "#e0b84e"}" stroke-width="1"/><text x="${x}" y="41" text-anchor="middle" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif" fill="${m.cursed ? "#ffb0c8" : "#ffe08a"}">${esc(m.badge)}</text>`;
+    out += `<rect x="${x - w / 2}" y="32" width="${w}" height="12" rx="6" fill="${m.cursed ? "#4a1a3a" : "#1b1826"}" stroke="${m.cursed ? "#e05a8a" : "#e0b84e"}" stroke-width="1"/><path d="M${x - w / 2 + 4} 33.6 L${x + w / 2 - 4} 33.6" stroke="#fff" stroke-width="0.7" opacity="0.3" stroke-linecap="round"/><text x="${x}" y="41" text-anchor="middle" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif" fill="${m.cursed ? "#ffb0c8" : "#ffe08a"}">${esc(m.badge)}</text>`;
+  }
+  return out;
+}
+
+/**
+ * What marks an item as enchanted, over its glow: a faint ring of runes and a few glints in its colour, or
+ * for a cursed one, a wisp of dark smoke. Placed by the item's seed, so each keeps its own.
+ */
+function enchantment(seed: string, colour: Hex, cursed: boolean): string {
+  let n = hash(seed) || 1;
+  const next = () => ((n = (n * 16807) % 2147483647), n / 2147483647);
+  if (cursed) return `<path d="M12 40 Q8 30 14 24 Q20 18 15 10" stroke="#5a2a7a" stroke-width="2.4" fill="none" opacity="0.4" stroke-linecap="round"/><path d="M36 10 Q42 16 38 22" stroke="#5a2a7a" stroke-width="1.8" fill="none" opacity="0.35" stroke-linecap="round"/>`;
+  const turn = Math.round(next() * 360);
+  let out = `<circle cx="24" cy="24" r="20.5" fill="none" stroke="${colour}" stroke-width="0.7" stroke-dasharray="1.2 2.4 3 2.4" opacity="0.35" transform="rotate(${turn} 24 24)"/>`;
+  // Glints round the item, kept clear of the badge corners at the bottom.
+  const spots = [[8, 9], [40, 8], [6, 24], [42, 22], [24, 5]];
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = spots[Math.floor(next() * spots.length)]!;
+    const k = 1.6 + next() * 1.4;
+    const c = i === 0 ? "#ffffff" : colour;
+    out += `<path d="M${x} ${y! - k} L${x! + k * 0.25} ${y! - k * 0.25} L${x! + k} ${y} L${x! + k * 0.25} ${y! + k * 0.25} L${x} ${y! + k} L${x! - k * 0.25} ${y! + k * 0.25} L${x! - k} ${y} L${x! - k * 0.25} ${y! - k * 0.25} Z" fill="${c}" opacity="${(0.6 + next() * 0.35).toFixed(2)}"/>`;
   }
   return out;
 }
@@ -367,5 +388,6 @@ export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolea
   const glow = opts.magic || magicShape ? `<circle cx="24" cy="24" r="20" fill="url(#${gid})" />` : "";
   const t = tile(gid);
   const defs = `<defs>${t.defs}${shaded.defs}${glow ? `<radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>` : ""}</defs>`;
-  return svg("0 0 48 48", `${defs}${t.back}${glow}<g filter="${t.lift}">${body}</g>${t.front}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
+  const sparkle = glow ? enchantment(opts.seed ?? idOrName, colour, !!look?.cursed) : "";
+  return svg("0 0 48 48", `${defs}${t.back}${glow}<g filter="${t.lift}">${body}</g>${sparkle}${t.front}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
 }
