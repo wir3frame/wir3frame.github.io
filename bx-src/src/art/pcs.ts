@@ -97,36 +97,45 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
       for (let y = fy + 32; y < 96; y += 5) body += `<path d="M18 ${y} Q48 ${y + 4} 78 ${y}" stroke="${shade(STEEL, -0.3)}" stroke-width="0.9" fill="none" stroke-dasharray="2 1.6"/>`;
       body += `<ellipse cx="19" cy="${fy + 36}" rx="12" ry="9" fill="${steelF}" stroke="${shade(STEEL, -0.45)}" stroke-width="1.2"/><ellipse cx="77" cy="${fy + 36}" rx="12" ry="9" fill="${steelF}" stroke="${shade(STEEL, -0.45)}" stroke-width="1.2"/>`;
       body += `<path d="M34 ${fy + 28} Q48 ${fy + 36} 62 ${fy + 28} L60 96 L36 96 Z" fill="${garbF}" opacity="0.92"/>`;
+      body += `<path d="M34 ${fy + 28} Q48 ${fy + 36} 62 ${fy + 28} M35.5 ${fy + 33} L37 96 M60.5 ${fy + 33} L59 96" stroke="${GOLD}" stroke-width="1.1" fill="none" opacity="0.8"/>`;
+      for (const x of [19, 77]) body += `<path d="M${x - 9} ${fy + 32} Q${x} ${fy + 26} ${x + 9} ${fy + 32}" stroke="#fff" stroke-width="1.2" fill="none" opacity="0.45" stroke-linecap="round"/>${[-6, 0, 6].map((d) => `<circle cx="${x + d}" cy="${fy + 40 - Math.abs(d) * 0.3}" r="0.9" fill="#eef2f8" stroke="${shade(STEEL, -0.5)}" stroke-width="0.3"/>`).join("")}`;
       break;
     case "cleric":
       body += `<path d="${shoulders}" fill="${steelF}" stroke="${shade(STEEL, -0.45)}" stroke-width="1.2"/>`;
       body += `<path d="M30 ${fy + 27} Q48 ${fy + 33} 66 ${fy + 27} L64 96 L32 96 Z" fill="${garbF}" stroke="${shade(garb, -0.4)}" stroke-width="1"/>`;
+      for (let y = fy + 30; y < 96; y += 5) body += `<path d="M14 ${y} Q22 ${y + 2} 30 ${y + 1} M66 ${y + 1} Q74 ${y + 2} 82 ${y}" stroke="${shade(STEEL, -0.3)}" stroke-width="0.8" fill="none" stroke-dasharray="2 1.6"/>`;
       body += `<path d="M48 ${fy + 36} L48 ${fy + 50} M42 ${fy + 41} L54 ${fy + 41}" stroke="${GOLD}" stroke-width="3.4" stroke-linecap="round"/>`;
+      body += `<path d="M47.4 ${fy + 37} L47.4 ${fy + 40} M43 ${fy + 40.4} L46 ${fy + 40.4}" stroke="#fff3c4" stroke-width="1" stroke-linecap="round" opacity="0.8"/><path d="M31 ${fy + 29} L33 96 M65 ${fy + 29} L63 96" stroke="${GOLD}" stroke-width="1.2" opacity="0.75"/>`;
       break;
     case "magic_user":
       body += `<path d="${shoulders}" fill="${garbF}" stroke="${shade(garb, -0.45)}" stroke-width="1.2"/>`;
       body += `<path d="M30 ${fy + 24} L40 ${fy + 34} L48 ${fy + 28} L56 ${fy + 34} L66 ${fy + 24} L70 ${fy + 16} L48 ${fy + 26} L26 ${fy + 16} Z" fill="${shade(garb, -0.25)}" stroke="${shade(garb, -0.5)}" stroke-width="1" stroke-linejoin="round"/>`;
-      body += `<path d="M48 ${fy + 34} L48 96" stroke="${GOLD}" stroke-width="2"/><circle cx="48" cy="${fy + 40}" r="3" fill="#9cc3ff"/>`;
+      body += `<path d="M48 ${fy + 34} L48 96" stroke="${GOLD}" stroke-width="2"/><circle cx="48" cy="${fy + 40}" r="6" fill="#9cc3ff" opacity="0.25"/><circle cx="48" cy="${fy + 40}" r="3" fill="#9cc3ff" stroke="${GOLD}" stroke-width="0.8"/><circle cx="47" cy="${fy + 39}" r="0.9" fill="#fff"/>`;
+      body += [[30, fy + 48], [24, fy + 62], [66, fy + 50], [72, fy + 64], [36, fy + 70]].map(([x, y]) => `<path d="M${x} ${y! - 2} L${x! + 0.6} ${y! - 0.6} L${x! + 2} ${y} L${x! + 0.6} ${y! + 0.6} L${x} ${y! + 2} L${x! - 0.6} ${y! + 0.6} L${x! - 2} ${y} L${x! - 0.6} ${y! - 0.6} Z" fill="${GOLD}" opacity="0.7"/>`).join("");
       break;
     case "thief":
       body += `<path d="${shoulders}" fill="url(#${id}-dark)" stroke="${shade(garb, -0.7)}" stroke-width="1.2"/>`;
-      body += `<path d="M22 ${fy + 34} L70 96" stroke="${LEATHER}" stroke-width="5"/><path d="M60 ${fy + 34} L66 ${fy + 48}" stroke="${STEEL}" stroke-width="2.6" stroke-linecap="round"/>`;
+      body += `<path d="M22 ${fy + 34} L70 96" stroke="${LEATHER}" stroke-width="5"/><path d="M60 ${fy + 34} L66 ${fy + 48}" stroke="${STEEL}" stroke-width="2.6" stroke-linecap="round"/><path d="M60.4 ${fy + 35} L63 ${fy + 41}" stroke="#fff" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>`;
+      body += `<rect x="36" y="${fy + 47}" width="7" height="6" rx="1" fill="none" stroke="${GOLD}" stroke-width="1.3" transform="rotate(52 39.5 ${fy + 50})"/>${[0.2, 0.62, 0.8].map((t) => `<circle cx="${(22 + 48 * t).toFixed(1)}" cy="${(fy + 34 + (62 - fy) * t).toFixed(1)}" r="0.8" fill="#d8c89a"/>`).join("")}`;
       body += `<path d="M30 ${fy + 25} Q48 ${fy + 32} 66 ${fy + 25} Q60 ${fy + 34} 48 ${fy + 35} Q36 ${fy + 34} 30 ${fy + 25} Z" fill="${garbF}"/>`;
       break;
     case "dwarf":
       body += `<path d="M6 96 Q8 ${fy + 24} 48 ${fy + 22} Q88 ${fy + 24} 90 96 Z" fill="${steelF}" stroke="${shade(STEEL, -0.45)}" stroke-width="1.2"/>`;
-      body += `<path d="M14 ${fy + 40} L82 ${fy + 40}" stroke="${LEATHER}" stroke-width="4"/><rect x="43" y="${fy + 37}" width="10" height="7" rx="1.5" fill="${GOLD}"/>`;
+      for (let y = fy + 30; y < 96; y += 5) if (y < fy + 37 || y > fy + 43) body += `<path d="M12 ${y} Q48 ${y + 4} 84 ${y}" stroke="${shade(STEEL, -0.3)}" stroke-width="0.8" fill="none" stroke-dasharray="2 1.6"/>`;
+      body += `<path d="M14 ${fy + 40} L82 ${fy + 40}" stroke="${LEATHER}" stroke-width="4"/><rect x="43" y="${fy + 37}" width="10" height="7" rx="1.5" fill="${GOLD}" stroke="#7a5a1a" stroke-width="0.6"/><path d="M44.5 ${fy + 38.5} L49 ${fy + 38.5}" stroke="#fff3c4" stroke-width="0.9" opacity="0.8"/>`;
       body += `<path d="M28 ${fy + 26} Q48 ${fy + 32} 68 ${fy + 26} L66 96 L30 96 Z" fill="${garbF}" opacity="0.5"/>`;
       break;
     case "elf":
       body += `<path d="${shoulders}" fill="${garbF}" stroke="${shade(garb, -0.45)}" stroke-width="1.2"/>`;
       body += `<path d="M12 96 Q16 ${fy + 30} 34 ${fy + 25} L40 ${fy + 34} L22 96 Z M84 96 Q80 ${fy + 30} 62 ${fy + 25} L56 ${fy + 34} L74 96 Z" fill="${shade(garb, -0.3)}"/>`;
-      body += `<path d="M38 ${fy + 28} Q48 ${fy + 34} 58 ${fy + 28}" stroke="${GOLD}" stroke-width="1.6" fill="none"/><path d="M48 ${fy + 30} Q52 ${fy + 34} 48 ${fy + 40} Q44 ${fy + 34} 48 ${fy + 30} Z" fill="#7fd1a0"/>`;
+      body += `<path d="M38 ${fy + 28} Q48 ${fy + 34} 58 ${fy + 28}" stroke="${GOLD}" stroke-width="1.6" fill="none"/><path d="M48 ${fy + 30} Q52 ${fy + 34} 48 ${fy + 40} Q44 ${fy + 34} 48 ${fy + 30} Z" fill="#7fd1a0"/><circle cx="47" cy="${fy + 33}" r="0.8" fill="#fff"/>`;
+      body += `<path d="M14 94 Q17 ${fy + 31} 34 ${fy + 26}" stroke="#fff" stroke-width="1" fill="none" opacity="0.3"/><path d="M48 ${fy + 40} L48 96" stroke="${shade(garb, -0.4)}" stroke-width="1" opacity="0.6"/>`;
       break;
     case "halfling":
       body += `<path d="M16 96 Q18 ${fy + 24} 48 ${fy + 22} Q78 ${fy + 24} 80 96 Z" fill="#efe6d2" stroke="#b9ab8c" stroke-width="1"/>`;
       body += `<path d="M18 96 Q20 ${fy + 30} 38 ${fy + 25} L44 96 Z M78 96 Q76 ${fy + 30} 58 ${fy + 25} L52 96 Z" fill="${garbF}" stroke="${shade(garb, -0.45)}" stroke-width="1"/>`;
-      body += `<circle cx="42" cy="${fy + 38}" r="1.8" fill="${GOLD}"/><circle cx="54" cy="${fy + 38}" r="1.8" fill="${GOLD}"/>`;
+      body += `<circle cx="42" cy="${fy + 38}" r="1.8" fill="${GOLD}"/><circle cx="54" cy="${fy + 38}" r="1.8" fill="${GOLD}"/><circle cx="41.4" cy="${fy + 37.4}" r="0.6" fill="#fff"/><circle cx="53.4" cy="${fy + 37.4}" r="0.6" fill="#fff"/>`;
+      body += `<path d="M46 ${fy + 26} Q45 ${fy + 40} 47 96 M50 ${fy + 26} Q52 ${fy + 44} 49 96" stroke="#b9ab8c" stroke-width="0.8" fill="none" opacity="0.7"/>`;
       break;
   }
   // Light falls off down the body, so the face is what catches the eye.
@@ -143,6 +152,7 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
   // Model the face: lit from the upper left, turning into shadow at the far cheek and the jaw.
   defs.push(`<radialGradient id="${id}-form" cx="40%" cy="34%" r="70%"><stop offset="0" stop-color="#fff6e6" stop-opacity="0.22"/><stop offset="0.45" stop-color="#fff6e6" stop-opacity="0"/><stop offset="0.78" stop-color="#1a1734" stop-opacity="0.05"/><stop offset="1" stop-color="#1a1734" stop-opacity="0.32"/></radialGradient>`);
   head += `<ellipse cx="${fx}" cy="${fy}" rx="${rx}" ry="${ry}" fill="url(#${id}-form)"/>`;
+  head += `<ellipse cx="${fx - rx * 0.5}" cy="${fy + 3}" rx="${rx * 0.22}" ry="2.2" fill="#fff6e6" opacity="0.16"/><path d="M${fx + rx * 0.62} ${fy - ry * 0.72} A${rx} ${ry} 0 0 1 ${fx + rx * 0.72} ${fy + ry * 0.62}" stroke="#bcd0ff" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/><path d="M${fx - 5} ${fy + ry - 2.4} Q${fx} ${fy + ry - 0.6} ${fx + 5} ${fy + ry - 2.4}" stroke="${shade(skin, -0.45)}" stroke-width="1" fill="none" opacity="0.35" stroke-linecap="round"/>`;
   const blush = small ? 0.35 : l.female ? 0.2 : 0.1;
   head += `<circle cx="${fx - 9}" cy="${fy + 7}" r="${small ? 3.6 : 3.4}" fill="#e87a7a" opacity="${blush}"/><circle cx="${fx + 9}" cy="${fy + 7}" r="${small ? 3.6 : 3.4}" fill="#e87a7a" opacity="${blush}"/>`;
   const ey = fy + 1;
