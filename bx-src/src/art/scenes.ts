@@ -8,6 +8,8 @@ interface Scene {
   /** What the picture shows, for the editor's list. */
   about: string;
   draw: (u: string) => { defs: string; body: string };
+  /** The scene's main light: where it is, its colour and what drifts in it. */
+  light?: { x: number; y: number; c: Hex; motes: "embers" | "dust" | "sparks" };
 }
 
 /** A vertical (or, with `across`, horizontal) linear gradient. */
@@ -47,7 +49,12 @@ function blocks(x0: number, y0: number, x1: number, y1: number, c: Hex, rowH = 1
       const w = 16 + r() * 12;
       const a = Math.max(x0, x);
       const b = Math.min(x1, x + w);
-      if (b - a > 3) out += `<rect x="${(a + 0.8).toFixed(1)}" y="${(y + 0.8).toFixed(1)}" width="${(b - a - 1.6).toFixed(1)}" height="${(Math.min(rowH, y1 - y) - 1.6).toFixed(1)}" rx="1.4" fill="${c}" opacity="${(0.75 + r() * 0.25).toFixed(2)}"/>`;
+      const h = Math.min(rowH, y1 - y) - 1.6;
+      if (b - a > 3 && h > 1) {
+        const [l, t, w2] = [(a + 0.8).toFixed(1), (y + 0.8).toFixed(1), (b - a - 1.6).toFixed(1)];
+        out += `<rect x="${l}" y="${t}" width="${w2}" height="${h.toFixed(1)}" rx="1.4" fill="${c}" opacity="${(0.75 + r() * 0.25).toFixed(2)}"/>`;
+        out += `<path d="M${(a + 2).toFixed(1)} ${(y + 1.4).toFixed(1)} L${(b - 2).toFixed(1)} ${(y + 1.4).toFixed(1)}" stroke="#fff" stroke-width="0.6" opacity="0.13"/><path d="M${(a + 1.6).toFixed(1)} ${(y + h + 0.3).toFixed(1)} L${(b - 1.6).toFixed(1)} ${(y + h + 0.3).toFixed(1)}" stroke="#000" stroke-width="0.8" opacity="0.28"/>`;
+      }
       x += w;
     }
   }
@@ -58,6 +65,7 @@ export const SCENES: Record<string, Scene> = {
   tavern: {
     name: "Tavern",
     about: "A warm common room: the bar, a lantern and a fire",
+    light: { x: 132, y: 80, c: "#ffb35c", motes: "embers" },
     draw: (u) => ({
       defs: lin(`${u}-wall`, [[0, "#5a3a22"], [1, "#2e1d12"]]) + glow(`${u}-lamp`, "#ffb35c", 0.5) + glow(`${u}-fire`, "#ff8a3a", 0.6),
       body: `<rect width="160" height="120" fill="url(#${u}-wall)"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${i * 16 + 8} 10 L${i * 16 + 8} 92" stroke="#24160c" stroke-width="1.2" opacity="0.6"/>`).join("")}
@@ -74,6 +82,7 @@ ${[20, 34, 70].map((x) => `<rect x="${x}" y="56" width="8" height="9" rx="1.2" f
   shrine: {
     name: "Shrine",
     about: "A saint's statue in a niche, candles on the altar",
+    light: { x: 80, y: 48, c: "#ffe08a", motes: "dust" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#2a2640"], [1, "#14121f"]]) + glow(`${u}-holy`, "#ffe08a", 0.5) + glow(`${u}-candle`, "#ffd28a", 0.5),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/>${blocks(0, 0, 160, 96, "#3a3650", 13, "shr")}
@@ -86,6 +95,7 @@ ${[48, 58, 102, 112].map((x) => `<circle cx="${x + 1.2}" cy="74" r="12" fill="ur
   dungeon_gate: {
     name: "Dungeon gate",
     about: "A stone doorway into a hillside at dusk, torches burning",
+    light: { x: 80, y: 70, c: "#ffb35c", motes: "embers" },
     draw: (u) => {
       const r = seq("gate");
       return {
@@ -103,6 +113,7 @@ ${[12, 30, 128, 146].map((x) => `<path d="M${x} 118 l2 -6 l2 6 M${x + 3} 118 l2 
   treasure_hoard: {
     name: "Treasure hoard",
     about: "A heap of gold, gems and an open chest",
+    light: { x: 80, y: 74, c: "#ffe28a", motes: "sparks" },
     draw: (u) => {
       const r = seq("hoard");
       let coins = "";
@@ -129,6 +140,7 @@ ${[[52, 78], [96, 74], [126, 92], [74, 98], [36, 100]].map(([x, y]) => `<path d=
   dark_altar: {
     name: "Dark altar",
     about: "An evil idol over a stained altar, lit red",
+    light: { x: 80, y: 54, c: "#ff7a5a", motes: "embers" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#2a1420"], [1, "#0e0810"]]) + glow(`${u}-red`, "#e04a4a", 0.5) + lin(`${u}-col`, [[0, "#2e2026"], [0.5, "#4a3840"], [1, "#2e2026"]], true),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/><circle cx="80" cy="54" r="56" fill="url(#${u}-red)"/>
@@ -143,6 +155,7 @@ ${[50, 110].map((x) => `<rect x="${x - 1.6}" y="58" width="3.2" height="10" fill
   throne_room: {
     name: "Throne room",
     about: "Pillars, a long carpet and a throne on its dais",
+    light: { x: 80, y: 40, c: "#ffe8b0", motes: "dust" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#2a2440"], [1, "#16131f"]]) + lin(`${u}-floor`, [[0, "#2a2436"], [1, "#4a4258"]]) + lin(`${u}-carpet`, [[0, "#7a1a2a"], [1, "#b02a3a"]]) + glow(`${u}-light`, "#ffe8b0", 0.35),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/><path d="M0 72 L160 72 L160 120 L0 120 Z" fill="url(#${u}-floor)"/><circle cx="80" cy="40" r="50" fill="url(#${u}-light)"/>
@@ -157,6 +170,7 @@ ${[40, 120].map((x) => `<path d="M${x - 5} 10 L${x + 5} 10 L${x + 5} 38 L${x} 34
   prison_cell: {
     name: "Prison cell",
     about: "A barred window letting in moonlight, chains and straw",
+    light: { x: 82, y: 74, c: "#bcd6ff", motes: "dust" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#3a3a46"], [1, "#1c1c24"]]) + lin(`${u}-beam`, [[0, "#9cc3ff", 0.28], [1, "#9cc3ff", 0]]),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/>${blocks(0, 0, 160, 92, "#44444f", 12, "cell")}<rect y="92" width="160" height="28" fill="#24242c"/>
@@ -170,6 +184,7 @@ ${[18, 34].map((x) => `<circle cx="${x}" cy="30" r="2.4" fill="none" stroke="#6a
   campfire: {
     name: "Campfire",
     about: "A camp at night under the stars, among the pines",
+    light: { x: 80, y: 92, c: "#ffb35c", motes: "embers" },
     draw: (u) => {
       const r = seq("camp");
       return {
@@ -187,6 +202,7 @@ ${flame(80, 100, 1.4)}${flame(74, 101, 0.8)}${flame(86, 101, 0.9)}${[[76, 72], [
   library: {
     name: "Library",
     about: "Shelves of old books, a candle burning over an open tome",
+    light: { x: 104, y: 66, c: "#ffd28a", motes: "dust" },
     draw: (u) => {
       const r = seq("lib");
       const colours = ["#8a2a2a", "#2a5a3a", "#3a4a8a", "#6a5a2a", "#5a3a6a", "#8a6a3a", "#2a4a5a"];
@@ -218,6 +234,7 @@ ${flame(80, 100, 1.4)}${flame(74, 101, 0.8)}${flame(86, 101, 0.9)}${[[76, 72], [
   underground_lake: {
     name: "Underground lake",
     about: "Still black water in a cavern, a boat moored, glowing fungus",
+    light: { x: 80, y: 66, c: "#9ce8ff", motes: "sparks" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#1a2430"], [1, "#0a0e14"]]) + lin(`${u}-water`, [[0, "#1e3a4a"], [1, "#081418"]]) + glow(`${u}-fungus`, "#7ad7ff", 0.6),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/><ellipse cx="96" cy="58" rx="34" ry="20" fill="#2a3a4a" opacity="0.6"/>
@@ -231,6 +248,7 @@ ${[[12, 60], [20, 70], [8, 78], [146, 66], [150, 76]].map(([x, y]) => `<circle c
   chasm_bridge: {
     name: "Chasm bridge",
     about: "A rope bridge across a chasm with fire far below",
+    light: { x: 80, y: 96, c: "#ff9a4a", motes: "embers" },
     draw: (u) => {
       const planks = Array.from({ length: 13 }, (_, i) => {
         const t = (i + 0.5) / 13;
@@ -254,6 +272,7 @@ ${[[12, 60], [20, 70], [8, 78], [146, 66], [150, 76]].map(([x, y]) => `<circle c
   magic_portal: {
     name: "Magic portal",
     about: "A ring of carved stone around a swirling gate",
+    light: { x: 80, y: 56, c: "#d8c4ff", motes: "sparks" },
     draw: (u) => ({
       defs: lin(`${u}-bg`, [[0, "#1a1630"], [1, "#0c0a16"]]) + radial(`${u}-gate`, "#e6d6ff", "#4a2a90", 1, 1) + glow(`${u}-glow`, "#c6a6ff", 0.5),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/><rect y="96" width="160" height="24" fill="#1e1a2e"/><ellipse cx="80" cy="100" rx="54" ry="10" fill="url(#${u}-glow)"/><circle cx="80" cy="56" r="60" fill="url(#${u}-glow)"/>
@@ -271,6 +290,7 @@ ${Array.from({ length: 8 }, (_, i) => {
   graveyard: {
     name: "Graveyard",
     about: "Tombstones and a dead tree under the moon, fog rising",
+    light: { x: 60, y: 80, c: "#dfe6f2", motes: "dust" },
     draw: (u) => ({
       defs: lin(`${u}-sky`, [[0, "#141a3a"], [1, "#3a3a6a"]]) + glow(`${u}-moon`, "#e8eef8", 0.4) + glow(`${u}-fog`, "#c8d0e0", 0.25),
       body: `<rect width="160" height="120" fill="url(#${u}-sky)"/><circle cx="40" cy="28" r="26" fill="url(#${u}-moon)"/><circle cx="40" cy="28" r="11" fill="#eef2f8"/><circle cx="36" cy="25" r="2" fill="#d0d6e2"/><circle cx="44" cy="31" r="1.5" fill="#d0d6e2"/>
@@ -286,16 +306,39 @@ ${[[30, 92, 10], [58, 88, 12], [92, 94, 9], [112, 98, 11]].map(([x, y, w]) => `<
 
 export const SCENE_IDS = Object.keys(SCENES);
 
+/** What drifts in a scene's light: embers rising from a fire, dust hanging in a beam, glinting sparks. */
+function motes(seed: string, l: NonNullable<Scene["light"]>): string {
+  const r = seq(`motes-${seed}`);
+  let out = "";
+  for (let i = 0; i < 18; i++) {
+    const a = r() * Math.PI * 2;
+    const d = 6 + r() * 34;
+    const x = l.x + Math.cos(a) * d;
+    // Embers rise above the fire; dust and sparks hang all round the light.
+    const y = l.motes === "embers" ? l.y - 6 - r() * 46 : l.y + Math.sin(a) * d * 0.8;
+    const ex = l.motes === "embers" ? l.x + (x - l.x) * 0.5 : x;
+    const o = (0.35 + r() * 0.55) * (1 - d / 50);
+    const at = `${ex.toFixed(1)} ${y.toFixed(1)}`;
+    if (l.motes === "sparks" && i % 3 === 0) {
+      const k = 1.4 + r() * 1.4;
+      out += `<path d="M${at} m0 ${-k} l${k * 0.25} ${k * 0.75} l${k * 0.75} ${k * 0.25} l${-k * 0.75} ${k * 0.25} l${-k * 0.25} ${k * 0.75} l${-k * 0.25} ${-k * 0.75} l${-k * 0.75} ${-k * 0.25} l${k * 0.75} ${-k * 0.25} Z" fill="#fff" opacity="${o.toFixed(2)}"/>`;
+    } else out += `<circle cx="${ex.toFixed(1)}" cy="${y.toFixed(1)}" r="${(l.motes === "embers" ? 0.5 + r() * 0.7 : 0.35 + r() * 0.55).toFixed(2)}" fill="${l.motes === "embers" ? (i % 2 ? "#ffd28a" : "#ff9a4a") : l.c}" opacity="${o.toFixed(2)}"/>`;
+  }
+  return out;
+}
+
 /** A framed event scene, `w` × `h`, with an optional label along the bottom. */
 export function sceneArt(id: string, w = 160, h = 120, label = ""): string {
   const scene = SCENES[id] ?? SCENES.dungeon_gate!;
   const u = uniq(`sc-${id}`);
   const { defs, body } = scene.draw(u);
+  const shade = `<linearGradient id="${u}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.32"/><stop offset="0.2" stop-color="#0a0812" stop-opacity="0"/><stop offset="0.78" stop-color="#0a0812" stop-opacity="0"/><stop offset="1" stop-color="#0a0812" stop-opacity="0.42"/></linearGradient>`;
+  const air = `${scene.light ? motes(id, scene.light) : ""}<rect width="160" height="120" fill="url(#${u}-shade)"/>`;
   const fin = frameFinish(u, w, h, 12, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs>${defs}${fin.defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
-    <g clip-path="url(#${u}-clip)"><svg width="${w}" height="${h}" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${body}</svg></g>${fin.over}
+    `<defs>${defs}${shade}${fin.defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    <g clip-path="url(#${u}-clip)"><svg width="${w}" height="${h}" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${body}${air}</svg></g>${fin.over}
     <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
