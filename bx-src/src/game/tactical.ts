@@ -123,10 +123,16 @@ export function bounds(t: TacticalView) {
 
 export const enemiesOf = (t: TacticalView) => t.combatants.filter((c) => c.side === "monsters" && c.able);
 
-/** The best attack the preview offers: a back-stab first, then melee, then a missile. */
+/** Whether an attack's weapon is enchanted: the engine names those by instance, not by catalog id. */
+const enchanted = (a: { weapon_id: string | null }) => !!a.weapon_id?.startsWith("magic-item-");
+
+/**
+ * The best attack the preview offers: a back-stab first, then melee, then a missile; and of those, an
+ * enchanted weapon before a plain one in the other hand, which some monsters take no harm from.
+ */
 export function bestAttack(p: TacticalTurnPreview, target?: string) {
   const options = p.attacks.filter((a) => !target || a.target_id === target);
-  return [...options].sort((a, b) => Number(!!b.back_stab) - Number(!!a.back_stab) || Number(b.kind === "melee") - Number(a.kind === "melee"))[0] ?? null;
+  return [...options].sort((a, b) => Number(!!b.back_stab) - Number(!!a.back_stab) || Number(b.kind === "melee") - Number(a.kind === "melee") || Number(enchanted(b)) - Number(enchanted(a)))[0] ?? null;
 }
 
 export function attackCommand(characterId: string, a: TacticalTurnPreview["attacks"][number]): AnyCommand {
@@ -147,14 +153,21 @@ export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enem
 }
 
 /**
+ * How far off a member on a search counts ground as seen: short of a torch's 30 feet, since the view
+ * doesn't say which members carry the light, and a foe can stand in the dark near one who doesn't.
+ */
+const LIT_SQUARES = 3;
+
+/**
  * The open squares of the field none of the party can see, judged by straight lines across the
  * blocked squares: behind a pillar, a barricade or a heap of crates, where a foe out of sight may be.
+ * With `sight`, squares farther than that from every member count too.
  */
-export function hiddenSquares(t: TacticalView): Square[] {
+export function hiddenSquares(t: TacticalView, sight = Infinity): Square[] {
   const blocked = new Set(t.blocked.map((q) => key(q)));
   const eyes = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
   const sees = (from: Square, to: Square) => lineTo(from, to).slice(0, -1).every((q) => !blocked.has(key(q)));
-  return fieldSquares(t).filter((q) => !blocked.has(key(q)) && !eyes.some((e) => sees(e, q)));
+  return fieldSquares(t).filter((q) => !blocked.has(key(q)) && !eyes.some((e) => reach(e, q) <= sight && sees(e, q)));
 }
 
 /**
@@ -165,7 +178,10 @@ export function hiddenSquares(t: TacticalView): Square[] {
  */
 export function search(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView): Square[] | null {
   if (t.seen || !p.moves.length) return null;
-  const hidden = hiddenSquares(t);
+  // Ground behind something first; with none left, ground in plain line but too far off for the party's
+  // light to show a foe standing there.
+  const behind = hiddenSquares(t);
+  const hidden = behind.length ? behind : hiddenSquares(t, LIT_SQUARES);
   if (!hidden.length) return null;
   const near = (s: Square) => Math.min(...hidden.map((h) => reach(s, h)));
   const best = [...p.moves.filter((m) => !m.hazards.length)].sort((a, b) => near(a.square) - near(b.square) || a.cost - b.cost)[0];
@@ -208,8 +224,17 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  return quickCommand(t, await turnPreview(api, sessionId, id), partyCanSee(v));
+  const cmd = quickCommand(t, await turnPreview(api, sessionId, id), partyCanSee(v));
+  // A move the engine took but that left the member where they were, with the movement they had
+  // (it happens beside a foe on some fields): sending it again would go round for ever, so end the turn.
+  const me = t.combatants.find((c) => c.id === id);
+  const sig = cmd.command_type === "move_combatant" ? `${sessionId}|${t.round}|${id}|${me?.square}|${t.movement_left?.[id]}|${JSON.stringify((cmd as { path?: unknown }).path)}` : null;
+  if (sig && sig === lastQuickMove) return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
+  lastQuickMove = sig;
+  return cmd;
 }
+/** The last move Quick sent, to catch one that changed nothing. */
+let lastQuickMove: string | null = null;
 
 /**
  * The ruleset a new game starts with: the module's, with every battle on the grid (BX has no other
