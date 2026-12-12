@@ -53,8 +53,10 @@ export function rgbOf(hex: Hex): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function skyRect(id: string, sky: SkyLook, w: number, h: number): string {
-  let out = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.horizon}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
+/** The sky of an hour, `w` × `h`: its gradient, stars, the sun or moon in a soft halo, clouds and a haze low down. */
+export function skyRect(id: string, sky: SkyLook, w: number, h: number): string {
+  const halo = sky.orb ? `<radialGradient id="${id}-halo"><stop offset="0" stop-color="${sky.orb.colour}" stop-opacity="0.55"/><stop offset="0.35" stop-color="${sky.orb.colour}" stop-opacity="0.18"/><stop offset="1" stop-color="${sky.orb.colour}" stop-opacity="0"/></radialGradient>` : "";
+  let out = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.horizon}"/></linearGradient><linearGradient id="${id}-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.horizon}" stop-opacity="0"/><stop offset="1" stop-color="${mix(sky.horizon, "#ffffff", 0.25)}" stop-opacity="0.45"/></linearGradient>${halo}</defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
   if (sky.stars) {
     let n = 4242;
     for (let i = 0; i < 70; i++) {
@@ -68,8 +70,28 @@ function skyRect(id: string, sky: SkyLook, w: number, h: number): string {
   if (sky.orb) {
     const x = sky.orb.u * w;
     const y = (1 - sky.orb.v) * h * 0.6;
-    out += `<circle cx="${x}" cy="${y}" r="${sky.orb.r * 2.6}" fill="${sky.orb.colour}" opacity="0.16"/><circle cx="${x}" cy="${y}" r="${sky.orb.r * 1.9}" fill="${sky.orb.colour}" opacity="0.5"/>`;
+    const r = sky.orb.r;
+    out += `<circle cx="${x}" cy="${y}" r="${r * 6}" fill="url(#${id}-halo)"/>`;
+    if (sky.stars) {
+      // The moon: lit toward the sun's side, with a few seas on its face.
+      out += `<circle cx="${x}" cy="${y}" r="${r * 1.5}" fill="${sky.orb.colour}"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.2}" r="${r * 1.4}" fill="#fff" opacity="0.35"/><circle cx="${x - r * 0.5}" cy="${y + r * 0.3}" r="${r * 0.42}" fill="#b8bfd4" opacity="0.6"/><circle cx="${x + r * 0.3}" cy="${y + r * 0.55}" r="${r * 0.28}" fill="#b8bfd4" opacity="0.5"/><circle cx="${x + r * 0.1}" cy="${y - r * 0.6}" r="${r * 0.22}" fill="#b8bfd4" opacity="0.45"/>`;
+    } else {
+      // The sun: a bright disc with a white-hot middle.
+      out += `<circle cx="${x}" cy="${y}" r="${r * 1.9}" fill="${sky.orb.colour}" opacity="0.5"/><circle cx="${x}" cy="${y}" r="${r * 1.35}" fill="${sky.orb.colour}"/><circle cx="${x}" cy="${y}" r="${r * 0.8}" fill="#fffdf0" opacity="0.8"/>`;
+    }
   }
+  // Clouds drifting low: bright by day, faint by night, warm at either end of it.
+  const cloud = sky.stars ? mix(sky.top, "#ffffff", 0.12) : mix(sky.horizon, "#ffffff", 0.6);
+  let n = 777;
+  for (let i = 0; i < 5; i++) {
+    n = (n * 16807) % 2147483647;
+    const cx = ((n % 1000) / 1000) * w;
+    n = (n * 16807) % 2147483647;
+    const cy = h * (0.12 + ((n % 1000) / 1000) * 0.3);
+    const s = (w / 640) * (0.7 + (i % 3) * 0.25);
+    out += `<g opacity="${sky.stars ? 0.35 : 0.7}"><ellipse cx="${cx}" cy="${cy}" rx="${46 * s}" ry="${9 * s}" fill="${cloud}"/><ellipse cx="${cx - 14 * s}" cy="${cy - 6 * s}" rx="${20 * s}" ry="${10 * s}" fill="${cloud}"/><ellipse cx="${cx + 12 * s}" cy="${cy - 8 * s}" rx="${16 * s}" ry="${9 * s}" fill="${cloud}"/><ellipse cx="${cx}" cy="${cy + 4 * s}" rx="${44 * s}" ry="${4 * s}" fill="#000" opacity="0.08"/></g>`;
+  }
+  out += `<rect y="${h * 0.35}" width="${w}" height="${h * 0.65}" fill="url(#${id}-haze)"/>`;
   return out;
 }
 
@@ -90,6 +112,13 @@ export function townScene(name: string, hour: number, w = 640, h = 400): string 
   out += `<path d="M0 ${h * 0.62} Q${w * 0.2} ${h * 0.5} ${w * 0.45} ${h * 0.58} Q${w * 0.7} ${h * 0.48} ${w} ${h * 0.56} L${w} ${h} L0 ${h} Z" fill="${dim("#3e5a4a")}"/>`;
   out += `<path d="M${w * 0.62} ${h * 0.6} L${w * 0.62} ${h * 0.36} L${w * 0.6} ${h * 0.36} L${w * 0.6} ${h * 0.32} L${w * 0.63} ${h * 0.32} L${w * 0.63} ${h * 0.34} L${w * 0.65} ${h * 0.34} L${w * 0.65} ${h * 0.32} L${w * 0.68} ${h * 0.32} L${w * 0.68} ${h * 0.36} L${w * 0.66} ${h * 0.36} L${w * 0.66} ${h * 0.6} Z" fill="${far}"/>`;
   out += `<path d="M${w * 0.645} ${h * 0.32} L${w * 0.645} ${h * 0.25}" stroke="${far}" stroke-width="2"/><path d="M${w * 0.645} ${h * 0.25} L${w * 0.675} ${h * 0.265} L${w * 0.645} ${h * 0.28} Z" fill="#c84a4a"/>`;
+  // A nearer ridge with a fringe of trees.
+  out += `<path d="M0 ${h * 0.7} Q${w * 0.3} ${h * 0.6} ${w * 0.55} ${h * 0.66} Q${w * 0.8} ${h * 0.6} ${w} ${h * 0.66} L${w} ${h} L0 ${h} Z" fill="${dim("#2e4a3a")}"/>`;
+  for (let i = 0; i < 24; i++) {
+    const tx = (i / 24) * w + (hash(`t${i}`) % 20);
+    const ty = h * (0.66 + Math.sin(i) * 0.02);
+    out += `<ellipse cx="${tx}" cy="${ty}" rx="${10 + (i % 3) * 3}" ry="${14 + (i % 4) * 3}" fill="${dim(i % 2 ? "#2a4430" : "#33503a")}"/>`;
+  }
   // Houses along the street: gable ends with half-timbering.
   const houses = [
     [0.0, 0.2, 0.42],
@@ -108,8 +137,22 @@ export function townScene(name: string, hour: number, w = 640, h = 400): string 
     const r = i % 2 ? roof : roof2;
     out += `<rect x="${x}" y="${eaves}" width="${width}" height="${baseY - eaves}" fill="${wall}"/>`;
     out += `<path d="M${x} ${eaves} L${x + width} ${eaves} M${x} ${(eaves + baseY) / 2} L${x + width} ${(eaves + baseY) / 2} M${x + 2} ${eaves} L${x + 2} ${baseY} M${x + width - 2} ${eaves} L${x + width - 2} ${baseY} M${x + width / 2} ${eaves} L${x + width / 2} ${baseY}" stroke="${timber}" stroke-width="4"/>`;
+    // The wall darkens toward one side and lies in the eaves' shadow; the house sits in its own shadow.
+    out += `<rect x="${x + width * 0.55}" y="${eaves}" width="${width * 0.45}" height="${baseY - eaves}" fill="#000" opacity="0.12"/><rect x="${x}" y="${eaves}" width="${width}" height="${(baseY - eaves) * 0.12}" fill="#000" opacity="0.22"/><rect x="${x - 4}" y="${baseY - 4}" width="${width + 8}" height="8" rx="4" fill="#000" opacity="0.22"/>`;
     out += `<path d="M${x - 6} ${eaves + 2} L${x + width / 2} ${peak} L${x + width + 6} ${eaves + 2} Z" fill="${r}" stroke="${mix(r, "#000", 0.3)}" stroke-width="2" stroke-linejoin="round"/>`;
-    if (hash(`${name}${i}`) % 2) out += `<rect x="${x + width * 0.7}" y="${peak + 6}" width="9" height="22" fill="${dim("#6a5a52")}"/>${night ? "" : `<circle cx="${x + width * 0.7 + 5}" cy="${peak}" r="6" fill="#fff" opacity="0.25"/>`}`;
+    // Courses of tiles across the roof, its shaded slope, and a lit ridge.
+    const rows = 4;
+    for (let k = 1; k < rows; k++) {
+      const t = k / rows;
+      out += `<path d="M${x + width / 2 - (width / 2 + 6) * t} ${peak + (eaves + 2 - peak) * t} L${x + width / 2 + (width / 2 + 6) * t} ${peak + (eaves + 2 - peak) * t}" stroke="${mix(r, "#000", 0.35)}" stroke-width="1.4" stroke-dasharray="7 2"/>`;
+    }
+    out += `<path d="M${x + width / 2} ${peak} L${x + width + 6} ${eaves + 2} L${x + width / 2} ${eaves + 2} Z" fill="#000" opacity="0.16"/><path d="M${x - 4} ${eaves + 1} L${x + width / 2} ${peak + 1}" stroke="#fff" stroke-width="1.6" opacity="${(0.1 + sky.day * 0.2).toFixed(2)}" stroke-linecap="round"/>`;
+    if (hash(`${name}${i}`) % 2) {
+      // A chimney, smoking.
+      const cx = x + width * 0.7;
+      out += `<rect x="${cx}" y="${peak + 6}" width="9" height="22" fill="${dim("#6a5a52")}"/><rect x="${cx - 1.5}" y="${peak + 4}" width="12" height="4" fill="${dim("#5a4a44")}"/><rect x="${cx + 5}" y="${peak + 8}" width="4" height="20" fill="#000" opacity="0.18"/>`;
+      out += [0, 1, 2].map((k) => `<circle cx="${cx + 5 + k * 6}" cy="${peak - 2 - k * 9}" r="${5 + k * 2.5}" fill="${night ? "#8a8aa0" : "#ffffff"}" opacity="${((night ? 0.12 : 0.28) - k * 0.06).toFixed(2)}"/>`).join("");
+    }
     // Windows and a door.
     const wy = eaves + (baseY - eaves) * 0.14;
     for (const wx of [x + width * 0.14, x + width * 0.62]) out += `<rect x="${wx}" y="${wy}" width="${width * 0.22}" height="${(baseY - eaves) * 0.22}" rx="3" fill="${win}" stroke="${timber}" stroke-width="2"/>${night ? `<rect x="${wx - 6}" y="${wy - 6}" width="${width * 0.22 + 12}" height="${(baseY - eaves) * 0.22 + 12}" rx="8" fill="#ffd27a" opacity="0.12"/>` : ""}`;

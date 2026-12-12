@@ -5,7 +5,7 @@ import { monsterFigure, pcFigure, defaultGear } from "./figures";
 import { ADVENTURE_ICONS, adventureIcon } from "./adventure-icons";
 import { SCENES, SCENE_IDS, sceneArt } from "./scenes";
 import { WALLSETS } from "../view3d/wallset";
-import { compass, skyAt, titleBanner, townScene } from "./backdrops";
+import { compass, skyAt, skyRect, titleBanner, townScene } from "./backdrops";
 import { SPELL_FX, spellIcon } from "./fx";
 import { ITEM_IDS, MAGIC_ART_IDS, itemIcon } from "./items";
 import { FAMILIES, monsterIcon, monsterPortrait, monsterSmallpic, monsterSprite, speaks } from "./monsters";
@@ -121,7 +121,7 @@ function placeAssets(): Asset[] {
       out.push({ id: `walllook.${ws.id}.${look.id}`, category: "wall looks", name: `${ws.name}: ${look.name}`, size: [240, 120], author: AUTHOR, source: "Wall looks (src/view3d/wall-looks.ts)", render: () => wallLookSwatch(ws, look) });
   for (const hour of [0, 6, 9, 12, 18, 21]) {
     const sky = skyAt(hour);
-    out.push({ id: `backdrop.sky.${hour}`, category: "backdrops", name: `Sky at ${hour}:00`, size: [320, 120], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 320 120", `<defs><linearGradient id="sk${hour}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.horizon}"/></linearGradient></defs><rect width="320" height="120" rx="12" fill="url(#sk${hour})"/>${sky.orb ? `<circle cx="${sky.orb.u * 320}" cy="${(1 - sky.orb.v) * 100}" r="${sky.orb.r}" fill="${sky.orb.colour}"/>` : ""}`, 320) });
+    out.push({ id: `backdrop.sky.${hour}`, category: "backdrops", name: `Sky at ${hour}:00`, size: [320, 120], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 320 120", `<defs><clipPath id="sk${hour}-clip"><rect width="320" height="120" rx="12"/></clipPath></defs><g clip-path="url(#sk${hour}-clip)">${skyRect(`sk${hour}`, sky, 320, 120)}</g>`, 320) });
   }
   out.push({ id: "backdrop.town.day", category: "backdrops", name: "Town by day", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", townScene("Town", 11), 360) });
   out.push({ id: "backdrop.town.night", category: "backdrops", name: "Town by night", size: [640, 400], author: AUTHOR, source: "Backdrops (src/art/backdrops.ts)", render: () => svg("0 0 640 400", townScene("Town", 22), 360) });
