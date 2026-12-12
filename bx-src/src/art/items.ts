@@ -1,7 +1,7 @@
 // Item icons: the equipment catalog's weapons, armour, gear and ammunition, a generic set for magic
 // items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
 import { emblem } from "./emblems";
-import { type Hex, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
+import { type Hex, bodyGrad, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
 
 /**
  * The tile an item sits on: lit from above, with a bevel, and a soft shadow under the item so it
@@ -28,6 +28,24 @@ const ROPE = "#c8a46a";
 
 const o = (c: Hex) => shade(c, -0.5);
 
+/**
+ * Shade an item's flat fills: each solid colour becomes a gradient of itself, lit warm from the
+ * upper left and cool in the shadow (as the figures are), so every shape reads as round metal,
+ * wood or leather. Strokes stay flat: a gradient on a straight line has no box to fill.
+ */
+function shadeFills(body: string, id: string): { defs: string; body: string } {
+  const grads = new Map<string, string>();
+  // Glass and other see-through fills keep their colour: shading would muddy them.
+  const out = body.replace(/<[^>]*\bfill="#[0-9a-fA-F]{6}"[^>]*>/g, (tag) =>
+    tag.includes("fill-opacity") ? tag : tag.replace(/\bfill="(#[0-9a-fA-F]{6})"/, (_m, c: string) => {
+      const key = c.toLowerCase();
+      if (!grads.has(key)) grads.set(key, `${id}-m${grads.size}`);
+      return `fill="url(#${grads.get(key)})"`;
+    }),
+  );
+  return { defs: [...grads].map(([c, gid]) => bodyGrad(gid, c)).join(""), body: out };
+}
+
 /** A blade from the hilt at (x, y) up to its tip, `len` long, `w` wide, tilted 45° up-right. */
 function blade(len: number, w: number, hiltX = 12, hiltY = 36): string {
   const k = Math.SQRT1_2;
@@ -36,16 +54,27 @@ function blade(len: number, w: number, hiltX = 12, hiltY = 36): string {
   const n = w * k;
   const sx = tx - 3 * k;
   const sy = ty + 3 * k;
-  return `<path d="M${hiltX + n} ${hiltY + n} L${sx + n} ${sy + n} L${tx} ${ty} L${sx - n} ${sy - n} L${hiltX - n} ${hiltY - n} Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/><path d="M${hiltX} ${hiltY} L${sx} ${sy}" stroke="#ffffff" stroke-width="0.8" opacity="0.6"/>`;
+  // The lower bevel falls into shadow; a fuller runs down the middle, with the light along its edge.
+  const fx = hiltX + (sx - hiltX) * 0.72;
+  const fy = hiltY + (sy - hiltY) * 0.72;
+  return `<path d="M${hiltX + n} ${hiltY + n} L${sx + n} ${sy + n} L${tx} ${ty} L${sx - n} ${sy - n} L${hiltX - n} ${hiltY - n} Z" fill="${STEEL}" stroke="${o(STEEL)}" stroke-width="1" stroke-linejoin="round"/><path d="M${hiltX} ${hiltY} L${sx} ${sy} L${tx} ${ty} L${sx + n} ${sy + n} L${hiltX + n} ${hiltY + n} Z" fill="#3a4258" opacity="0.28"/><path d="M${hiltX + 1.5 * k} ${hiltY - 1.5 * k} L${fx} ${fy}" stroke="${o(STEEL)}" stroke-width="${Math.max(0.6, w * 0.32)}" opacity="0.55" stroke-linecap="round"/><path d="M${hiltX - n * 0.45} ${hiltY - n * 0.45} L${sx - n * 0.45} ${sy - n * 0.45}" stroke="#ffffff" stroke-width="0.8" opacity="0.7"/>`;
 }
 
 function hilt(x = 12, y = 36, guard = 7, grip = 7, pommel = GOLD): string {
   const k = Math.SQRT1_2;
-  return `<path d="M${x - guard * k} ${y - guard * k} L${x + guard * k} ${y + guard * k}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M${x} ${y} L${x - grip * k} ${y + grip * k}" stroke="${LEATHER}" stroke-width="3.4" stroke-linecap="round"/><circle cx="${x - (grip + 1.5) * k}" cy="${y + (grip + 1.5) * k}" r="2.4" fill="${pommel}" stroke="${o(pommel)}" stroke-width="0.8"/>`;
+  return `<path d="M${x - guard * k} ${y - guard * k} L${x + guard * k} ${y + guard * k}" stroke="${o(GOLD)}" stroke-width="4.2" stroke-linecap="round"/><path d="M${x - guard * k} ${y - guard * k} L${x + guard * k} ${y + guard * k}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M${x - guard * k * 0.8} ${y - guard * k * 0.8 - 0.6} L${x} ${y - 0.6}" stroke="#fff6d8" stroke-width="0.8" opacity="0.7" stroke-linecap="round"/><path d="M${x} ${y} L${x - grip * k} ${y + grip * k}" stroke="${o(LEATHER)}" stroke-width="4.4" stroke-linecap="round"/><path d="M${x} ${y} L${x - grip * k} ${y + grip * k}" stroke="${LEATHER}" stroke-width="3.4" stroke-linecap="round"/><path d="M${x} ${y} L${x - grip * k} ${y + grip * k}" stroke="${shade(LEATHER, -0.4)}" stroke-width="3.4" stroke-dasharray="0.7 1.2"/><circle cx="${x - (grip + 1.5) * k}" cy="${y + (grip + 1.5) * k}" r="2.4" fill="${pommel}" stroke="${o(pommel)}" stroke-width="0.8"/>`;
 }
 
 function haft(x1: number, y1: number, x2: number, y2: number, w = 3, c = WOOD): string {
-  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${o(c)}" stroke-width="${w + 1.6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  // The light side: a strip offset toward the upper left, so the shaft reads as round.
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  let nx = (y1 - y2) / len;
+  let ny = (x2 - x1) / len;
+  if (nx + ny > 0) [nx, ny] = [-nx, -ny];
+  const d = w * 0.24;
+  const at = (t: number, off: number) => `${(x1 + (x2 - x1) * t + nx * off).toFixed(1)} ${(y1 + (y2 - y1) * t + ny * off).toFixed(1)}`;
+  const grain = c === WOOD || c === DARKWOOD ? `<path d="M${at(0.22, -d)} L${at(0.34, -d)} M${at(0.55, d * 0.6)} L${at(0.7, d * 0.6)}" stroke="${shade(c, -0.35)}" stroke-width="0.6" opacity="0.7"/>` : "";
+  return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${o(c)}" stroke-width="${w + 1.6}" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${at(0.06, d)} L${at(0.94, d)}" stroke="${shade(c, 0.35)}" stroke-width="${(w * 0.3).toFixed(2)}" opacity="0.7" stroke-linecap="round"/>${grain}`;
 }
 
 const ART: Record<string, () => string> = {
@@ -110,9 +139,9 @@ const ART: Record<string, () => string> = {
   jewellery: () => `<ellipse cx="24" cy="22" rx="12" ry="10" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="M24 32 L20 38 L24 44 L28 38 Z" fill="#e04a6a" stroke="#8a1e3a" stroke-width="1"/><circle cx="14" cy="26" r="1.6" fill="#fff"/><circle cx="34" cy="26" r="1.6" fill="#fff"/>`,
   idol: () => `<path d="M18 42 L30 42 L32 38 L16 38 Z" fill="#2e7a5a" stroke="#14422e" stroke-width="1"/><path d="M18 38 Q14 28 18 22 Q16 14 24 8 Q32 14 30 22 Q34 28 30 38 Z" fill="#3aa07a" stroke="#14422e" stroke-width="1.1"/><circle cx="21" cy="18" r="1.6" fill="#e0f0a0"/><circle cx="27" cy="18" r="1.6" fill="#e0f0a0"/><path d="M20 28 Q24 32 28 28" stroke="#14422e" stroke-width="1.2" fill="none"/><path d="M20 12 Q22 24 20 34" stroke="#bff0d8" stroke-width="1" fill="none" opacity="0.6"/>`,
   // Magic items by kind.
-  potion: () => `<path d="M20 6 L28 6 L28 14 Q38 20 37 31 Q36 42 24 42 Q12 42 11 31 Q10 20 20 14 Z" fill="#e8f0ff" fill-opacity="0.35" stroke="#a8b8d8" stroke-width="1.1"/><path d="M12 28 Q24 24 36 28 Q36 41 24 41 Q12 41 12 28 Z" fill="__C__"/><circle cx="20" cy="33" r="1.6" fill="#fff" opacity="0.7"/><circle cx="27" cy="30" r="1" fill="#fff" opacity="0.6"/><rect x="19" y="3" width="10" height="5" rx="1.5" fill="${DARKWOOD}"/><ellipse cx="17" cy="22" rx="2" ry="5" fill="#fff" opacity="0.35"/>`,
+  potion: () => `<path d="M20 6 L28 6 L28 14 Q38 20 37 31 Q36 42 24 42 Q12 42 11 31 Q10 20 20 14 Z" fill="#e8f0ff" fill-opacity="0.35" stroke="#a8b8d8" stroke-width="1.1"/><path d="M12 28 Q24 24 36 28 Q36 41 24 41 Q12 41 12 28 Z" fill="__C__"/><path d="M13 28 Q24 24.6 35 28" stroke="#fff" stroke-width="0.9" fill="none" opacity="0.45"/><circle cx="20" cy="33" r="1.6" fill="#fff" opacity="0.7"/><circle cx="27" cy="30" r="1" fill="#fff" opacity="0.6"/><rect x="19" y="3" width="10" height="5" rx="1.5" fill="${DARKWOOD}"/><ellipse cx="17" cy="22" rx="2" ry="5" fill="#fff" opacity="0.35"/>`,
   scroll: () => `<rect x="12" y="10" width="24" height="28" fill="#f2e6c4" stroke="#a8946a" stroke-width="1"/><path d="M16 16 L32 16 M16 21 L30 21 M16 26 L32 26 M16 31 L27 31" stroke="__C__" stroke-width="1.6" stroke-linecap="round"/><rect x="9" y="6" width="30" height="6" rx="3" fill="#d8c8a0" stroke="#a8946a"/><rect x="9" y="36" width="30" height="6" rx="3" fill="#d8c8a0" stroke="#a8946a"/><circle cx="24" cy="39" r="3" fill="#b03a3a"/>`,
-  ring: () => `<ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${o(GOLD)}" stroke-width="5.6"/><ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${GOLD}" stroke-width="4"/><path d="M18 14 L24 8 L30 14 L24 20 Z" fill="__C__" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.8"/>`,
+  ring: () => `<ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${o(GOLD)}" stroke-width="5.6"/><ellipse cx="24" cy="28" rx="12" ry="11" fill="none" stroke="${GOLD}" stroke-width="4"/><path d="M14.5 22 A12 11 0 0 1 20 17.6" stroke="#fff6d8" stroke-width="1.1" fill="none" opacity="0.75" stroke-linecap="round"/><path d="M33 34 A12 11 0 0 1 28 38.6" stroke="${o(GOLD)}" stroke-width="1.2" fill="none" opacity="0.6" stroke-linecap="round"/><path d="M18 14 L24 8 L30 14 L24 20 Z" fill="__C__" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.8"/><path d="M24 8 L21 14 L24 20 M18 14 L30 14" stroke="#fff" stroke-width="0.5" opacity="0.45" fill="none"/>`,
   wand: () => `${haft(10, 40, 34, 14, 3, "#4a3a5a")}<circle cx="36" cy="12" r="3.4" fill="__C__"/><path d="M36 4 L36 8 M36 16 L36 20 M28 12 L32 12 M40 12 L44 12" stroke="__C__" stroke-width="1.2" stroke-linecap="round"/>`,
   rod: () => `${haft(10, 42, 34, 14, 4.2, GOLD)}<circle cx="35" cy="13" r="5" fill="__C__" stroke="${o(GOLD)}" stroke-width="1"/><circle cx="33.5" cy="11.5" r="1.6" fill="#fff" opacity="0.7"/>`,
   magic_staff: () => `${haft(10, 42, 34, 10, 3.4)}<circle cx="35" cy="9" r="5" fill="__C__"/><circle cx="35" cy="9" r="9" fill="__C__" opacity="0.3"/>`,
@@ -350,10 +379,11 @@ export function itemIcon(idOrName: string, opts: { size?: number; magic?: boolea
   const art = ref.id && ART[ref.id] ? ref.id : (look?.art ?? itemArtId(idOrName, opts.kind));
   const colour = look?.colour ?? magicColour(opts.seed ?? idOrName);
   const magicShape = !!look || ["potion", "scroll", "ring", "wand", "rod", "magic_staff", "amulet", "misc_magic"].includes(art);
-  const body = ART[art]!().replace(/__C__/g, colour) + (look ? magicMarks(look) : "");
   const gid = uniq(`ig-${art}`);
+  const shaded = shadeFills(ART[art]!().replace(/__C__/g, colour) + (look ? magicMarks(look) : ""), gid);
+  const body = shaded.body;
   const glow = opts.magic || magicShape ? `<circle cx="24" cy="24" r="20" fill="url(#${gid})" />` : "";
   const t = tile(gid);
-  const defs = `<defs>${t.defs}${glow ? `<radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>` : ""}</defs>`;
+  const defs = `<defs>${t.defs}${shaded.defs}${glow ? `<radialGradient id="${gid}"><stop offset="0" stop-color="${look?.cursed ? "#9a4ae0" : opts.magic && !magicShape ? "#c6a6ff" : colour}" stop-opacity="0.45"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></radialGradient>` : ""}</defs>`;
   return svg("0 0 48 48", `${defs}${t.back}${glow}<g filter="${t.lift}">${body}</g>${t.front}${opts.title ? `<title>${esc(opts.title)}</title>` : ""}`, opts.size ?? 32, ' class="item-icon" aria-hidden="true"');
 }
