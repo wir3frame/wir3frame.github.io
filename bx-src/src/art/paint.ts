@@ -70,6 +70,25 @@ export function frameFinish(id: string, w: number, h: number, rx: number, inset 
   return { defs, over };
 }
 
+/**
+ * Shade a drawing's flat fills: each solid colour becomes a `bodyGrad` of itself, so every shape
+ * reads as round. Strokes stay flat (a gradient on a straight line has no box to fill), and so do
+ * see-through fills (glass would muddy), and any shape `keep` picks out (an eye's glint, say).
+ */
+export function shadeFills(body: string, id: string, keep?: (tag: string) => boolean): { defs: string; body: string } {
+  const grads = new Map<string, string>();
+  const out = body.replace(/<[^>]*\bfill="#[0-9a-fA-F]{6}"[^>]*>/g, (tag) =>
+    tag.includes("fill-opacity") || keep?.(tag)
+      ? tag
+      : tag.replace(/\bfill="(#[0-9a-fA-F]{6})"/, (_m, c: string) => {
+          const key = c.toLowerCase();
+          if (!grads.has(key)) grads.set(key, `${id}-f${grads.size}`);
+          return `fill="url(#${grads.get(key)})"`;
+        }),
+  );
+  return { defs: [...grads].map(([c, gid]) => bodyGrad(gid, c)).join(""), body: out };
+}
+
 export function radial(id: string, inner: Hex, outer: Hex, innerOpacity = 1, outerOpacity = 0): string {
   return `<radialGradient id="${id}"><stop offset="0" stop-color="${inner}" stop-opacity="${innerOpacity}"/><stop offset="1" stop-color="${outer}" stop-opacity="${outerOpacity}"/></radialGradient>`;
 }
