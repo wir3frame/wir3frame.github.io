@@ -36,7 +36,7 @@ export interface IsoField {
 }
 
 /** The props that stand up from the floor (on blocked squares), rather than lie on it. */
-export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth"]);
+export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth", "mushroom"]);
 
 /**
  * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
@@ -132,6 +132,19 @@ function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: numb
         `<path class="flame f1" d="M${cx - 4},${t} Q${cx - 1},${t - 9} ${cx + 3},${t - 14} Q${cx + 5},${t - 7} ${cx + 5},${t} Z"/></g>`
       );
     }
+    case "mushroom": {
+      // A pale stalk as tall as a man under a broad, spotted cap.
+      const [cx, cy] = project(x + 0.5, y + 0.5);
+      const pale = (sh: number) => lit(ws, [206, 198, 176], light, sh);
+      const top = cy - 40;
+      return (
+        `<g class="iso-prop mushroom">${box(0.36, 0, 38, pale)}` +
+        `<path d="M${cx - 24},${top} Q${cx - 22},${top - 20} ${cx},${top - 22} Q${cx + 22},${top - 20} ${cx + 24},${top} Q${cx},${top + 9} ${cx - 24},${top} Z" fill="${lit(ws, [176, 146, 118], light, 1)}"/>` +
+        `<path d="M${cx},${top - 22} Q${cx + 22},${top - 20} ${cx + 24},${top} Q${cx + 10},${top + 6} ${cx},${top + 4.5} Z" fill="${lit(ws, [176, 146, 118], light, 0.75)}"/>` +
+        [[-10, -10], [4, -15], [12, -6], [-2, -4]].map(([dx, dy]) => `<ellipse cx="${cx + dx!}" cy="${top + dy!}" rx="3" ry="1.8" fill="${lit(ws, [232, 224, 200], light, 1)}"/>`).join("") +
+        `</g>`
+      );
+    }
     case "statue": {
       // A hooded figure on a plinth: the Hollow King, or whoever the room honours.
       const [cx, cy] = project(x + 0.5, y + 0.5);
@@ -156,6 +169,8 @@ function floorPropMarkup(kind: string, x: number, y: number, count = 1): string 
       return `<g class="iso-prop bones"><polyline points="${P(0.25, 0.4)} ${P(0.7, 0.55)}"/><polyline points="${P(0.4, 0.7)} ${P(0.62, 0.3)}"/><circle cx="${P(0.3, 0.65).split(",")[0]}" cy="${P(0.3, 0.65).split(",")[1]}" r="3.5"/></g>`;
     case "straw":
       return `<g class="iso-prop straw">${[[0.15, 0.3, 0.55, 0.4], [0.3, 0.6, 0.8, 0.5], [0.2, 0.75, 0.6, 0.85], [0.5, 0.2, 0.85, 0.3], [0.4, 0.45, 0.75, 0.7]].map(([a, b, c, d]) => `<polyline points="${P(a!, b!)} ${P(c!, d!)}"/>`).join("")}</g>`;
+    case "web":
+      return `<g class="iso-prop web">${[[0, 0, 1, 1], [1, 0, 0, 1], [0.5, 0, 0.5, 1], [0, 0.5, 1, 0.5]].map(([a, b, c, d]) => `<polyline points="${P(a!, b!)} ${P(c!, d!)}"/>`).join("")}<polygon points="${P(0.5, 0.2)} ${P(0.8, 0.5)} ${P(0.5, 0.8)} ${P(0.2, 0.5)}" fill="none"/></g>`;
     case "mat":
       return `<g class="iso-prop mat"><polygon points="${P(0.15, 0.08)} ${P(0.85, 0.08)} ${P(0.85, 0.92)} ${P(0.15, 0.92)}"/></g>`;
     case "item": {

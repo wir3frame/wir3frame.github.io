@@ -356,7 +356,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description:
           "A barricade of barrels and broken doors cuts the guardroom in half. Behind it, goblins squat around a drum used as a dice table. An iron winch with a long lever is bolted to the west wall, its chain running up into the ceiling.",
         notes: "The lever raises the portcullis on the well room, far to the north-east.",
-        encounter: enc([["goblin", 4]], { aware: true }),
+        encounter: enc([["goblin", 4]], { aware: true, seen: true }),
         features: [cache("dice-pot", "A battered drum with dice and a pile of coins on its head.", { coins: { sp: 40, gp: 15 } })],
       },
       C: {
@@ -364,7 +364,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Kennel",
         description: "The old stables, deep in gnawed bones and straw. Two wolves strain at their ropes beside their keeper, and in the back stall a boy sits chained to a ring in the wall.",
         notes: "Pip, the miller's son. Freeing him starts the way home for him.",
-        encounter: enc([["normal_wolf", 2], ["goblin", 1]], { lair: true }),
+        encounter: enc([["normal_wolf", 2], ["goblin", 1]], { lair: true, seen: true }),
         features: [cache("handler-pouch", "The wolf-keeper's greasy pouch, hanging on a peg.", { coins: { gp: 8 } })],
       },
       D: {
@@ -372,7 +372,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Goblin warren",
         description: "The garrison's old barracks, now a goblin nest of filthy straw, stolen blankets and cooking smoke. A sack of plunder lies by the door.",
         notes: "Under the straw in the north-east corner, a pouch of garnets the goblins hid from their chief.",
-        encounter: enc([["goblin", 6]], { lair: true }),
+        encounter: enc([["goblin", 6]], { lair: true, seen: true }),
         features: [
           cache("plunder-sack", "A lumpy sack of plunder.", { coins: { sp: 600, gp: 120 }, valuables: [gem("Polished agate", 50), gem("Polished agate", 50)] }),
           cache("straw-pouch", "A pouch tied shut with a bootlace, pushed deep under the straw.", { cell: [16, 12], valuables: [gem("Garnet", 100), gem("Garnet", 100), gem("Garnet", 100)], hidden: true, guarded: false }),
@@ -383,7 +383,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Grubnak's hall",
         description: "The old steward's hall. A throne of stacked crates stands on a dais of shields, and a chest bound in iron sits behind it.",
         notes: "Grubnak keeps the cult's payment, the brass key to the armoury, and the cult's letter in his chest. The lock is fitted with a poisoned needle.",
-        encounter: enc([[grubnak, 1, [12]], ["goblin", 2, [6, 6]]], { lair: true }),
+        encounter: enc([[grubnak, 1, [12]], ["goblin", 2, [6, 6]]], { lair: true, seen: true }),
         features: [
           cache("grubnak-chest", "An iron-bound chest behind the crate throne.", {
             coins: { pp: 200, gp: 400 },
@@ -398,7 +398,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Flooded storeroom",
         description: "Black water to the knee, scummed with rotten grain. Barrels float against the far wall, and the water ripples with things swimming.",
         notes: "A strongbox lies on a sunken shelf at the north end; it has to be found.",
-        encounter: enc([["giant_rat", 6]], { lair: true }),
+        encounter: enc([["giant_rat", 6]], { lair: true, seen: true }),
         features: [cache("sunken-strongbox", "A small strongbox, green with slime, on a sunken shelf.", { cell: [1, 9], coins: { gp: 300 }, valuables: [jewel("Gold bracelet", 400)], hidden: true, guarded: false })],
       },
       G: {
@@ -406,7 +406,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Collapsed wine cellar",
         description: "Half the vault has fallen in. Split casks lie everywhere, and three of them glow a dull red from inside, where the beetles nest.",
         notes: "Four bottles of the old lords' wine survive in an unbroken rack. The cellarer's cashbox is behind the rubble.",
-        encounter: enc([["fire_beetle", 3]], { lair: true }),
+        encounter: enc([["fire_beetle", 3]], { lair: true, seen: true }),
         features: [
           cache("wine-rack", "An unbroken rack of dusty bottles.", { valuables: [jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75), jewel("Bottle of Greymantle red", 75)] }),
           cache("cashbox", "A tin cashbox wedged behind fallen stones.", { cell: [1, 5], coins: { gp: 250 }, hidden: true, guarded: false }),
@@ -418,7 +418,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description:
           "A little chapel with a sun carved over its altar: Saint Orsa's sun, the same as on Wickhollow's lantern. Bell ropes hang from the dark loft, and something up there rustles. An offering box is set into the altar.",
         notes: "Stirges roost in the loft. The offering box is trapped with darts. A secret door in the west wall leads to the crypt.",
-        encounter: enc([["stirge", 5]], { lair: true }),
+        encounter: enc([["stirge", 5]], { lair: true, seen: true }),
         features: [cache("offering-box", "An iron offering box set into the altar.", { coins: { gp: 120 }, valuables: [jewel("Silver censer", 300, 30)], trap: trap("treasure", "open", { damage: "1d4", volley: "1d4", save: "wands" }) })],
       },
       I: {
@@ -427,7 +427,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         description:
           "Two stone sarcophagi lie under a low vault, carved with a knight and a lady. Skeletons in rusted mail stand in the corners, and as your light touches them, their heads turn.",
         notes: "Lord Aldric and Lady Ysolde. Their guards still keep their tombs.",
-        encounter: enc([["skeleton", 4]], { lair: true }),
+        encounter: enc([["skeleton", 4]], { lair: true, seen: true }),
         features: [
           cache("aldric-tomb", "Lord Aldric's sarcophagus, carved with a knight holding a sun.", {
             valuables: [jewel("Lord Aldric's signet ring", 1500, 1, "Lord Aldric's signet ring"), jewel("Gold circlet of Greymantle", 2500, 10, "the gold circlet of Greymantle")],
@@ -533,14 +533,14 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Gnoll guard camp",
         description: "A camp across the passage: bedrolls, a cookfire of pit-props, bones. Gnolls sit around a dice game on an upturned drum, spears close at hand.",
         notes: "The cult's hirelings, watching the well.",
-        encounter: enc([["gnoll", 4]], { aware: true }),
+        encounter: enc([["gnoll", 4]], { aware: true, seen: true }),
         features: [cache("gnoll-drum", "An upturned drum with dice and coins on it.", { coins: { sp: 300, gp: 80 } })],
       },
       C: {
         id: "gnoll-den",
         name: "Gnoll den",
         description: "The gnolls' den, rank with musk. Hides cover the floor, and their leader lounges on a heap of them, gnawing a ham bone. Their loot is piled behind him.",
-        encounter: enc([["gnoll", 1, [16]], ["gnoll", 3]], { lair: true }),
+        encounter: enc([["gnoll", 1, [16]], ["gnoll", 3]], { lair: true, seen: true }),
         features: [
           cache("gnoll-hoard", "A heap of hides and loot behind the leader's bed.", {
             coins: { sp: 1000, gp: 500 },
@@ -561,7 +561,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Fungus grotto",
         description: "A natural cave grown thick with pale mushrooms as tall as a man. The air is warm and wet, and something heavy clicks among the stalks.",
         notes: "Oil beetles graze here. A lump of amber with a beetle trapped inside lies in the mulch.",
-        encounter: enc([["oil_beetle", 3]], { lair: true }),
+        encounter: enc([["oil_beetle", 3]], { lair: true, seen: true }),
         features: [cache("amber", "Lumps of golden amber half-buried in the mulch.", { cell: [21, 3], valuables: [gem("Amber with a trapped beetle", 400), gem("Raw amber", 200), gem("Raw amber", 200)], hidden: true, guarded: false })],
       },
       F: {
@@ -569,7 +569,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Web shaft",
         description: "A ventilation shaft rises into the dark, choked with grey webs as thick as rope. A body hangs in a cocoon halfway up, a sword hilt sticking out of the silk.",
         notes: "A giant black widow. The cocoon is Sir Kell, an adventurer who came for the mine last spring. He carries the silver key to the foreman's office.",
-        encounter: enc([["black_widow", 1]], { lair: true }),
+        encounter: enc([["black_widow", 1]], { lair: true, seen: true }),
         features: [
           cache("kell-cocoon", "A cocooned body, a sword hilt sticking out of the silk.", {
             coins: { gp: 250 },
@@ -592,7 +592,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Miners' barracks",
         description: "Rows of stone bunks. The miners still lie in them, or did: as you enter, grey figures sit up stiffly, picks in their hands.",
         notes: "The cult raised the dead miners. Their savings are hidden under a loose bunk slab.",
-        encounter: enc([["zombie", 6]], { lair: true }),
+        encounter: enc([["zombie", 6]], { lair: true, seen: true }),
         features: [cache("bunk-slab", "A loose slab under a bunk, and a cloth bundle beneath it.", { cell: [1, 11], coins: { gp: 400, sp: 800 }, hidden: true, guarded: false })],
       },
       I: {
@@ -613,7 +613,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Assay room",
         description: "Workbenches, crucibles and a stone drain stinking of acid. Something grey and glistening lies over the drain, like a wet stone.",
         notes: "A grey ooze. Thrain's hammer lies on the bench where his father left it.",
-        encounter: enc([["grey_ooze", 1]], { lair: true }),
+        encounter: enc([["grey_ooze", 1]], { lair: true, seen: true }),
         features: [cache("assay-bench", "A workbench with crucibles, scales and a fine dwarven hammer.", { items: [hammer], valuables: [jewel("Gold dust in a crucible", 900, 20, "gold dust in a crucible"), jewel("Electrum assay scales", 300, 30)] })],
       },
       K: {
@@ -709,14 +709,14 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         id: "dormitory",
         name: "Cult dormitory",
         description: "Rows of hard cots under grey hangings. Cultists in grey robes look up from their prayers, and their leader, a pale man with ink-black fingers, begins to chant.",
-        encounter: enc([["acolyte", 5], ["medium", 1]], { lair: true }),
+        encounter: enc([["acolyte", 5], ["medium", 1]], { lair: true, seen: true }),
         features: [cache("offering-coffer", "A coffer of the cult's offerings.", { coins: { gp: 800 }, valuables: [jewel("Votive gold rings", 600, 5, "a handful of votive gold rings"), jewel("Silver sun pendant, defaced", 600, 5)] })],
       },
       D: {
         id: "bugbear-barracks",
         name: "Bugbear barracks",
         description: "Furs, bones, a keg of stolen ale. Three hulking bugbears, the cult's hired muscle, lounge among the mess, and they move very quietly for their size.",
-        encounter: enc([["bugbear", 3]], { lair: true }),
+        encounter: enc([["bugbear", 3]], { lair: true, seen: true }),
         features: [cache("bugbear-hoard", "A heap of furs, coins and a gold torc.", { coins: { sp: 2000, gp: 1000 }, valuables: [jewel("Gold torc", 1500, 30)] })],
       },
       E: {
@@ -724,7 +724,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Midden",
         description: "The cult's refuse pit: bones, rags and rot to the ankle. Something long and many-legged lifts its head from the heap, feelers twitching.",
         notes: "A carcass crawler feeds here. The chute from the mine above lands here.",
-        encounter: enc([["carcass_crawler", 1]], { lair: true }),
+        encounter: enc([["carcass_crawler", 1]], { lair: true, seen: true }),
         features: [cache("midden-bones", "Bony fingers in the rubbish, still wearing rings.", { valuables: [jewel("Gold ring", 400, 1), jewel("Gold ring", 400, 1), jewel("Gold ring", 400, 1), jewel("Jade idol", 800, 10)] })],
       },
       F: {
@@ -732,7 +732,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Mother Sable's chamber",
         description: "A cell hung with black cloth. A writing desk, a narrow bed, and a locked chest. The priestess turns from the desk with a knife in her hand, a bone key at her throat.",
         notes: "Mother Sable carries the bone key to the sanctum; it's in her chest with her diary.",
-        encounter: enc([[sable, 1, [14]], ["acolyte", 2]], { lair: true }),
+        encounter: enc([[sable, 1, [14]], ["acolyte", 2]], { lair: true, seen: true }),
         features: [
           cache("sable-chest", "A black-lacquered chest at the foot of the bed.", {
             coins: { gp: 1500 },
@@ -783,7 +783,7 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
         name: "Ossuary",
         description: "Skulls stacked to the ceiling in neat walls. Skeletons step out of the stacks as you come in, the temple's dead turned to its guards.",
         notes: "A niche behind the skulls holds the relic of Saint Orsa.",
-        encounter: enc([["skeleton", 6]], { lair: true }),
+        encounter: enc([["skeleton", 6]], { lair: true, seen: true }),
         features: [cache("orsa-niche", "A niche behind the stacked skulls, with a little silver box.", { cell: [1, 1], valuables: [jewel("Reliquary of Saint Orsa", 1000, 5, "the reliquary of Saint Orsa")], magic: ["scroll_of_protection_from_undead"], hidden: true, guarded: false })],
       },
       K: {
@@ -938,10 +938,410 @@ export function buildSunstone(t: Templates): { doc: AdventureDocument; bx: Sidec
   // ---- The sidecar: people, events, rumours ------------------------------------------------------
   // The showcase fights its battles on the grid (TACTICAL-PLAN.md).
   bx.ruleset = { combat_mode: "tactical", tactical_side_turns: "combatants" };
+  // Every room has a set piece (module/setpiece.ts), furnished for what it's for: its battlefield when
+  // there's a fight there, and its things in the 3D view, where the large ones close their cells. Each
+  // is the room's own squares inside a border of rock, with its doors where the map has them; every
+  // keyed encounter has the party aware of it, so its set piece is always laid out.
   // Gorrash's fight is on a hand-made battlefield (module/setpiece.ts), not one built from the map:
   // the caged altar in its apse between two braziers, the ogre's torn chains before it, three pairs of
   // pillars and two statues of the Hollow King down the nave, and the way back out to the south.
   bx.set_pieces = {
+    [`${D}:1:stair-foot`]: {
+      notes: "The low vault at the stair's foot, its floor littered with the goblins' leavings.",
+      rows: [
+        "#>>###",
+        "#..,.#",
+        "#.M..#",
+        "#...%#",
+        "#@.,.#",
+        "######",
+      ],
+    },
+    [`${D}:1:watch-post`]: {
+      notes: "The barricade across the guardroom: broken doors laid flat, low enough to climb, and barrels stacked at its east end. The goblins squat behind it round their drum; the winch's chain hangs by the west wall.",
+      rows: [
+        "##########",
+        "#~.M.O...#",
+        "#,,,,,,OO#",
+        ">........>",
+        ">..@.....>",
+        "###>>#####",
+      ],
+    },
+    [`${D}:1:kennel`]: {
+      notes: "Straw, ropes and gnawed bones; a water barrel in the back corner. The wolves come at the door, and Pip is chained in the back stall.",
+      rows: [
+        "########",
+        "#O;;.;@>",
+        "#;%..;.>",
+        "#~;M.;%#",
+        "#;~;;.;#",
+        "########",
+      ],
+    },
+    [`${D}:1:warren`]: {
+      notes: "A goblin nest of straw and stolen blankets, the plunder sack by the door and a smoky cookfire on the east wall.",
+      rows: [
+        "########",
+        "#X;=;;;#",
+        "#;=;=;;#",
+        ">@...HH#",
+        ">..M.HH#",
+        "#;=;=;%#",
+        "#=;;=;;#",
+        "########",
+      ],
+    },
+    [`${D}:1:chief-hall`]: {
+      notes: "Grubnak's throne of stacked crates against the east wall, braziers burning in the west corners by the door.",
+      rows: [
+        "########",
+        "#B.....#",
+        "#..%...#",
+        ">@...MX#",
+        ">....,X#",
+        "#..,...#",
+        "#B....%#",
+        "########",
+      ],
+    },
+    [`${D}:1:storeroom`]: {
+      notes: "Barrels floating against the west wall and a heap of rotten grain sacks; the strongbox's shelf is under the water in the north-west corner.",
+      rows: [
+        "########",
+        "#,.%...#",
+        "#......#",
+        "#O..M..>",
+        "#O....@>",
+        "#OO....#",
+        "#O.X,..#",
+        "########",
+      ],
+    },
+    [`${D}:1:wine-cellar`]: {
+      notes: "Rubble where the vault fell in, split casks along the west wall, and the unbroken wine rack beside them.",
+      rows: [
+        "########",
+        "#,,,..@>",
+        "#,.,M..>",
+        "#OOTT..#",
+        "#O,TT,,#",
+        "########",
+      ],
+    },
+    [`${D}:1:chapel`]: {
+      notes: "Saint Orsa's altar against the north wall, bell ropes hanging, and two broken pews, one by the south-west wall. The stirges drop from the loft over the middle of the room.",
+      rows: [
+        "##########",
+        "#..AA.~..#",
+        "#..AA....#",
+        "#.~...M..#",
+        "#....TT..#",
+        "#...,...%#",
+        "#TT@.....#",
+        "###>>#####",
+      ],
+    },
+    [`${D}:1:crypt`]: {
+      notes: "The two sarcophagi side by side at the west end, Lord Aldric's and Lady Ysolde's; bones in the corners where the guards stood.",
+      rows: [
+        "########",
+        "#.A.A.%#",
+        "#.A.A..#",
+        "#%..M.@>",
+        "#..,...>",
+        "########",
+      ],
+    },
+    [`${D}:1:armoury`]: {
+      notes: "Weapon racks in the south-west corner, the mannequin in its chain mail in the north-east corner, and the payroll chest beside it.",
+      rows: [
+        "########",
+        ">@....S#",
+        ">......#",
+        "#TT...X#",
+        "#TT.M.X#",
+        "########",
+      ],
+    },
+    [`${D}:1:gallery`]: {
+      notes: "A long, narrow gallery of cracked flagstones.",
+      rows: [
+        "############",
+        ">@.,..,....>",
+        ">..,.,.M.,.>",
+        "############",
+      ],
+    },
+    [`${D}:1:well-room`]: {
+      notes: "The winch chains hanging over the well's rim, and loose stones on the floor.",
+      rows: [
+        "##########",
+        "#..~~....#",
+        "#..~~..,.#",
+        "#.M....%.#",
+        "#@.......#",
+        "#>>#######",
+      ],
+    },
+    [`${D}:2:well-bottom`]: {
+      notes: "The pool at the foot of the rungs, and the passage south toward the gnolls' fire.",
+      rows: [
+        "########",
+        "#..,...#",
+        "#.....%#",
+        "#,.M...#",
+        "#..@..,#",
+        "###>>###",
+      ],
+    },
+    [`${D}:2:gnoll-camp`]: {
+      notes: "The gnolls' camp: a cookfire of pit-props, their dice drum by the well passage, bedrolls and bones. The party comes down from the well.",
+      rows: [
+        "###>>#####",
+        "#O.@...%.>",
+        "#..,..M..>",
+        "#==..HH==#",
+        "#=%..HH.=#",
+        "###>>#####",
+      ],
+    },
+    [`${D}:2:gnoll-den`]: {
+      notes: "Hides heaped over the floor, the loot piled in the north-east corner behind the leader's bed.",
+      rows: [
+        "########",
+        ">@==.XX#",
+        ">=%==.X#",
+        "#==.M==#",
+        "#=.=%.=#",
+        "#%=..=.#",
+        "#=.=..=#",
+        "###>>###",
+      ],
+    },
+    [`${D}:2:cart-hall`]: {
+      notes: "The long loading hall: timber props standing out from its walls, spilled ore, and the ore cart standing at the east end.",
+      rows: [
+        "#####>>#########",
+        "#..P.........XX#",
+        "#............XX#",
+        "#@.,...M...,...>",
+        "#........P.....>",
+        "#>>########>>###",
+      ],
+    },
+    [`${D}:2:fungus-grotto`]: {
+      notes: "Giant mushrooms as tall as a man among the mulch; the oil beetles graze in the middle.",
+      rows: [
+        "##########",
+        "#.F..F.;.#",
+        "#..;....,#",
+        "#....F...#",
+        "#..M.....#",
+        ">@....,..#",
+        ">..;...;.#",
+        "##########",
+      ],
+    },
+    [`${D}:2:web-shaft`]: {
+      notes: "Grey webs across the whole floor of the shaft, and the bones of the spider's meals.",
+      rows: [
+        "###>>###",
+        "#**@.**#",
+        "#*.*..*#",
+        "#.*M.*%#",
+        "#*.*.**#",
+        "###>>###",
+      ],
+    },
+    [`${D}:2:collapsed-gallery`]: {
+      notes: "Fallen roof everywhere and the floor tilting toward the crack; the dead dwarf lies at the east end.",
+      rows: [
+        "#####>>#######",
+        "#,,..@.,,..,%#",
+        "#,,,....M..,.#",
+        "##############",
+      ],
+    },
+    [`${D}:2:barracks`]: {
+      notes: "Stone bunks along both walls, and the dead miners rising from them.",
+      rows: [
+        "###>>###",
+        "#A.@..A#",
+        "#A....A#",
+        "#A....A#",
+        "#A.M..A#",
+        "#......#",
+        "#.%..,.#",
+        "###>>###",
+      ],
+    },
+    [`${D}:2:foreman-office`]: {
+      notes: "The desk and the strongbox under it in the south-west corner, a crate of ledgers in the north-east.",
+      rows: [
+        "###>>###",
+        "#..@..X#",
+        "#......#",
+        "#TT..M.#",
+        "#TX....#",
+        "########",
+      ],
+    },
+    [`${D}:2:assay-room`]: {
+      notes: "Workbenches along the west wall, the assay furnace in the north-east corner, and the acid drain where the ooze lies.",
+      rows: [
+        "###>>###",
+        "#TT@.HH#",
+        "#....HH#",
+        "#..,M..#",
+        "#TT.,..#",
+        "########",
+      ],
+    },
+    [`${D}:2:dwarf-shrine`]: {
+      notes: "The anvil-altar with its fire beside it, between statues of the forge-father.",
+      rows: [
+        "########",
+        "#S.BN.S#",
+        "#......#",
+        "#.M..,.#",
+        "#..@...#",
+        "###>>###",
+      ],
+    },
+    [`${D}:2:rune-gate`]: {
+      notes: "Dwarven guardian statues flank the black rune gate at the top of the stair.",
+      rows: [
+        "###>>###",
+        "#S.@..S#",
+        "#......#",
+        "#.M,...#",
+        "#%.....#",
+        "########",
+      ],
+    },
+    [`${D}:3:temple-landing`]: {
+      notes: "Broken wall where the dwarves' stair breaks in, and a blinded statue of the saint.",
+      rows: [
+        "#>>###",
+        "#@..S#",
+        "#.,..#",
+        "#..M.#",
+        "#,.,.#",
+        "######",
+      ],
+    },
+    [`${D}:3:pillar-hall`]: {
+      notes: "Two rows of rib-carved pillars, and the floor scored where the blade swings.",
+      rows: [
+        "#######>>#########",
+        "#................#",
+        "#..P.........P...#",
+        ">@.....,..,......>",
+        ">.....,..M,......>",
+        "#..P.....P...P...#",
+        "#................#",
+        "#####>>###########",
+      ],
+    },
+    [`${D}:3:dormitory`]: {
+      notes: "Rows of cots, and the offering coffer in the north-west corner.",
+      rows: [
+        "########",
+        "#X=.=.=#",
+        "#==.=.=#",
+        "#.....@>",
+        "#..M...>",
+        "#=.=.=.#",
+        "#=.=.=.#",
+        "########",
+      ],
+    },
+    [`${D}:3:bugbear-barracks`]: {
+      notes: "Furs and bones, the keg of stolen ale in the north-east corner, and the hoard heaped in the south-east.",
+      rows: [
+        "########",
+        "#==%..O#",
+        "#=...=O#",
+        ">@....=#",
+        ">...M==#",
+        "#%=...X#",
+        "#==%.XX#",
+        "########",
+      ],
+    },
+    [`${D}:3:midden`]: {
+      notes: "Bones, rags and rot over the whole floor.",
+      rows: [
+        "########",
+        "#%,%,;%#",
+        "#,%;%,%#",
+        "#%,.,%@>",
+        "#,%M%,.>",
+        "#%;,%;%#",
+        "#,%,;%,#",
+        "########",
+      ],
+    },
+    [`${D}:3:sable-chamber`]: {
+      notes: "Mother Sable's writing desk in the north-west corner, her narrow bed in the south-west with the locked chest at its foot.",
+      rows: [
+        "########",
+        "#TT....#",
+        "#......#",
+        "#..M..@>",
+        "#......>",
+        "#==X...#",
+        "#==....#",
+        "########",
+      ],
+    },
+    [`${D}:3:false-sanctum`]: {
+      notes: "The altar heaped with gilded plates against the east wall.",
+      rows: [
+        "########",
+        "#%.....#",
+        "#......#",
+        ">@...AA#",
+        ">..M.AA#",
+        "#......#",
+        "#.,...%#",
+        "########",
+      ],
+    },
+    [`${D}:3:treasury`]: {
+      notes: "Chests and casks stacked along the walls.",
+      rows: [
+        "########",
+        "#XX..XX#",
+        "#X....X#",
+        "#O.M..O#",
+        "#O.@..O#",
+        "###>>###",
+      ],
+    },
+    [`${D}:3:ossuary`]: {
+      notes: "Skulls and bones stacked along every wall.",
+      rows: [
+        "########",
+        "#%%%%%%#",
+        "#%....%#",
+        "#%.M..@>",
+        "#%%%%%%>",
+        "########",
+      ],
+    },
+    [`${D}:3:orsa-shrine`]: {
+      notes: "Saint Orsa's altar against the east wall, its lamp still burning.",
+      rows: [
+        "########",
+        "#....AA#",
+        "#....AA#",
+        ">@M....#",
+        ">......#",
+        "########",
+      ],
+    },
     [`${D}:3:sanctum`]: {
       notes: "Gorrash the Chained before the Sunstone's altar. The party comes in by the south door; the pillars give cover from his reach.",
       rows: [

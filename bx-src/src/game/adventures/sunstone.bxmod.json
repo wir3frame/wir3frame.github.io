@@ -880,7 +880,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": false
@@ -965,7 +965,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1055,7 +1055,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1218,7 +1218,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1343,7 +1343,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1432,7 +1432,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1587,7 +1587,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -1697,7 +1697,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -2975,7 +2975,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": false
@@ -3074,7 +3074,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -3320,7 +3320,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -3423,7 +3423,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -3641,7 +3641,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -3840,7 +3840,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -5359,7 +5359,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -5464,7 +5464,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -5562,7 +5562,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -5690,7 +5690,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -6219,7 +6219,7 @@
           "hoard": false,
           "carried_treasure": false,
           "requires": null,
-          "party_aware": false,
+          "party_aware": true,
           "stance_fixed": false,
           "distance_feet": null,
           "in_lair": true
@@ -8385,6 +8385,402 @@
    "tactical_side_turns": "combatants"
   },
   "set_pieces": {
+   "greymantle:1:stair-foot": {
+    "notes": "The low vault at the stair's foot, its floor littered with the goblins' leavings.",
+    "rows": [
+     "#>>###",
+     "#..,.#",
+     "#.M..#",
+     "#...%#",
+     "#@.,.#",
+     "######"
+    ]
+   },
+   "greymantle:1:watch-post": {
+    "notes": "The barricade across the guardroom: broken doors laid flat, low enough to climb, and barrels stacked at its east end. The goblins squat behind it round their drum; the winch's chain hangs by the west wall.",
+    "rows": [
+     "##########",
+     "#~.M.O...#",
+     "#,,,,,,OO#",
+     ">........>",
+     ">..@.....>",
+     "###>>#####"
+    ]
+   },
+   "greymantle:1:kennel": {
+    "notes": "Straw, ropes and gnawed bones; a water barrel in the back corner. The wolves come at the door, and Pip is chained in the back stall.",
+    "rows": [
+     "########",
+     "#O;;.;@>",
+     "#;%..;.>",
+     "#~;M.;%#",
+     "#;~;;.;#",
+     "########"
+    ]
+   },
+   "greymantle:1:warren": {
+    "notes": "A goblin nest of straw and stolen blankets, the plunder sack by the door and a smoky cookfire on the east wall.",
+    "rows": [
+     "########",
+     "#X;=;;;#",
+     "#;=;=;;#",
+     ">@...HH#",
+     ">..M.HH#",
+     "#;=;=;%#",
+     "#=;;=;;#",
+     "########"
+    ]
+   },
+   "greymantle:1:chief-hall": {
+    "notes": "Grubnak's throne of stacked crates against the east wall, braziers burning in the west corners by the door.",
+    "rows": [
+     "########",
+     "#B.....#",
+     "#..%...#",
+     ">@...MX#",
+     ">....,X#",
+     "#..,...#",
+     "#B....%#",
+     "########"
+    ]
+   },
+   "greymantle:1:storeroom": {
+    "notes": "Barrels floating against the west wall and a heap of rotten grain sacks; the strongbox's shelf is under the water in the north-west corner.",
+    "rows": [
+     "########",
+     "#,.%...#",
+     "#......#",
+     "#O..M..>",
+     "#O....@>",
+     "#OO....#",
+     "#O.X,..#",
+     "########"
+    ]
+   },
+   "greymantle:1:wine-cellar": {
+    "notes": "Rubble where the vault fell in, split casks along the west wall, and the unbroken wine rack beside them.",
+    "rows": [
+     "########",
+     "#,,,..@>",
+     "#,.,M..>",
+     "#OOTT..#",
+     "#O,TT,,#",
+     "########"
+    ]
+   },
+   "greymantle:1:chapel": {
+    "notes": "Saint Orsa's altar against the north wall, bell ropes hanging, and two broken pews, one by the south-west wall. The stirges drop from the loft over the middle of the room.",
+    "rows": [
+     "##########",
+     "#..AA.~..#",
+     "#..AA....#",
+     "#.~...M..#",
+     "#....TT..#",
+     "#...,...%#",
+     "#TT@.....#",
+     "###>>#####"
+    ]
+   },
+   "greymantle:1:crypt": {
+    "notes": "The two sarcophagi side by side at the west end, Lord Aldric's and Lady Ysolde's; bones in the corners where the guards stood.",
+    "rows": [
+     "########",
+     "#.A.A.%#",
+     "#.A.A..#",
+     "#%..M.@>",
+     "#..,...>",
+     "########"
+    ]
+   },
+   "greymantle:1:armoury": {
+    "notes": "Weapon racks in the south-west corner, the mannequin in its chain mail in the north-east corner, and the payroll chest beside it.",
+    "rows": [
+     "########",
+     ">@....S#",
+     ">......#",
+     "#TT...X#",
+     "#TT.M.X#",
+     "########"
+    ]
+   },
+   "greymantle:1:gallery": {
+    "notes": "A long, narrow gallery of cracked flagstones.",
+    "rows": [
+     "############",
+     ">@.,..,....>",
+     ">..,.,.M.,.>",
+     "############"
+    ]
+   },
+   "greymantle:1:well-room": {
+    "notes": "The winch chains hanging over the well's rim, and loose stones on the floor.",
+    "rows": [
+     "##########",
+     "#..~~....#",
+     "#..~~..,.#",
+     "#.M....%.#",
+     "#@.......#",
+     "#>>#######"
+    ]
+   },
+   "greymantle:2:well-bottom": {
+    "notes": "The pool at the foot of the rungs, and the passage south toward the gnolls' fire.",
+    "rows": [
+     "########",
+     "#..,...#",
+     "#.....%#",
+     "#,.M...#",
+     "#..@..,#",
+     "###>>###"
+    ]
+   },
+   "greymantle:2:gnoll-camp": {
+    "notes": "The gnolls' camp: a cookfire of pit-props, their dice drum by the well passage, bedrolls and bones. The party comes down from the well.",
+    "rows": [
+     "###>>#####",
+     "#O.@...%.>",
+     "#..,..M..>",
+     "#==..HH==#",
+     "#=%..HH.=#",
+     "###>>#####"
+    ]
+   },
+   "greymantle:2:gnoll-den": {
+    "notes": "Hides heaped over the floor, the loot piled in the north-east corner behind the leader's bed.",
+    "rows": [
+     "########",
+     ">@==.XX#",
+     ">=%==.X#",
+     "#==.M==#",
+     "#=.=%.=#",
+     "#%=..=.#",
+     "#=.=..=#",
+     "###>>###"
+    ]
+   },
+   "greymantle:2:cart-hall": {
+    "notes": "The long loading hall: timber props standing out from its walls, spilled ore, and the ore cart standing at the east end.",
+    "rows": [
+     "#####>>#########",
+     "#..P.........XX#",
+     "#............XX#",
+     "#@.,...M...,...>",
+     "#........P.....>",
+     "#>>########>>###"
+    ]
+   },
+   "greymantle:2:fungus-grotto": {
+    "notes": "Giant mushrooms as tall as a man among the mulch; the oil beetles graze in the middle.",
+    "rows": [
+     "##########",
+     "#.F..F.;.#",
+     "#..;....,#",
+     "#....F...#",
+     "#..M.....#",
+     ">@....,..#",
+     ">..;...;.#",
+     "##########"
+    ]
+   },
+   "greymantle:2:web-shaft": {
+    "notes": "Grey webs across the whole floor of the shaft, and the bones of the spider's meals.",
+    "rows": [
+     "###>>###",
+     "#**@.**#",
+     "#*.*..*#",
+     "#.*M.*%#",
+     "#*.*.**#",
+     "###>>###"
+    ]
+   },
+   "greymantle:2:collapsed-gallery": {
+    "notes": "Fallen roof everywhere and the floor tilting toward the crack; the dead dwarf lies at the east end.",
+    "rows": [
+     "#####>>#######",
+     "#,,..@.,,..,%#",
+     "#,,,....M..,.#",
+     "##############"
+    ]
+   },
+   "greymantle:2:barracks": {
+    "notes": "Stone bunks along both walls, and the dead miners rising from them.",
+    "rows": [
+     "###>>###",
+     "#A.@..A#",
+     "#A....A#",
+     "#A....A#",
+     "#A.M..A#",
+     "#......#",
+     "#.%..,.#",
+     "###>>###"
+    ]
+   },
+   "greymantle:2:foreman-office": {
+    "notes": "The desk and the strongbox under it in the south-west corner, a crate of ledgers in the north-east.",
+    "rows": [
+     "###>>###",
+     "#..@..X#",
+     "#......#",
+     "#TT..M.#",
+     "#TX....#",
+     "########"
+    ]
+   },
+   "greymantle:2:assay-room": {
+    "notes": "Workbenches along the west wall, the assay furnace in the north-east corner, and the acid drain where the ooze lies.",
+    "rows": [
+     "###>>###",
+     "#TT@.HH#",
+     "#....HH#",
+     "#..,M..#",
+     "#TT.,..#",
+     "########"
+    ]
+   },
+   "greymantle:2:dwarf-shrine": {
+    "notes": "The anvil-altar with its fire beside it, between statues of the forge-father.",
+    "rows": [
+     "########",
+     "#S.BN.S#",
+     "#......#",
+     "#.M..,.#",
+     "#..@...#",
+     "###>>###"
+    ]
+   },
+   "greymantle:2:rune-gate": {
+    "notes": "Dwarven guardian statues flank the black rune gate at the top of the stair.",
+    "rows": [
+     "###>>###",
+     "#S.@..S#",
+     "#......#",
+     "#.M,...#",
+     "#%.....#",
+     "########"
+    ]
+   },
+   "greymantle:3:temple-landing": {
+    "notes": "Broken wall where the dwarves' stair breaks in, and a blinded statue of the saint.",
+    "rows": [
+     "#>>###",
+     "#@..S#",
+     "#.,..#",
+     "#..M.#",
+     "#,.,.#",
+     "######"
+    ]
+   },
+   "greymantle:3:pillar-hall": {
+    "notes": "Two rows of rib-carved pillars, and the floor scored where the blade swings.",
+    "rows": [
+     "#######>>#########",
+     "#................#",
+     "#..P.........P...#",
+     ">@.....,..,......>",
+     ">.....,..M,......>",
+     "#..P.....P...P...#",
+     "#................#",
+     "#####>>###########"
+    ]
+   },
+   "greymantle:3:dormitory": {
+    "notes": "Rows of cots, and the offering coffer in the north-west corner.",
+    "rows": [
+     "########",
+     "#X=.=.=#",
+     "#==.=.=#",
+     "#.....@>",
+     "#..M...>",
+     "#=.=.=.#",
+     "#=.=.=.#",
+     "########"
+    ]
+   },
+   "greymantle:3:bugbear-barracks": {
+    "notes": "Furs and bones, the keg of stolen ale in the north-east corner, and the hoard heaped in the south-east.",
+    "rows": [
+     "########",
+     "#==%..O#",
+     "#=...=O#",
+     ">@....=#",
+     ">...M==#",
+     "#%=...X#",
+     "#==%.XX#",
+     "########"
+    ]
+   },
+   "greymantle:3:midden": {
+    "notes": "Bones, rags and rot over the whole floor.",
+    "rows": [
+     "########",
+     "#%,%,;%#",
+     "#,%;%,%#",
+     "#%,.,%@>",
+     "#,%M%,.>",
+     "#%;,%;%#",
+     "#,%,;%,#",
+     "########"
+    ]
+   },
+   "greymantle:3:sable-chamber": {
+    "notes": "Mother Sable's writing desk in the north-west corner, her narrow bed in the south-west with the locked chest at its foot.",
+    "rows": [
+     "########",
+     "#TT....#",
+     "#......#",
+     "#..M..@>",
+     "#......>",
+     "#==X...#",
+     "#==....#",
+     "########"
+    ]
+   },
+   "greymantle:3:false-sanctum": {
+    "notes": "The altar heaped with gilded plates against the east wall.",
+    "rows": [
+     "########",
+     "#%.....#",
+     "#......#",
+     ">@...AA#",
+     ">..M.AA#",
+     "#......#",
+     "#.,...%#",
+     "########"
+    ]
+   },
+   "greymantle:3:treasury": {
+    "notes": "Chests and casks stacked along the walls.",
+    "rows": [
+     "########",
+     "#XX..XX#",
+     "#X....X#",
+     "#O.M..O#",
+     "#O.@..O#",
+     "###>>###"
+    ]
+   },
+   "greymantle:3:ossuary": {
+    "notes": "Skulls and bones stacked along every wall.",
+    "rows": [
+     "########",
+     "#%%%%%%#",
+     "#%....%#",
+     "#%.M..@>",
+     "#%%%%%%>",
+     "########"
+    ]
+   },
+   "greymantle:3:orsa-shrine": {
+    "notes": "Saint Orsa's altar against the east wall, its lamp still burning.",
+    "rows": [
+     "########",
+     "#....AA#",
+     "#....AA#",
+     ">@M....#",
+     ">......#",
+     "########"
+    ]
+   },
    "greymantle:3:sanctum": {
     "notes": "Gorrash the Chained before the Sunstone's altar. The party comes in by the south door; the pillars give cover from his reach.",
     "rows": [

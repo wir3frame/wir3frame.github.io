@@ -241,6 +241,29 @@ describe("a set piece's things while exploring", () => {
     expect(levelSetPieces(d.levels[0]!, d.id, bx).closed.has("8,3")).toBe(true);
   });
 
+  it("furnish every room of the Sunstone, and every large thing outside Gorrash's sanctum closes its cell", () => {
+    const { adventure, bx } = read("sunstone");
+    const d = adventure.payload.dungeons[0]!;
+    const cellOf = (s: readonly [number, number]) => `${Math.floor(s[0] / 2)},${Math.floor(s[1] / 2)}`;
+    const kinds: Record<string, Set<string>> = {};
+    for (const l of d.levels) {
+      const sp = levelSetPieces(l, d.id, bx);
+      expect([...sp.rooms].sort(), `level ${l.number}`).toEqual(l.areas.map((a) => a.id).sort());
+      const sanctum = new Set((l.areas.find((a) => a.id === "sanctum")?.cells ?? []).map(([x, y]) => `${x},${y}`));
+      const open = sp.props.filter((p) => LARGE_PROPS.has(p.kind) && !sp.closed.has(cellOf(p.square)) && !sanctum.has(cellOf(p.square)));
+      expect(open, `level ${l.number}`).toEqual([]);
+      for (const a of l.areas) {
+        const cells = new Set(a.cells.map(([x, y]) => `${x},${y}`));
+        kinds[a.id] = new Set(sp.props.filter((p) => cells.has(cellOf(p.square))).map((p) => p.kind));
+      }
+    }
+    expect([...kinds["fungus-grotto"]!]).toContain("mushroom");
+    expect([...kinds["web-shaft"]!]).toContain("web");
+    expect([...kinds["crypt"]!]).toContain("altar");
+    expect([...kinds["gnoll-camp"]!]).toEqual(expect.arrayContaining(["hearth", "mat"]));
+    expect([...kinds["dwarf-shrine"]!]).toEqual(expect.arrayContaining(["anvil", "brazier"]));
+  });
+
   it("are walled off in the adventure osrlib plays, and the author's map comes back unchanged", () => {
     for (const name of ["blackspur", "sunstone"]) {
       const { adventure, bx } = read(name);

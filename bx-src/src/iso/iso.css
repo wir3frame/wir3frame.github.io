@@ -61,6 +61,7 @@ svg.iso .iso-feature.cache .lid { fill: #a8733a; stroke: #3a240e; stroke-width: 
 .iso .iso-prop.bones polyline { stroke: rgb(226 218 196 / .9); stroke-width: 2.2; stroke-linecap: round; }
 .iso .iso-prop.bones circle { fill: rgb(226 218 196 / .9); }
 .iso .iso-prop.straw polyline { stroke: rgb(196 168 92 / .85); stroke-width: 1.6; stroke-linecap: round; }
+.iso .iso-prop.web polyline, .iso .iso-prop.web polygon { stroke: rgb(220 220 228 / .55); stroke-width: 1; }
 .iso .iso-prop.mat polygon { fill: rgb(112 64 52 / .85); stroke: rgb(60 34 28 / .8); stroke-width: 1; }
 .iso .iso-prop.item .bundle { fill: #8a6a3e; stroke: #3b2a16; stroke-width: 1; }
 .iso .iso-prop.item .glint { fill: #fff3c0; opacity: .85; }
