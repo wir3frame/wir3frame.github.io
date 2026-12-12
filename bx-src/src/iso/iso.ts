@@ -338,7 +338,8 @@ interface Drawable {
 function wallsetDefs(ws: Wallset): string {
   const id = ws.id;
   const out: string[] = [];
-  const blocks = (list: Block[], base: (b: Block) => RGB, light: number, shade: number, flipV: boolean) =>
+  // `eu` and `ev` are an edge strip's thickness across and down the unit square, about a pixel on screen.
+  const blocks = (list: Block[], base: (b: Block) => RGB, light: number, shade: number, flipV: boolean, eu: number, ev: number) =>
     list
       .map((b) => {
         const c = lit(ws, tone(base(b), b.tone, ws.stoneVariance), light, shade);
@@ -346,20 +347,27 @@ function wallsetDefs(ws: Wallset): string {
         const fv = (v: number) => (flipV ? 1 - v : v);
         if (b.poly) return `<polygon points="${b.poly.map(([u, v]) => `${u.toFixed(3)},${fv(v).toFixed(3)}`).join(" ")}" fill="${c}"${op}/>`;
         const y0 = Math.min(fv(b.v0), fv(b.v1));
-        return `<rect x="${b.u0.toFixed(3)}" y="${y0.toFixed(3)}" width="${(b.u1 - b.u0).toFixed(3)}" height="${Math.abs(b.v1 - b.v0).toFixed(3)}" fill="${c}"${op}/>`;
+        const [w, h] = [b.u1 - b.u0, Math.abs(b.v1 - b.v0)];
+        let m = `<rect x="${b.u0.toFixed(3)}" y="${y0.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" fill="${c}"${op}/>`;
+        // A solid block catches the light on its upper and left edges and is shadowed on the others.
+        if (b.alpha === undefined && b.mat !== "hole" && b.mat !== "liquid" && w > eu * 4 && h > ev * 4) {
+          const r = (x: number, y: number, rw: number, rh: number, fill: string, o: number) => `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${rw.toFixed(3)}" height="${rh.toFixed(3)}" fill="${fill}" fill-opacity="${o}"/>`;
+          m += r(b.u0, y0, w, ev, "#fff", 0.16) + r(b.u0, y0, eu, h, "#fff", 0.1) + r(b.u0, y0 + h - ev, w, ev, "#000", 0.28) + r(b.u1 - eu, y0, eu, h, "#000", 0.2);
+        }
+        return m;
       })
       .join("");
   for (let L = 0; L < LIGHTS.length; L++) {
     const light = LIGHTS[L]!;
     for (let v = 0; v < VARIANTS; v++) {
       const seed = 9001 + v * 131;
-      out.push(`<g id="iso-f-${id}-${v}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>${blocks(floorLayout(ws.style, seed), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false)}</g>`);
+      out.push(`<g id="iso-f-${id}-${v}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>${blocks(floorLayout(ws.style, seed), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012)}</g>`);
       for (const [o, shade] of [
         ["x", 0.9],
         ["y", 0.72],
       ] as const) {
         // The wall's top edge, lit from above, is part of the face: one element per wall.
-        out.push(`<g id="iso-w-${id}-${v}-${o}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, shade)}"/>${blocks(wallLayout(ws.style, seed + 7), (b) => matColour(ws, b.mat), light, shade, true)}<rect width="1" height=".045" fill="${lit(ws, ws.stone, light, 1.25)}"/></g>`);
+        out.push(`<g id="iso-w-${id}-${v}-${o}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, shade)}"/>${blocks(wallLayout(ws.style, seed + 7), (b) => matColour(ws, b.mat), light, shade, true, 0.03, 0.022)}<rect width="1" height="1" fill="url(#iso-wsh-${id})"/><rect width="1" height=".045" fill="${lit(ws, ws.stone, light, 1.25)}"/><rect y=".045" width="1" height=".012" fill="#000" fill-opacity=".3"/></g>`);
       }
     }
     for (const [o, shade] of [
@@ -376,8 +384,11 @@ function wallsetDefs(ws: Wallset): string {
       );
       out.push(`<g id="iso-d-${id}-${o}-1-${L}"><rect width="1" height=".12" fill="${post}"/><rect width=".1" height="1" fill="${post}"/><rect x=".9" width=".1" height="1" fill="${post}"/><rect x=".1" y=".12" width=".8" height=".88" fill="${lit(ws, ws.fog, 1)}" fill-opacity=".55"/></g>`);
     }
-    out.push(`<g id="iso-t-${id}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, 0.62)}"/></g>`);
+    out.push(`<g id="iso-t-${id}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, 0.62)}"/><rect x=".08" y=".08" width=".84" height=".84" fill="#000" fill-opacity=".14"/><rect width="1" height=".03" fill="#fff" fill-opacity=".14"/><rect width=".03" height="1" fill="#fff" fill-opacity=".1"/></g>`);
   }
+  // A wall face darkens toward its foot; the floor in front of a wall lies in its shadow.
+  out.push(`<linearGradient id="iso-wsh-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`);
+  out.push(`<linearGradient id="iso-aog-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><g id="iso-ao-${id}"><rect width="1" height="1" fill="url(#iso-aog-${id})"/></g>`);
   return out.join("");
 }
 
@@ -672,6 +683,11 @@ export class IsoView {
       const ref = door ? `iso-d-${id}-${o}-${open ? 1 : 0}-${L(s)}` : `iso-w-${id}-${variant(e.x, e.y)}-${o}-${L(s)}`;
       // Unit square → the wall's face: u along the edge, v down from its top.
       const face = `<use href="#${ref}" transform="matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})"/>`;
+      if (frontFloor && h > LOW) {
+        // u along the wall, v a little way out into the room.
+        const [ix, iy] = e.axis === "n" ? project(e.x, e.y + 0.45) : project(e.x + 0.45, e.y);
+        this.floors.push({ depth: e.x + e.y + 0.01, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: `<use href="#iso-ao-${id}" transform="matrix(${x1 - x0} ${y1 - y0} ${ix - x0} ${iy - y0} ${x0} ${y0})"/>` });
+      }
       statics.push({ depth: e.x + e.y + 0.5, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: face });
     }
     // Fixtures, on far walls only (a near wall is cut away): the first-person view's art, mapped onto
