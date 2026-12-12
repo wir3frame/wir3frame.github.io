@@ -296,12 +296,15 @@ export function pcIcon(l: PcLook, size = 48, uid = ""): string {
   const { defs, art } = bust(l, id);
   return svg(
     "0 0 64 64",
-    `<defs>${defs}<clipPath id="${id}-clip"><circle cx="32" cy="32" r="27"/></clipPath></defs>
-    <circle cx="32" cy="32" r="31" fill="${l.icon}"/><circle cx="32" cy="32" r="27" fill="${shade(l.garb, -0.6)}"/>
-    <g clip-path="url(#${id}-clip)"><svg x="4" y="4" width="56" height="56" viewBox="14 4 68 68">${art}</svg></g>
-    <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
-    <path d="M8.5 24 A25 25 0 0 1 55.5 24" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>
-    <circle cx="51" cy="51" r="11" fill="${l.icon}" stroke="#1b1826" stroke-width="2"/><svg x="44" y="44" width="14" height="14" viewBox="0 0 20 20">${classEmblem(l.classId)}</svg>`,
+    `<defs>${defs}<clipPath id="${id}-clip"><circle cx="32" cy="32" r="27"/></clipPath>
+    <linearGradient id="${id}-ring" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${mix(l.icon, "#fff6e6", 0.45)}"/><stop offset="0.45" stop-color="${l.icon}"/><stop offset="1" stop-color="${shade(l.icon, -0.45)}"/></linearGradient>
+    <radialGradient id="${id}-bg" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(shade(l.garb, -0.35), "#ffd9a0", 0.1)}"/><stop offset="1" stop-color="${shade(l.garb, -0.72)}"/></radialGradient>
+    <radialGradient id="${id}-in" cx="50%" cy="50%" r="50%"><stop offset="0.78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient></defs>
+    <circle cx="32" cy="33" r="31" fill="#000" opacity="0.28"/><circle cx="32" cy="32" r="31" fill="url(#${id}-ring)"/><circle cx="32" cy="32" r="29" fill="none" stroke="${shade(l.icon, -0.35)}" stroke-width="0.8" opacity="0.7"/><circle cx="32" cy="32" r="27" fill="url(#${id}-bg)"/>
+    <g clip-path="url(#${id}-clip)"><svg x="4" y="4" width="56" height="56" viewBox="14 4 68 68">${art}</svg><circle cx="32" cy="32" r="27" fill="url(#${id}-in)"/></g>
+    <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>
+    <path d="M8.5 24 A25 25 0 0 1 55.5 24" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/><path d="M5 22 A29 29 0 0 1 22 4.6" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="1.2" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>
+    <circle cx="51" cy="52.2" r="11" fill="#000" opacity="0.3"/><circle cx="51" cy="51" r="11" fill="url(#${id}-ring)" stroke="#1b1826" stroke-width="2"/><path d="M44 47 A8.5 8.5 0 0 1 52 42.6" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><svg x="44" y="44" width="14" height="14" viewBox="0 0 20 20">${classEmblem(l.classId)}</svg>`,
     size,
     ` class="token" aria-hidden="true"`,
   );
