@@ -3,7 +3,7 @@
 // wings, tails) and a palette. Each monster family gets one spec, drawn three ways: a combat icon,
 // a sprite for the 3D view and a smallpic. Families the table doesn't know are guessed from their
 // id, so any monster an adventure bundles still gets a sensible figure.
-import { type Hex, bodyGrad, capsule, esc, f1, hash, hsl, mix, radial, shade, svg, uid as uniq } from "./paint";
+import { type Hex, bodyGrad, capsule, esc, f1, frameFinish, hash, hsl, mix, radial, shade, svg, uid as uniq } from "./paint";
 import { monsterRef, sizedSvg } from "./registry";
 
 export type Body = "humanoid" | "skeleton" | "quadruped" | "insect" | "spider" | "serpent" | "lizard" | "flyer" | "blob" | "cube" | "worm" | "dragon" | "hydra" | "fish" | "cephalopod" | "biped";
@@ -1866,7 +1866,9 @@ export function specFigure(spec: MonsterSpec, key: string, opts: { fleeing?: boo
   }
   const floating = spec.body === "fish" || (spec.body === "flyer" && spec.kind !== "cockatrice") || (spec.body === "insect" && (spec.kind === "bee" || spec.kind === "fly")) || spec.wings === "insect" || spec.garb === "shroud";
   const wide = spec.body === "quadruped" || spec.body === "lizard" || spec.body === "dragon" || spec.body === "hydra" || spec.body === "biped" || spec.body === "cephalopod";
-  const shadow = floating || spec.body === "blob" || spec.body === "cube" ? "" : `<ellipse cx="50" cy="95" rx="${wide ? 36 : 22}" ry="3.2" fill="#000" opacity="0.32"/>`;
+  // A soft contact shadow, darkest under the feet.
+  if (!floating) c.defs.push(radial(`${c.id}-shadow`, "#000000", "#000000", 0.5, 0));
+  const shadow = floating ? "" : `<ellipse cx="50" cy="95" rx="${wide ? 42 : spec.body === "blob" || spec.body === "cube" ? 34 : 27}" ry="4.6" fill="url(#${c.id}-shadow)"/>`;
   let wrap = body;
   // A blink dog or warp beast: a faint double where it seems to be, or was a moment ago.
   if (spec.afterimage) wrap = `<g opacity="0.26" transform="translate(-12 -3)">${body}</g>${body}`;
@@ -1913,10 +1915,11 @@ export function monsterPortrait(family: string, size = 96): string {
   const [x, y, w] = humanish ? [22, Math.max(-6, drop - 4 - (spec.horns || spec.snakes || spec.crest ? 6 : 0)), 56] : iconBox(spec);
   const bg = mix(spec.skin, "#1b1826", 0.75);
   const id = uniq(`mp-${family}`);
+  const fin = frameFinish(id, 96, 96, 18);
   return svg(
     "0 0 96 96",
-    `<defs><radialGradient id="${id}-bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${shade(bg, 0.25)}"/><stop offset="1" stop-color="${shade(bg, -0.35)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
-    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>`,
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath></defs>
+    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>${fin.over}`,
     size,
     ` class="portrait" aria-hidden="true"`,
   );
@@ -1933,7 +1936,8 @@ export function monsterIcon(family: string, size = 48, ring?: string): string {
     `<defs>${radial(`${id}-bg`, shade(bg, 0.25), shade(bg, -0.3), 1, 1)}<clipPath id="${id}-clip"><circle cx="32" cy="32" r="29"/></clipPath></defs>
     <circle cx="32" cy="32" r="31" fill="${ring ?? shade(spec.skin, -0.2)}"/><circle cx="32" cy="32" r="29" fill="url(#${id}-bg)"/>
     <g clip-path="url(#${id}-clip)"><svg x="3" y="3" width="58" height="58" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>
-    <circle cx="32" cy="32" r="29" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>`,
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>
+    <path d="M6.5 24 A27 27 0 0 1 57.5 24" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.4" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>`,
     size,
   );
 }
@@ -1952,13 +1956,14 @@ export function monsterSmallpic(family: string, label = "", w = 160, h = 120): s
   const big = Math.min(1.5, Math.max(0.55, spec.scale));
   const fh = 96 * (0.62 + big * 0.25);
   const fx = (w - fh) / 2;
+  const smallFin = frameFinish(id, w, h, 12, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs><linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    `<defs>${smallFin.defs}<linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
     <g clip-path="url(#${id}-clip)"><rect width="${w}" height="${h}" fill="url(#${id}-wall)"/>
     <path d="M0 ${h * 0.78} L${w} ${h * 0.78} L${w} ${h} L0 ${h} Z" fill="#1d1a2c"/><ellipse cx="${w / 2}" cy="${h * 0.6}" rx="${w * 0.45}" ry="${h * 0.5}" fill="url(#${id}-glow)"/>
     <svg x="${f1(fx)}" y="${f1(h - fh - 4)}" width="${f1(fh)}" height="${f1(fh)}" viewBox="0 0 100 100">${markup}</svg></g>
-    <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
+    ${smallFin.over}<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
 }

@@ -1,7 +1,7 @@
 // Event scenes (PLAN §2.6): framed pictures a module's events and areas can show, for the places
 // an adventure of dungeon levels 1 to 6 keeps returning to: a tavern, a shrine, a dungeon's gate, a
 // hoard, a dark altar and so on. Each is drawn in a 160 × 120 box and framed like a smallpic.
-import { type Hex, esc, hash, radial, svg, uid as uniq } from "./paint";
+import { type Hex, esc, frameFinish, hash, radial, svg, uid as uniq } from "./paint";
 
 interface Scene {
   name: string;
@@ -291,10 +291,11 @@ export function sceneArt(id: string, w = 160, h = 120, label = ""): string {
   const scene = SCENES[id] ?? SCENES.dungeon_gate!;
   const u = uniq(`sc-${id}`);
   const { defs, body } = scene.draw(u);
+  const fin = frameFinish(u, w, h, 12, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs>${defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
-    <g clip-path="url(#${u}-clip)"><svg width="${w}" height="${h}" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${body}</svg></g>
+    `<defs>${defs}${fin.defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    <g clip-path="url(#${u}-clip)"><svg width="${w}" height="${h}" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${body}</svg></g>${fin.over}
     <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
