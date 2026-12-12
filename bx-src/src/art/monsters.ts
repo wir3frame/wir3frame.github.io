@@ -2006,13 +2006,16 @@ export function monsterIcon(family: string, size = 48, ring?: string): string {
   const [x, y, w] = iconBox(spec);
   const bg = mix(spec.skin, "#1b1826", 0.72);
   const id = uniq(`mi-${family}`);
+  const ringC = ring ?? shade(spec.skin, -0.2);
   return svg(
     "0 0 64 64",
-    `<defs>${radial(`${id}-bg`, shade(bg, 0.25), shade(bg, -0.3), 1, 1)}<clipPath id="${id}-clip"><circle cx="32" cy="32" r="29"/></clipPath></defs>
-    <circle cx="32" cy="32" r="31" fill="${ring ?? shade(spec.skin, -0.2)}"/><circle cx="32" cy="32" r="29" fill="url(#${id}-bg)"/>
-    <g clip-path="url(#${id}-clip)"><svg x="3" y="3" width="58" height="58" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g>
-    <circle cx="32" cy="32" r="29" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>
-    <path d="M6.5 24 A27 27 0 0 1 57.5 24" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.4" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>`,
+    `<defs><radialGradient id="${id}-bg" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${mix(shade(bg, 0.3), "#ffd9a0", 0.1)}"/><stop offset="1" stop-color="${shade(bg, -0.4)}"/></radialGradient><clipPath id="${id}-clip"><circle cx="32" cy="32" r="29"/></clipPath>
+    <linearGradient id="${id}-ring" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${mix(ringC, "#fff6e6", 0.4)}"/><stop offset="0.45" stop-color="${ringC}"/><stop offset="1" stop-color="${shade(ringC, -0.45)}"/></linearGradient>
+    <radialGradient id="${id}-in" cx="50%" cy="50%" r="50%"><stop offset="0.76" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient></defs>
+    <circle cx="32" cy="33" r="31" fill="#000" opacity="0.28"/><circle cx="32" cy="32" r="31" fill="url(#${id}-ring)"/><circle cx="32" cy="32" r="30" fill="none" stroke="${shade(ringC, -0.35)}" stroke-width="0.7" opacity="0.7"/><circle cx="32" cy="32" r="29" fill="url(#${id}-bg)"/>
+    <g clip-path="url(#${id}-clip)"><svg x="3" y="3" width="58" height="58" viewBox="${x} ${y} ${w} ${w}">${markup}</svg><circle cx="32" cy="32" r="29" fill="url(#${id}-in)"/></g>
+    <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>
+    <path d="M6.5 24 A27 27 0 0 1 57.5 24" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.4" stroke-linecap="round"/><path d="M5 22 A29 29 0 0 1 22 4.6" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round"/><circle cx="32" cy="32" r="31" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1"/>`,
     size,
   );
 }
