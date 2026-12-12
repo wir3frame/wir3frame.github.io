@@ -1,7 +1,8 @@
 // Item icons: the equipment catalog's weapons, armour, gear and ammunition, a generic set for magic
 // items by kind, and treasure. Each is drawn in a 48 × 48 box on a rounded tile.
 import { emblem } from "./emblems";
-import { type Hex, bodyGrad, esc, hash, hsl, shade, svg, uid as uniq } from "./paint";
+import { type Hex, esc, hash, hsl, shade, shadeFills, svg, uid as uniq } from "./paint";
+import { itemRef, sizedSvg } from "./registry";
 
 /**
  * The tile an item sits on: lit from above, with a bevel, and a soft shadow under the item so it
@@ -15,7 +16,6 @@ function tile(id: string): { defs: string; back: string; front: string; lift: st
     lift: `url(#${id}-lift)`,
   };
 }
-import { itemRef, sizedSvg } from "./registry";
 
 const WOOD = "#9a6a3e";
 const DARKWOOD = "#6b4527";
@@ -27,24 +27,6 @@ const CLOTH = "#c8b88e";
 const ROPE = "#c8a46a";
 
 const o = (c: Hex) => shade(c, -0.5);
-
-/**
- * Shade an item's flat fills: each solid colour becomes a gradient of itself, lit warm from the
- * upper left and cool in the shadow (as the figures are), so every shape reads as round metal,
- * wood or leather. Strokes stay flat: a gradient on a straight line has no box to fill.
- */
-function shadeFills(body: string, id: string): { defs: string; body: string } {
-  const grads = new Map<string, string>();
-  // Glass and other see-through fills keep their colour: shading would muddy them.
-  const out = body.replace(/<[^>]*\bfill="#[0-9a-fA-F]{6}"[^>]*>/g, (tag) =>
-    tag.includes("fill-opacity") ? tag : tag.replace(/\bfill="(#[0-9a-fA-F]{6})"/, (_m, c: string) => {
-      const key = c.toLowerCase();
-      if (!grads.has(key)) grads.set(key, `${id}-m${grads.size}`);
-      return `fill="url(#${grads.get(key)})"`;
-    }),
-  );
-  return { defs: [...grads].map(([c, gid]) => bodyGrad(gid, c)).join(""), body: out };
-}
 
 /** A blade from the hilt at (x, y) up to its tip, `len` long, `w` wide, tilted 45° up-right. */
 function blade(len: number, w: number, hiltX = 12, hiltY = 36): string {

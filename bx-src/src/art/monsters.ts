@@ -3,7 +3,7 @@
 // wings, tails) and a palette. Each monster family gets one spec, drawn three ways: a combat icon,
 // a sprite for the 3D view and a smallpic. Families the table doesn't know are guessed from their
 // id, so any monster an adventure bundles still gets a sensible figure.
-import { type Hex, bodyGrad, capsule, esc, f1, frameFinish, hash, hsl, mix, radial, shade, svg, uid as uniq } from "./paint";
+import { type Hex, bodyGrad, capsule, esc, f1, frameFinish, hash, hsl, mix, radial, shade, shadeFills, svg, uid as uniq } from "./paint";
 import { monsterRef, sizedSvg } from "./registry";
 
 export type Body = "humanoid" | "skeleton" | "quadruped" | "insect" | "spider" | "serpent" | "lizard" | "flyer" | "blob" | "cube" | "worm" | "dragon" | "hydra" | "fish" | "cephalopod" | "biped";
@@ -848,6 +848,17 @@ function quadruped(s: MonsterSpec, c: Ctx): string {
   out += legs(38, false) + legs(72, false);
   out += `<ellipse cx="57" cy="${bodyY}" rx="${bodyRx}" ry="${bodyRy}" fill="${fill}" stroke="${ol}" stroke-width="1.2"/>`;
   out += `<path d="M38 ${bodyY + 6} Q57 ${bodyY + bodyRy + 2} 78 ${bodyY + 6}" stroke="${shade(skin, 0.25)}" stroke-width="3" fill="none" opacity="0.5"/>`;
+  // Form: the back catches the light and the belly falls into shadow; a furry coat bristles along the back.
+  out += `<ellipse cx="57" cy="${f1(bodyY + bodyRy * 0.42)}" rx="${f1(bodyRx * 0.82)}" ry="${f1(bodyRy * 0.5)}" fill="#1a1734" opacity="0.2"/><path d="M${pt(57 - bodyRx * 0.7, bodyY - bodyRy * 0.6)} Q${pt(57, bodyY - bodyRy - 1.5)} ${pt(57 + bodyRx * 0.7, bodyY - bodyRy * 0.6)}" stroke="${mix(skin, "#fff0d4", 0.45)}" stroke-width="1.6" fill="none" opacity="0.5" stroke-linecap="round"/>`;
+  if (["wolf", "bear", "rodent", "ferret", "boar"].includes(s.kind ?? "") && !s.crystal) {
+    let fur = "";
+    for (let x = 57 - bodyRx * 0.78; x <= 57 + bodyRx * 0.78; x += bodyRx / 6) {
+      const t = (x - 57) / bodyRx;
+      const y = bodyY - bodyRy * Math.sqrt(Math.max(0, 1 - t * t)) + 2.2;
+      fur += `M${pt(x, y)} l1.4 -2.6 M${pt(x + 1.6, y + bodyRy * 0.55)} l1.2 -2.2 `;
+    }
+    out += `<path d="${fur}" stroke="${shade(skin, -0.4)}" stroke-width="0.8" fill="none" opacity="0.7" stroke-linecap="round"/><path d="${fur.replace(/l1\.4 -2\.6/g, "l1 -1.8")}" stroke="${mix(skin, "#fff0d4", 0.35)}" stroke-width="0.5" fill="none" opacity="0.45" stroke-linecap="round" transform="translate(-0.8 0.4)"/>`;
+  }
   if (cat && s.pattern) for (const x of [42, 50, 58, 66, 74]) out += `<path d="M${x} ${bodyY - 12} q-3 6 0 ${f1(10 + (x % 3))}" stroke="${s.pattern}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.85"/>`;
   out += legs(44, true) + legs(78, true);
   if (cat && s.wings) {
@@ -976,6 +987,11 @@ function dragon(s: MonsterSpec, c: Ctx): string {
   out += leg(66, 70, false) + (wyvern ? "" : leg(44, 40, false));
   if (wyvern) out += `<path d="M72 94 Q62 98 60 92 L66 90 Z" fill="${horn}" stroke="${line(horn)}" stroke-width="0.9"/><path d="M60 92 L54 88 L62 90" fill="${horn}" stroke="${line(horn)}" stroke-width="0.8"/>`;
   out += `<ellipse cx="60" cy="68" rx="25" ry="14" fill="${fill}" stroke="${ol}" stroke-width="1.3"/>`;
+  // Scales over the flank, in rows of little arcs, and the light along the back.
+  let scales = "";
+  for (const [y, off] of [[60, 0], [65, 2.5], [70, 0]] as const)
+    for (let x = 40 + off; x <= 78; x += 5) if (((x + 2.5 - 60) / 25) ** 2 + ((y - 68) / 14) ** 2 < 0.8) scales += `M${x} ${y} q2.5 2.6 5 0 `;
+  out += `<path d="${scales}" stroke="${shade(skin, -0.32)}" stroke-width="0.7" fill="none" opacity="0.6"/><path d="M42 60 Q60 51 78 60" stroke="${mix(skin, "#fff0d4", 0.45)}" stroke-width="1.6" fill="none" opacity="0.5" stroke-linecap="round"/>`;
   out += `<path d="M40 74 Q60 84 82 74" stroke="${wingC}" stroke-width="5" fill="none" opacity="0.7"/>${[46, 54, 62, 70, 76].map((x) => `<path d="M${x} ${x < 60 ? 76 : 77} l1 4" stroke="${shade(wingC, -0.3)}" stroke-width="0.8"/>`).join("")}`;
   for (const x of [48, 56, 64, 72]) out += `<path d="M${x - 3} ${55 + Math.abs(x - 60) / 4} L${x} ${48 + Math.abs(x - 60) / 4} L${x + 3} ${55 + Math.abs(x - 60) / 4} Z" fill="${horn}"/>`;
   out += (wyvern ? "" : leg(52, 50, true)) + leg(76, 78, true);
@@ -986,7 +1002,7 @@ function dragon(s: MonsterSpec, c: Ctx): string {
   out += `<path d="M32 22 L42 8 L35 24 Z M27 21 L31 6 L24 22 Z" fill="${c.g(horn, "horn")}" stroke="${line(horn)}" stroke-width="0.8" stroke-linejoin="round"/>`;
   out += `<path d="M37 30 Q36 19 26 19 Q17 19 11 25 L2 29 Q1 35 9 36 L26 38 Q37 38 37 30 Z" fill="${fill}" stroke="${ol}" stroke-width="1.2" stroke-linejoin="round"/>`;
   out += `<path d="M4 33 L24 34" stroke="${ol}" stroke-width="0.9"/><path d="M8 34 l1 2 l1 -2 M13 34.3 l1 2 l1 -2 M18 34.5 l1 2 l1 -2" stroke="#f4eedc" stroke-width="0.7" fill="none"/><circle cx="5" cy="29" r="1" fill="${ol}"/>`;
-  out += `<path d="M18 25 L28 26" stroke="${ol}" stroke-width="1.2" stroke-linecap="round"/><circle cx="23" cy="26" r="1.8" fill="${eye}"/><circle cx="23" cy="26" r="4" fill="${eye}" opacity="0.25"/>`;
+  out += `<path d="M18 25 L28 26" stroke="${ol}" stroke-width="1.2" stroke-linecap="round"/><circle cx="23" cy="26" r="1.8" fill="${eye}"/><circle cx="23" cy="26" r="4" fill="${eye}" opacity="0.25"/><ellipse cx="23" cy="26" rx="0.4" ry="1.3" fill="#1e1a22" opacity="0.8"/>${catchlight(23, 26, 1.8)}`;
   if (s.kind === "gold") out += `<path d="M8 34 Q2 42 6 48 M12 35 Q8 44 12 50" stroke="${wingC}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M30 24 Q40 16 44 26 Q38 24 34 30 Z" fill="${wingC}" stroke="${line(wingC)}" stroke-width="0.7"/>`;
   if (s.breath && s.kind === "lightning") out += `<path d="M2 34 L-4 42 L2 42 L-6 54 L6 40 L0 40 L6 32 Z" fill="${s.breath}" stroke="#ffffff" stroke-width="0.6"/><circle cx="2" cy="38" r="6" fill="${s.breath}" opacity="0.3"/>`;
   else if (s.breath) out += breathCloud(c, s.breath, [[2, 40, 7], [6, 48, 6], [0, 52, 5]]);
@@ -1886,6 +1902,11 @@ export function specFigure(spec: MonsterSpec, key: string, opts: { fleeing?: boo
     default:
       body = humanoid(spec, c);
   }
+  // Shade the flat fills the builders left (teeth, claws, horns, gear, patterns) as the skin is
+  // shaded. Eyes and other small marks keep their colour, so they still glint.
+  const shaded = shadeFills(body, `${c.id}-sh`, smallMark);
+  c.defs.push(shaded.defs);
+  body = shaded.body;
   const floating = spec.body === "fish" || (spec.body === "flyer" && spec.kind !== "cockatrice") || (spec.body === "insect" && (spec.kind === "bee" || spec.kind === "fly")) || spec.wings === "insect" || spec.garb === "shroud";
   const wide = spec.body === "quadruped" || spec.body === "lizard" || spec.body === "dragon" || spec.body === "hydra" || spec.body === "biped" || spec.body === "cephalopod";
   // A soft contact shadow, darkest under the feet.
@@ -1907,6 +1928,13 @@ export function specFigure(spec: MonsterSpec, key: string, opts: { fleeing?: boo
   if (aura) c.defs.push(radial(`${c.id}-aura`, spec.glow!, spec.glow!, 0.35, 0));
   const flip = opts.fleeing ? ` transform="translate(100 0) scale(-1 1)"` : "";
   return `<defs>${c.defs.join("")}</defs>${aura}${shadow}<g${flip}>${wrap}</g>`;
+}
+
+/** A mark too small to shade, or meant to glow: an eye, a stud, a glint, anything faded. */
+function smallMark(tag: string): boolean {
+  if (/\sopacity="/.test(tag)) return true;
+  const r = /\s(?:r|rx)="([\d.]+)"/.exec(tag);
+  return !!r && /^<(circle|ellipse)\b/.test(tag) && Number(r[1]) < 2.6;
 }
 
 /** The crop of the figure shown inside an icon or smallpic. */
