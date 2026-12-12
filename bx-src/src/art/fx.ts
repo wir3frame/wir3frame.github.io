@@ -2,7 +2,7 @@
 // and the SVG pieces the battle playback animates (a cast flare, a projectile, an impact and a
 // lingering mark). Shapes are drawn around (0, 0) so the board can place and animate them.
 import { emblem } from "./emblems";
-import { type Hex, svg } from "./paint";
+import { type Hex, frameFinish, mix, svg, uid } from "./paint";
 
 export type FxKind = "bolt" | "fire" | "lightning" | "sleep" | "heal" | "holy" | "hold" | "web" | "light" | "charm" | "ward" | "dark" | "sight" | "sound" | "nature" | "haste" | "cloud" | "wall" | "warp" | "earth" | "water" | "death" | "summon" | "change";
 
@@ -136,13 +136,41 @@ export function fxFor(spellId: string): Fx {
 
 const star = (r: number, c: Hex, o = 1) => `<path d="M0 ${-r} L${r * 0.22} ${-r * 0.22} L${r} 0 L${r * 0.22} ${r * 0.22} L0 ${r} L${-r * 0.22} ${r * 0.22} L${-r} 0 L${-r * 0.22} ${-r * 0.22} Z" fill="${c}" opacity="${o}"/>`;
 
+/**
+ * Soften a flat halo into a glow that falls off from the middle: each see-through circle becomes three
+ * nested ones. No gradients, so no ids: these are redrawn every frame of a battle's playback.
+ */
+function soften(markup: string): string {
+  return markup.replace(/<circle((?: cx="[^"]*" cy="[^"]*")?) r="([\d.]+)" fill="([^"]+)" opacity="([\d.]+)"\/>/g, (m, at: string, rs: string, fill: string, os: string) => {
+    const r = Number(rs);
+    const o = Number(os);
+    if (r < 8 || o >= 0.7) return m;
+    return [1, 0.72, 0.44].map((k, i) => `<circle${at} r="${(r * k).toFixed(1)}" fill="${fill}" opacity="${(o * [0.42, 0.5, 0.62][i]!).toFixed(2)}"/>`).join("");
+  });
+}
+
+/** Glints scattered about a burst, placed the same way each time for a given seed. */
+function sparkles(n: number, radius: number, seed: number, c = "#ffffff"): string {
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const a = seed * 1.7 + (i * Math.PI * 2) / n + ((i * 37) % 11) * 0.05;
+    const d = radius * (0.55 + (((i + seed) * 53) % 40) / 100);
+    out += `<g transform="translate(${(Math.cos(a) * d).toFixed(1)} ${(Math.sin(a) * d).toFixed(1)})">${star(2 + ((i + seed) % 3), c, 0.85)}</g>`;
+  }
+  return out;
+}
+
 /** The flare at the caster as the spell goes off. */
 export function castFlare(fx: Fx): string {
-  return `<circle r="24" fill="${fx.colour}" opacity="0.22"/><circle r="15" fill="none" stroke="${fx.colour}" stroke-width="3"/>${star(13, "#ffffff", 0.9)}`;
+  return soften(`<circle r="24" fill="${fx.colour}" opacity="0.3"/><circle r="15" fill="none" stroke="${fx.colour}" stroke-width="3"/><circle r="15" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.6"/>${star(13, "#ffffff", 0.9)}${star(6, mix(fx.colour, "#ffffff", 0.5))}${sparkles(6, 22, 1)}`);
 }
 
 /** What flies from the caster to a target. */
 export function projectile(fx: Fx): string {
+  return soften(projectileArt(fx));
+}
+
+function projectileArt(fx: Fx): string {
   switch (fx.kind) {
     case "fire":
       return `<circle r="11" fill="${fx.colour}" opacity="0.35"/><circle r="7" fill="${fx.colour}"/><circle r="3.6" fill="#ffe28a"/>`;
@@ -155,18 +183,23 @@ export function projectile(fx: Fx): string {
     case "hold":
       return `<circle r="7" fill="none" stroke="${fx.colour}" stroke-width="3"/><circle r="3" fill="${fx.colour}"/>`;
     default:
-      return `<circle r="9" fill="${fx.colour}" opacity="0.3"/><circle r="5" fill="${fx.colour}"/><circle r="2.4" fill="#ffffff"/>`;
+      return `<circle r="11" fill="${fx.colour}" opacity="0.35"/><circle r="5" fill="${fx.colour}"/><circle r="3.4" fill="${mix(fx.colour, "#ffffff", 0.55)}"/><circle r="1.8" fill="#ffffff"/>${sparkles(3, 9, 2)}`;
   }
 }
 
-/** The burst on a target (or over a group, for an area spell). */
+/** The burst on a target (or over a group, for an area spell): softened, and glinting where it's bright. */
 export function impact(fx: Fx): string {
+  const glints = ["bolt", "fire", "lightning", "heal", "holy", "light", "ward", "warp", "summon", "change", "charm"].includes(fx.kind) ? sparkles(fx.area ? 8 : 5, fx.area ? 30 : 24, fx.kind.length) : "";
+  return soften(impactArt(fx)) + glints;
+}
+
+function impactArt(fx: Fx): string {
   const c = fx.colour;
   switch (fx.kind) {
     case "fire":
-      return `<circle r="34" fill="${c}" opacity="0.35"/><circle r="22" fill="#ffb04a" opacity="0.65"/><circle r="11" fill="#ffe28a"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M0 0 L${Math.cos((i * Math.PI) / 4) * 36} ${Math.sin((i * Math.PI) / 4) * 36}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`).join("")}`;
+      return `<circle r="34" fill="${c}" opacity="0.35"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<path d="M-5 0 Q-6 -14 0 -${24 + (i % 3) * 5} Q6 -14 5 0 Z" transform="rotate(${i * 40 + 10})" fill="${i % 2 ? "#ffb04a" : c}" opacity="0.85"/>`).join("")}<circle r="22" fill="#ffb04a" opacity="0.65"/><circle r="11" fill="#ffe28a"/><circle r="5" fill="#fffbe8"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<path d="M0 0 L${Math.cos((i * Math.PI) / 4) * 36} ${Math.sin((i * Math.PI) / 4) * 36}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`).join("")}`;
     case "lightning":
-      return `<circle r="22" fill="${c}" opacity="0.3"/>${star(20, "#ffffff")}`;
+      return `<circle r="26" fill="${c}" opacity="0.35"/><path d="M-6 -30 L4 -8 L-4 -6 L8 22 M4 -8 L16 -14 M-4 -6 L-18 4" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6 -30 L4 -8 L-4 -6 L8 22 M4 -8 L16 -14 M-4 -6 L-18 4" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>${star(16, "#ffffff")}`;
     case "sleep":
       return `<circle r="26" fill="${c}" opacity="0.25"/><text x="-8" y="-4" font-size="14" font-weight="800" fill="#ffffff">z</text><text x="4" y="-14" font-size="11" font-weight="800" fill="#ffffff" opacity="0.8">z</text><text x="10" y="-24" font-size="8" font-weight="800" fill="#ffffff" opacity="0.6">z</text>`;
     case "heal":
@@ -184,7 +217,8 @@ export function impact(fx: Fx): string {
     case "ward":
       return `<circle r="24" fill="${c}" opacity="0.15"/><circle r="24" fill="none" stroke="${c}" stroke-width="3"/><path d="M0 -14 L12 -8 L10 6 L0 14 L-10 6 L-12 -8 Z" fill="none" stroke="${c}" stroke-width="2" opacity="0.8"/>`;
     case "dark":
-      return `<circle r="26" fill="${c}" opacity="0.55"/><circle r="12" fill="#120e1c" opacity="0.8"/>`;
+      // A pall with wisps curling in toward a dark heart.
+      return `<circle r="26" fill="${c}" opacity="0.55"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M0 -26 Q14 -20 10 -8" transform="rotate(${i * 72})" fill="none" stroke="${mix(c, "#ffffff", 0.35)}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>`).join("")}<circle r="12" fill="#120e1c" opacity="0.85"/><circle r="12" fill="none" stroke="${c}" stroke-width="1" opacity="0.8"/>`;
     case "sound":
       return [8, 16, 24].map((r) => `<circle r="${r}" fill="none" stroke="${c}" stroke-width="2" opacity="${1 - r / 30}"/>`).join("");
     case "nature":
@@ -210,7 +244,8 @@ export function impact(fx: Fx): string {
     case "change":
       return `<circle r="24" fill="${c}" opacity="0.2"/>${[0, 120, 240].map((a) => `<path d="M0 -8 Q14 -22 22 -6" transform="rotate(${a})" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join("")}${star(7, "#ffffff")}<g transform="translate(14 14)">${star(4, c)}</g><g transform="translate(-16 10)">${star(3, c)}</g>`;
     case "sight":
-      return `<ellipse rx="18" ry="11" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="2"/><circle r="6" fill="${c}"/><circle r="2.4" fill="#1b1826"/>`;
+      // An eye: rays of sight, a lid, a ringed iris and a glint.
+      return `${[-1, 1].map((d) => `<path d="M${d * 20} -4 L${d * 28} -9 M${d * 21} 0 L${d * 30} 0 M${d * 20} 4 L${d * 28} 9" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>`).join("")}<ellipse rx="18" ry="11" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="2"/><path d="M-18 0 Q0 -16 18 0" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5"/><circle r="7" fill="${mix(c, "#1b1826", 0.35)}"/><circle r="6" fill="${c}"/><circle r="6" fill="none" stroke="${mix(c, "#ffffff", 0.5)}" stroke-width="0.8" stroke-dasharray="1 1.4"/><circle r="2.6" fill="#1b1826"/><circle cx="-2" cy="-2.2" r="1.4" fill="#ffffff"/>`;
     default:
       return `<circle r="22" fill="${c}" opacity="0.3"/>${star(14, "#ffffff")}${star(9, c)}`;
   }
@@ -272,9 +307,11 @@ export function spellIcon(spellId: string, size = 40): string {
   const fx = fxFor(spellId);
   const mark = SPELL_EMBLEMS[spellId.replace(/_(c|mu)$/, "")];
   const badge = mark ? `<circle cx="37" cy="37" r="8.5" fill="#1b1826" stroke="${fx.colour}" stroke-width="1.2"/>${emblem(mark, 31.5, 31.5, 11, fx.colour)}` : "";
+  const id = uid("sp");
+  const fin = frameFinish(id, 48, 48, 10, 1);
   return svg(
     "0 0 48 48",
-    `<rect x="1" y="1" width="46" height="46" rx="10" fill="#1d1a2c" stroke="#3e3858"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${badge}`,
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="${mix(fx.colour, "#1d1a2c", 0.78)}"/><stop offset="1" stop-color="#16131f"/></radialGradient></defs><rect x="1" y="1" width="46" height="46" rx="10" fill="url(#${id}-bg)" stroke="#3e3858"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${fin.over}${badge}`,
     size,
     ' class="spell-icon" aria-hidden="true"',
   );
