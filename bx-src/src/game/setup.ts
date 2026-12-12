@@ -6,11 +6,13 @@ import type { AdventureDocument } from "../engine/bxapi";
 import { closeSetPieceCells } from "../module/setpiece-place";
 import blackspur from "./adventures/blackspur.bxmod.json";
 import sunstone from "./adventures/sunstone.bxmod.json";
+import wardstones from "./adventures/wardstones.bxmod.json";
 
-/** The adventures BX ships, with their sidecars: the Sunstone and Blackspur. Installed once, matched by name. */
+/** The adventures BX ships, with their sidecars: the Sunstone, Blackspur and the Wardstones. Installed once, matched by name. */
 const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [
   { doc: sunstone.adventure, bx: sunstone.bx as unknown as Sidecar },
   { doc: blackspur.adventure, bx: blackspur.bx as unknown as Sidecar },
+  { doc: wardstones.adventure, bx: wardstones.bx as unknown as Sidecar },
 ];
 
 /** Adventures earlier versions of BX installed on first boot and no longer ship: removed on boot. */

@@ -16,7 +16,7 @@ import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSh
 import { $, act, h } from "./dom";
 import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf, withSetPieces } from "./map";
 import { type LevelSetPieces, levelSetPieces } from "../module/setpiece-place";
-import type { Sidecar } from "../module/sidecar";
+import type { Condition, Sidecar } from "../module/sidecar";
 import type { AdventureDocument, LevelSpec } from "../engine/bxapi";
 import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
@@ -24,7 +24,7 @@ import { Viewport, lightKind } from "./viewport";
 import { wallsetForLevel } from "../view3d/wallset";
 import { DIR_WORD, firstReason, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
-import { EventRuntime } from "../module/runtime";
+import { EventRuntime, holds } from "../module/runtime";
 import { DialogUI } from "./events";
 import { SetPieces } from "./setpieces";
 import { FloorItems, floorItemsOn } from "./floor-items";
@@ -91,6 +91,31 @@ export class PlayScreen {
     this.grid.floor = this.floor;
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
+  }
+
+  /**
+   * The town's ways out: a button for each dungeon. A module whose sidecar lists its dungeons as a quest
+   * in turn (Sidecar.dungeons) gets a track instead: each dungeon done, open, or sealed with its reason.
+   */
+  private dungeonList(dungeons: { id: string; name: string }[], goWhy: string | null): HTMLElement {
+    const send = (dungeon_id: string) => () => void this.game.send({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
+    const gates = this.dialog.sidecar?.dungeons;
+    if (!gates || !Object.keys(gates).length) return h("div", { class: "actions" }, ...dungeons.map((d) => act(`Go to ${d.name}`, goWhy, send(d.id), "")));
+    const flags = (c: Condition[] | undefined) => holds(c, Object.fromEntries((c ?? []).map((x) => [x.flag, this.events?.flag(x.flag)]).filter(([, v]) => v !== undefined)));
+    const rows = dungeons.map((d) => {
+      const g = gates[d.id];
+      const open = !g || flags(g.opens_when);
+      const done = !!g?.done_when && flags(g.done_when);
+      const state = done ? "done" : open ? "open" : "sealed";
+      const mark = h("span", { class: "quest-mark", "aria-hidden": "true", textContent: done ? "\u2713" : open ? "\u25B6" : "\u{1F512}" });
+      const label = h("span", { class: "quest-label", textContent: g?.label ?? "" });
+      const go = open ? act(done ? `Return to ${d.name}` : `Go to ${d.name}`, goWhy, send(d.id), done ? "" : "primary") : h("span", { class: "quest-name", textContent: d.name });
+      const why = !open && g?.sealed ? h("span", { class: "quest-why", textContent: g.sealed }) : "";
+      return h("li", { class: `quest-step ${state}`, "aria-label": `${g?.label ? `${g.label}: ` : ""}${d.name}, ${state}` }, mark, label, go, why);
+    });
+    const done = dungeons.filter((d) => gates[d.id]?.done_when && flags(gates[d.id]!.done_when)).length;
+    const listed = dungeons.filter((d) => gates[d.id]).length;
+    return h("section", { class: "quest-track" }, h("h3", { textContent: `The quest: ${done} of ${listed} done` }), h("ol", {}, ...rows));
   }
 
   /** Called when a session opens: learn the adventure's dungeons for the town screen. */
@@ -354,11 +379,7 @@ export class PlayScreen {
               .map(([menu, label]) => h("button", { type: "button", class: this.menu === menu ? "primary" : "", "aria-pressed": String(this.menu === menu), textContent: label, onclick: () => this.toggle(menu) })),
           ),
           actions.length ? h("div", { class: "actions" }, ...actions) : "",
-          h(
-            "div",
-            { class: "actions" },
-            ...dungeons.map((d) => act(`Go to ${d.name}`, goWhy, send({ command_type: "enter_dungeon", dungeon_id: d.id }), "")),
-          ),
+          this.dungeonList(dungeons, goWhy),
         );
         return;
       }

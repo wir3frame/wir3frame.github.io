@@ -352,6 +352,13 @@ export class EventRuntime {
     if (who === "@party") ids = living.map((m) => m.id);
     else if (who === "@first") ids = [living[0]?.id];
     else if (who === "@chosen") ids = [chosen ?? living[0]?.id];
+    else if (who === "@holder") {
+      const carries = (m: (typeof living)[number]) => ((m.inventory as { items?: { template?: { id?: string } }[] }).items ?? []).some((i) => i.template?.id === cmd.item_id);
+      const holder = living.find(carries);
+      // Nobody carries it (it was dropped, or sold): there's nothing to take.
+      if (!holder) return;
+      ids = [holder.id];
+    }
     for (const id of ids) {
       const body = { source: null, ...cmd, ...(id ? { character_id: id } : {}) } as unknown as AnyCommand;
       const out = await this.host.referee(body);

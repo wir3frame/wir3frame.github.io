@@ -50,6 +50,22 @@ export interface Sidecar {
    * module/setpiece.ts). Used when battles are on the grid; otherwise the field comes from the map.
    */
   set_pieces?: Record<string, SetPiece>;
+  /**
+   * How the town lists the adventure's dungeons, by dungeon id: a quest of several dungeons in turn.
+   * A dungeon whose `opens_when` doesn't hold is shown sealed, with the `sealed` text; one whose
+   * `done_when` holds is shown done. Dungeons not listed are always open.
+   */
+  dungeons?: Record<string, DungeonGate>;
+}
+
+/** One dungeon's place in a quest of several: when it opens, and when it's done. */
+export interface DungeonGate {
+  /** A short label before its name on the town screen, like "Chapter 1". */
+  label?: string;
+  opens_when?: Condition[];
+  done_when?: Condition[];
+  /** What the town screen says about it while it's sealed. */
+  sealed?: string;
 }
 
 /** How a level is drawn: its wallset, and looks and fixtures chosen by hand. */
@@ -101,8 +117,11 @@ export type Condition =
 /** A picture beside an event's text. */
 export type Pic = { npc: string } | { monster: string } | { item: string } | { svg: string } | { scene: string };
 
-/** Who a referee command acts on: a member id, or the event's chosen, first or every living member. */
-export type Who = "@chosen" | "@first" | "@party" | string;
+/**
+ * Who a referee command acts on: a member id, or the event's chosen, first or every living member,
+ * or "@holder": the first living member carrying the command's `item_id` (to take a quest item back).
+ */
+export type Who = "@chosen" | "@first" | "@party" | "@holder" | string;
 
 /** Referee commands an event can send. `character_id` takes a Who. */
 export type RefereeCommand = Record<string, unknown> & { command_type: string };
@@ -441,6 +460,11 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     if (adv && levels.get(`${d}:${n}`)?.surprisable.has(String(a)))
       warn(`set_pieces.${key}`, "The party can be surprised here, and then the first round is fought before the set piece is laid out. Tick the encounter's \"Party aware of them\" so it's always used.");
     for (const p of setPieceProblems(sp)) err(`set_pieces.${key}`, p);
+  }
+  for (const [id, g] of Object.entries(s.dungeons ?? {})) {
+    if (adv && !adv.dungeons.some((d) => d.id === id)) err(`dungeons.${id}`, `No dungeon "${id}".`);
+    checkConds(`dungeons.${id}.opens_when`, g?.opens_when);
+    checkConds(`dungeons.${id}.done_when`, g?.done_when);
   }
   if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
   for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {
