@@ -27,6 +27,16 @@ export function currentLevel(view: PlayerView): ExploredLevelView | null {
   return view.explored.find((l) => l.dungeon_id === loc.dungeon_id && l.level_number === loc.level_number) ?? null;
 }
 
+/** Which of these installed adventures a game plays: its own by id, else the one of the same name. */
+export function adventureOf(items: { id: string | null; name: string }[], id: string | null | undefined, name: string | undefined): string | null {
+  return (items.find((a) => a.id && a.id === id) ?? items.find((a) => a.name === name))?.id ?? null;
+}
+
+/** The features the party can work from where it stands (a lever, a bell): the engine doesn't know any other. */
+export function usableHere(view: PlayerView) {
+  return (currentLevel(view)?.features ?? []).filter((f) => f.use_label && !f.use_rejections.some((r) => r.code === "exploration.feature.unknown"));
+}
+
 export interface Here {
   dungeon: string;
   level: number;

@@ -24,6 +24,7 @@
    "town": {
     "name": "Ferrow's Crossing",
     "description": "A toll-bridge town where the Kingsroad crosses the Ferrow. The inn's yard is full of wagons that won't go any further, and their drivers drink and wait.",
+    "description_when": [],
     "referee_notes": "",
     "services": [
      "equipment",
@@ -1505,6 +1506,7 @@
          "id": "toll-gate",
          "name": "Toll gate",
          "description": "A road cut into the cliff ends at the hold's gate: two dwarven doors twice a man's height, one of them torn off its hinges and propped against the rock. Wagon wheels, broken crates and a dead mule lie where the Iron Teeth dumped them. A bronze plaque is set in the wall beside the gate.",
+         "description_when": [],
          "referee_notes": "The way in and out. The plaque gives the dwarves' toll, and a hint of their strongroom.",
          "cells": [
           [
@@ -1533,6 +1535,7 @@
          "id": "gate-watch",
          "name": "Gate watch",
          "description": "The toll-hall's gatehouse. Murder holes pock the ceiling, and a barricade of wagon boards cuts the room in two. Behind it, four goblins in iron collars hold spears too long for them, and a hobgoblin with a whip stands behind them.",
+         "description_when": [],
          "referee_notes": "The goblins are slaves, set in front to take the first blows. The hobgoblin drives them; if he falls, they break.",
          "cells": [
           [
@@ -1631,6 +1634,9 @@
            "id": "watch-table",
            "kind": "treasure_cache",
            "description": "A table of dice, bones and a little heap of toll money.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1656,6 +1662,7 @@
          "id": "kennel",
          "name": "Wolf kennel",
          "description": "The old stables, rank with wolf. Two grey war-wolves in spiked collars lunge at the ends of their chains, and their keeper, a scarred hobgoblin with a goad, steps back to let them loose.",
+         "description_when": [],
          "referee_notes": "The Iron Teeth ride these to the road. The collars are studded with silver from the caravans, and a drover's purse is buried in the straw.",
          "cells": [
           [
@@ -1740,6 +1747,9 @@
            "id": "wolf-collars",
            "kind": "treasure_cache",
            "description": "Two spiked collars studded with silver.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1754,6 +1764,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-studded collar",
              "phrase": "",
@@ -1761,6 +1772,7 @@
              "weight_coins": 15
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-studded collar",
              "phrase": "",
@@ -1776,6 +1788,9 @@
            "id": "straw-purse",
            "kind": "treasure_cache",
            "description": "A leather purse half-buried in the straw.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             20,
@@ -1804,6 +1819,7 @@
          "id": "muster-hall",
          "name": "Muster hall",
          "description": "The dwarves' toll-hall, now the war-band's barracks. Sleeping mats lie in neat rows, shields and spears hang on pegs above each one, and a war-banner of iron teeth on a red field hangs from the far wall. Hobgoblins are rising from their mats and reaching for their spears.",
+         "description_when": [],
          "referee_notes": "Four warriors of the Iron Teeth, the rest of the band being out on the road. Their pay chest is under the banner, with bolts of silk from the last caravan.",
          "cells": [
           [
@@ -1945,6 +1961,9 @@
            "id": "pay-chest",
            "kind": "treasure_cache",
            "description": "An iron-bound pay chest under the war-banner.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1966,6 +1985,9 @@
            "id": "silk-bolts",
            "kind": "treasure_cache",
            "description": "Bolts of dyed silk, stacked like firewood.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1980,6 +2002,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Bolt of crimson silk",
              "phrase": "",
@@ -1987,6 +2010,7 @@
              "weight_coins": 100
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Bolt of crimson silk",
              "phrase": "",
@@ -1994,6 +2018,7 @@
              "weight_coins": 100
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Bolt of saffron silk",
              "phrase": "",
@@ -2013,6 +2038,7 @@
          "id": "mess",
          "name": "Mess hall",
          "description": "Long tables and a cookfire with a whole sheep on the spit. Goblins in iron collars are cooking, and they turn with knives and cleavers in their hands, not sure whether to fight or to run.",
+         "description_when": [],
          "referee_notes": "Slave cooks. The war-band eats off plate taken from the caravans.",
          "cells": [
           [
@@ -2102,6 +2128,9 @@
            "id": "mess-plate",
            "kind": "treasure_cache",
            "description": "Silver plate and a drinking horn on the warlord's end of the table.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2116,6 +2145,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver platter",
              "phrase": "",
@@ -2123,6 +2153,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver platter",
              "phrase": "",
@@ -2130,6 +2161,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver platter",
              "phrase": "",
@@ -2137,6 +2169,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven drinking horn, banded in gold",
              "phrase": "",
@@ -2156,6 +2189,7 @@
          "id": "larder",
          "name": "Larder",
          "description": "Hooks of meat, sacks of grain and barrels from the caravans, and over all of it, rats: rats as big as dogs, fat on the war-band's food.",
+         "description_when": [],
          "referee_notes": "Giant rats. Among the barrels is a small cask of pepper the hobgoblins took for gunpowder and left alone.",
          "cells": [
           [
@@ -2217,6 +2251,9 @@
            "id": "pepper-cask",
            "kind": "treasure_cache",
            "description": "A little cask, sealed and stamped with a merchant's mark.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             1,
@@ -2234,6 +2271,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Cask of black pepper",
              "phrase": "a cask of black pepper",
@@ -2253,6 +2291,7 @@
          "id": "forge",
          "name": "Forge",
          "description": "The dwarves' forge, hot again. The smith, a hobgoblin in a leather apron, is beating out spearheads, and the room is lit red by two fire beetles in iron cages hung from the ceiling. As he sees you, he knocks the cages open with his hammer.",
+         "description_when": [],
          "referee_notes": "The smith and his lamp-beetles. Dwarven silver ingots are stacked by the anvil. The secret door to the mint is in the south wall, behind the coal heap.",
          "cells": [
           [
@@ -2387,6 +2426,9 @@
            "id": "anvil-ingots",
            "kind": "treasure_cache",
            "description": "Silver ingots stacked by the anvil, and a fine dagger on the bench.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2403,6 +2445,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven silver ingot",
              "phrase": "",
@@ -2410,6 +2453,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven silver ingot",
              "phrase": "",
@@ -2417,6 +2461,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven silver ingot",
              "phrase": "",
@@ -2424,6 +2469,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven silver ingot",
              "phrase": "",
@@ -2443,6 +2489,7 @@
          "id": "pens",
          "name": "Slave pens",
          "description": "Iron pens line the walls, and in them sit the caravan's people, filthy and chained: two drovers and a broad, grey-haired woman who stands up as you come in. A hobgoblin jailer sits on a stool with the keys on his belt.",
+         "description_when": [],
          "referee_notes": "Hulda Marr, the caravan master, and two of her drovers. The jailer fights.",
          "cells": [
           [
@@ -2522,6 +2569,9 @@
            "id": "jailer-purse",
            "kind": "treasure_cache",
            "description": "The jailer's purse.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2547,6 +2597,7 @@
          "id": "war-shrine",
          "name": "War-shrine",
          "description": "The dwarves' chapel, defiled. The Iron Teeth have heaped their war trophies on the altar: helms, shields, skulls. An old hobgoblin in a cloak of bones chants over them, and at his word the skeletons of the hold's dwarves step down from their niches, axes in their hands.",
+         "description_when": [],
          "referee_notes": "Ukrath the Bone-Speaker, the war-band's shaman, and the hold's dead, raised to guard his shrine. The gold war-masks of the dwarves' chieftains are among the trophies.",
          "cells": [
           [
@@ -2665,6 +2716,9 @@
            "id": "trophy-altar",
            "kind": "treasure_cache",
            "description": "The altar, heaped with trophies.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2681,6 +2735,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold war-mask of a dwarf chieftain",
              "phrase": "",
@@ -2688,6 +2743,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold war-mask of a dwarf chieftain",
              "phrase": "",
@@ -2695,6 +2751,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Idol of the Iron Mother, in bronze and garnets",
              "phrase": "the idol of the Iron Mother",
@@ -2714,6 +2771,7 @@
          "id": "warlord-hall",
          "name": "Warlord's hall",
          "description": "The great hall of Blackspur, where the dwarf lords sat. Their statues stand defaced at either end, braziers burn between the pillars, and chains and bones lie where the war-band feasted. Warlord Gharak rises from his seat with a great axe, and his two bodyguards close in at his sides.",
+         "description_when": [],
          "referee_notes": "The braziers light the hall, and the party sees the war-band through the doors, so it can't be surprised here. Gharak fights to the death, and so do his bodyguards while he stands. The war chest by his seat holds his helm, the vault key and the band's war-chest.",
          "cells": [
           [
@@ -2915,6 +2973,9 @@
            "id": "war-chest",
            "kind": "treasure_cache",
            "description": "Gharak's war chest, beside his seat.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -2932,6 +2993,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Torc of the Iron Teeth, in red gold",
              "phrase": "the torc of the Iron Teeth",
@@ -2951,6 +3013,7 @@
          "id": "plunder-vault",
          "name": "Plunder vault",
          "description": "The dwarves' old strongroom, behind an iron door. The Iron Teeth have filled it with a month of caravans: chests of coin, rolls of cloth, a merchant's jewel box, a sword in a fine scabbard.",
+         "description_when": [],
          "referee_notes": "Locked; the key is in Gharak's war chest.",
          "cells": [
           [
@@ -3008,6 +3071,9 @@
            "id": "caravan-chests",
            "kind": "treasure_cache",
            "description": "Chests of coin from a month of caravans.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3029,6 +3095,9 @@
            "id": "jewel-box",
            "kind": "treasure_cache",
            "description": "A merchant's jewel box, its lock already broken.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3046,6 +3115,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Topaz",
              "phrase": "",
@@ -3053,6 +3123,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Topaz",
              "phrase": "",
@@ -3060,6 +3131,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Pearl",
              "phrase": "",
@@ -3067,6 +3139,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold chain of office",
              "phrase": "a gold chain of office",
@@ -3086,6 +3159,7 @@
          "id": "mint",
          "name": "Dwarven mint",
          "description": "A small, dry room the hobgoblins never found: the dwarves' mint, with its coin dies, scales and a counting table. On the table sit the last of the tolls the dwarves took, counted into neat stacks a hundred years ago.",
+         "description_when": [],
          "referee_notes": "Behind a secret door in the forge's south wall.",
          "cells": [
           [
@@ -3131,6 +3205,9 @@
            "id": "counting-table",
            "kind": "treasure_cache",
            "description": "The counting table, with its stacks of old dwarven coin.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3145,6 +3222,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Bloodstone",
              "phrase": "",
@@ -3152,6 +3230,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Bloodstone",
              "phrase": "",
@@ -3192,7 +3271,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -3206,7 +3286,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -3220,7 +3301,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -3234,7 +3316,8 @@
             "variant_dice": null
            },
            "count_dice": "1d6",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -3248,7 +3331,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -3262,7 +3346,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []

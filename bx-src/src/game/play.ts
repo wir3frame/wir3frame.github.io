@@ -14,7 +14,7 @@ import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
-import { currentLevel, doorLook, doorRef, here, levelFromView, sideOf, withSetPieces } from "./map";
+import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { type LevelSetPieces, levelSetPieces } from "../module/setpiece-place";
 import type { Condition, Sidecar } from "../module/sidecar";
 import type { AdventureDocument, LevelSpec } from "../engine/bxapi";
@@ -120,14 +120,14 @@ export class PlayScreen {
 
   /** Called when a session opens: learn the adventure's dungeons for the town screen. */
   async opened() {
-    const s = this.game.session;
     this.adventureDungeons = [];
-    if (s?.adventure_id) {
+    const id = await this.adventureId();
+    if (id) {
       try {
-        const adv = await this.game.api.call("get_adventure", { path: { adventure_id: s.adventure_id } });
+        const adv = await this.game.api.call("get_adventure", { path: { adventure_id: id } });
         this.adventureDungeons = adv.dungeons.map((d) => ({ id: d.id, name: d.name }));
       } catch {
-        // A restored game's adventure may be gone; fall back to the dungeons the party has entered.
+        // Without it, the town lists the dungeons the party has entered.
       }
     }
     this.menu = null;
@@ -205,13 +205,25 @@ export class PlayScreen {
     this.drawSheet();
   }
 
-  /** Lay out each level's set pieces from the adventure, found by id, or by name for a restored game. */
+  /**
+   * The installed adventure this game plays: the one it was begun with, or, when that's gone (a restored
+   * game, or a bundled adventure a newer copy has replaced), the one of the same name.
+   */
+  private async adventureId(): Promise<string | null> {
+    try {
+      const { items } = await this.game.api.call("list_adventures", { query: { limit: 200 } });
+      return adventureOf(items, this.game.session?.adventure_id, this.game.view?.adventure_name);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Lay out each level's set pieces from the adventure. */
   private async learnSetPieces(bx: Sidecar | null) {
     this.setPieceLevels.clear();
     if (!bx?.set_pieces || !Object.keys(bx.set_pieces).length) return;
     try {
-      let id = this.game.session?.adventure_id;
-      if (!id) id = (await this.game.api.call("list_adventures", { query: { limit: 200 } })).items.find((a) => a.name === this.game.view?.adventure_name)?.id ?? undefined;
+      const id = await this.adventureId();
       if (!id) return;
       // The document is the referee's to read, as the module's events' commands are the referee's to send.
       const doc = (await this.game.api.call("get_adventure_document", { path: { adventure_id: id }, role: "referee" })) as unknown as AdventureDocument;
@@ -392,6 +404,7 @@ export class PlayScreen {
         const lines: HTMLElement[] = [h("h2", { textContent: "Encounter!" })];
         lines.push(h("div", { class: "smallpics" }, ...groups.slice(0, 3).map((g) => pic(monsterSmallpic(g.family_id ?? g.label, g.count === 1 ? g.label : g.label_plural, 150, 112), "smallpic"))));
         lines.push(h("p", { textContent: `${capital(who)}, ${near} feet away.` }));
+        for (const intro of new Set(groups.map((g) => g.intro).filter(Boolean))) lines.push(h("p", { class: "read", textContent: intro }));
         const sur = this.game.surprise;
         if (sur?.party) lines.push(h("p", { textContent: "The party is caught off guard." }));
         if (sur?.monsters) lines.push(h("p", { textContent: "They haven't noticed the party yet." }));
@@ -408,6 +421,25 @@ export class PlayScreen {
         for (const [id, rs] of Object.entries(enc.turn_undead_rejections)) {
           if (!rs?.length) acts.push(act(`Turn undead (${names.get(id) ?? id})`, null, send({ command_type: "turn_undead", character_id: id })));
         }
+        // What the member giving orders could take from the pack before the fight.
+        const itemName = (id: string) => v.item_names[id] ?? id.replace(/_/g, " ");
+        const ready = ((m && enc.ready_items[m.id]) || []).filter((o) => !o.rejections.length);
+        if (m && ready.length)
+          acts.push(
+            h(
+              "select",
+              {
+                class: "small",
+                "aria-label": `Ready a weapon or shield for ${m.name}`,
+                onchange: (e: Event) => {
+                  const item_id = (e.target as HTMLSelectElement).value;
+                  if (item_id) void this.game.send({ command_type: "ready_item", character_id: m.id, item_id } as AnyCommand);
+                },
+              },
+              h("option", { value: "", textContent: `Ready… (${m.name})` }),
+              ...ready.map((o) => h("option", { value: o.item_id, textContent: `${itemName(o.item_id)}${o.puts_away.length ? `, putting away ${o.puts_away.map(itemName).join(" and ")}` : ""}` })),
+            ),
+          );
         el.replaceChildren(...lines, h("div", { class: "actions" }, ...acts));
         return;
       }
@@ -436,6 +468,8 @@ export class PlayScreen {
         // Exploring: the area's picture, if the module gives it one, and the module's actions here
         // (talking to someone, using something), if any.
         {
+          if (v.mode === "exploring")
+            for (const f of usableHere(v)) actions.unshift(h("button", { type: "button", class: "event-action", textContent: f.use_label, disabled: f.use_rejections.length > 0, title: firstReason(f.use_rejections, names) ?? "", onclick: send({ command_type: "use_feature", feature_id: f.id }) }));
           const area = v.mode === "exploring" ? this.game.areaHere() : null;
           const loc = v.location;
           const art = area && this.dialog.sidecar?.art?.areas?.[`${loc.dungeon_id}:${loc.level_number}:${area.id}`];
@@ -710,7 +744,8 @@ export class PlayScreen {
     }
 
     // Features on the cell, and anything dropped here.
-    const feats = ex.features.filter((f) => v.features_here.includes(f.id));
+    const usable = usableHere(v);
+    const feats = ex.features.filter((f) => v.features_here.includes(f.id) || usable.includes(f));
     const pile = h0 ? (v.piles as Record<string, { contents?: { item_id: string; quantity: number }[]; coins_gp_value?: number }>)[`cell:${h0.dungeon}:${h0.level}:${h0.x},${h0.y}`] : undefined;
     if (feats.length || pile) {
       out.push(h("h3", { textContent: "Here" }));
@@ -736,6 +771,7 @@ export class PlayScreen {
           }
           acts.push(act("Take", f.emptied ? "It's empty." : f.guarded ? "Monsters guard it." : null, send({ command_type: "take_treasure", feature_id: f.id })));
         }
+        if (f.use_label) acts.push(act(f.use_label, firstReason(f.use_rejections, names), send({ command_type: "use_feature", feature_id: f.id })));
         grid.append(
           h(
             "div",

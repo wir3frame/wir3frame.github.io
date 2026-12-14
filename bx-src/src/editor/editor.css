@@ -63,8 +63,8 @@ body.editor { font-family: var(--ui); font-size: 14px; min-height: 100vh; }
 .ed-section .ed-section { margin-left: 4px; }
 .ed-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; min-width: 0; flex: 1; }
 .ed-label { font-size: 12px; color: var(--dim); }
-.ed-field input, .ed-field textarea, .ed-field select, .ed-row > input, .ed-row > select, .ed-side select, .ed-levelbox select { width: 100%; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font: inherit; min-width: 0; }
-.ed-field textarea { resize: vertical; font-family: var(--read); }
+.ed-field input, .ed-field textarea, .ed-pattern > textarea, .ed-field select, .ed-row > input, .ed-row > select, .ed-side select, .ed-levelbox select { width: 100%; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font: inherit; min-width: 0; }
+.ed-field textarea, .ed-pattern > textarea { resize: vertical; font-family: var(--read); }
 .ed-row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin: 4px 0; }
 .ed-row.end { justify-content: flex-end; }
 .ed-row > .ed-field { flex: 1 1 90px; }

@@ -16,11 +16,11 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { crc32, gunzipSync } from "node:zlib";
 
-const OSRLIB_VERSION = "2.25.0";
+const OSRLIB_VERSION = "2.33.0";
 const BXAPI = {
-  version: "0.15.0",
-  commit: "a76c7214841f833c3a3e72aab1a6ec2149b0a97a",
-  sha256: "fdafe226e6d7bd43fb4921b200f8676a09bfc5f44007a424d10158d380ec9298",
+  version: "0.22.0",
+  commit: "63e01e937143d0f1578074f77700ee28a52059df",
+  sha256: "da8e75647ca05844bf6e0c4d3b423e863b7bf9812fa435887c83822497551d97",
 };
 /** bxapi's runtime dependencies, at the versions in its uv.lock (uvicorn is left out: only its CLI uses it).
  * typing-extensions replaces Pyodide's 4.15, which is too old for anyio 4.16. */
@@ -121,6 +121,9 @@ for (const lic of ["LICENSE", "LICENSE-OGL.md"]) entries.push([distInfo + "licen
 entries.push([distInfo + "RECORD", Buffer.from(entries.map(([p]) => `${p},,`).join("\n") + `\n${distInfo}RECORD,,\n`)]);
 await writeFile(join(WHEELS_OUT, bxapiWheel), zip(entries));
 wheels.push(bxapiWheel);
+
+// A wheel of an earlier version would ship with the site for nothing.
+for (const old of await readdir(WHEELS_OUT)) if (!wheels.includes(old)) await rm(join(WHEELS_OUT, old));
 
 // The size of every file the engine downloads at boot, so the loader can show its progress.
 const sizes = {};

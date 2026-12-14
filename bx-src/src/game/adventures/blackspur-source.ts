@@ -20,7 +20,7 @@
 // the secret mint and both hidden caches still makes the magic-user's 2,500. test/blackspur.test.ts
 // checks the sums.
 import type { AdventureDocument } from "../../engine/api";
-import type { Coins, DungeonSpec, EncounterTable, LevelSpec, QuestSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
+import type { Coins, DungeonSpec, WanderingTable, LevelSpec, QuestSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
 import { blankAdventure, customCopy, payloadOf } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
 import type { BxEvent, Pic, Sidecar, Step } from "../../module/sidecar";
@@ -38,8 +38,8 @@ export interface Templates {
 }
 
 const coins = (c: Partial<Coins> = {}): Coins => ({ pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...c });
-const gem = (name: string, value_gp: number): ValuableSpec => ({ kind: "gem", name, phrase: "", value_gp, weight_coins: 0 });
-const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ kind: "jewellery", name, phrase, value_gp, weight_coins });
+const gem = (name: string, value_gp: number): ValuableSpec => ({ id: "", kind: "gem", name, phrase: "", value_gp, weight_coins: 0 });
+const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ id: "", kind: "jewellery", name, phrase, value_gp, weight_coins });
 const area = (id: string) => ({ dungeon: D, level: 1, area: id });
 const say = (npc: string, text: string): Step => ({ do: "say", npc, text });
 const text = (t: string, title?: string, pic?: Pic): Step => ({ do: "text", text: t, ...(title ? { title } : {}), ...(pic ? { pic } : {}) });
@@ -366,7 +366,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
     dress,
   );
   l.entrance = [10, 18];
-  const table: EncounterTable = {
+  const table: WanderingTable = {
     id: "blackspur-1",
     label: "Blackspur wanderers",
     min_level: 1,
@@ -388,7 +388,8 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
       entry: { kind: "monster", monster_ids: [monster], variant_dice: null },
       count_dice: dice,
       count_fixed: null,
-    })) as EncounterTable["rows"],
+      requires: null,
+    })) as WanderingTable["rows"],
     overrides_applied: [],
   };
   l.wandering = { chance_in_six: 1, interval_turns: 2, table, enabled: true };

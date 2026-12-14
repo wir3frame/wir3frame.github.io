@@ -6,7 +6,7 @@ This plan extends [PLAN.md](PLAN.md). Its phases are numbered T0 to T7 and slot 
 
 ## 1. What the engine gives us
 
-bxapi 0.14.0 added tactical battles, and 0.15.0 (2026-12-10, osrlib 2.25.0) fixed their three known defects. BX vendors bxapi 0.13.0 and osrlib 2.22.0, so T0 is an upgrade. Sources: the bxapi release notes, `docs/play-a-game.md` ("Fight a battle on a grid"), and osrlib's guide `docs/guides/tactical-combat.md`.
+bxapi 0.14.0 added tactical battles, and 0.15.0 (2026-12-10, osrlib 2.25.0) fixed their three known defects. BX vendors bxapi 0.13.0 and osrlib 2.22.0, so T0 is an upgrade. (Since 2026-12-13 BX runs 0.22.0 and 2.33.0: see PLAN.md §2.1.) Sources: the bxapi release notes, `docs/play-a-game.md` ("Fight a battle on a grid"), and osrlib's guide `docs/guides/tactical-combat.md`.
 
 ### The battle
 

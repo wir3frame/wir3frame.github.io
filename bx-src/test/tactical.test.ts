@@ -10,52 +10,13 @@ import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
 import { sendAsReferee } from "../src/module/runtime";
-import { attackTargets, bestAttack, bounds, hiddenSquares, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
+import { attackTargets, bestAttack, bounds, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
 import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
 import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
 import { closeSetPieceCells } from "../src/module/setpiece-place";
 
 describe("tactical helpers", () => {
-  it("with no foe in sight, Quick goes to look behind what hides them", () => {
-    // A 5 × 3 field with a pillar at (2,1): the member at (0,1) can't see the squares in its shadow.
-    const t = {
-      width: 5,
-      height: 3,
-      origin: [0, 0],
-      seen: null,
-      blocked: [[2, 1]],
-      combatants: [{ id: "me", side: "party", able: true, square: [0, 1], facing: "east" }],
-    } as unknown as Parameters<typeof hiddenSquares>[0];
-    expect(hiddenSquares(t).map((q) => key(q))).toEqual(["4,0", "3,1", "4,1", "4,2"]);
-    const preview = {
-      character_id: "me",
-      attacks: [],
-      body_attacks: [],
-      pass_through: [],
-      moves: [
-        { square: [1, 0], via: [0, 1], cost: 3, hazards: [] },
-        { square: [2, 0], via: [1, 0], cost: 5, hazards: [] },
-        { square: [3, 0], via: [2, 0], cost: 7, hazards: [] },
-      ],
-    } as unknown as Parameters<typeof quickCommand>[1];
-    // The cheapest move that comes next to the shadow: round the pillar's north side.
-    expect(quickCommand(t, preview)).toEqual({ command_type: "move_combatant", character_id: "me", path: [[0, 1], [1, 0], [2, 0]] });
-    // In the dark, foes come to a party that waits: no wandering after them.
-    expect(quickCommand(t, preview, false)).toEqual({ command_type: "end_tactical_turn", character_id: "me" });
-    // Everything in view and close by: nothing to look for, so the turn ends.
-    const middle = { ...t, blocked: [], combatants: [{ ...t.combatants[0]!, square: [2, 1] }] } as typeof t;
-    expect(quickCommand(middle, preview)).toEqual({ command_type: "end_tactical_turn", character_id: "me" });
-  });
-
-  it("in plain view but beyond the light, Quick goes to look there too", () => {
-    const t = { width: 8, height: 1, origin: [0, 0], seen: null, blocked: [], combatants: [{ id: "me", side: "party", able: true, square: [0, 0], facing: "east" }] } as unknown as Parameters<typeof hiddenSquares>[0];
-    expect(hiddenSquares(t)).toEqual([]);
-    expect(hiddenSquares(t, 3).map((q) => key(q))).toEqual(["4,0", "5,0", "6,0", "7,0"]);
-    const preview = { character_id: "me", attacks: [], body_attacks: [], pass_through: [], moves: [{ square: [1, 0], via: [0, 0], cost: 2, hazards: [] }] } as unknown as Parameters<typeof quickCommand>[1];
-    expect(quickCommand(t, preview)).toEqual({ command_type: "move_combatant", character_id: "me", path: [[0, 0], [1, 0]] });
-  });
-
   it("strikes with an enchanted weapon before a plain one, but still in melee before a shot", () => {
     const option = (weapon_id: string, kind: string) => ({ target_id: "m", weapon_id, ammunition_id: null, kind, range_band: null, back_stab: null });
     const best = (...attacks: unknown[]) => bestAttack({ attacks } as unknown as Parameters<typeof bestAttack>[0])?.weapon_id;

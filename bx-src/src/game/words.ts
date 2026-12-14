@@ -62,6 +62,9 @@ function found(token: string): string {
   return where && where in DIR_WORD ? `${thing} to the ${where}` : where ? `${thing} (${where.replace(/_/g, " ")})` : thing;
 }
 
+/** Whether the log says a message: each member's hit points after every wound are on the party panel. */
+export const worthSaying = (m: string) => !/^character-\d{4} is at -?\d+\/\d+ hit points\.$/.test(m);
+
 type Params = Record<string, unknown>;
 const REASONS: Record<string, string | ((p: Params) => string)> = {
   // Moving and doors
@@ -91,6 +94,9 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "exploration.trap.already_resolved": "That trap is already dealt with.",
   "exploration.feature.guarded": "Monsters guard it.",
   "exploration.feature.emptied": "It's empty.",
+  "exploration.feature.not_usable": "There's nothing to do with it.",
+  "exploration.feature.nobody_able_to_act": "Nobody can act.",
+  "exploration.feature.gate_refused": (p) => String(p.refusal || "Nothing happens."),
   "exploration.feature.unknown": "There's nothing like that here.",
   "exploration.stairs.none": "There are no stairs here.",
   "exploration.travel.not_at_entrance": "The way out is at the entrance.",
@@ -141,6 +147,8 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "items.equip.weapon_forbidden": "This class can't use that weapon.",
   "items.equip.weapon_not_allowed": "This class can't use that weapon.",
   "items.equip.two_handed_with_shield": "A two-handed weapon can't be used with a shield.",
+  "items.ready.not_weapon_or_shield": "Only a weapon or a shield can be readied in a fight.",
+  "items.curse.stuck": "A curse keeps something in hand.",
   "items.equip.not_equippable": "That can't be worn or wielded.",
   "items.equip.not_usable": "That can't be used.",
   "exploration.item.not_equipped": "It isn't worn or wielded.",

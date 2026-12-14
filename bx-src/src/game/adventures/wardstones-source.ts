@@ -29,7 +29,7 @@
 // first, 2,000 more from the second, then 4,000, 8,000, 16,000 and 32,000. test/wardstones.test.ts
 // checks the sums.
 import type { AdventureDocument } from "../../engine/api";
-import type { Coins, DungeonSpec, EncounterTable, FeatureSpec, LevelSpec, QuestSpec, TrapSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
+import type { Coins, DungeonSpec, WanderingTable, FeatureSpec, LevelSpec, QuestSpec, TrapSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
 import { addDungeon, blankAdventure, customCopy, type Dir, payloadOf } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
 import type { SetPiece } from "../../module/setpiece";
@@ -55,8 +55,8 @@ export const WARD_TEMPLATES = ["kobold", "acolyte", "gnoll", "medium", "wight", 
 // ---- Building blocks --------------------------------------------------------------------------
 
 const coins = (c: Partial<Coins> = {}): Coins => ({ pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...c });
-const gem = (name: string, value_gp: number): ValuableSpec => ({ kind: "gem", name, phrase: "", value_gp, weight_coins: 0 });
-const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ kind: "jewellery", name, phrase, value_gp, weight_coins });
+const gem = (name: string, value_gp: number): ValuableSpec => ({ id: "", kind: "gem", name, phrase: "", value_gp, weight_coins: 0 });
+const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ id: "", kind: "jewellery", name, phrase, value_gp, weight_coins });
 const gems = (n: number, name: string, value_gp: number) => Array.from({ length: n }, () => gem(name, value_gp));
 const say = (npc: string, text: string): Step => ({ do: "say", npc, text });
 const text = (t: string, title?: string, pic?: Pic): Step => ({ do: "text", text: t, ...(title ? { title } : {}), ...(pic ? { pic } : {}) });
@@ -114,7 +114,7 @@ function trap(kind: "room" | "treasure", trigger: "enter" | "open" | "leave", e:
 
 /** A wandering-monster table for one dungeon: a d6, one row per entry. */
 function wandering(id: string, label: string, rows: [name: string, monster: string, dice: string][]): LevelSpec["wandering"] {
-  const table: EncounterTable = {
+  const table: WanderingTable = {
     id,
     label,
     min_level: 1,
@@ -127,7 +127,8 @@ function wandering(id: string, label: string, rows: [name: string, monster: stri
       entry: { kind: "monster", monster_ids: [monster], variant_dice: null },
       count_dice: dice,
       count_fixed: null,
-    })) as EncounterTable["rows"],
+      requires: null,
+    })) as WanderingTable["rows"],
     overrides_applied: [],
   };
   return { chance_in_six: 1, interval_turns: 2, table, enabled: true };
