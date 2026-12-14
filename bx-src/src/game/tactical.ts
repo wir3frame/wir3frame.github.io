@@ -59,14 +59,33 @@ export function lineTo(from: Square, to: Square): Square[] {
 }
 
 /**
+ * Whether the engine would take a step between neighbouring squares, as far as the view shows: not
+ * through a listed wall (an exit is listed as both, and isn't one), not into a blocked square, and not
+ * diagonally past the corner of either.
+ */
+function stepTest(t: Pick<TacticalView, "walls" | "exits" | "blocked">): (a: Square, b: Square) => boolean {
+  const exits = new Set(t.exits);
+  const walls = new Set(t.walls.filter((w) => !exits.has(w)));
+  const blocked = new Set(t.blocked.map((q) => key(q)));
+  // Walls are named by the north or west side of a square.
+  const wall = ([ax, ay]: Square, [bx, by]: Square) => walls.has(ax === bx ? `${ax},${Math.max(ay, by)}:north` : `${Math.max(ax, bx)},${ay}:west`);
+  return (a, b) => {
+    if (blocked.has(key(b))) return false;
+    if (a[0] === b[0] || a[1] === b[1]) return !wall(a, b);
+    return ([[b[0], a[1]], [a[0], b[1]]] as Square[]).every((c) => !blocked.has(key(c)) && !wall(a, c) && !wall(c, b));
+  };
+}
+
+/**
  * A walk into ground the party hasn't seen: the turn preview offers only seen squares, but the
  * engine lets a member feel their way on until a wall or an unseen creature stops them. The path
  * goes through seen ground to the offered square (or the member's own) that leaves the cheapest
- * line into the dark, then along that line, all within the movement left. Null when the square has
- * been seen, the field is all in view, or it's out of reach.
+ * line into the dark, then along that line, all within the movement left. The engine refuses a step
+ * through a wall the view lists, so no path takes one. Null when the square has been seen, the field
+ * is all in view, or it's out of reach.
  */
 export function darkPath(
-  t: Pick<TacticalView, "seen" | "movement_left">,
+  t: Pick<TacticalView, "seen" | "movement_left" | "walls" | "exits" | "blocked">,
   p: Pick<TacticalTurnPreview, "character_id" | "moves" | "pass_through">,
   from: Square,
   to: Square,
@@ -74,6 +93,7 @@ export function darkPath(
   if (!t.seen) return null;
   const seen = new Set(t.seen.map((q) => key(q)));
   if (seen.has(key(to))) return null;
+  const open = stepTest(t);
   const budget = t.movement_left[p.character_id] ?? 0;
   let best: { path: Square[]; cost: number } | null = null;
   const starts: { square: Square; cost: number }[] = [
@@ -86,11 +106,13 @@ export function darkPath(
     if (!line.length || line.slice(0, -1).some((q) => seen.has(key(q))) || seen.has(key(line[0]!))) continue;
     let cost = st.cost;
     let at = st.square;
+    let clear = true;
     for (const q of line) {
+      clear &&= open(at, q);
       cost += stepCost(at, q);
       at = q;
     }
-    if (cost > budget || (best && cost >= best.cost)) continue;
+    if (!clear || cost > budget || (best && cost >= best.cost)) continue;
     const lead = sameSquare(st.square, from) ? [from] : pathTo(p, from, st.square);
     if (lead) best = { path: [...lead, ...line], cost };
   }
@@ -153,68 +175,22 @@ export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enem
 }
 
 /**
- * How far off a member on a search counts ground as seen: short of a torch's 30 feet, since the view
- * doesn't say which members carry the light, and a foe can stand in the dark near one who doesn't.
- */
-const LIT_SQUARES = 3;
-
-/**
- * The open squares of the field none of the party can see, judged by straight lines across the
- * blocked squares: behind a pillar, a barricade or a heap of crates, where a foe out of sight may be.
- * With `sight`, squares farther than that from every member count too.
- */
-export function hiddenSquares(t: TacticalView, sight = Infinity): Square[] {
-  const blocked = new Set(t.blocked.map((q) => key(q)));
-  const eyes = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
-  const sees = (from: Square, to: Square) => lineTo(from, to).slice(0, -1).every((q) => !blocked.has(key(q)));
-  return fieldSquares(t).filter((q) => !blocked.has(key(q)) && !eyes.some((e) => reach(e, q) <= sight && sees(e, q)));
-}
-
-/**
- * With no foe in sight, the offered move that brings a member nearest ground the party can't see.
- * Only on a field the party knows whole (a set piece), and only by light (see `partyCanSee`): on a
- * field it is still mapping, or in the dark, foes come to a party that waits, and one that wanders
- * after them can wander for ever.
- */
-export function search(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView): Square[] | null {
-  if (t.seen || !p.moves.length) return null;
-  // Ground behind something first; with none left, ground in plain line but too far off for the party's
-  // light to show a foe standing there.
-  const behind = hiddenSquares(t);
-  const hidden = behind.length ? behind : hiddenSquares(t, LIT_SQUARES);
-  if (!hidden.length) return null;
-  const near = (s: Square) => Math.min(...hidden.map((h) => reach(s, h)));
-  const best = [...p.moves.filter((m) => !m.hazards.length)].sort((a, b) => near(a.square) - near(b.square) || a.cost - b.cost)[0];
-  if (!best || near(best.square) >= near(me.square)) return null;
-  return pathTo(p, me.square, best.square);
-}
-
-/**
  * Quick: the command a plain fighter would give a member now: strike if someone is in reach, else
- * close in, else, with no foe in sight, go and look behind whatever hides them; else end the turn.
- * It plays only what the preview offers, so it never fakes a rule.
+ * close in, else end the turn. The party sees every foe that isn't invisible, in the light or not,
+ * so there's nobody to go looking for. It plays only what the preview offers, so it never fakes a rule.
  */
-export function quickCommand(t: TacticalView, p: TacticalTurnPreview, canSee = true): AnyCommand {
+export function quickCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
   const id = p.character_id;
   const attack = bestAttack(p);
   if (attack) return attackCommand(id, attack);
   const me = t.combatants.find((c) => c.id === id);
-  const foes = enemiesOf(t);
-  const path = me ? (foes.length ? approach(p, me, foes) : canSee ? search(t, p, me) : null) : null;
+  const path = me ? approach(p, me, enemiesOf(t)) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
   return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
 }
 
 export async function turnPreview(api: BxApi, sessionId: string, characterId: string) {
   return api.call("preview_tactical_turn", { path: { session_id: sessionId, character_id: characterId } });
-}
-
-/** Whether the party has light to see by: a light burning, magic light, or daylight where it is. */
-export function partyCanSee(v: PlayerView): boolean {
-  if (v.supplies?.light_permanent || (v.supplies?.light_burning_rounds ?? 0) > 0) return true;
-  const at = v.location;
-  const here = at?.kind === "dungeon" ? v.explored.find((e) => e.dungeon_id === at.dungeon_id && e.level_number === at.level_number) : null;
-  return here?.light === "daylight" || (here?.light === "open_sky" && !!v.daytime);
 }
 
 /** The next command for the whole party under Quick: open the round, then each member in turn. */
@@ -224,7 +200,7 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  const cmd = quickCommand(t, await turnPreview(api, sessionId, id), partyCanSee(v));
+  const cmd = quickCommand(t, await turnPreview(api, sessionId, id));
   // A move the engine took but that left the member where they were, with the movement they had
   // (it happens beside a foe on some fields): sending it again would go round for ever, so end the turn.
   const me = t.combatants.find((c) => c.id === id);
@@ -296,6 +272,11 @@ export function strikeCommand(characterId: string, p: TacticalTurnPreview, targe
   const b = p.body_attacks.find((x) => x.target_id === target && x.kind === "melee") ?? p.body_attacks.find((x) => x.target_id === target);
   if (!b) return null;
   return { command_type: "take_tactical_action", action: { character_id: characterId, action: "attack", targets: [target], weapon_id: b.weapon_id, ammunition_id: b.ammunition_id } } as AnyCommand;
+}
+
+/** The command that readies an item in a fight: free under that rule, else the member's action. */
+export function readyCommand(characterId: string, itemId: string, free: boolean): AnyCommand {
+  return (free ? { command_type: "ready_item", character_id: characterId, item_id: itemId } : { command_type: "take_tactical_action", action: { character_id: characterId, action: "ready_item", item_id: itemId } }) as AnyCommand;
 }
 
 /** A magic option's command, with its target or aim. */

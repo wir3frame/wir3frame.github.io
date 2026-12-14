@@ -10,7 +10,7 @@ import {
 } from "../engine/api";
 import { sendAsReferee } from "../module/runtime";
 import { type Here, type LoreBook, currentLevel, here, learnDoors } from "./map";
-import { named, namesOf, reason } from "./words";
+import { named, namesOf, reason, worthSaying } from "./words";
 
 export type LineKind = "msg" | "bad" | "info" | "title";
 export interface Line {
@@ -134,7 +134,8 @@ export class Game {
       const area = this.areaHere();
       const newArea = area && area.id !== areaBefore?.id && area.description ? area : null;
       let described = false;
-      for (const m of outcome.messages) {
+      const told = outcome.messages.filter(worthSaying);
+      for (const m of told) {
         this.say(named(m, names), "msg");
         if (newArea && !described && m.includes(`"${newArea.name}"`)) {
           this.say(newArea.description, "info");
@@ -143,7 +144,7 @@ export class Game {
       }
       if (newArea && !described) this.say(newArea.description, "info");
       // Some commands succeed with nothing the players see (the dice behind them are the referee's).
-      if (outcome.accepted && !outcome.messages.length) {
+      if (outcome.accepted && !told.length) {
         const quiet = QUIET[cmd.command_type]?.(cmd, this.view, names);
         if (quiet) this.say(quiet, "msg");
       }
@@ -196,7 +197,7 @@ export class Game {
     this.legal = new Set(legal.commands.map((c) => c.command_type));
     this.session = session;
     const names = new Map([...oldNames, ...this.names]);
-    for (const m of messages) this.say(named(m, names), "msg");
+    for (const m of messages.filter(worthSaying)) this.say(named(m, names), "msg");
     for (const e of outcome.events) if (e.event_type === "encounter_started") this.surprise = { party: e.party_surprised, monsters: e.monsters_surprised };
     this.emit({ before, cmd, outcome: { ...outcome, view }, viewBefore, names });
     return outcome;

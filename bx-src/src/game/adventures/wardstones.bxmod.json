@@ -24,6 +24,7 @@
    "town": {
     "name": "Brackenford",
     "description": "A river town of mills and tanneries where the Bracken bends under the hills. On the green stands the Wardring, six grey standing stones around a burnt patch of grass, and in the side of every stone is an empty socket the size of a fist.",
+    "description_when": [],
     "referee_notes": "Warden Elspeth Fenwright keeps the Wardring and gives the quest. Bram Tolliver keeps the Bent Oar inn, Captain Halvard the watch, and Nell Ashby, the smith's daughter, follows the party about. As the wardstones come home the town's talk changes, and some of its people give gifts.",
     "services": [
      "equipment",
@@ -746,6 +747,7 @@
          "id": "outfall",
          "name": "The outfall",
          "description": "A brick arch under the tannery wharf, where the town's drains spill into the river. Inside, the tunnel climbs out of the water onto a ledge, and someone has nailed a rat's tail to the wall as a warning.",
+         "description_when": [],
          "referee_notes": "The way in from the river bank.",
          "cells": [
           [
@@ -774,6 +776,7 @@
          "id": "cistern",
          "name": "The rat cistern",
          "description": "A round brick cistern, half full of black water, its ledges heaped with gnawed rubbish. The water boils with rats as big as cats, and their eyes shine in your light.",
+         "description_when": [],
          "referee_notes": "Giant rats. A drowned drain-man's purse lies under the water by the north wall.",
          "cells": [
           [
@@ -851,6 +854,9 @@
            "id": "drowned-purse",
            "kind": "treasure_cache",
            "description": "A drowned drain-man's purse, caught on a grate under the water.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             10,
@@ -879,6 +885,7 @@
          "id": "toll-gate",
          "name": "Kobold toll-gate",
          "description": "A guardroom where three tunnels meet, shut off with a gate of planks and old bed-frames. Behind it, kobolds with spears yap at you and bang a pot. Somebody has chalked a crown on the gate, with a rat in it.",
+         "description_when": [],
          "referee_notes": "Skrit's gate-guard. They take a toll from anyone who comes through.",
          "cells": [
           [
@@ -944,6 +951,9 @@
            "id": "toll-pot",
            "kind": "treasure_cache",
            "description": "The toll pot, a dented copper kettle full of coins.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -969,6 +979,7 @@
          "id": "mushroom-cellar",
          "name": "Mushroom cellar",
          "description": "An old tannery cellar where pale mushrooms grow taller than a man. One of them begins to shriek as your light falls on it, and long-legged centipedes come pouring out of the dark between the stalks.",
+         "description_when": [],
          "referee_notes": "Giant centipedes; a shrieker among the mushrooms screams, but does no harm. The bones of a lost adventurer lie under the biggest mushroom, with his pack.",
          "cells": [
           [
@@ -1034,6 +1045,9 @@
            "id": "lost-pack",
            "kind": "treasure_cache",
            "description": "The bones of an adventurer, and his mouldy pack.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1050,6 +1064,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Moss agate",
              "phrase": "",
@@ -1069,6 +1084,7 @@
          "id": "crossing",
          "name": "The flooded crossing",
          "description": "The tunnel drops into a wide pool, waist-deep, where three drains run together. Stepping stones cross it, and two huge, warty toads squat on them, throats pulsing.",
+         "description_when": [],
          "referee_notes": "Giant toads. A smugglers' strongbox lies sunk in the silt at the west end.",
          "cells": [
           [
@@ -1130,6 +1146,9 @@
            "id": "sunk-box",
            "kind": "treasure_cache",
            "description": "A small iron box, sunk in the silt.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             2,
@@ -1147,6 +1166,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver locket",
              "phrase": "",
@@ -1166,6 +1186,7 @@
          "id": "warren",
          "name": "Kobold warren",
          "description": "A long cellar crammed with kobold nests: heaps of rags, straw and stolen washing, stinking of wet dog. Kobolds boil up out of them with knives and slings, shrieking for their king.",
+         "description_when": [],
          "referee_notes": "The kobolds' nest and their hoard of stolen odds and ends. The secret door to the smugglers' cache is in the west wall, behind a hanging tannery hide.",
          "cells": [
           [
@@ -1243,6 +1264,9 @@
            "id": "kobold-hoard",
            "kind": "treasure_cache",
            "description": "The kobolds' hoard: a heap of stolen spoons, buttons and coins.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1257,6 +1281,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Bloodstone",
              "phrase": "",
@@ -1264,6 +1289,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Bloodstone",
              "phrase": "",
@@ -1271,6 +1297,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Bloodstone",
              "phrase": "",
@@ -1290,6 +1317,7 @@
          "id": "smugglers-cache",
          "name": "Smugglers' cache",
          "description": "A dry brick room behind the warren, forgotten for thirty years: stacked casks, a table with a ledger rotted to pulp, and a heavy chest under it.",
+         "description_when": [],
          "referee_notes": "The Bracken smugglers' last cache, behind a secret door in the warren's west wall.",
          "cells": [
           [
@@ -1315,6 +1343,9 @@
            "id": "smuggler-chest",
            "kind": "treasure_cache",
            "description": "A heavy chest of smuggled coin and a velvet roll of jewellery.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1329,6 +1360,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold torc",
              "phrase": "",
@@ -1336,6 +1368,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Pearl earrings",
              "phrase": "",
@@ -1355,6 +1388,7 @@
          "id": "malk-shrine",
          "name": "The ash shrine",
          "description": "An old well-house deep under the town, made into a shrine: a black hand painted on the wall over an altar of bricks, heaped with ash. Brother Malk, the town's bell-ringer, turns from it with a knife in his hand, and two skeletons step out of the alcoves on either side.",
+         "description_when": [],
          "referee_notes": "Malk raised the skeletons from the town's old plague pit. His letter from the cult is on the altar, with the town's offerings he stole.",
          "cells": [
           [
@@ -1429,6 +1463,9 @@
            "id": "ash-altar",
            "kind": "treasure_cache",
            "description": "The ash altar, with a letter and a silver censer on it.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -1445,6 +1482,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver censer",
              "phrase": "",
@@ -1464,6 +1502,7 @@
          "id": "rat-throne",
          "name": "The Rat-King's hall",
          "description": "A brick hall where four drains meet, lit by stolen candles, and alive with his pet rats. On a throne of broken chairs sits a kobold in a cloak of rat-skins with a crown of rat skulls, and in his lap, like a toy, a smooth grey stone the size of a fist that glows faintly blue.",
+         "description_when": [],
          "referee_notes": "Skrit and his bodyguard. The first wardstone and the key to his hoard are on the throne.",
          "cells": [
           [
@@ -1557,6 +1596,9 @@
            "id": "rat-throne-seat",
            "kind": "treasure_cache",
            "description": "The throne of broken chairs, and what's under the cushion.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -1574,6 +1616,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Amethyst",
              "phrase": "",
@@ -1581,6 +1624,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Amethyst",
              "phrase": "",
@@ -1600,6 +1644,7 @@
          "id": "rat-hoard",
          "name": "The Rat-King's hoard",
          "description": "A locked strongroom, the tannery guild's old vault, where Skrit keeps everything his kobolds ever stole: chests, silver plate, and a sword in a good scabbard.",
+         "description_when": [],
          "referee_notes": "Locked; the rat-bone key is on Skrit's throne.",
          "cells": [
           [
@@ -1625,6 +1670,9 @@
            "id": "guild-vault",
            "kind": "treasure_cache",
            "description": "The tannery guild's chests, and Skrit's pile of plunder.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1641,6 +1689,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Guild master's chain",
              "phrase": "",
@@ -1681,7 +1730,8 @@
             "variant_dice": null
            },
            "count_dice": "1d6",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -1695,7 +1745,8 @@
             "variant_dice": null
            },
            "count_dice": "1d6",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -1709,7 +1760,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4+1",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -1723,7 +1775,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4+1",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -1737,7 +1790,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -1751,7 +1805,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []
@@ -2603,6 +2658,7 @@
          "id": "trailhead",
          "name": "The trailhead",
          "description": "Where the woodcutters' road gives out, a deer-trail runs on into the Thornwood under oaks as broad as cottages. A woodcutter's axe is buried in a stump, and beside it a crude totem of feathers and a dog's skull has been hung up as a warning.",
+         "description_when": [],
          "referee_notes": "The way in and out. The totem is a gnoll warning sign.",
          "cells": [
           [
@@ -2651,6 +2707,7 @@
          "id": "hanging-tree",
          "name": "The hanging tree",
          "description": "A dead oak in a clearing of nettles, its branches hung with old gibbet chains and the men the gnolls hanged in them. As you come into the clearing, the hanged men lift their heads, and the chains let them drop.",
+         "description_when": [],
          "referee_notes": "Zombies: the gnolls' victims, raised by Nettle to keep the trail. A hanged poacher's purse is still in the chains.",
          "cells": [
           [
@@ -2712,6 +2769,9 @@
            "id": "gibbet-purse",
            "kind": "treasure_cache",
            "description": "A purse on a skeleton in the gibbet chains.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2737,6 +2797,7 @@
          "id": "wolf-den",
          "name": "Wolf den",
          "description": "A hollow under a fallen oak, deep in leaves and gnawed bones. The wolves come out of it low and fast, four of them, ribs showing.",
+         "description_when": [],
          "referee_notes": "Gnoll-starved wolves. A dead huntsman lies half-buried in the leaves at the back of the den.",
          "cells": [
           [
@@ -2802,6 +2863,9 @@
            "id": "huntsman",
            "kind": "treasure_cache",
            "description": "A huntsman's body under the leaves, his purse and a silver horn on him.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             5,
@@ -2819,6 +2883,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver hunting horn",
              "phrase": "",
@@ -2838,6 +2903,7 @@
          "id": "gnoll-camp",
          "name": "Gnoll camp",
          "description": "A big clearing trampled to mud round a fire pit, with hide shelters around its edge and a spit turning over the fire. Gnolls lounge around it gnawing bones, and as they see you they come up yipping and reaching for their spears.",
+         "description_when": [],
          "referee_notes": "Hrask's war-band. Their shared loot is in a sack by the fire.",
          "cells": [
           [
@@ -2927,6 +2993,9 @@
            "id": "loot-sack",
            "kind": "treasure_cache",
            "description": "A sack of loot by the fire pit.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2941,6 +3010,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Banded agate",
              "phrase": "",
@@ -2948,6 +3018,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Banded agate",
              "phrase": "",
@@ -2955,6 +3026,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Banded agate",
              "phrase": "",
@@ -2962,6 +3034,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Banded agate",
              "phrase": "",
@@ -2981,6 +3054,7 @@
          "id": "brambles",
          "name": "The bramble thicket",
          "description": "Brambles close in overhead into a green tunnel, strung with webs as thick as rope. A traveller hangs in one, wrapped like a fly. Things scuttle in the thorns on every side.",
+         "description_when": [],
          "referee_notes": "Crab spiders. The cocooned traveller has his money belt and a lady's brooch.",
          "cells": [
           [
@@ -3034,6 +3108,9 @@
            "id": "cocoon",
            "kind": "treasure_cache",
            "description": "The cocooned traveller, and his money belt.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3048,6 +3125,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Enamelled brooch",
              "phrase": "",
@@ -3067,6 +3145,7 @@
          "id": "hrask-oak",
          "name": "Hrask's oak",
          "description": "A great hollow oak at the head of the trail, hung with skulls and stolen shields. A huge one-eared gnoll lounges in a chair of antlers at its foot, his guards around him, and a key carved from blackthorn hangs on a thong round his neck.",
+         "description_when": [],
          "referee_notes": "Hrask One-Ear and his guard. The thorn key opens the hedge to Nettle's hut. His treasure is in the hollow of the oak.",
          "cells": [
           [
@@ -3165,6 +3244,9 @@
            "id": "oak-hollow",
            "kind": "treasure_cache",
            "description": "The hollow of the oak, stuffed with Hrask's share.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -3181,6 +3263,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold armband",
              "phrase": "",
@@ -3188,6 +3271,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Sardonyx",
              "phrase": "",
@@ -3195,6 +3279,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Sardonyx",
              "phrase": "",
@@ -3214,6 +3299,7 @@
          "id": "nettle-hut",
          "name": "Old Nettle's hut",
          "description": "Inside the blackthorn hedge, a crooked hut with a turf roof, beehives all round it humming like a forge. Bunches of herbs and small dead things hang from the eaves. An old woman in a cloak of dead leaves waits in the doorway, and in her hands the second wardstone glows blue.",
+         "description_when": [],
          "referee_notes": "Old Nettle and her bees. She has the second wardstone and the bone charm the cult gave her; her savings are in a pot on the hearth.",
          "cells": [
           [
@@ -3300,6 +3386,9 @@
            "id": "nettle-hearth",
            "kind": "treasure_cache",
            "description": "A pot on the hearth, and a silver mirror on the wall.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -3319,6 +3408,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver hand-mirror",
              "phrase": "",
@@ -3338,6 +3428,7 @@
          "id": "bear-hollow",
          "name": "Bear hollow",
          "description": "A dell of ferns where a stream runs under the roots of a beech. Two black bears are tearing open a bees' nest in the bank, and they turn, growling, honey on their muzzles.",
+         "description_when": [],
          "referee_notes": "Black bears. An old pilgrim's bones lie in the ferns with a garnet ring.",
          "cells": [
           [
@@ -3391,6 +3482,9 @@
            "id": "pilgrim-bones",
            "kind": "treasure_cache",
            "description": "A pilgrim's bones among the ferns, with a ring still on the finger.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3405,6 +3499,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Garnet ring",
              "phrase": "",
@@ -3424,6 +3519,7 @@
          "id": "witch-garden",
          "name": "The witch's garden",
          "description": "Behind Nettle's hut, through a gap in the hedge, a garden of poisonous things: foxglove, nightshade, toadstools as tall as children. In the middle, under a flat stone, something is buried.",
+         "description_when": [],
          "referee_notes": "Through a secret gap in the hedge. Nettle's buried crock of gold, a lifetime of a witch's fees.",
          "cells": [
           [
@@ -3481,6 +3577,9 @@
            "id": "buried-crock",
            "kind": "treasure_cache",
            "description": "A crock buried under the flat stone.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3495,6 +3594,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Peridot",
              "phrase": "",
@@ -3502,6 +3602,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Peridot",
              "phrase": "",
@@ -3509,6 +3610,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Peridot",
              "phrase": "",
@@ -3528,6 +3630,7 @@
          "id": "burners-pen",
          "name": "Charcoal burners' pen",
          "description": "A clearing of charcoal clamps, smoking under their turf, and a pen of stakes where a man, a woman and two children sit in chains, black with soot. Two gnolls with whips stand over them.",
+         "description_when": [],
          "referee_notes": "Wynn the charcoal burner and his family, made to burn charcoal for the gnolls.",
          "cells": [
           [
@@ -3593,6 +3696,9 @@
            "id": "burners-box",
            "kind": "treasure_cache",
            "description": "Wynn's tin box of savings, kicked into a corner.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3639,7 +3745,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -3653,7 +3760,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -3667,7 +3775,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -3681,7 +3790,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -3695,7 +3805,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -3709,7 +3820,8 @@
             "variant_dice": null
            },
            "count_dice": "1d6",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []
@@ -4489,6 +4601,7 @@
          "id": "barrow-door",
          "name": "The barrow door",
          "description": "Two standing stones and a lintel mark the barrow's mouth at the end of its long mound. The stone that sealed it has been rolled aside, fresh scrapes in the turf, and cold air breathes out of the dark.",
+         "description_when": [],
          "referee_notes": "The way in and out.",
          "cells": [
           [
@@ -4525,6 +4638,7 @@
          "id": "hall-of-shields",
          "name": "Hall of shields",
          "description": "A long hall lined with the painted shields of the old kings' honour guard. Below each shield a skeleton stands in a niche, and as your light falls on them, all of them turn their heads.",
+         "description_when": [],
          "referee_notes": "Skeletons of the honour guard, woken by Vey. Four of the shields are bossed with silver.",
          "cells": [
           [
@@ -4614,6 +4728,9 @@
            "id": "silver-shields",
            "kind": "treasure_cache",
            "description": "Four shields bossed with silver.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -4628,6 +4745,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-bossed shield",
              "phrase": "",
@@ -4635,6 +4753,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-bossed shield",
              "phrase": "",
@@ -4642,6 +4761,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-bossed shield",
              "phrase": "",
@@ -4649,6 +4769,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-bossed shield",
              "phrase": "",
@@ -4668,6 +4789,7 @@
          "id": "embalmers",
          "name": "The embalmers' room",
          "description": "Stone tables, jars of resin, hooks and knives. The embalmers who served the kings lie on their own tables, wrapped in stained linen, and they are sitting up.",
+         "description_when": [],
          "referee_notes": "Zombies. The embalmers' gold leaf and their best jars are on the shelves.",
          "cells": [
           [
@@ -4733,6 +4855,9 @@
            "id": "gold-leaf",
            "kind": "treasure_cache",
            "description": "Books of gold leaf and alabaster jars on a shelf.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -4747,6 +4872,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Alabaster canopic jar",
              "phrase": "",
@@ -4766,6 +4892,7 @@
          "id": "ghoul-pit",
          "name": "The ghoul pit",
          "description": "The floor has fallen into a pit of tumbled bones, and the bones are moving. Grey, hairless things with long tongues climb up out of it, hissing.",
+         "description_when": [],
          "referee_notes": "Ghouls, come up from below. Under the bones at the bottom of the pit, the purse of a grave-robber they caught.",
          "cells": [
           [
@@ -4831,6 +4958,9 @@
            "id": "pit-purse",
            "kind": "treasure_cache",
            "description": "A grave-robber's bag, deep in the bones.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             17,
@@ -4859,6 +4989,7 @@
          "id": "ossuary",
          "name": "The ossuary",
          "description": "A room walled with skulls set in mortar, thousands of them, their eye sockets set with polished stones. Something long and many-legged is feeding among the bones on the floor.",
+         "description_when": [],
          "referee_notes": "Carcass crawlers. The skulls' eyes are semi-precious stones.",
          "cells": [
           [
@@ -4912,6 +5043,9 @@
            "id": "skull-eyes",
            "kind": "treasure_cache",
            "description": "Polished stones in the skulls' eyes.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -4926,6 +5060,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Polished onyx",
              "phrase": "",
@@ -4933,6 +5068,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Polished onyx",
              "phrase": "",
@@ -4940,6 +5076,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Polished onyx",
              "phrase": "",
@@ -4947,6 +5084,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Polished onyx",
              "phrase": "",
@@ -4966,6 +5104,7 @@
          "id": "mourners",
          "name": "The mourners' gallery",
          "description": "A gallery of weeping stone women, their faces covered. Behind them, veiled and grey, the barrow's hired mourners stand where they were walled in with their king, and they turn.",
+         "description_when": [],
          "referee_notes": "Skeletons and ghouls: the mourners walled in with the king. Offerings of coin and a silver wreath lie at the statues' feet.",
          "cells": [
           [
@@ -5038,6 +5177,9 @@
            "id": "offerings",
            "kind": "treasure_cache",
            "description": "Coins and a silver wreath at the statues' feet.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -5052,6 +5194,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver funeral wreath",
              "phrase": "",
@@ -5071,6 +5214,7 @@
          "id": "vey-chapel",
          "name": "Vey's chapel",
          "description": "The barrow's chapel, made over to the Ashen Hand: candles of grey fat everywhere, the black hand smeared over the old altar, and a woman in grey kneeling before it with a book open. Her dead rise from the floor around her.",
+         "description_when": [],
          "referee_notes": "Sister Vey and her zombies. Her journal, the barrow key, and the chapel's silver.",
          "cells": [
           [
@@ -5157,6 +5301,9 @@
            "id": "vey-lectern",
            "kind": "treasure_cache",
            "description": "Vey's lectern, the old altar's silver, and a key of yellowed bone.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -5177,6 +5324,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver candelabrum",
              "phrase": "",
@@ -5196,6 +5344,7 @@
          "id": "knights-rest",
          "name": "The knights' rest",
          "description": "Six stone biers in two rows, each with a knight carved on its lid. Two of the lids have been pushed aside, and two cold, grey-faced knights stand waiting, swords drawn.",
+         "description_when": [],
          "referee_notes": "Wights: two of Aldermere's knights; silver or magic is needed to hurt them. Their grave goods are on the biers, and the sword of the first knight is magic.",
          "cells": [
           [
@@ -5261,6 +5410,9 @@
            "id": "grave-goods",
            "kind": "treasure_cache",
            "description": "Grave goods on the knights' biers.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -5277,6 +5429,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Knight's gold collar",
              "phrase": "",
@@ -5284,6 +5437,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Knight's gold collar",
              "phrase": "",
@@ -5291,6 +5445,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Knight's gold collar",
              "phrase": "",
@@ -5310,6 +5465,7 @@
          "id": "aldermere-tomb",
          "name": "King Aldermere's tomb",
          "description": "A domed tomb, its walls painted with hunts and battles, a great stone sarcophagus in the middle under a canopy of rotten gold cloth. The lid lies smashed on the floor. On the sarcophagus's edge sits a tall figure in a crown, with a glowing blue stone set into the pommel of his sword.",
+         "description_when": [],
          "referee_notes": "King Aldermere, a wight, and the skeletons of his guard; silver or magic is needed to hurt him. Vey set the third wardstone in his sword's pommel; it comes out when he falls.",
          "cells": [
           [
@@ -5408,6 +5564,9 @@
            "id": "sarcophagus",
            "kind": "treasure_cache",
            "description": "The sarcophagus and the king's grave goods.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -5424,6 +5583,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Crown of the vale kings",
              "phrase": "",
@@ -5443,6 +5603,7 @@
          "id": "kings-treasury",
          "name": "The kings' treasury",
          "description": "A tiny chamber behind a hidden door, untouched since the barrow was sealed: chests of old coin and two great jewels on a velvet cushion.",
+         "description_when": [],
          "referee_notes": "Behind a secret door at the end of the passage west of the tomb.",
          "cells": [
           [
@@ -5468,6 +5629,9 @@
            "id": "treasury-chests",
            "kind": "treasure_cache",
            "description": "Chests of old coin, and two jewels on a cushion.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -5482,6 +5646,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Star sapphire",
              "phrase": "",
@@ -5489,6 +5654,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Star sapphire",
              "phrase": "",
@@ -5529,7 +5695,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -5543,7 +5710,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -5557,7 +5725,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -5571,7 +5740,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -5585,7 +5755,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -5599,7 +5770,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []
@@ -6447,6 +6619,7 @@
          "id": "ice-mouth",
          "name": "The ice cave mouth",
          "description": "A black crack in a cliff of blue ice, a cave mouth hung with icicles like teeth. The wind moans in it. Big clawed footprints, and smaller booted ones, go in and come out again.",
+         "description_when": [],
          "referee_notes": "The way in and out.",
          "cells": [
           [
@@ -6483,6 +6656,7 @@
          "id": "frozen-falls",
          "name": "The frozen falls",
          "description": "A great cavern where a waterfall has frozen solid, a wall of green ice forty feet high. Shaggy white apes nest in the hollows behind it, and they come swinging down the ice, beating their chests and screaming.",
+         "description_when": [],
          "referee_notes": "White apes. Their nest is full of bright things they've carried in.",
          "cells": [
           [
@@ -6584,6 +6758,9 @@
            "id": "ape-nest",
            "kind": "treasure_cache",
            "description": "The apes' nest of bright stones.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -6598,6 +6775,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Rock crystal",
              "phrase": "",
@@ -6605,6 +6783,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Rock crystal",
              "phrase": "",
@@ -6612,6 +6791,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Rock crystal",
              "phrase": "",
@@ -6619,6 +6799,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Rock crystal",
              "phrase": "",
@@ -6626,6 +6807,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Rock crystal",
              "phrase": "",
@@ -6645,6 +6827,7 @@
          "id": "lost-camp",
          "name": "The lost expedition",
          "description": "A dwarven camp, its tents torn and buried in drifted snow, frozen dwarves lying where they fell. One of them moves: a grey-bearded dwarf pinned under a fallen pit-prop, alive, blue with cold.",
+         "description_when": [],
          "referee_notes": "Durga Stonebrow, the last of a dwarven prospecting party, trapped for days. Her party's strongbox is in the wreck of the main tent.",
          "cells": [
           [
@@ -6690,6 +6873,9 @@
            "id": "dwarf-strongbox",
            "kind": "treasure_cache",
            "description": "The expedition's strongbox, in the wreck of the main tent.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -6707,6 +6893,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Dwarven gold chain",
              "phrase": "",
@@ -6726,6 +6913,7 @@
          "id": "spider-crevasse",
          "name": "The spider crevasse",
          "description": "A crevasse in the ice, roofed with webs gone stiff with frost. Frozen bodies hang in it, and black widows as big as dogs pick their way down to you.",
+         "description_when": [],
          "referee_notes": "Giant black widows. The frozen bodies were adventurers; their gear is still on them.",
          "cells": [
           [
@@ -6779,6 +6967,9 @@
            "id": "frozen-dead",
            "kind": "treasure_cache",
            "description": "The frozen dead in the webs, and what they carried.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -6793,6 +6984,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-chased dagger hilt",
              "phrase": "",
@@ -6812,6 +7004,7 @@
          "id": "ice-bridge",
          "name": "The ice bridge",
          "description": "A bridge of ice over a chasm whose bottom you can't see. It creaks as you step onto it, and a cold wind howls up from below.",
+         "description_when": [],
          "referee_notes": "A careless step on the bridge cracks it. Frozen into the ice at the far end, a dead man's purse of gems.",
          "cells": [
           [
@@ -6861,6 +7054,9 @@
            "id": "frozen-purse",
            "kind": "treasure_cache",
            "description": "A purse frozen into the ice.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             14,
@@ -6878,6 +7074,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Aquamarine",
              "phrase": "",
@@ -6885,6 +7082,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Aquamarine",
              "phrase": "",
@@ -6928,6 +7126,7 @@
          "id": "bear-den",
          "name": "Bear den",
          "description": "A side cave walled with old snow, stinking of fish. Two great white bears rise up on their hind legs as you come in.",
+         "description_when": [],
          "referee_notes": "Polar bears. The bones of a hunter lie at the back, with a ring on one finger.",
          "cells": [
           [
@@ -6981,6 +7180,9 @@
            "id": "hunter-bones",
            "kind": "treasure_cache",
            "description": "A hunter's bones at the back of the den.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -7008,6 +7210,7 @@
          "id": "wolf-cave",
          "name": "The wolf cave",
          "description": "A low cave off the entrance, warm with the breath of the wolves sleeping in it: huge grey wolves, bigger than ponies, that wake as one.",
+         "description_when": [],
          "referee_notes": "Dire wolves. Nothing of value, but they hunt the cave mouth.",
          "cells": [
           [
@@ -7064,6 +7267,7 @@
          "id": "crystal-grotto",
          "name": "The crystal grotto",
          "description": "A grotto of crystals, white and violet, growing from every wall. Some of the crystal shapes are shaped like people, and as you watch, they turn their faceted heads.",
+         "description_when": [],
          "referee_notes": "Crystal living statues. The grotto's best crystals are worth a fortune to a jeweller.",
          "cells": [
           [
@@ -7129,6 +7333,9 @@
            "id": "grotto-crystals",
            "kind": "treasure_cache",
            "description": "The grotto's best crystals.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -7143,6 +7350,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7150,6 +7358,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7157,6 +7366,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7164,6 +7374,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7171,6 +7382,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7178,6 +7390,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Violet crystal",
              "phrase": "",
@@ -7197,6 +7410,7 @@
          "id": "graak-larder",
          "name": "Graak's larder",
          "description": "A cave of frozen meat: elk, goats, and things that were people, hung on hooks of ice. A troll gone blue-white with frost straightens up from the carcass he was gnawing, and a white ape cowers behind him.",
+         "description_when": [],
          "referee_notes": "Graak the rime-troll, who keeps the way to Rimefang's lair and eats her leavings, and an ape that serves him. His hoard is under the meat.",
          "cells": [
           [
@@ -7283,6 +7497,9 @@
            "id": "larder-hoard",
            "kind": "treasure_cache",
            "description": "Graak's hoard under the frozen meat.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -7297,6 +7514,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Ivory and gold drinking horn",
              "phrase": "",
@@ -7316,6 +7534,7 @@
          "id": "ulvar-camp",
          "name": "Ulvar's camp",
          "description": "A camp in a dry cave, round a fire of dragon-bought coal: bedrolls, a table with maps on it, crates of supplies. A tall man in white furs and the grey of the Ashen Hand stands up from the fire, his hired swords around him.",
+         "description_when": [],
          "referee_notes": "Frost-Priest Ulvar and three mercenaries. His map and the cult's payment for the dragon are on the table.",
          "cells": [
           [
@@ -7402,6 +7621,9 @@
            "id": "ulvar-table",
            "kind": "treasure_cache",
            "description": "Ulvar's table and strongbox.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -7420,6 +7642,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Jade dragon figurine",
              "phrase": "",
@@ -7439,6 +7662,7 @@
          "id": "rimefang-lair",
          "name": "Rimefang's lair",
          "description": "A vast cave of blue ice, so cold your breath falls as snow. A white dragon lies coiled on a heap of coin and frost-white bones, and under her breast, where she warms it like an egg, something glows blue.",
+         "description_when": [],
          "referee_notes": "Rimefang, a white dragon, and her hoard. The fourth wardstone is under her.",
          "cells": [
           [
@@ -7530,6 +7754,9 @@
            "id": "dragon-hoard",
            "kind": "treasure_cache",
            "description": "Rimefang's hoard.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -7546,6 +7773,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Diamond",
              "phrase": "",
@@ -7553,6 +7781,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Diamond",
              "phrase": "",
@@ -7560,6 +7789,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Diamond",
              "phrase": "",
@@ -7567,6 +7797,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Diamond",
              "phrase": "",
@@ -7574,6 +7805,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Frost-silver circlet",
              "phrase": "",
@@ -7614,7 +7846,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -7628,7 +7861,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -7642,7 +7876,8 @@
             "variant_dice": null
            },
            "count_dice": "1d3",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -7656,7 +7891,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -7670,7 +7906,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -7684,7 +7921,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []
@@ -8708,6 +8946,7 @@
          "id": "gatehouse",
          "name": "The gatehouse",
          "description": "The castle gate stands open, its portcullis rusted up, and the old lord's arms over it have been chiselled off and painted over with a black hand. Murder holes gape in the vault overhead.",
+         "description_when": [],
          "referee_notes": "The way in and out.",
          "cells": [
           [
@@ -8744,6 +8983,7 @@
          "id": "bailey",
          "name": "The bailey",
          "description": "The castle yard, deep in mud and dung, stacked with stolen barrels and carts. Ogres in mail coats are rolling dice by a cart, and they heave themselves up, grinning, reaching for their clubs.",
+         "description_when": [],
          "referee_notes": "Ogres of the garrison. Their sack of pay is in the cart.",
          "cells": [
           [
@@ -8857,6 +9097,9 @@
            "id": "ogre-pay",
            "kind": "treasure_cache",
            "description": "The ogres' pay sack, in the cart.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -8882,6 +9125,7 @@
          "id": "kennels",
          "name": "The kennels",
          "description": "The castle kennels, black with soot. The hounds in them are not dogs: they are red-eyed, smoking things, and the straw smoulders where they lie.",
+         "description_when": [],
          "referee_notes": "Hellhounds. Varn's hounds wear collars of gold.",
          "cells": [
           [
@@ -8935,6 +9179,9 @@
            "id": "hound-collars",
            "kind": "treasure_cache",
            "description": "Four collars of gold.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -8949,6 +9196,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold hound collar",
              "phrase": "",
@@ -8956,6 +9204,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold hound collar",
              "phrase": "",
@@ -8963,6 +9212,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold hound collar",
              "phrase": "",
@@ -8970,6 +9220,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold hound collar",
              "phrase": "",
@@ -8989,6 +9240,7 @@
          "id": "great-hall",
          "name": "The great hall",
          "description": "The castle's great hall, its long table heaped with plates and bones and spilled wine, the old lord's tapestries slashed. Bugbears sprawl at the table, and an ogre sits at its head in the lord's chair. All of them get up.",
+         "description_when": [],
          "referee_notes": "Bugbears and an ogre, feasting. The lord's silver plate is still on the table.",
          "cells": [
           [
@@ -9109,6 +9361,9 @@
            "id": "hall-plate",
            "kind": "treasure_cache",
            "description": "The lord's silver plate, on the table.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -9123,6 +9378,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9130,6 +9386,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9137,6 +9394,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9144,6 +9402,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9151,6 +9410,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9158,6 +9418,7 @@
              "weight_coins": 20
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Silver-gilt platter",
              "phrase": "",
@@ -9177,6 +9438,7 @@
          "id": "chapel",
          "name": "The castle chapel",
          "description": "A chapel with smashed windows, its altar overturned. It's cold, colder than outside, and pale shapes in tattered robes drift out of the walls toward you.",
+         "description_when": [],
          "referee_notes": "Wraiths: the old lord's chaplains, murdered by Varn. The chapel's reliquary is untouched; no one in the garrison will go in.",
          "cells": [
           [
@@ -9242,6 +9504,9 @@
            "id": "reliquary",
            "kind": "treasure_cache",
            "description": "The chapel's reliquary, gold and crystal.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -9258,6 +9523,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold reliquary",
              "phrase": "",
@@ -9277,6 +9543,7 @@
          "id": "statue-garden",
          "name": "The statue garden",
          "description": "A walled garden of clipped yews gone wild, and statues everywhere, of men and women in terror. A woman in a veil sits by a dry fountain, and the snakes in her hair lift their heads.",
+         "description_when": [],
          "referee_notes": "A medusa Varn bought to guard the way to his solar. The statues were adventurers; their purses lie at their feet. Coins in the fountain, under the dead leaves.",
          "cells": [
           [
@@ -9354,6 +9621,9 @@
            "id": "statue-purses",
            "kind": "treasure_cache",
            "description": "Purses at the statues' feet.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -9368,6 +9638,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -9375,6 +9646,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -9390,6 +9662,9 @@
            "id": "fountain-coins",
            "kind": "treasure_cache",
            "description": "Coins under the leaves in the dry fountain.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": [
             21,
@@ -9418,6 +9693,7 @@
          "id": "armoury",
          "name": "The armoury",
          "description": "Racks of weapons and armour, and in the middle of the room, three suits of iron armour on stands. As you come in, they step down from their stands.",
+         "description_when": [],
          "referee_notes": "Iron living statues. The garrison's payroll is in the armoury chest, and the old lord's own armour is on a stand at the back.",
          "cells": [
           [
@@ -9483,6 +9759,9 @@
            "id": "armoury-chest",
            "kind": "treasure_cache",
            "description": "The armoury chest, and the old lord's armour.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -9510,6 +9789,7 @@
          "id": "battlements",
          "name": "The battlements",
          "description": "The wall-walk between the great hall and the solar, open to the wind, the vale spread out below. The gargoyles on the merlons aren't stone: they unfold their wings.",
+         "description_when": [],
          "referee_notes": "Gargoyles, set by Varn to watch the walls.",
          "cells": [
           [
@@ -9630,6 +9910,7 @@
          "id": "varn-solar",
          "name": "Varn's solar",
          "description": "The lord's solar at the top of the keep, hung with the black hand. A knight in scorched black plate stands at the window, looking toward Brackenford, and turns as you come in. The fifth wardstone glows in the hilt of his great sword. Two ogres in tabards close the door behind you.",
+         "description_when": [],
          "referee_notes": "Sir Varn, the Ashen Knight, with two ogre-guards. The treasury key, his orders, his sword and the fifth wardstone.",
          "cells": [
           [
@@ -9731,6 +10012,9 @@
            "id": "varn-chest",
            "kind": "treasure_cache",
            "description": "Varn's war chest, and what he carries.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -9751,6 +10035,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Black-enamelled gold collar",
              "phrase": "",
@@ -9770,6 +10055,7 @@
          "id": "treasury",
          "name": "The treasury",
          "description": "The castle treasury behind an iron door: the old lord's coffers, and everything Varn has taken in a year of raiding.",
+         "description_when": [],
          "referee_notes": "Locked; Varn has the key.",
          "cells": [
           [
@@ -9803,6 +10089,9 @@
            "id": "coffers",
            "kind": "treasure_cache",
            "description": "The treasury's coffers.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -9817,6 +10106,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9824,6 +10114,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9831,6 +10122,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9838,6 +10130,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9845,6 +10138,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9852,6 +10146,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9859,6 +10154,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9866,6 +10162,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9873,6 +10170,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9880,6 +10178,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Emerald",
              "phrase": "",
@@ -9887,6 +10186,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "The old lord's coronet",
              "phrase": "",
@@ -9906,6 +10206,7 @@
          "id": "cells",
          "name": "The cells",
          "description": "Cells under the bailey, wet and stinking. A thin old knight is chained in the last one. His jailers, two greasy men with long yellow teeth, get up from their dice.",
+         "description_when": [],
          "referee_notes": "Wererats; only silver or magic hurts them. Sir Kell, the old lord's last knight. The cells are locked, and Varn has the key.",
          "cells": [
           [
@@ -9959,6 +10260,9 @@
            "id": "jailer-purse",
            "kind": "treasure_cache",
            "description": "The jailers' purses.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -10005,7 +10309,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -10019,7 +10324,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -10033,7 +10339,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -10047,7 +10354,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -10061,7 +10369,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -10075,7 +10384,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []
@@ -10955,6 +11265,7 @@
          "id": "tube-mouth",
          "name": "The lava-tube mouth",
          "description": "A round tunnel of black glassy rock running down into the mountain, warm as an oven. Ash drifts in the air, and far below, a red glow pulses like a slow heartbeat.",
+         "description_when": [],
          "referee_notes": "The way in and out.",
          "cells": [
           [
@@ -10991,6 +11302,7 @@
          "id": "obsidian-bridge",
          "name": "The obsidian bridge",
          "description": "A cavern split by a river of lava, crossed by a bridge of black glass. Hounds made of smoke and embers pace on it, and their eyes turn to you all together.",
+         "description_when": [],
          "referee_notes": "Hellhounds, set to guard the bridge. The bones of earlier heroes lie scorched at its foot.",
          "cells": [
           [
@@ -11080,6 +11392,9 @@
            "id": "scorched-bones",
            "kind": "treasure_cache",
            "description": "Scorched bones at the bridge's foot, and a melted purse.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11105,6 +11420,7 @@
          "id": "fire-pools",
          "name": "The fire pools",
          "description": "Pools of bubbling lava in a low cave, and long burning shapes basking in them like lizards in the sun: salamanders, flames for scales and fire for eyes.",
+         "description_when": [],
          "referee_notes": "Flame salamanders. Fire opals grow in the cooled rock at the pools' edges.",
          "cells": [
           [
@@ -11158,6 +11474,9 @@
            "id": "fire-opals",
            "kind": "treasure_cache",
            "description": "Fire opals in the cooled rock.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11172,6 +11491,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11179,6 +11499,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11186,6 +11507,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11193,6 +11515,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11200,6 +11523,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11207,6 +11531,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11214,6 +11539,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11221,6 +11547,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Fire opal",
              "phrase": "",
@@ -11240,6 +11567,7 @@
          "id": "forge",
          "name": "The forge of the Hand",
          "description": "A forge cut into the rock and fed by the lava itself: anvils, a smelter, racks of blackened swords. Masked zealots of the Ashen Hand turn from the anvils, hammers in hand, and the leader lifts a sword still glowing from the forge.",
+         "description_when": [],
          "referee_notes": "Six zealots. The cult's gold, cast into ingots, is stacked by the smelter.",
          "cells": [
           [
@@ -11309,6 +11637,9 @@
            "id": "gold-ingots",
            "kind": "treasure_cache",
            "description": "Gold ingots stacked by the smelter.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11323,6 +11654,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11330,6 +11662,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11337,6 +11670,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11344,6 +11678,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11351,6 +11686,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11358,6 +11694,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11365,6 +11702,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11372,6 +11710,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11379,6 +11718,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11386,6 +11726,7 @@
              "weight_coins": 50
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Gold ingot",
              "phrase": "",
@@ -11405,6 +11746,7 @@
          "id": "cinder-gallery",
          "name": "The cinder gallery",
          "description": "A gallery lined with statues of black rock in the shapes of kneeling men, their faces turned to the north. As you pass, they stand up.",
+         "description_when": [],
          "referee_notes": "Rock living statues. Their eyes are gems.",
          "cells": [
           [
@@ -11482,6 +11824,9 @@
            "id": "statue-eyes",
            "kind": "treasure_cache",
            "description": "The statues' gem eyes.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11496,6 +11841,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11503,6 +11849,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11510,6 +11857,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11517,6 +11865,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11524,6 +11873,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11531,6 +11881,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Smoky topaz",
              "phrase": "",
@@ -11550,6 +11901,7 @@
          "id": "hall-of-the-bound",
          "name": "The hall of the bound",
          "description": "A great hall where chains as thick as a man's waist run from the walls to an altar of brass. Bound to the altar is a creature of fire and smoke, twelve feet tall, who smiles as you come in. The chains fall away.",
+         "description_when": [],
          "referee_notes": "A lesser efreet, bound by the cult to guard the way to the sanctum; its brass coffer sits on the altar.",
          "cells": [
           [
@@ -11639,6 +11991,9 @@
            "id": "brass-coffer",
            "kind": "treasure_cache",
            "description": "The efreet's brass coffer.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11653,6 +12008,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Brass and ruby lamp",
              "phrase": "",
@@ -11672,6 +12028,7 @@
          "id": "companions-crypt",
          "name": "The companions' crypt",
          "description": "A crypt of eight stone biers, the tombs of the heroes who went down into the Deep with Aldous Fenwright two hundred years ago and never came out. Pale shapes rise from them, crying out in voices like wind.",
+         "description_when": [],
          "referee_notes": "Wraiths: Fenwright's companions, twisted by two centuries beside the King. Their grave goods are on the biers.",
          "cells": [
           [
@@ -11749,6 +12106,9 @@
            "id": "hero-goods",
            "kind": "treasure_cache",
            "description": "The heroes' grave goods.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11763,6 +12123,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11770,6 +12131,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11777,6 +12139,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11784,6 +12147,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11791,6 +12155,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11798,6 +12163,7 @@
              "weight_coins": 10
             },
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Hero's gold torc",
              "phrase": "",
@@ -11817,6 +12183,7 @@
          "id": "fenwright-vault",
          "name": "Fenwright's vault",
          "description": "A small cool room behind a hidden door, the air sweet and still: a writing table, a stone bench, a statue of an old man with a staff. Aldous Fenwright's vault, sealed for two hundred years.",
+         "description_when": [],
          "referee_notes": "Behind a secret door in the forge's west wall. Fenwright left his fortune and his ring here.",
          "cells": [
           [
@@ -11850,6 +12217,9 @@
            "id": "fenwright-chest",
            "kind": "treasure_cache",
            "description": "Fenwright's iron-bound chest, under the bench.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -11866,6 +12236,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Ruby",
              "phrase": "",
@@ -11873,6 +12244,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Ruby",
              "phrase": "",
@@ -11880,6 +12252,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Ruby",
              "phrase": "",
@@ -11887,6 +12260,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Ruby",
              "phrase": "",
@@ -11894,6 +12268,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Ruby",
              "phrase": "",
@@ -11913,6 +12288,7 @@
          "id": "ash-sanctum",
          "name": "The Ash-Seer's sanctum",
          "description": "A cavern over a pit of fire. Below, in the glow, something vast lies coiled and sleeping, its breath making the whole mountain sigh. On an altar of black glass at the pit's edge, a sixth wardstone burns blue, and there are five empty sockets around it. A woman wrapped in smoke turns from it, and two great hellhounds rise at her side.",
+         "description_when": [],
          "referee_notes": "Morwen the Ash-Seer and her hounds. The sixth wardstone, the ember key, and her treasures. Below, the Ashen King sleeps on.",
          "cells": [
           [
@@ -12047,6 +12423,9 @@
            "id": "glass-altar",
            "kind": "treasure_cache",
            "description": "The black glass altar, and Morwen's treasures.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -12064,6 +12443,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "jewellery",
              "name": "Crown of ash and rubies",
              "phrase": "",
@@ -12083,6 +12463,7 @@
          "id": "cult-hoard",
          "name": "The hoard of the Hand",
          "description": "Behind an iron door, the hoard of the Ashen Hand: a hundred years of tithes from its faithful, in heaped chests and jewels.",
+         "description_when": [],
          "referee_notes": "Locked; Morwen has the ember key.",
          "cells": [
           [
@@ -12116,6 +12497,9 @@
            "id": "cult-chests",
            "kind": "treasure_cache",
            "description": "The cult's chests.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -12130,6 +12514,7 @@
            },
            "valuables": [
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12137,6 +12522,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12144,6 +12530,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12151,6 +12538,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12158,6 +12546,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12165,6 +12554,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12172,6 +12562,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12179,6 +12570,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12186,6 +12578,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12193,6 +12586,7 @@
              "weight_coins": 0
             },
             {
+             "id": "",
              "kind": "gem",
              "name": "Black pearl",
              "phrase": "",
@@ -12233,7 +12627,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 2,
@@ -12247,7 +12642,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 3,
@@ -12261,7 +12657,8 @@
             "variant_dice": null
            },
            "count_dice": "2d4",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 4,
@@ -12275,7 +12672,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 5,
@@ -12289,7 +12687,8 @@
             "variant_dice": null
            },
            "count_dice": "1d2",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           },
           {
            "roll": 6,
@@ -12303,7 +12702,8 @@
             "variant_dice": null
            },
            "count_dice": "1d4+1",
-           "count_fixed": null
+           "count_fixed": null,
+           "requires": null
           }
          ],
          "overrides_applied": []

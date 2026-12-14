@@ -14,7 +14,7 @@
 // Treasure is placed by hand, so each level's haul is known: enough, brought back to town, for a
 // party of six to gain a level per dungeon level (a fighter's 2,000 XP, then 2,000, then 4,000).
 import type { AdventureDocument } from "../../engine/api";
-import type { AreaSpec, Coins, DungeonSpec, EncounterTable, FeatureSpec, KeyedEncounter, LevelSpec, QuestSpec, TrapSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
+import type { AreaSpec, Coins, DungeonSpec, WanderingTable, FeatureSpec, KeyedEncounter, LevelSpec, QuestSpec, TrapSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
 import { addLevel, addStairs, blankAdventure, customCopy, type Dir, type EdgePaint, paintEdge, payloadOf, setDoor } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
 import type { BxEvent, LevelDressing, Pic, Sidecar, Step } from "../../module/sidecar";
@@ -35,8 +35,8 @@ export interface Templates {
 // ---- Building blocks --------------------------------------------------------------------------
 
 const coins = (c: Partial<Coins> = {}): Coins => ({ pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...c });
-const gem = (name: string, value_gp: number, phrase = ""): ValuableSpec => ({ kind: "gem", name, phrase, value_gp, weight_coins: 0 });
-const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ kind: "jewellery", name, phrase, value_gp, weight_coins });
+const gem = (name: string, value_gp: number, phrase = ""): ValuableSpec => ({ id: "", kind: "gem", name, phrase, value_gp, weight_coins: 0 });
+const jewel = (name: string, value_gp: number, weight_coins = 10, phrase = ""): ValuableSpec => ({ id: "", kind: "jewellery", name, phrase, value_gp, weight_coins });
 
 interface CacheOpts {
   notes?: string;
@@ -54,6 +54,9 @@ export function cache(id: string, description: string, o: CacheOpts = {}): Featu
     id,
     kind: "treasure_cache",
     description,
+    description_when: [],
+    description_emptied: "",
+    use: null,
     referee_notes: o.notes ?? "",
     cell: o.cell ?? null,
     item_ids: o.items ?? [],
@@ -134,13 +137,13 @@ function trap(kind: "room" | "treasure", trigger: "enter" | "open" | "leave", e:
 
 /** A wandering-monster table for one level: a d6, one row per entry. */
 function wandering(id: string, level: number, rows: [name: string, monster: string, dice: string][]): LevelSpec["wandering"] {
-  const table: EncounterTable = {
+  const table: WanderingTable = {
     id,
     label: `Level ${level} wanderers`,
     min_level: level,
     max_level: level,
     dice: "1d6",
-    rows: rows.map(([name, monster, dice], i) => ({ roll: i + 1, roll_max: null, name, entry: { kind: "monster", monster_ids: [monster], variant_dice: null }, count_dice: dice, count_fixed: null })),
+    rows: rows.map(([name, monster, dice], i) => ({ roll: i + 1, roll_max: null, name, entry: { kind: "monster", monster_ids: [monster], variant_dice: null }, count_dice: dice, count_fixed: null, requires: null })),
     overrides_applied: [],
   };
   return { chance_in_six: 1, interval_turns: 2, table, enabled: true };
@@ -184,6 +187,7 @@ export function draw(l: LevelSpec, rows: string[], rooms: Record<string, Room>, 
       id: r.id,
       name: r.name,
       description: r.description,
+      description_when: [],
       referee_notes: r.notes ?? "",
       cells: cells as AreaSpec["cells"],
       encounter: r.encounter ?? null,

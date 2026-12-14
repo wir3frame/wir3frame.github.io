@@ -32,9 +32,9 @@ import {
   parseEdge,
   pathTo,
   darkPath,
-  partyCanSee,
   quickCommand,
   quickPartyCommand,
+  readyCommand,
   rearArc,
   sameSquare,
   strikeCommand,
@@ -149,8 +149,8 @@ export class TacticalScreen {
     this.draw();
   }
   private mode: Mode = { kind: "move" };
-  /** The magic options are listed in the side panel. */
-  private magicList = false;
+  /** What the side panel lists of the member's options: magic and items, or what they can ready. */
+  private magicList: false | "magic" | "ready" = false;
   /** The Items list is open: drop and pick up (emulated, off by default). */
   private itemList = false;
   /** Items on the battlefield, when the player has turned the emulation on. */
@@ -1113,7 +1113,9 @@ export class TacticalScreen {
   private magicPanel(): HTMLElement {
     const p = this.preview!;
     const names = this.game.names;
-    const items = p.magic.map((o) => {
+    const ready = this.magicList === "ready";
+    const free = this.game.view?.encounter?.readying_takes_action === false;
+    const items = p.magic.filter((o) => (o.action === "ready_item") === ready).map((o) => {
       const usable = magicUsable(o);
       return h(
         "button",
@@ -1122,7 +1124,14 @@ export class TacticalScreen {
         !usable && o.rejection ? h("small", { textContent: reason(o.rejection, names) }) : null,
       );
     });
-    return h("div", { class: "tg-magic-list" }, h("strong", { textContent: "Magic and items" }), ...(items.length ? items : [h("span", { class: "dim", textContent: "Nothing to cast or use." })]));
+    return h("div", { class: "tg-magic-list" }, h("strong", { textContent: ready ? `Ready a weapon or shield${free ? "" : " (takes the turn)"}` : "Magic and items" }), ...(items.length ? items : [h("span", { class: "dim", textContent: ready ? "Nothing in the pack to ready." : "Nothing to cast or use." })]));
+  }
+
+  /** Show or hide one of the lists of the member's options. */
+  private toggleList(list: "magic" | "ready") {
+    this.magicList = this.magicList === list ? false : list;
+    this.itemList = false;
+    this.redraw();
   }
 
   private magicLabel(o: MagicOption): string {
@@ -1145,6 +1154,8 @@ export class TacticalScreen {
         return `Give ${this.itemName(o.item_id)}`;
       case "wake":
         return "Wake a sleeper";
+      case "ready_item":
+        return `Ready ${this.itemName(o.item_id)}${o.puts_away.length ? ` (puts away ${o.puts_away.map((x) => this.itemName(x)).join(" and ")})` : ""}`;
     }
   }
 
@@ -1194,6 +1205,7 @@ export class TacticalScreen {
     const id = this.selected;
     if (!id || !magicUsable(o)) return;
     this.magicList = false;
+    if (o.action === "ready_item") return void this.send(readyCommand(id, o.item_id!, this.game.view?.encounter?.readying_takes_action === false));
     // A turning, or a spell on the caster alone: no target to choose.
     if (o.accepted_untargeted && !o.targets.length && !o.aim) return void this.send(magicCommand(id, o));
     this.setMode({ kind: "magic", o, i: 0, aim: null });
@@ -1390,7 +1402,7 @@ export class TacticalScreen {
   private async quick() {
     const t = this.t;
     if (!t || !this.preview) return;
-    await this.send(quickCommand(t, this.preview, partyCanSee(this.game.view!)));
+    await this.send(quickCommand(t, this.preview));
   }
 
   /** Quick for the whole party until the round is over (or the battle). */
@@ -1456,17 +1468,19 @@ export class TacticalScreen {
     const out: HTMLElement[] = [...members, h("span", { class: "sep" })];
     out.push(btn("Move", "M", "Walk: click a tinted square, or into the dark beyond what's been seen", () => this.setMode({ kind: "move" }), pressed(m.kind === "move"), !can));
     out.push(btn("Attack", "A", "Choose a foe to strike", () => this.attackMode(), pressed(m.kind === "attack"), !can || !attackTargets(p!).length));
-    if (p?.magic.length)
+    const ready = p?.magic.filter((o) => o.action === "ready_item").length ?? 0;
+    if ((p?.magic.length ?? 0) > ready)
       out.push(
         btn(
           "Magic",
           "C",
           "Cast a declared spell, use an item, turn undead, give or wake",
-          () => ((this.magicList = !this.magicList), (this.itemList = false), this.redraw()),
-          pressed(this.magicList || m.kind === "magic"),
+          () => this.toggleList("magic"),
+          pressed(this.magicList === "magic" || m.kind === "magic"),
           !can,
         ),
       );
+    if (ready) out.push(btn("Ready", "W", "Ready a weapon or shield from the pack", () => this.toggleList("ready"), pressed(this.magicList === "ready"), !can));
     if (floorItemsOn() && this.floor)
       out.push(
         btn(
@@ -1567,7 +1581,8 @@ export class TacticalScreen {
     if (k === "k") return (void this.quick(), true);
     if (k === "m") return (this.setMode({ kind: "move" }), true);
     if (k === "a") return (this.attackMode(), true);
-    if (k === "c" && this.preview?.magic.length) return ((this.magicList = !this.magicList), this.redraw(), true);
+    if (k === "c" && this.preview?.magic.some((o) => o.action !== "ready_item")) return (this.toggleList("magic"), true);
+    if (k === "w" && this.preview?.magic.some((o) => o.action === "ready_item")) return (this.toggleList("ready"), true);
     if (k === "l") return (this.leaveMode(), true);
     if (k === "i" && floorItemsOn() && this.floor) return ((this.itemList = !this.itemList), (this.magicList = false), this.redraw(), true);
     if (k === "h" && this.preview?.can_hide && this.selected)

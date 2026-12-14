@@ -35,6 +35,9 @@ describe("into the dark", () => {
         [2, 0],
       ] as [number, number][],
       movement_left: { a: 8 },
+      walls: [] as string[],
+      exits: [] as string[],
+      blocked: [] as [number, number][],
     };
     const p = {
       character_id: "a",
@@ -64,35 +67,40 @@ describe("into the dark", () => {
     });
     expect(darkPath(t, p, [0, 0], [6, 0])).toBeNull();
     expect(darkPath({ ...t, seen: null }, p, [0, 0], [0, 2])).toBeNull();
+    // The engine refuses a step through a wall the view lists, or round its corner; an exit isn't one.
+    const wall = { ...t, walls: ["0,1:north", "1,1:north", "2,1:north"] };
+    expect(darkPath(wall, p, [0, 0], [0, 2])).toBeNull();
+    expect(darkPath(wall, p, [0, 0], [1, 1])).toBeNull();
+    expect(darkPath({ ...wall, exits: ["0,1:north"] }, p, [0, 0], [0, 2])).not.toBeNull();
+    expect(darkPath({ ...t, walls: ["3,0:west"] }, p, [0, 0], [3, 0])).toBeNull();
   });
 
   it("walks a member into unseen ground in a dark battle", async () => {
     const { player: api } = await bootNodeEngine();
     const info = await api.call("upload_adventure", { body: buildProving().doc as never, role: "referee" });
-    const trial = await startTrial(api, info.id!, await provingParty(api), 3, true);
-    let t = tacticalOf(await trial.enter("fire-hall"))!;
+    const party = await provingParty(api);
+    const trial = await startTrial(api, info.id!, party, 3, true);
+    // A lone foe down the hall, so nobody is hemmed in.
+    await trial.ref({ command_type: "spawn_monsters", template_id: "goblin", count_fixed: 1, distance_feet: 30, stance: "attacks", aware: true, party_aware: true });
+    let v = await api.call("get_player_view", { path: trial.path });
+    if (v.mode === "encounter") v = (await trial.send({ command_type: "engage_battle" })).view!;
+    let t = tacticalOf(v)!;
     expect(t.seen, "the party sees only part of the field").not.toBeNull();
     if (!t.round_open) t = tacticalOf((await trial.send({ command_type: "declare_tactical_round", declarations: [] })).view!)!;
-    const who = t.acting[0]!;
-    const me = t.combatants.find((c) => c.id === who)!;
-    const p = await api.call("preview_tactical_turn", { path: { session_id: trial.sid, character_id: who } });
     const seen = new Set(t.seen!.map((q) => key(q)));
-    // Somewhere unseen, a few squares off, that a path reaches.
+    // Somewhere unseen that a path reaches, for whoever is nearest it.
     let walk = null;
-    for (let r = 2; r <= 4 && !walk; r++)
-      for (const [dx, dy] of [
-        [0, 1],
-        [0, -1],
-        [1, 0],
-        [-1, 0],
-        [1, 1],
-        [-1, 1],
-      ]) {
-        const to: [number, number] = [me.square[0] + dx! * r, me.square[1] + dy! * r];
-        if (seen.has(key(to))) continue;
-        walk = darkPath(t, p, me.square, to);
-        if (walk) break;
+    let who = "";
+    for (const id of t.acting) {
+      const me = t.combatants.find((c) => c.id === id)!;
+      const p = await api.call("preview_tactical_turn", { path: { session_id: trial.sid, character_id: id } });
+      for (let y = me.square[1] - 8; y <= me.square[1] + 8 && !walk; y++)
+        for (let x = me.square[0] - 8; x <= me.square[0] + 8 && !walk; x++) if (!seen.has(key([x, y]))) walk = darkPath(t, p, me.square, [x, y]);
+      if (walk) {
+        who = id;
+        break;
       }
+    }
     expect(walk, "a path into the dark").not.toBeNull();
     const out = await trial.send({ command_type: "move_combatant", character_id: who, path: walk!.path });
     const kinds = out.events.map((e) => e.event_type);

@@ -29,7 +29,7 @@ import { wallsetForLevel } from "../view3d/wallset";
 import { EditorView } from "./preview3d";
 import type { Action } from "../view3d/camera";
 import { area, button, check, field, num, row, section, select, text } from "./form";
-import { questsPage } from "./quests";
+import { blankNarrative, descriptionVariants, oneCondition, questsPage } from "./quests";
 import { townPage } from "./town";
 import { drawLevel, hitAt, type Hit, rectCells, sharedSide } from "./grid";
 import {
@@ -1008,6 +1008,7 @@ function areaPanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     true,
     field("Name", text(a.name, (v) => change(() => void (a.name = v)))),
     field("Read-aloud text", area(a.description, (v) => change(() => void (a.description = v), "map"))),
+    descriptionVariants(ctx, a),
     field("Referee notes", area(a.referee_notes, (v) => change(() => void (a.referee_notes = v), "map"), 2)),
     h("p", { class: "dim small", textContent: `id ${a.id} · ${a.cells.length} cell${a.cells.length === 1 ? "" : "s"}` }),
     row(
@@ -1205,8 +1206,14 @@ function featurePanel(l: LevelSpec, f: FeatureSpec): HTMLElement {
       change(() => {
         f.kind = v;
         setGuarded(f, null);
+        // osrlib takes these only on the kind they belong to.
+        if (v !== "custom") f.use = null;
+        if (v !== "treasure_cache") f.description_emptied = "";
       }))),
     field("Description", area(f.description, (v) => change(() => void (f.description = v), "map"), 2)),
+    descriptionVariants(ctx, f),
+    f.kind === "treasure_cache" ? field("Once emptied", area(f.description_emptied ?? "", (v) => change(() => void (f.description_emptied = v), "map"), 2), "The description after the party has taken everything. Blank: the same as before.") : null,
+    f.kind === "custom" ? usePanel(f) : null,
     field("Referee notes", area(f.referee_notes, (v) => change(() => void (f.referee_notes = v), "map"), 2)),
     row(
       check("Hidden", f.hidden, (v) => change(() => void (f.hidden = v)), "Found only by searching."),
@@ -1217,6 +1224,30 @@ function featurePanel(l: LevelSpec, f: FeatureSpec): HTMLElement {
     select<string>(itemOptions(), "", (v) => change(() => void (v && f.item_ids.push(v)))),
     trapPanel(f.trap, (t) => change(() => void (f.trap = t)), "treasure"),
     button("Delete", () => change(() => removeFeature(l, f.id)), "quiet small danger"),
+  );
+}
+
+/** What the party can do with a feature: a button's words, how long it takes, and what it needs. */
+function usePanel(f: FeatureSpec): HTMLElement {
+  const use = f.use ?? null;
+  return h(
+    "div",
+    {},
+    check("The party can use it", !!use, (v) => change(() => void (f.use = v ? { label: "Pull the lever", requires: null, turns: 0 } : null)), "A lever, a bell, an altar. A trigger on “the party uses a feature” says what happens."),
+    use
+      ? h(
+          "div",
+          { class: "ed-pattern" },
+          row(
+            field("Button", text(use.label, (v) => change(() => void (use.label = v.trim() || "Use it")))),
+            field("Turns it takes", num(use.turns, (v) => change(() => void (use.turns = v ?? 0)), { min: 0, max: 144 })),
+          ),
+          oneCondition(ctx, "Needs", use.requires?.condition ?? null, (c) => (use.requires = c ? { condition: c, narrative: use.requires?.narrative ?? null } : null)),
+          use.requires
+            ? field("If it doesn't hold, the players read", text(use.requires.narrative?.refusal ?? "", (v) => change(() => void (use.requires!.narrative = v ? { ...blankNarrative(), ...use.requires!.narrative, refusal: v } : null)), "Nothing happens."))
+            : null,
+        )
+      : null,
   );
 }
 
@@ -1501,7 +1532,7 @@ function wanderingPanel(l: LevelSpec): HTMLElement {
           if (!v) return change(() => void (w.table = null));
           try {
             const std = await api.call("get_encounter_table", { query: { level_number: l.number } });
-            change(() => void (w.table = { ...std, id: `${dungeon().id}-${l.number}-wandering`, label: `${l.name} wandering monsters`, overrides_applied: [] } as NonNullable<typeof w.table>));
+            change(() => void (w.table = { ...std, rows: std.rows.map((r) => ({ ...r, requires: null })), id: `${dungeon().id}-${l.number}-wandering`, label: `${l.name} wandering monsters`, overrides_applied: [] } as NonNullable<typeof w.table>));
           } catch (e) {
             status(`Couldn't read osrlib's table: ${problem(e)}`, "bad");
           }
@@ -1537,6 +1568,7 @@ function wanderingPanel(l: LevelSpec): HTMLElement {
                     r.count_fixed = null;
                   }
                 }), "count"),
+              oneCondition(ctx, "Only if", r.requires ?? null, (c) => (r.requires = c)),
               button("✕", () => change(() => void table.rows.splice(i, 1)), "quiet small"),
             );
           }),
@@ -1544,7 +1576,7 @@ function wanderingPanel(l: LevelSpec): HTMLElement {
             change(() => {
               const last = Math.max(0, ...table.rows.map((r) => r.roll_max ?? r.roll));
               const m = monsters[0];
-              table.rows.push({ roll: last + 1, roll_max: null, name: m?.name ?? "giant rat", entry: { kind: "monster", monster_ids: [m?.id ?? "giant_rat"], variant_dice: null }, count_dice: "1d4", count_fixed: null });
+              table.rows.push({ roll: last + 1, roll_max: null, name: m?.name ?? "giant rat", entry: { kind: "monster", monster_ids: [m?.id ?? "giant_rat"], variant_dice: null }, count_dice: "1d4", count_fixed: null, requires: null });
             }),
           ),
         )
@@ -1650,6 +1682,7 @@ const RULE_BOOLS: [RuleKey, string][] = [
   ["formation_width_limit", "Limit how many fight abreast"],
   ["failed_trap_removal_springs", "A failed trap removal springs the trap"],
   ["back_stab_needs_both_skills", "Back-stab needs both move silently and hide"],
+  ["readying_takes_action", "Readying a weapon or shield in a fight takes the member's action"],
 ];
 
 function drawSettings() {
@@ -1698,6 +1731,7 @@ function drawSettings() {
       true,
       field("Name", text(p.town.name, (v) => change(() => void (p.town.name = v)))),
       field("Description", area(p.town.description, (v) => change(() => void (p.town.description = v)))),
+      descriptionVariants(ctx, p.town),
       button("Services, temple prices, travel and rumours…", () => show("town"), "quiet small"),
     ),
     section(
@@ -1769,7 +1803,7 @@ async function boot() {
     // current ones even when the editor is opened before the game after an update.
     el.textContent = "Installing the adventures…";
     await installBundledAdventures(api);
-    registerOfflineCache();
+    registerOfflineCache(new URL("../", document.baseURI));
     el.textContent = `bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
     el.className = "engine ok";
   } catch (e) {

@@ -137,8 +137,11 @@ export function itemLook(name: string): { look: string; path: Spell["path"] } | 
 }
 
 /** The beats for a command's events, played on the scene they start from. */
-export function beatsFor(events: CommandOutcome["events"], scene: Scene, aimed: Aimed | null = null): Beat[] {
+export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aimed | null = null): Beat[] {
   const beats: Beat[] = [];
+  // Each member's hit points follow every wound, in the middle of what a breath or a spell does to
+  // them all. Nothing moves for one, and the runs below go by what's next to what.
+  const events = all.filter((e) => e.event_type !== "hit_points_reported");
   // Monsters the party first sees mid-battle get a puppet when their first event names them.
   const ensure = (id: string, group_id: string | null, at: Pt, facing = "south"): Puppet => {
     let p = scene.puppets.get(id);

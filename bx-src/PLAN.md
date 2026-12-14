@@ -16,7 +16,7 @@
 ## 1. What the research found
 
 ### bxapi (mmacy/bxapi, v0.13, osrlib 2.22)
-*This is what the research found at the start. BX now runs bxapi 0.15.0 on osrlib 2.25.0 (see §2.1 and Phase 13), which added tactical battles on a grid.*
+*This is what the research found at the start. BX now runs bxapi 0.22.0 on osrlib 2.33.0 (see §2.1 and Phase 13), which added tactical battles on a grid.*
 - bxapi is a thin FastAPI server over **osrlib**, a pure-Python rules engine. osrlib's only dependency is pydantic, and its wheel is about 6 MB including its data. Design rule #1 in bxapi: *osrlib applies every rule*. bxapi adds auth, SQLite storage, locking and error handling around it.
 - **The game loop is driven by the server.** The client reads `GET /sessions/{id}/commands` for the legal commands, sends `POST /commands?include=view`, and redraws from the returned **PlayerView** and **events**. The view lists the rejections for every per-member action (listen, pick lock, search, remove trap, wake, and others), so the UI can grey out a button and show the reason without asking the server first.
 - **Map model:** levels are grids of cells with typed **edges** (walls and doors). They hold areas, features (treasure caches), transitions (stairs) and an entrance. The party has a `position` and a `facing`. This is the same grid-and-facing model as UA's first-person view.
@@ -81,7 +81,7 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
          └─ RemoteTransport : fetch → a hosted bxapi (an API key per role)                  (optional)
 ```
 
-- **LocalTransport (default).** The worker runs **bxapi 0.15.0 itself**: its FastAPI app, on osrlib 2.25.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 72 operations (sessions, commands, views, battle and tactical previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
+- **LocalTransport (default).** The worker runs **bxapi 0.22.0 itself**: its FastAPI app, on osrlib 2.33.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 72 operations (sessions, commands, views, battle and tactical previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
   - Storage is bxapi's own SQLite database, kept in IndexedDB (an IDBFS folder written back after every request that changes data). It survives reloads.
   - It needs no server, so it suits GitHub Pages, and it works offline.
   - BX holds both roles' keys locally, so the editor and scripted events can act as the **referee**. Only one tab runs the engine at a time (a Web Lock), because each tab's worker keeps its own copy of the database.
@@ -92,6 +92,12 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
   - The vendored engine is about 20 MB (Pyodide 16 MB, wheels 4 MB). Cold boot takes about 3.8 s in the browser; most requests take a few milliseconds.
   - **Conformance:** bxapi ships request/response exchanges recorded from a real CPython server (188 in 0.13, 223 in 0.15). `test/conformance.test.ts` replays all of them through the in-browser engine under Node, and all of them match (pydantic 2.12.5 instead of 2.14.4 makes no difference).
   - **Upgrade (2026-12-10):** 0.13.0 and 2.22.0 were replaced by 0.15.0 and 2.25.0 (TACTICAL-PLAN T0). No new dependencies; games, saves and modules made on 2.22 load and play on 2.25, and schema 4 documents need no migration.
+  - **Upgrade (2026-12-13):** 0.15.0 and 2.25.0 were replaced by 0.22.0 and 2.33.0. No new dependencies and no migration; the 223 recorded exchanges still replay, and a game begun on 2.25 carries on. What BX took up:
+    - Features the party can use, descriptions that change with the story, conditions on wandering rows, and six new things a trigger can react to: all with forms in the editor.
+    - Readying a weapon or shield in an encounter or a battle.
+    - Paths in the dark go round the walls osrlib now lists, and don't cut corners.
+    - Quick no longer searches for foes in the dark, because osrlib now shows the party every foe that isn't invisible.
+    - A game finds its adventure by name when a newer bundled copy has replaced the one it was begun with.
   - Save documents hold 128-bit integers (the dice generator's state), so the client parses and writes JSON losslessly (`parseJson`, `stringifyJson`): a save exported through a plain `JSON.parse` would no longer import.
 
 ### 2.2 Module format: the rules document plus a presentation sidecar

@@ -2,7 +2,7 @@
 // conditions, consequences and narrative) and quests (activation, objectives, rewards, and the
 // quest whose completion ends the adventure). These live in the adventure document, so they work
 // in osr-editor and bxapi too.
-import type { NarrativeBlock, QuestSpec, TriggerSpec } from "../engine/bxapi";
+import type { LevelSpec, NarrativeBlock, QuestSpec, TriggerSpec } from "../engine/bxapi";
 import { h } from "../game/dom";
 import { type Ctx, CONSEQUENCES, commandList, parseValue } from "./commands";
 import { area, button, check, field, num, row, section, select, text } from "./form";
@@ -20,7 +20,16 @@ const PATTERNS: [Pattern["pattern_type"], string][] = [
   ["monster_defeated", "a monster is defeated"],
   ["flag_set", "a flag is set"],
   ["dawn_dusk", "dawn or dusk"],
+  ["feature_used", "the party uses a feature"],
+  ["encounter_started", "the party meets monsters"],
+  ["parley_answered", "monsters answer a parley"],
+  ["stance_changed", "monsters' mood is set or changes"],
+  ["encounter_ended", "a meeting or battle ends"],
+  ["time_elapsed", "time passes"],
 ];
+const STANCES: [string, string][] = [["", "any"], ["attacks", "attacks"], ["hostile", "hostile"], ["uncertain", "uncertain"], ["indifferent", "indifferent"], ["friendly", "friendly"]];
+/** The features of a level the party can use, loose and in its areas. */
+const usable = (l: LevelSpec | undefined) => (l ? [...l.features, ...l.areas.flatMap((a) => a.features)].filter((f) => f.use) : []);
 
 function blankPattern(ctx: Ctx, type: Pattern["pattern_type"]): Pattern {
   const p = payloadOf(ctx.doc());
@@ -43,6 +52,19 @@ function blankPattern(ctx: Ctx, type: Pattern["pattern_type"]): Pattern {
       return { pattern_type: type, key: "a_flag", value: true };
     case "dawn_dusk":
       return { pattern_type: type, moment: "dawn" };
+    case "feature_used":
+      for (const dd of p.dungeons) for (const ll of dd.levels) for (const f of usable(ll)) return { pattern_type: type, dungeon_id: dd.id, level_number: ll.number, feature_id: f.id };
+      return { pattern_type: type, dungeon_id: d.id, level_number: l.number, feature_id: "" };
+    case "encounter_started":
+      return { pattern_type: type, template_id: null };
+    case "parley_answered":
+      return { pattern_type: type, template_id: null, stance: "friendly" };
+    case "stance_changed":
+      return { pattern_type: type, template_id: null, stance: null, cause: null };
+    case "encounter_ended":
+      return { pattern_type: type, template_id: null, outcome: null };
+    case "time_elapsed":
+      return { pattern_type: type, turns: 6, since_flag: null, repeats: false };
   }
 }
 
@@ -61,9 +83,32 @@ export function patternForm(ctx: Ctx, pat: Pattern, set: (p: Pattern) => void): 
         "area_id" in pat
           ? field("Area", select<string>((d?.levels.find((l) => l.number === pat.level_number)?.areas ?? []).map((a) => [a.id, a.name || a.id] as [string, string]), pat.area_id, (x) => put({ area_id: x })))
           : null,
+        pat.pattern_type === "feature_used"
+          ? field("Feature", select<string>([["", "Choose a feature…"], ...usable(d?.levels.find((l) => l.number === pat.level_number)).map((f) => [f.id, `${f.use!.label} (${f.id})`] as [string, string])], pat.feature_id, (x) => put({ feature_id: x })), "One with “The party can use it” ticked.")
+          : null,
       ),
     );
   }
+  const creatures = [...p.monsters.map((m) => [m.id, `${m.name} (this adventure)`] as [string, string]), ...ctx.monsters.map((m) => [m.id, m.name] as [string, string])];
+  if (pat.pattern_type === "encounter_started" || pat.pattern_type === "parley_answered" || pat.pattern_type === "stance_changed" || pat.pattern_type === "encounter_ended")
+    out.push(
+      row(
+        field("With", select<string>([["", "any creature"], ...creatures], pat.template_id ?? "", (x) => put({ template_id: x || null }))),
+        "stance" in pat ? field("Mood", select<string>(STANCES, pat.stance ?? "", (x) => put({ stance: x || null }))) : null,
+        "cause" in pat ? field("Set by", select<string>([["", "anything"], ["opened", "the meeting's start"], ["parley", "a parley"], ["reroll", "a second reaction roll"], ["turn_failed", "a failed turning"]], pat.cause ?? "", (x) => put({ cause: x || null }))) : null,
+        "outcome" in pat
+          ? field("How", select<string>([["", "any way"], ["victory", "victory"], ["evaded", "the party evades"], ["escaped", "the party escapes"], ["turned", "turned away"], ["parley", "by parley"], ["departed", "they leave"]], pat.outcome ?? "", (x) => put({ outcome: x || null })))
+          : null,
+      ),
+    );
+  if (pat.pattern_type === "time_elapsed")
+    out.push(
+      row(
+        field("Turns", num(pat.turns, (x) => put({ turns: x ?? 1 }), { min: 1, max: 4032 }), "Ten minutes each; 144 in a day."),
+        field("Counting from this flag", text(pat.since_flag ?? "", (x) => put({ since_flag: x.trim() || null }), "the start of play")),
+        check("again and again", pat.repeats, (x) => put({ repeats: x })),
+      ),
+    );
   if (pat.pattern_type === "item_acquired") out.push(field("Item", select<string>([...p.items.map((i) => [i.id, `${i.name} (this adventure)`] as [string, string]), ...ctx.equipment.map((i) => [i.id, i.name] as [string, string])], pat.item_id, (x) => put({ item_id: x }))));
   if (pat.pattern_type === "monster_defeated")
     out.push(
@@ -99,22 +144,52 @@ function blankCond(ctx: Ctx, type: Cond["condition_type"]): Cond {
   }
 }
 
-export function conditionList(ctx: Ctx, list: Cond[]): HTMLElement {
+/** One condition's fields, with the button that takes it away. */
+function conditionRow(ctx: Ctx, c: Cond, set: (c: Cond | null) => void): HTMLElement {
   const p = payloadOf(ctx.doc());
+  const put = (patch: Record<string, unknown>) => ctx.change(() => set({ ...c, ...patch } as Cond));
+  const body: (HTMLElement | null)[] = [select<Cond["condition_type"]>(COND_KINDS, c.condition_type, (t) => ctx.change(() => set(blankCond(ctx, t))))];
+  if (c.condition_type === "flag_equals") body.push(text(c.key, (x) => put({ key: x.trim() }), "flag"), text(String(c.value), (x) => put({ value: parseValue(x) }), "value"));
+  if (c.condition_type === "flag_at_least") body.push(text(c.key, (x) => put({ key: x.trim() }), "flag"), num(c.value, (x) => put({ value: x ?? 0 })));
+  if (c.condition_type === "has_item") body.push(select<string>([...p.items.map((it) => [it.id, it.name] as [string, string]), ...ctx.equipment.map((it) => [it.id, it.name] as [string, string])], c.item_id, (x) => put({ item_id: x })), check("used up", c.consumes, (x) => put({ consumes: x })));
+  if (c.condition_type === "time_of_day") body.push(select<"day" | "night">(["day", "night"], c.period, (x) => put({ period: x })));
+  body.push(check("not", c.negate, (x) => put({ negate: x })), button("✕", () => ctx.change(() => set(null)), "quiet small"));
+  return row(...body);
+}
+
+export function conditionList(ctx: Ctx, list: Cond[]): HTMLElement {
   return h(
     "div",
     { class: "ed-conds" },
-    ...list.map((c, i) => {
-      const put = (patch: Record<string, unknown>) => ctx.change(() => void (list[i] = { ...c, ...patch } as Cond));
-      const body: (HTMLElement | null)[] = [select<Cond["condition_type"]>(COND_KINDS, c.condition_type, (t) => ctx.change(() => void (list[i] = blankCond(ctx, t))))];
-      if (c.condition_type === "flag_equals") body.push(text(c.key, (x) => put({ key: x.trim() }), "flag"), text(String(c.value), (x) => put({ value: parseValue(x) }), "value"));
-      if (c.condition_type === "flag_at_least") body.push(text(c.key, (x) => put({ key: x.trim() }), "flag"), num(c.value, (x) => put({ value: x ?? 0 })));
-      if (c.condition_type === "has_item") body.push(select<string>([...p.items.map((it) => [it.id, it.name] as [string, string]), ...ctx.equipment.map((it) => [it.id, it.name] as [string, string])], c.item_id, (x) => put({ item_id: x })), check("used up", c.consumes, (x) => put({ consumes: x })));
-      if (c.condition_type === "time_of_day") body.push(select<"day" | "night">(["day", "night"], c.period, (x) => put({ period: x })));
-      body.push(check("not", c.negate, (x) => put({ negate: x })), button("✕", () => ctx.change(() => void list.splice(i, 1)), "quiet small"));
-      return row(...body);
-    }),
+    ...list.map((c, i) => conditionRow(ctx, c, (n) => void (n ? (list[i] = n) : list.splice(i, 1)))),
     button("+ Condition", () => ctx.change(() => void list.push(blankCond(ctx, "flag_equals")))),
+  );
+}
+
+/** A place for one condition or none, such as a wandering row's or a feature's. */
+export function oneCondition(ctx: Ctx, label: string, c: Cond | null, set: (c: Cond | null) => void): HTMLElement {
+  if (!c) return button(`+ ${label}…`, () => ctx.change(() => set(blankCond(ctx, "flag_equals"))), "quiet small");
+  return h("div", { class: "ed-conds" }, h("span", { class: "dim small", textContent: label }), conditionRow(ctx, c, set));
+}
+
+/** Other descriptions for a place, each with the condition it waits for: the first that holds is shown. */
+export function descriptionVariants(ctx: Ctx, at: { description_when: { condition: Cond; text: string }[] }): HTMLElement {
+  // Documents made before osrlib 2.29 have none.
+  const list = at.description_when ?? [];
+  const put = (next: typeof list) => void (at.description_when = next);
+  return h(
+    "div",
+    {},
+    ...list.map((d, i) =>
+      h(
+        "div",
+        { class: "ed-pattern" },
+        h("span", { class: "dim small", textContent: i ? "Or, if" : "Instead, if" }),
+        conditionRow(ctx, d.condition, (c) => put(c ? list.map((x, j) => (j === i ? { ...x, condition: c } : x)) : list.filter((_, j) => j !== i))),
+        area(d.text, (v) => ctx.change(() => put(list.map((x, j) => (j === i ? { ...x, text: v } : x))), "map"), 2),
+      ),
+    ),
+    button("+ Description that changes", () => ctx.change(() => put([...list, { condition: blankCond(ctx, "flag_equals"), text: "Something has changed here." }])), "quiet small"),
   );
 }
 
@@ -126,7 +201,7 @@ const NARRATIVE_FIELDS: Record<string, [keyof NarrativeBlock, string][]> = {
   objective: [["offer", "Revealed (for a hidden objective)"], ["progress", "Completed (shown and journaled)"], ["speaker", "Speaker"]],
 };
 
-const blankNarrative = (): NarrativeBlock => ({ refusal: "", success: "", fired: "", offer: "", progress: "", completion: "", journal: "", guidance: "", speaker: "" });
+export const blankNarrative = (): NarrativeBlock => ({ refusal: "", success: "", fired: "", offer: "", progress: "", completion: "", journal: "", guidance: "", speaker: "" });
 
 function narrativeForm(ctx: Ctx, owner: { narrative: NarrativeBlock | null }, kind: keyof typeof NARRATIVE_FIELDS): HTMLElement {
   const n = owner.narrative ?? blankNarrative();

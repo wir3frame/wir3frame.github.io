@@ -380,7 +380,7 @@ export function layoutLevel(opts: LayoutOptions): Layout {
     const cells: [number, number][] = [];
     for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) cells.push([x, y]);
     const id = number.get(i)!;
-    return { id, name: id, description: "", referee_notes: "", cells: cells as AreaSpec["cells"], encounter: null, features: [], trap: null, treasure: null };
+    return { id, name: id, description: "", description_when: [], referee_notes: "", cells: cells as AreaSpec["cells"], encounter: null, features: [], trap: null, treasure: null };
   });
 
   // 7. The stairs down: the passage cell farthest from the way in.
