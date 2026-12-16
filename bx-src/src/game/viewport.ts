@@ -179,12 +179,12 @@ export class Viewport {
   }
 
   /** In town: the town scene under the sky of the hour. */
-  showTown(name: string, hour: number | null = null, stones: readonly boolean[] = []) {
+  showTown(name: string, hour: number | null = null, stones: readonly boolean[] = [], visit?: string) {
     this.rig = null;
     this.placeKey = "";
     this.view.setLevel({ width: 1, height: 1, edges: {}, known: new Set() });
     this.view.render({ x: 0.5, y: 0.8, yaw: 0 }, 0);
-    this.monsters.innerHTML = townScene(name, hour ?? 12, W, H, stones);
+    this.monsters.innerHTML = visit ?? townScene(name, hour ?? 12, W, H, stones);
   }
 
   destroy() {

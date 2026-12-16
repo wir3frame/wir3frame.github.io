@@ -1,3 +1,4 @@
+import type { TakeTacticalAction } from "../engine/bxapi";
 // Tactical battles (TACTICAL-PLAN.md): the rules side, with no DOM. osrlib fights a battle in a dungeon on
 // a grid of 5-foot squares when the ruleset's combat_mode is "tactical". Everything a member may do comes
 // from bxapi's turn preview, so these helpers only read previews and views and build commands from them.
@@ -202,9 +203,8 @@ function foesByDistance(t: TacticalView, p: TacticalTurnPreview, ids?: string[])
 /** Spells cast at a creature to help it: these aren't aimed at foes first, and Quick leaves them to the player. */
 export const FRIENDLY_SPELL = /cure|heal|bless|haste|invisib|resist|protection|remove|neutrali|raise|growth|strength|fly|water_breathing|speak|detect|purify|create/;
 
-/** Whether an option is the member's declared magic, open to them now: a memorized spell, or a scroll to read. */
-function declaredMagic(t: TacticalView, id: string, o: MagicOption): boolean {
-  if (o.rejection) return false;
+/** Whether an option matches the declaration, including an unavailable option: a memorized spell, or a scroll to read. */
+export function matchesDeclaration(t: TacticalView, id: string, o: MagicOption): boolean {
   if (o.action === "cast") return true;
   const d = t.declarations[id] as { item_id?: string | null } | undefined;
   return o.action === "use_item" && !!d?.item_id && o.item_id === d.item_id;
@@ -217,7 +217,7 @@ const byMode = <T extends { spell_mode: string | null }>(options: T[]) => [...op
 /** A declared spell cast at a creature, at the nearest foe it can take. Spells on friends alone are left to the player. */
 export function quickCast(t: TacticalView, p: TacticalTurnPreview): AnyCommand | null {
   for (const o of byMode(p.magic)) {
-    if (!declaredMagic(t, p.character_id, o) || o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
+    if (o.rejection || !matchesDeclaration(t, p.character_id, o) || o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
     const foe = foesByDistance(t, p, o.targets)[0];
     if (foe) return magicCommand(p.character_id, o, { target: foe.id });
   }
@@ -232,7 +232,7 @@ export async function quickAimedCast(api: BxApi, sessionId: string, t: TacticalV
   const foes = foesByDistance(t, p).slice(0, 6);
   const party = new Set(t.combatants.filter((c) => c.side === "party").map((c) => c.id));
   for (const o of byMode(p.magic)) {
-    if (!declaredMagic(t, p.character_id, o) || !o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
+    if (o.rejection || !matchesDeclaration(t, p.character_id, o) || !o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
     for (const f of foes) {
       // A line runs from the nearest foe toward the farthest.
       const far = foes.at(-1)!;
@@ -256,8 +256,32 @@ export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, 
   return { command: quickCommand(t, p), area: null };
 }
 
-export async function turnPreview(api: BxApi, sessionId: string, characterId: string) {
-  return api.call("preview_tactical_turn", { path: { session_id: sessionId, character_id: characterId } });
+export async function turnPreview(api: BxApi, sessionId: string, characterId: string, battle?: TacticalView) {
+  const path = { session_id: sessionId };
+  const preview = await api.call("preview_tactical_turn", { path: { ...path, character_id: characterId } });
+  // The turn preview tries one creature at a time. A volley needs one
+  // target per missile, even when they all hit the same creature. Validate
+  // each visible foe using the engine's full action preview before offering it.
+  for (const option of preview.magic) {
+    if (option.rejection?.code !== "magic.cast.target_count" || option.aim || option.targets.length) continue;
+    const count = Number(option.rejection.params.expected);
+    if (!Number.isSafeInteger(count) || count < 2) continue;
+    battle ??= tacticalOf(await api.call("get_player_view", {path})) ?? undefined;
+    if (!battle || !matchesDeclaration(battle, characterId, option)) continue;
+    const targets: string[] = [];
+    let refusal;
+    for (const foe of foesByDistance(battle, preview)) {
+      const body = magicCommand(characterId, option, {targets: Array(count).fill(foe.id)}).action;
+      const check = await api.call("preview_tactical_area", {path, body});
+      if (!check.rejections.length) targets.push(foe.id);
+      else refusal ??= check.rejections[0];
+    }
+    const volley: MagicOption = option;
+    volley.targetCount = count;
+    volley.targets = targets;
+    volley.rejection = targets.length ? null : refusal ?? null;
+  }
+  return preview;
 }
 
 /** The next command for the whole party under Quick: open the round, then each member in turn. */
@@ -267,7 +291,7 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id))).command;
+  const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id, t))).command;
   // A move the engine took but that left the member where they were, with the movement they had
   // (it happens beside a foe on some fields): sending it again would go round for ever, so end the turn.
   const me = t.combatants.find((c) => c.id === id);
@@ -290,7 +314,7 @@ export function rulesetFor(module: RulesetInput | null | undefined): RulesetInpu
 // The Gold Box controls (T4) -------------------------------------------------------------------------
 
 export type TurnPreview = TacticalTurnPreview;
-export type MagicOption = TacticalTurnPreview["magic"][number];
+export type MagicOption = TacticalTurnPreview["magic"][number] & { targetCount?: number };
 
 /** The steps a cursor key takes on the field: numpad digits and the keys that share them. */
 export const CURSOR_KEYS: Record<string, Square> = {
@@ -347,13 +371,13 @@ export function readyCommand(characterId: string, itemId: string, free: boolean)
 }
 
 /** A magic option's command, with its target or aim. */
-export function magicCommand(characterId: string, o: MagicOption, opts: { target?: string | null; aim?: Square | null; toward?: Square | null } = {}): AnyCommand {
+export function magicCommand(characterId: string, o: MagicOption, opts: { targets?: string[]; target?: string | null; aim?: Square | null; toward?: Square | null } = {}): TakeTacticalAction {
   return {
     command_type: "take_tactical_action",
     action: {
       character_id: characterId,
       action: o.action,
-      targets: opts.target ? [opts.target] : [],
+      targets: opts.targets ?? (opts.target ? Array(o.targetCount ?? 1).fill(opts.target) : []),
       spell_id: o.spell_id,
       spell_mode: o.spell_mode,
       reversed: o.reversed,
@@ -361,7 +385,7 @@ export function magicCommand(characterId: string, o: MagicOption, opts: { target
       aim: opts.aim ?? null,
       toward: opts.toward ?? null,
     },
-  } as AnyCommand;
+  };
 }
 
 /** Whether a magic option can be taken now in some way: untargeted, at a target, or aimed. */

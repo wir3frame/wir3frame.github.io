@@ -55,8 +55,11 @@ export const NPC_PRESETS: Record<string, NpcPreset> = {
 };
 
 /** An NPC preset's portrait, with any colours the module chose instead. */
-export function npcPresetPortrait(id: string, size = 96, over: Partial<Pick<PcLook, "skin" | "hair" | "garb">> = {}): string {
+export function npcLook(id: string, over: Partial<Pick<PcLook, "skin" | "hair" | "garb">> = {}): PcLook {
   const p = NPC_PRESETS[id] ?? NPC_PRESETS.innkeeper!;
-  const look: PcLook = { ...p.look, ...Object.fromEntries(Object.entries(over).filter(([, v]) => v)), icon: "#ffb35c" };
-  return pcPortrait(look, size, `npc-${id}`);
+  return { ...p.look, ...Object.fromEntries(Object.entries(over).filter(([, v]) => v)), icon: "#ffb35c" };
+}
+
+export function npcPresetPortrait(id: string, size = 96, over: Partial<Pick<PcLook, "skin" | "hair" | "garb">> = {}): string {
+  return pcPortrait(npcLook(id, over), size, `npc-${id}`);
 }

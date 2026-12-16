@@ -25,6 +25,11 @@ export class DialogUI implements EventUI {
     return this.pending !== null;
   }
 
+  get speakerId() {
+    const pic = this.pending?.page.pic;
+    return pic && "npc" in pic ? pic.npc : null;
+  }
+
   page(page: Page) {
     return new Promise<number>((done) => this.show({ kind: "page", page, done }));
   }
@@ -49,13 +54,13 @@ export class DialogUI implements EventUI {
   }
 
   /** Draw the open page into the scene panel. */
-  draw(el: HTMLElement) {
+  draw(el: HTMLElement, speakerInScene = false) {
     const p = this.pending;
     if (!p) return;
     el.hidden = false;
     el.className = "scene top event";
     const pg = p.page;
-    const pic = pg.pic ? this.picture(pg.pic) : null;
+    const pic = pg.pic && !(speakerInScene && "npc" in pg.pic) ? this.picture(pg.pic) : null;
     const words = h(
       "div",
       { class: "grow" },

@@ -2,7 +2,7 @@
 // game's dialogs and the editor's previews both draw through here, so they look the same.
 import { itemIcon } from "../art/items";
 import { monsterPortrait, monsterSmallpic, speaks } from "../art/monsters";
-import { npcPresetPortrait } from "../art/npcs";
+import { npcLook } from "../art/npcs";
 import { sceneArt } from "../art/scenes";
 import { type PcLook, pcPortrait } from "../art/pcs";
 import { cleanSvg } from "../art/sanitize";
@@ -15,27 +15,30 @@ function framed(markup: string, w: number, h: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="12" fill="#1d1a2c" stroke="#4a4368" stroke-width="2"/>${sizedSvg(markup, w - 12, h - 12, 'x="6" y="6"')}</svg>`;
 }
 
-export function npcPortrait(sidecar: Sidecar | null, npcId: string, size = 96): string {
+export function speakerLook(sidecar: Sidecar | null, npcId: string): PcLook | null {
   const npc = sidecar?.npcs?.[npcId];
-  const portrait = npc?.portrait;
-  if (portrait && "monster" in portrait) return speaks(portrait.monster) ? monsterPortrait(portrait.monster, size) : monsterSmallpic(portrait.monster, "", size + 24, size + 24);
-  if (portrait && "preset" in portrait) return npcPresetPortrait(portrait.preset, size, { skin: portrait.skin, hair: portrait.hair, garb: portrait.garb });
-  if (portrait && "svg" in portrait) {
-    const svg = sidecar?.svgs?.[portrait.svg];
-    if (svg) return framed(svg, size, size);
-  }
-  const p = portrait && !("svg" in portrait) && !("preset" in portrait) ? portrait : undefined;
+  const p = npc?.portrait;
+  if (p && "preset" in p) return npcLook(p.preset, { skin: p.skin, hair: p.hair, garb: p.garb });
+  if (p && ("monster" in p || ("svg" in p && sidecar?.svgs?.[p.svg]))) return null;
+  const portrait = p && !("svg" in p) ? p : undefined;
   const base = lookFor(npc?.name ?? npcId);
-  const look: PcLook = {
-    skin: p?.skin ?? SKINS[base.skin]!,
-    hair: p?.hair ?? HAIR_COLOURS[base.hairColour]!,
-    garb: p?.garb ?? GARBS[base.garb]!,
+  return {
+    skin: portrait?.skin ?? SKINS[base.skin]!,
+    hair: portrait?.hair ?? HAIR_COLOURS[base.hairColour]!,
+    garb: portrait?.garb ?? GARBS[base.garb]!,
     icon: ICON_COLOURS[base.icon]!,
-    style: (p?.style as PcLook["style"]) ?? HAIRS[base.hair]!,
-    female: p?.female ?? !!base.female,
-    classId: p?.class_id ?? "fighter",
+    style: (portrait?.style as PcLook["style"]) ?? HAIRS[base.hair]!,
+    female: portrait?.female ?? !!base.female,
+    classId: portrait?.class_id ?? "fighter",
   };
-  return pcPortrait(look, size);
+}
+
+export function npcPortrait(sidecar: Sidecar | null, npcId: string, size = 96): string {
+  const look = speakerLook(sidecar, npcId);
+  if (look) return pcPortrait(look, size);
+  const portrait = sidecar?.npcs?.[npcId]?.portrait;
+  if (portrait && "monster" in portrait) return speaks(portrait.monster) ? monsterPortrait(portrait.monster, size) : monsterSmallpic(portrait.monster, "", size + 24, size + 24);
+  return portrait && "svg" in portrait ? framed(sidecar!.svgs![portrait.svg]!, size, size) : "";
 }
 
 export function picMarkup(sidecar: Sidecar | null, pic: Pic): string {

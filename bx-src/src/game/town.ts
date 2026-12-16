@@ -7,6 +7,7 @@ import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
 import { act, h } from "./dom";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
 import type { Rumour } from "../module/sidecar";
+import type { ShopFeedback } from "./shop-feedback";
 import type { Game } from "./store";
 import { firstReason } from "./words";
 
@@ -33,19 +34,22 @@ export async function loadCatalog(api: BxApi): Promise<CatalogItem[]> {
 
 const TYPE_NAMES: Record<string, string> = { weapon: "Weapons", armour: "Armour and shields", gear: "Gear", ammunition: "Ammunition" };
 
-export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null): HTMLElement[] {
+export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null, feedback: ShopFeedback): HTMLElement[] {
   if (!items) return [h("p", { class: "hint", textContent: "Opening the shop…" })];
   const purse = purseOf(m);
   const worth = gpWorth(purse);
   const can = game.can("purchase_equipment");
   const groups = new Map<string, CatalogItem[]>();
   for (const i of items) groups.set(i.item_type, [...(groups.get(i.item_type) ?? []), i]);
-  const buy = async (i: CatalogItem, equip: boolean) => {
+  const buy = (i: CatalogItem, equip: boolean) => feedback.buy(game, m, i.name, async () => {
     const out = await game.send({ command_type: "purchase_equipment", character_id: m.id, item_ids: [i.id] } as AnyCommand);
-    if (equip && out?.accepted) await game.send({ command_type: "equip_item", character_id: m.id, item_id: i.id } as AnyCommand);
-  };
+    if (!out?.accepted) return false;
+    if (!equip) return "bought";
+    const worn = await game.send({ command_type: "equip_item", character_id: m.id, item_id: i.id } as AnyCommand);
+    return worn?.accepted ? "equipped" : "packed";
+  });
   return [
-    h("p", { class: "hint", textContent: `${m.name} has ${purseText(purse)}. Pick another member in the roster to shop for them.` }),
+    feedback.status(m),
     h(
       "div",
       { class: "grid shop" },

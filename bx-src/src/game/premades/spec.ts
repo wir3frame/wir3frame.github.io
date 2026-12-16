@@ -10,7 +10,8 @@ export interface Premade {
   equip: string[];
   /** Bought and carried. */
   carry: string[];
-  spells?: string[];
+  /** An enchanted upgrade with a different base weapon. */
+  upgradeWeapon?: string;
 }
 
 export const CLASS_NAMES: Record<string, string> = { fighter: "Fighter", cleric: "Cleric", thief: "Thief", magic_user: "Magic-User", elf: "Elf", dwarf: "Dwarf", halfling: "Halfling" };
@@ -31,19 +32,19 @@ export const PREMADES: Premade[] = [
   { name: "Corvin", class_id: "thief", alignment: "neutral", equip: ["leather", "sword"], carry: ["thieves_tools", "crowbar"] },
   { name: "Lissa", class_id: "thief", alignment: "neutral", equip: ["leather", "short_sword"], carry: ["thieves_tools", "short_bow", "arrows"] },
 
-  { name: "Imra", class_id: "magic_user", alignment: "lawful", equip: ["dagger"], carry: ["torch", "tinder_box", "oil_flask"], spells: ["sleep"] },
-  { name: "Aurel", class_id: "magic_user", alignment: "neutral", equip: ["dagger"], carry: ["lantern", "oil_flask"], spells: ["magic_missile"] },
-  { name: "Mirelle", class_id: "magic_user", alignment: "neutral", equip: ["dagger"], carry: ["backpack", "oil_flask"], spells: ["charm_person"] },
-  { name: "Vesk", class_id: "magic_user", alignment: "chaotic", equip: ["dagger"], carry: ["torch", "silver_dagger"], spells: ["sleep"] },
+  { name: "Imra", class_id: "magic_user", alignment: "lawful", equip: ["dagger"], carry: ["torch", "tinder_box", "oil_flask"] },
+  { name: "Aurel", class_id: "magic_user", alignment: "neutral", equip: ["dagger"], carry: ["lantern", "oil_flask"] },
+  { name: "Mirelle", class_id: "magic_user", alignment: "neutral", equip: ["dagger"], carry: ["backpack", "oil_flask"] },
+  { name: "Vesk", class_id: "magic_user", alignment: "chaotic", equip: ["dagger"], carry: ["torch", "silver_dagger"] },
 
-  { name: "Ilse", class_id: "elf", alignment: "neutral", equip: ["leather", "sword"], carry: ["short_bow", "arrows"], spells: ["sleep"] },
-  { name: "Faelan", class_id: "elf", alignment: "lawful", equip: ["chainmail", "shield", "sword"], carry: [], spells: ["magic_missile"] },
-  { name: "Ithil", class_id: "elf", alignment: "neutral", equip: ["leather", "sword"], carry: ["long_bow", "arrows"], spells: ["charm_person"] },
-  { name: "Sorrel", class_id: "elf", alignment: "chaotic", equip: ["chainmail", "spear"], carry: ["javelin"], spells: ["sleep"] },
+  { name: "Ilse", class_id: "elf", alignment: "neutral", equip: ["leather", "sword"], carry: ["short_bow", "arrows"] },
+  { name: "Faelan", class_id: "elf", alignment: "lawful", equip: ["chainmail", "shield", "sword"], carry: [] },
+  { name: "Ithil", class_id: "elf", alignment: "neutral", equip: ["leather", "sword"], carry: ["long_bow", "arrows"] },
+  { name: "Sorrel", class_id: "elf", alignment: "chaotic", equip: ["chainmail", "spear"], carry: ["javelin"] },
 
   { name: "Durgin", class_id: "dwarf", alignment: "lawful", equip: ["chainmail", "shield", "war_hammer"], carry: ["torch", "tinder_box"] },
   { name: "Helga", class_id: "dwarf", alignment: "neutral", equip: ["chainmail", "battle_axe"], carry: ["crowbar", "torch"] },
-  { name: "Bram", class_id: "dwarf", alignment: "lawful", equip: ["chainmail", "shield", "hand_axe"], carry: ["crossbow", "crossbow_bolts"] },
+  { name: "Bram", class_id: "dwarf", upgradeWeapon: "war_hammer", alignment: "lawful", equip: ["chainmail", "shield", "hand_axe"], carry: ["crossbow", "crossbow_bolts"] },
   { name: "Orsk", class_id: "dwarf", alignment: "neutral", equip: ["leather", "shield", "mace"], carry: ["iron_spikes", "hammer", "rope"] },
 
   { name: "Tobin", class_id: "halfling", alignment: "lawful", equip: ["leather", "shield", "short_sword"], carry: ["sling", "sling_stones"] },

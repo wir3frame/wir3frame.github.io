@@ -1,3 +1,4 @@
+import { sectionLayers } from "./masonry";
 import { coursesFor } from "../art/furnishings";
 // The isometric renderer (TACTICAL-PLAN.md T2): a field of 5-foot squares drawn in 2:1 dimetric SVG.
 //
@@ -9,7 +10,7 @@ import { coursesFor } from "../art/furnishings";
 // - Cutaway: a wall between a room and the viewer is drawn low, so nothing hides behind it.
 // - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
 //   inside a margin changes nothing but the viewBox.
-import { type Block, type RGB, type Wallset, floorLayout, hash, lit, matColour, tone, wallLayout } from "../view3d/wallset";
+import { type Block, type RGB, type Wallset, floorLayout, hash, lit, matColour, slabLayout, tone, wallLayout } from "../view3d/wallset";
 import { doorLookOf, fixtureOf, wallLookOf } from "../view3d/wall-looks";
 
 export type Square = readonly [number, number];
@@ -360,7 +361,7 @@ function blockPainter(ws: Wallset) {
   return blocks;
 }
 
-/** One 5-foot half of the same 10-foot face used in first person, in level coordinates.
+/** One five-foot masonry section with its share of the ten-foot architectural details.
  * A quarter turn changes projection, never the choice or position of the stones. */
 export function wallSlice(
   ws: Wallset,
@@ -384,7 +385,11 @@ export function wallSlice(
   const look = wallLookOf(ws.id, dress.seed, key, dress.walls?.[key]);
   const stones = look ? look.layout(hash(dress.seed + "|" + key)) : wallLayout(ws.style, hash(key));
   const color = (base: RGB) => lit(ws, base, light, shade);
-  let face = `<rect width="1" height="1" fill="${color(ws.mortar)}"/>` + blockPainter(ws)(stones, (b) => matColour(ws, b.mat), light, shade, true, 0.012, 0.019);
+  const { base, details } = sectionLayers(ws.style, hash(dress.seed + "|" + x + "," + y + ":" + e.axis), stones, look?.id);
+  const paint = blockPainter(ws);
+  const material = (b: Block) => matColour(ws, b.mat);
+  const masonry = paint(base, material, light, shade, true, 0.024, 0.016);
+  let face = paint(details, material, light, shade, true, 0.012, 0.019);
   if (open !== undefined) {
     const door = doorLookOf(dress.seed, key, dress.doors?.[key]).id;
     const leaf = door === "arched" ? "M.24 1V.44A.26 .26 0 0 1 .76 .44V1Z" : "M.24 1V.19H.76V1Z";
@@ -401,7 +406,15 @@ export function wallSlice(
       face += '<circle cx=".62" cy=".64" r=".034" fill="none" stroke="#cfad76" stroke-width=".017"/>';
     }
   }
-  return `<g${flip}><svg width="1" height="1" viewBox="${half} 0 .5 1" preserveAspectRatio="none" overflow="hidden">${face}<rect width="1" height="1" fill="url(#iso-wsh-${ws.id})"/><rect width="1" height=".04" fill="${lit(ws, ws.stone, light, 1.25)}"/></svg></g>`;
+  return `<g${flip}><rect width="1" height="1" fill="${color(ws.mortar)}"/>${masonry}<svg width="1" height="1" viewBox="${half} 0 .5 1" preserveAspectRatio="none" overflow="hidden">${face}<rect width="1" height="1" fill="url(#iso-wsh-${ws.id})"/><rect width="1" height=".04" fill="${lit(ws, ws.stone, light, 1.25)}"/></svg></g>`;
+}
+
+/** Keep the base of the original face at its original scale, including doors. */
+export function cutWall(face: string, height: number, cap: string): string {
+  if (height === FULL) return face;
+  const fraction = height / FULL;
+  return `<svg width="1" height="1" viewBox="0 ${1 - fraction} 1 ${fraction}" preserveAspectRatio="none" overflow="hidden">${face}</svg>` +
+    `<rect width="1" height="${1.8 / height}" fill="${cap}"/>`;
 }
 
 /** The art for one wallset, as <defs>: floor tiles, wall faces, doors and block tops at each light level. */
@@ -413,13 +426,14 @@ function wallsetDefs(ws: Wallset): string {
     const light = LIGHTS[L]!;
     for (let v = 0; v < VARIANTS; v++) {
       const seed = 9001 + v * 131;
-      out.push(`<g id="iso-f-${id}-${v}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>${blocks(floorLayout(ws.style, seed), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012)}</g>`);
+      const { base, details } = sectionLayers(ws.style, seed, wallLayout(ws.style, seed + 7));
+      out.push(`<g id="iso-f-${id}-${v}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>${blocks(floorLayout(ws.style, seed, slabLayout), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012)}</g>`);
       for (const [o, shade] of [
         ["x", 0.9],
         ["y", 0.72],
       ] as const) {
         // The wall's top edge, lit from above, is part of the face: one element per wall.
-        out.push(`<g id="iso-w-${id}-${v}-${o}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, shade)}"/>${blocks(wallLayout(ws.style, seed + 7), (b) => matColour(ws, b.mat), light, shade, true, 0.03, 0.022)}<rect width="1" height="1" fill="url(#iso-wsh-${id})"/><rect width="1" height=".045" fill="${lit(ws, ws.stone, light, 1.25)}"/><rect y=".045" width="1" height=".012" fill="#000" fill-opacity=".3"/></g>`);
+        out.push(`<g id="iso-w-${id}-${v}-${o}-${L}"><rect width="1" height="1" fill="${lit(ws, ws.mortar, light, shade)}"/>${blocks([...base, ...details], (b) => matColour(ws, b.mat), light, shade, true, 0.03, 0.022)}<rect width="1" height="1" fill="url(#iso-wsh-${id})"/><rect width="1" height=".045" fill="${lit(ws, ws.stone, light, 1.25)}"/><rect y=".045" width="1" height=".012" fill="#000" fill-opacity=".3"/></g>`);
       }
     }
     for (const [o, shade] of [
@@ -732,13 +746,15 @@ export class IsoView {
           sy: sy + b,
           get markup() {
             if (markup) return markup;
-            if (!dress) return (markup = `<use href="#iso-f-${id}-${variant(cx, cy)}-${level}" transform="${matrix}"/>`);
-            let base = cache.get(level);
+            // Keep the pattern aligned with the five-foot grid, even on a partial cell.
+            const tile = `<use href="#iso-f-${id}-${variant(cx, cy)}-${level}"/>`;
+            if (!dress && whole) return (markup = `<g transform="${matrix}">${tile}</g>`);
+            let base = dress ? cache.get(level) : tile;
             if (!base) {
               const light = LIGHTS[level]!;
               base =
                 `<rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>` +
-                paint(floorLayout(ws.style, hash(cell)), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012);
+                paint(floorLayout(ws.style, hash(cell), slabLayout), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012);
               cache.set(level, base);
             }
             // Partial visibility, standing props and mixed light split a cell.
@@ -771,10 +787,11 @@ export class IsoView {
       const [x0, y0] = project(e.x, e.y);
       const [x1, y1] = e.axis === "n" ? project(e.x + 1, e.y) : project(e.x, e.y + 1);
       const o = e.axis === "n" ? "x" : "y";
-      const ref = door ? `iso-d-${id}-${o}-${open ? 1 : 0}-${L(s)}` : `iso-w-${id}-${variant(e.x, e.y)}-${o}-${L(s)}`;
+      const original = turnEdge(s, side, 0);
+      const ref = door ? `iso-d-${id}-${o}-${open ? 1 : 0}-${L(s)}` : `iso-w-${id}-${variant(original.x, original.y)}-${o}-${L(s)}`;
       // Unit square → the wall's face: u along the edge, v down from its top.
       const matrix = `matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})`;
-      let face = dress ? "" : `<use href="#${ref}" transform="${matrix}"/>`;
+      let face = "";
       if (frontFloor && h > LOW) {
         // u along the wall, v a little way out into the room.
         const [ix, iy] = e.axis === "n" ? project(e.x, e.y + 0.45) : project(e.x + 0.45, e.y);
@@ -791,7 +808,10 @@ export class IsoView {
         sy: (y0 + y1) / 2,
         get markup() {
           // Only build dressed walls once they enter the camera, then retain until the field changes.
-          return (face ||= `<g transform="${matrix}">${wallSlice(ws, dress!, s, side, q, LIGHTS[L(s)]!, o === "x" ? 1 : 0.84, door ? !!open : undefined)}</g>`);
+          if (face) return face;
+          const light = LIGHTS[L(s)]!;
+          const art = dress ? wallSlice(ws, dress, s, side, q, light, o === "x" ? 1 : 0.84, door ? !!open : undefined) : `<use href="#${ref}"/>`;
+          return (face = `<g transform="${matrix}">${cutWall(art, h, lit(ws, ws.stone, light, 1.25))}</g>`);
         },
       });
     }
@@ -849,8 +869,8 @@ export class IsoView {
       const [cx, cy] = project(x + 1, y);
       const [tx, ty] = project(x, y);
       let m = "";
-      if (!blockedSet.has(k(x, y + 1))) m += `<use href="#iso-w-${id}-${variant(x, y)}-x-${Lb}" transform="matrix(${bx - ax} ${by - ay} 0 ${h} ${ax} ${ay - h})"/>`;
-      if (!blockedSet.has(k(x + 1, y))) m += `<use href="#iso-w-${id}-${variant(x, y)}-y-${Lb}" transform="matrix(${bx - cx} ${by - cy} 0 ${h} ${cx} ${cy - h})"/>`;
+      if (!blockedSet.has(k(x, y + 1))) m += `<g transform="matrix(${bx - ax} ${by - ay} 0 ${h} ${ax} ${ay - h})">${cutWall(`<use href="#iso-w-${id}-${variant(...b)}-x-${Lb}"/>`, h, lit(ws, ws.stone, LIGHTS[Lb]!, 1.25))}</g>`;
+      if (!blockedSet.has(k(x + 1, y))) m += `<g transform="matrix(${bx - cx} ${by - cy} 0 ${h} ${cx} ${cy - h})">${cutWall(`<use href="#iso-w-${id}-${variant(...b)}-y-${Lb}"/>`, h, lit(ws, ws.stone, LIGHTS[Lb]!, 1.25))}</g>`;
       m += `<use href="#iso-t-${id}-${Lb}" transform="matrix(${TW / 2} ${TH / 2} ${-TW / 2} ${TH / 2} ${tx} ${ty - h})"/>`;
       statics.push({ depth: x + y + 1, sx: (tx + bx) / 2, sy: (ty + by) / 2, markup: m });
     }

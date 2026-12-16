@@ -1,6 +1,6 @@
 // What each premade gains at levels 2 to 6, on top of what the engine gives for the level itself
-// (hit points, saves, spell slots): better armour, magic items found along the way, coins, and for
-// magic-users and elves the spells written into their books. The documents in premade-levels.json
+// (hit points, saves, spell slots): better armour, magic items found along the way and coins.
+// Arcane books start empty at every level. The documents in premade-levels.json
 // are made from these by `MAKE_PREMADE_LEVELS=1 npx vitest run test/premades.test.ts`, which
 // levels each premade in a game with the engine's own rules, so the hit points are rolled.
 import { PREMADES, type Premade } from "./spec";
@@ -15,8 +15,6 @@ export interface LevelGain {
   armour?: string;
   /** Magic items, identified; a weapon, shield or ring is equipped in place of what it replaces. */
   magic: { id: string; spells?: string[] }[];
-  /** Written into an arcane caster's book. */
-  spells: string[];
 }
 
 /** A weapon's enchanted forms: +1 at 3rd level, +2 at 6th. */
@@ -50,31 +48,6 @@ const SCROLL: Record<string, string[]> = {
   elf: ["dispel_magic", "haste", "lightning_bolt", "fire_ball"],
 };
 
-/** Spells an arcane caster writes into the book, in the order they're wanted, by spell level. */
-const BOOK: string[][][] = [
-  [
-    ["sleep", "magic_missile", "shield"],
-    ["magic_missile", "sleep", "shield"],
-    ["charm_person", "sleep", "hold_portal"],
-    ["sleep", "magic_missile", "detect_magic_mu"],
-  ],
-  [
-    ["web", "mirror_image", "invisibility"],
-    ["invisibility", "web", "esp"],
-    ["mirror_image", "phantasmal_force", "web"],
-    ["web", "knock", "levitate"],
-  ],
-  [
-    ["fire_ball", "haste", "lightning_bolt"],
-    ["lightning_bolt", "dispel_magic", "fire_ball"],
-    ["haste", "fire_ball", "hold_person_mu"],
-    ["fire_ball", "protection_from_normal_missiles", "fly"],
-  ],
-];
-
-/** Spells an arcane caster's book holds at each spell level, by character level (B/X: the same as its slots). */
-const BOOK_SIZE: Record<string, number[][]> = { magic_user: [[1], [2], [2, 1], [2, 2], [2, 2, 1], [2, 2, 2]], elf: [[1], [2], [2, 1], [2, 2], [2, 2, 1], [2, 2, 2]] };
-
 const ARMOUR = new Set(["leather", "chainmail", "plate_mail"]);
 const HEAVY = new Set(["fighter", "cleric", "dwarf"]);
 
@@ -84,7 +57,7 @@ const placeOf = (p: Premade) => PREMADES.filter((q) => q.class_id === p.class_id
 /** What a premade gains on reaching `level` (2 to 6). */
 export function levelGain(p: Premade, level: number): LevelGain {
   const i = placeOf(p);
-  const gain: LevelGain = { gold: 50 * level, magic: [], spells: [] };
+  const gain: LevelGain = { gold: 50 * level, magic: [] };
   const worn = p.equip.find((e) => ARMOUR.has(e));
   const weapon = p.equip.find((e) => !ARMOUR.has(e) && e !== "shield");
   const caster = p.class_id === "magic_user" || p.class_id === "elf" || p.class_id === "cleric";
@@ -99,6 +72,8 @@ export function levelGain(p: Premade, level: number): LevelGain {
   const ench = weapon ? ENCHANTED[weapon] : undefined;
   if (level === (p.class_id === "magic_user" ? 4 : 3)) gain.magic.push({ id: ench?.[0] ?? "ring_of_protection" });
   if (level === 6 && ench && p.class_id !== "magic_user") gain.magic.push({ id: ench[1]! });
+  // A one-handed upgrade for a weapon without an enchanted form. Keep the original in the pack.
+  if (p.upgradeWeapon && (level === 3 || level === 6)) gain.magic.push({ id: ENCHANTED[p.upgradeWeapon]![level === 3 ? 0 : 1]! });
   // A missile weapon's magic at 4th.
   const missile = p.carry.find((c) => MISSILE[c]);
   if (level === 4 && missile) gain.magic.push({ id: MISSILE[missile]! });
@@ -111,19 +86,5 @@ export function levelGain(p: Premade, level: number): LevelGain {
   if (level === 5 && caster) gain.magic.push({ id: "spell_scroll_1", spells: [SCROLL[p.class_id]![i]!] });
   // The class's prize at 6th.
   if (level === 6) gain.magic.push({ id: PRIZE[p.class_id]![i]! });
-  // The book grows to fill the new slots.
-  const was = bookAt(p, level - 1);
-  gain.spells = bookAt(p, level).filter((s) => !was.includes(s));
   return gain;
-}
-
-/** The spells in an arcane caster's book at a level: its first spell, then the ones it wants, as many as the slots allow. */
-export function bookAt(p: Premade, level: number): string[] {
-  const size = BOOK_SIZE[p.class_id]?.[level - 1];
-  if (!size) return [];
-  const i = placeOf(p);
-  return size.flatMap((n, sl) => {
-    const want = sl === 0 ? [...(p.spells ?? []), ...BOOK[0]![i]!.filter((s) => !(p.spells ?? []).includes(s))] : BOOK[sl]![i]!;
-    return want.slice(0, n);
-  });
 }

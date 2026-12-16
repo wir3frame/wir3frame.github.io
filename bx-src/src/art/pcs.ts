@@ -290,6 +290,12 @@ function extraArt(e: Extra, g: FaceGeo): string {
   }
 }
 
+/** Unframed figure for a scene, in the same 96-unit space as a portrait. */
+export function townBust(look: PcLook) {
+  const { defs, art } = bust(look, uniq("town-npc"));
+  return `<defs>${defs}</defs>${art}`;
+}
+
 /** A portrait, square, with a soft background in the character's garb colour. */
 export function pcPortrait(l: PcLook, size = 96, uid = ""): string {
   const id = uniq(`pc${uid}${l.classId}`);

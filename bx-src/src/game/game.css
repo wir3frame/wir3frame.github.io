@@ -609,3 +609,18 @@ button.primary:hover:not(:disabled) { background: #f9d897; box-shadow: inset 0 0
   .view .scene { overflow: auto; max-height: calc(100% - 60px); }
   .in-town .view .scene { max-height: none; }
 }
+.roster tr[aria-disabled="true"] { cursor: default; }
+
+.sheet .spell-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.prepare { display: grid; gap: 8px; margin: 8px 0 14px; }
+.prepare fieldset { display: grid; gap: 5px; margin: 0; min-width: 0; padding: 8px; border: 1px solid var(--line); }
+.prepare legend { color: var(--accent); font-size: .9rem; }
+.prepare select { min-width: 0; width: 100%; }
+.tg-magic.primary small { color: inherit; }
+
+.sheet .shop-status {
+  position: sticky; top: -12px; z-index: 1; margin: 0 0 10px; padding: 8px 10px;
+  background: var(--panel); color: var(--dim); border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.sheet .shop-status.purchased { background: #193737; color: #adedd2; border-left: 3px solid var(--accent); }
+.sheet .shop-status.bad { color: var(--bad); }

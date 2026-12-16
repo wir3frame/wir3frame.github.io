@@ -52,7 +52,7 @@ function coursed(seed: number, heights: number[], wMin: number, wMax: number, ga
       const w = wMin + r() * (wMax - wMin);
       const u0 = Math.max(0, u);
       const u1 = Math.min(1, u + w);
-      if (u1 - u0 > 0.04) out.push({ u0: u0 + gap / 2, u1: u1 - gap / 2, v0: v + gap / 2, v1: v + h - gap / 2, tone: r() * 2 - 1 });
+      if (u1 - u0 > 0.04) out.push({ masonry: true, u0: u0 + gap / 2, u1: u1 - gap / 2, v0: v + gap / 2, v1: v + h - gap / 2, tone: r() * 2 - 1 });
       u += w;
     }
     v += h;
@@ -369,7 +369,7 @@ function bricks(seed: number, rows: number, w: number, gap = 0.014, offset = 0.5
     while (u < 1) {
       const a = Math.max(0, u);
       const b = Math.min(1, u + w);
-      if (b - a > 0.02) out.push(rect(a + gap / 2, b - gap / 2, c * h + gap / 2, (c + 1) * h - gap / 2, undefined, r() * 2 - 1));
+      if (b - a > 0.02) out.push({ masonry: true, ...rect(a + gap / 2, b - gap / 2, c * h + gap / 2, (c + 1) * h - gap / 2, undefined, r() * 2 - 1) });
       u += w;
     }
   }

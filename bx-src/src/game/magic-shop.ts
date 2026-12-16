@@ -2,8 +2,10 @@
 // BX's service, not osrlib's, so it works as the referee would: take the coins, write the scroll, and
 // tell the buyer what's on it (identify it), so it can be read at once.
 import type { AnyCommand, BxApi, MemberView } from "../engine/api";
+import { bookStatus } from "./preparation";
 import { act, h } from "./dom";
-import { gpWorth, purseOf, purseText } from "./sheet";
+import { gpWorth, purseOf } from "./sheet";
+import type { ShopFeedback } from "./shop-feedback";
 import type { Game } from "./store";
 
 /** The price of a scroll, per level of its spell. Low while the game is being tried out. */
@@ -65,7 +67,7 @@ export async function buyScroll(game: Game, m: MemberView, s: ShopSpell): Promis
   return true;
 }
 
-export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | null): HTMLElement[] {
+export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | null, feedback: ShopFeedback): HTMLElement[] {
   if (!list) return [h("p", { class: "hint", textContent: "Opening the magic shop…" })];
   const worth = gpWorth(purseOf(m));
   const groups = SPELL_LISTS.flatMap(({ list: id, title, readers }) =>
@@ -76,8 +78,8 @@ export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | nu
     })),
   );
   return [
-    h("p", { class: "read", textContent: "A scribe sells scrolls of every spell. A scroll is read once, in or out of battle, by a caster of its kind at any level." }),
-    h("p", { class: "hint", textContent: `${m.name} has ${purseText(purseOf(m))}. Pick another member in the roster to buy for them.` }),
+    feedback.status(m),
+    h("p", { class: "read", textContent: "A scroll can be read once. In battle, declare it and choose Read on your turn. To learn an eligible arcane spell, open View and choose Record in your pack. Recording a spell consumes the scroll." }),
     h(
       "div",
       { class: "grid shop" },
@@ -92,12 +94,15 @@ export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | nu
             { class: "choices inv" },
             ...g.spells.map((s) => {
               const price = scrollPrice(s);
+              const study = canRead(m,s) && s.spell_list === "magic_user"
+                ? " · " + (bookStatus(m,game.view!,s.id,s.level) ?? "Can record")
+                : "";
               const why = price > worth ? `Costs ${price} gp.` : null;
               return h(
                 "li",
                 { class: why ? "dear" : "" },
-                h("div", { class: "grow" }, s.name, h("small", { textContent: `${price} gp${why ? " · can't afford" : ""}${canRead(m, s) ? "" : ` · ${m.name} can't read it`}` })),
-                act("Buy", why, () => void buyScroll(game, m, s), "small"),
+                h("div", { class: "grow" }, s.name, h("small", { textContent: `${price} gp${why ? " · can't afford" : ""}${canRead(m, s) ? study : ` · ${m.name} can't read it`}` })),
+                act("Buy", why, () => void feedback.buy(game, m, `a scroll of ${s.name}`, async () => (await buyScroll(game, m, s)) ? "bought" : false), "small"),
               );
             }),
           ),

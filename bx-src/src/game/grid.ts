@@ -29,6 +29,7 @@ import {
   key,
   magicCommand,
   magicUsable,
+  matchesDeclaration,
   parseEdge,
   pathTo,
   darkPath,
@@ -76,7 +77,7 @@ const SPEEDS = [1, 2, 4, 0];
 const SPEED_NAMES: Record<number, string> = { 1: "1×", 2: "2×", 4: "4×", 0: "Skip" };
 
 /** What a click or Enter does: walk (the default), strike, use magic, or leave the battle. */
-type Mode = { kind: "move" } | { kind: "attack"; i: number } | { kind: "magic"; o: MagicOption; i: number; aim: Square | null } | { kind: "leave"; i: number };
+type Mode = { kind: "move" } | { kind: "attack"; i: number } | { kind: "magic"; o: MagicOption; i: number; aim: Square | null; picks?: string[] } | { kind: "leave"; i: number };
 
 /** A member's choices in the panel between rounds, as the round preview offers them. */
 interface Declaring {
@@ -263,7 +264,7 @@ export class TacticalScreen {
     this.previewKey = k;
     const seq = ++this.previewSeq;
     try {
-      const p = await turnPreview(this.game.api, sid, id);
+      const p = await turnPreview(this.game.api, sid, id, t);
       if (seq !== this.previewSeq) return;
       this.preview = p;
       this.mode = { kind: "move" };
@@ -275,9 +276,19 @@ export class TacticalScreen {
     this.redraw();
   }
 
-  private select(id: string) {
-    if (!this.t?.acting.includes(id)) return;
+  get actor() {
+    return this.selected;
+  }
+
+  canSelect(id: string) {
+    const t = this.t;
+    return !!t?.round_open && !this.sending && !this.busy && t.acting.includes(id);
+  }
+
+  select(id: string) {
+    if (!this.canSelect(id) || this.selected === id) return;
     this.selected = id;
+    this.declSide.scrollTop = 0;
     this.mode = { kind: "move" };
     this.magicList = false;
     this.preview = null;
@@ -888,7 +899,12 @@ export class TacticalScreen {
       lines.push(h("span", { class: "dim", textContent: "← → choose · Enter strikes · Esc back" }));
     } else if (mode.kind === "magic") {
       lines.push(h("span", { textContent: `${m.name}: ${this.magicLabel(mode.o)}` }));
-      if (mode.o.aim) {
+      if (mode.o.targetCount) {
+        const picks = mode.picks ?? [];
+        lines.push(h("span", {}, `Missile ${picks.length + 1} of ${mode.o.targetCount} · ${n(this.current(t))}`));
+        if (picks.length) lines.push(h("span", {}, "Assigned to " + picks.map(n).join(", ")));
+        lines.push(h("span", {class:"dim"}, "Click a foe for each missile or use ← → and Enter. You can repeat a target. Esc cancels."));
+      } else if (mode.o.aim) {
         const a = this.area?.preview;
         if (mode.o.aim.kind === "line" && !mode.aim) lines.push(h("span", { textContent: "Point where the line starts, then Enter." }));
         else if (!this.hover) lines.push(h("span", { textContent: `Point at a square to aim it${mode.o.aim.kind === "direction" ? ": the way it goes" : ""}.` }));
@@ -905,7 +921,7 @@ export class TacticalScreen {
         const took = this.area?.preview?.affected ?? [];
         if (took.length > 1 || (took.length === 1 && took[0] !== this.current(t))) lines.push(h("span", { textContent: `Takes, in order: ${took.map(n).join(", ")}` }));
       }
-      lines.push(
+      if (!mode.o.targetCount) lines.push(
         h("span", {
           class: "dim",
           textContent: this.armed ? "Press Enter again to go ahead · Esc back" : mode.o.aim ? "Point or use the arrows to aim · Enter uses it · Esc back" : "← → choose · Enter uses it · Esc back",
@@ -920,6 +936,7 @@ export class TacticalScreen {
       lines.push(h("span", { textContent: `${m.name}: moves left ${t.movement_left[m.id] ?? 0}` }));
       // B/X: a caster hit before their turn loses the declared spell, and has nothing else to do this round.
       if (t.disrupted.includes(m.id)) lines.push(h("span", { class: "bad", textContent: `${m.name} was hit before casting: the spell is lost, and with it this round. Done (Space) goes on.` }));
+      else if (t.casting.includes(m.id)) lines.push(h("span", {textContent: "Choose Cast or Read in the declared magic panel below."}));
       else if (p?.attacks.length) lines.push(h("span", { textContent: `Can strike: ${[...new Set(p.attacks.map((a) => n(a.target_id)))].join(", ")}` }));
       else if (p?.move_rejection) lines.push(h("span", { class: "dim", textContent: why(p.move_rejection) }));
       if (this.armed.startsWith("tap:")) lines.push(h("span", { class: "dim", textContent: "Tap again to go" }));
@@ -936,9 +953,12 @@ export class TacticalScreen {
       // Kept between redraws, so a list the player has open isn't rebuilt under them.
       if (this.declEl?.key !== this.declKey || this.declEl.preview !== this.declPreview) this.declEl = { key: this.declKey, preview: this.declPreview, el: this.declarationPanel() };
       if (this.declSide.firstChild !== this.declEl.el) this.declSide.replaceChildren(this.declEl.el);
+    } else if (this.preview && !this.show && !this.sending && this.preview.character_id === this.selected &&
+      (this.magicList === "magic" || (this.mode.kind === "move" && t.casting.includes(this.selected)))) {
+      this.declSide.replaceChildren(this.magicPanel(t, this.magicList !== "magic"));
     } else if (this.declSide.firstChild !== this.declWait) this.declSide.replaceChildren(this.declWait);
     if (t.round_open || this.show) {
-      if (this.magicList && this.preview) out.push(this.magicPanel());
+      if (this.magicList === "ready" && this.preview) out.push(this.magicPanel(t));
       else if (this.itemList && floorItemsOn()) out.push(this.itemPanel(t));
     }
     // The card: the creature under the cursor, else the member giving orders.
@@ -1058,6 +1078,7 @@ export class TacticalScreen {
       "div",
       { class: "tg-decl" },
       h("strong", { textContent: "Declarations" }),
+      h("small", {class:"hint"}, "Choose magic before Fight. On the caster’s turn, cast or read it here."),
       ...rows,
     );
   }
@@ -1072,7 +1093,9 @@ export class TacticalScreen {
     const declarations = [...this.declaring.entries()]
       .filter(([id, d]) => this.declPreview?.members.some((o) => o.character_id === id) && (d.move || d.weapon || d.magic || d.gaze))
       .map(([id, d]) => {
-        const [kind, rest] = d.magic.split(":") as [string, string | undefined];
+        const delimiter = d.magic.indexOf(":");
+        const kind = d.magic.slice(0, delimiter);
+        const rest = d.magic.slice(delimiter + 1);
         const [spell, rev] = (rest ?? "").split("|");
         return {
           character_id: id,
@@ -1085,6 +1108,7 @@ export class TacticalScreen {
         };
       });
     this.declaring.clear();
+    this.declSide.scrollTop = 0;
     this.declEl = null;
     return { command_type: "declare_tactical_round", declarations } as AnyCommand;
   }
@@ -1122,26 +1146,39 @@ export class TacticalScreen {
   }
 
   /** The member's magic: spells declared, items, turning, give and wake, each with why it can't be done. */
-  private magicPanel(): HTMLElement {
+  private magicPanel(t: TacticalView, declaredOnly = false): HTMLElement {
     const p = this.preview!;
     const names = this.game.names;
-    const ready = this.magicList === "ready";
+    const ready = this.magicList === "ready" && !declaredOnly;
     const free = this.game.view?.encounter?.readying_takes_action === false;
-    const items = p.magic.filter((o) => (o.action === "ready_item") === ready).map((o) => {
+    const id = p.character_id;
+    const declared = (o: MagicOption) => matchesDeclaration(t, id, o);
+    const actions: MagicOption[] = p.magic.filter(o => declaredOnly ? declared(o) : (o.action === "ready_item") === ready);
+    const panel = h("div", { class: "tg-magic-list" });
+    const caster = names.get(id) ?? id;
+    const title = ready ? `Ready a weapon or shield${free ? "" : " (takes the turn)"}` : `${caster} · ${declaredOnly ? "Declared magic" : "Magic and items"}`;
+    panel.append(h("strong", {}, title));
+    if (!ready && t.disrupted.includes(id)) panel.append(h("span",{class:"bad"}, "Hit before casting. The spell is lost this round."));
+    else if (!ready && t.casting.includes(id) && !actions.some(declared))
+      panel.append(h("span", { class: "why" }, p.rejection ? reason(p.rejection,names) : "Declared magic is unavailable this turn."));
+    else if (!ready && !t.casting.includes(id) && !actions.some(declared))
+      panel.append(h("small", {class:"hint"}, "To cast or read a scroll, declare it before Fight next round."));
+    for (const o of actions.sort((a,b) => Number(declared(b)) - Number(declared(a)))) {
       const usable = magicUsable(o);
-      return h(
-        "button",
-        { type: "button", class: "tg-magic", disabled: !usable, title: o.rejection ? reason(o.rejection, names) : "", onclick: () => this.chooseMagic(o) },
-        this.magicLabel(o),
-        !usable && o.rejection ? h("small", { textContent: reason(o.rejection, names) }) : null,
-      );
-    });
-    return h("div", { class: "tg-magic-list" }, h("strong", { textContent: ready ? `Ready a weapon or shield${free ? "" : " (takes the turn)"}` : "Magic and items" }), ...(items.length ? items : [h("span", { class: "dim", textContent: ready ? "Nothing in the pack to ready." : "Nothing to cast or use." })]));
+      const why = usable ? "" : o.rejection ? reason(o.rejection, names) : "No legal target in range.";
+      const hint = why || (o.targetCount ? `Choose ${o.targetCount} missile targets` : declared(o) ? o.aim ? "Aim on the grid" : o.targets.length ? "Choose a target" : "Use immediately" : "");
+      panel.append(h("button",
+        { type: "button", class: declared(o) ? "tg-magic primary" : "tg-magic", disabled: !usable, title: why, onclick: () => this.chooseMagic(o) },
+        this.magicLabel(o), hint ? h("small", {}, hint) : null));
+    }
+    if (!actions.length && !declaredOnly) panel.append(h("span", {class:"dim"}, ready ? "Nothing in the pack to ready." : "Nothing to cast or use."));
+    return panel;
   }
 
   /** Show or hide one of the lists of the member's options. */
   private toggleList(list: "magic" | "ready") {
     this.magicList = this.magicList === list ? false : list;
+    this.declSide.scrollTop = 0;
     this.itemList = false;
     this.redraw();
   }
@@ -1262,7 +1299,11 @@ export class TacticalScreen {
       const o = m.o;
       if (!o.aim) {
         const target = this.current(t);
-        if (target || o.accepted_untargeted) await this.send(magicCommand(id, o, { target }));
+        if (o.targetCount && target) {
+          const picks = [...(m.picks ?? []), target];
+          if (picks.length < o.targetCount) return this.setMode({...m,picks});
+          await this.send(magicCommand(id, o, {targets:picks}));
+        } else if (target || o.accepted_untargeted) await this.send(magicCommand(id, o, { target }));
         return;
       }
       if (!at) return;
@@ -1306,7 +1347,7 @@ export class TacticalScreen {
     const k = JSON.stringify([this.previewKey, o.action, o.spell_id, o.spell_mode, o.item_id, aim, toward, target]);
     const hit = this.areaCache.get(k);
     if (hit) return hit;
-    const body = (magicCommand(id, o, { aim, toward, target }) as unknown as { action: never }).action;
+    const body = magicCommand(id, o, { aim, toward, target }).action;
     try {
       const a = await this.game.api.call("preview_tactical_area", { path: { session_id: sid }, body });
       if (this.areaCache.size > 200) this.areaCache.clear();
@@ -1320,7 +1361,7 @@ export class TacticalScreen {
   /** Preview the area at the cursor, for the magic mode's shading. */
   private async previewArea() {
     const m = this.mode;
-    if (m.kind !== "magic") return;
+    if (m.kind !== "magic" || m.o.targetCount) return;
     // A spell at a target (sleep at a group): who it would take.
     if (!m.o.aim) {
       const target = m.o.targets[m.i] ?? null;
@@ -1472,20 +1513,12 @@ export class TacticalScreen {
         btn("Quick round", "R", "Every member fights as Quick would, for a whole round", () => this.quickRound()),
         speed,
       ];
-    const names = this.game.names;
-    const members = t.acting.map((id, i) =>
-      h(
-        "button",
-        { type: "button", "aria-pressed": String(id === this.selected), disabled: busy, title: `Give ${names.get(id) ?? id} orders (${i + 1})`, onclick: () => this.select(id) },
-        names.get(id) ?? id,
-      ),
-    );
     const p = this.preview;
     const m = this.mode;
     const id = this.selected;
     const can = !!p && !p.rejection && !!id;
     const pressed = (on: boolean) => (on ? "on" : "");
-    const out: HTMLElement[] = [...members, h("span", { class: "sep" })];
+    const out: HTMLElement[] = [];
     out.push(btn("Move", "M", "Walk: click a tinted square, or into the dark beyond what's been seen", () => this.setMode({ kind: "move" }), pressed(m.kind === "move"), !can));
     out.push(btn("Attack", "A", "Choose a foe to strike", () => this.attackMode(), pressed(m.kind === "attack"), !can || !attackTargets(p!).length));
     const ready = p?.magic.filter((o) => o.action === "ready_item").length ?? 0;

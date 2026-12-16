@@ -4,6 +4,7 @@
 import { spriteSvg } from "../art/sprites";
 import { itemIcon } from "../art/items";
 import type { AnyCommand, MemberView, PlayerView } from "../engine/api";
+import { bookStatus } from "./preparation";
 import { act, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import type { Game } from "./store";
@@ -26,6 +27,7 @@ export interface Carried {
   where: "pack" | "armour" | "shield" | "wielded" | "ring" | "valuable";
   value_gp?: number | null;
   weight?: number | null;
+  spells?: string[];
 }
 
 type RawItem = {
@@ -68,7 +70,7 @@ export function carriedBy(m: MemberView, v: PlayerView): Carried[] {
             ? // A spell scroll the party has identified says which spells are on it.
               `Scroll of ${i.spells.map((sp) => v.spell_names[sp] ?? sp.replace(/_/g, " ")).join(" and ")}`
             : (v.item_names[ref] ?? i.display ?? ref);
-    return { ref, name, quantity: q, kind, type: i.template?.item_type ?? (kind === "magic_item" ? "magic" : kind), where, value_gp: i.value_gp, weight: i.template?.weight_coins ?? i.weight_coins };
+    return { ref, name, quantity: q, kind, spells: kind === "magic_item" && i.identified ? i.spells : undefined, type: i.template?.item_type ?? (kind === "magic_item" ? "magic" : kind), where, value_gp: i.value_gp, weight: i.template?.weight_coins ?? i.weight_coins };
   };
   return [
     ...(inv.wielded ?? []).map((i) => one(i, "wielded")),
@@ -78,6 +80,32 @@ export function carriedBy(m: MemberView, v: PlayerView): Carried[] {
     ...(inv.items ?? []).map((i) => one(i, "pack")),
     ...(inv.valuables ?? []).map((i) => one(i, "valuable")),
   ];
+}
+
+/** Learn first so a rejected attempt never costs a scroll. The spell id
+ * alone cannot identify which copy the player picked in the pack. */
+export async function recordScroll(game: Game, memberId: string, scrollId: string, spellId: string): Promise<boolean> {
+  const view = game.view;
+  const member = view?.party.find(m => m.id === memberId);
+  if (!view || !member || !game.can("learn_spell") || !member.learnable_spells.includes(spellId)) return false;
+  const scroll = carriedBy(member, view).find(t => t.where === "pack" && t.ref === scrollId && t.spells?.includes(spellId));
+  if (!scroll) return false;
+
+  const learned = await game.send({ command_type: "learn_spell", character_id: memberId, spell_id: spellId });
+  if (!learned?.accepted) return false;
+  game.busy = true;
+  try {
+    const removed = await game.referee({
+      command_type: "remove_item", source: "bx:record-scroll", character_id: memberId, item_id: scroll.ref, quantity: 1,
+    });
+    if (removed?.accepted) return true;
+  } catch {
+    // Learning and inventory removal are separate engine commands.
+  } finally {
+    game.busy = false;
+  }
+  game.say(`${member.name} learned ${view.spell_names[spellId] ?? spellId}, but scroll removal could not be confirmed. Check the pack.`, "bad");
+  return false;
 }
 
 export function purseOf(m: MemberView): Record<string, number> {
@@ -188,9 +216,16 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
     const acts: (HTMLElement | null)[] = [];
     if (t.where === "pack" && equippable(t)) acts.push(act("Equip", can("equip_item") ? null : "Not now", send({ command_type: "equip_item", character_id: m.id, item_id: t.ref } as AnyCommand)));
     if (t.where !== "pack" && t.where !== "valuable") acts.push(act("Unequip", can("unequip_item") ? null : "Not now", send({ command_type: "unequip_item", character_id: m.id, item_id: t.ref } as AnyCommand)));
+    for (const id of t.where === "pack" ? t.spells ?? [] : []) {
+      const status = bookStatus(m, v, id);
+      if (status) acts.push(h("small", { class: "hint" }, status));
+      else {
+        acts.push(act(`Record ${v.spell_names[id] ?? id}`, can("learn_spell") ? null : "Cannot record now", () => void recordScroll(game, m.id, t.ref, id)));
+      }
+    }
     acts.push(giveTo(t));
     if (can("drop_items")) acts.push(act("Drop", null, send({ command_type: "drop_items", character_id: m.id, item_ids: [t.ref] } as AnyCommand)));
-    const note = [WHERE[t.where], t.kind === "valuable" && t.value_gp ? `worth ${t.value_gp} gp` : ""].filter(Boolean).join(", ");
+    const note = [WHERE[t.where], t.spells?.some(id => m.learnable_spells.includes(id)) ? "Recording consumes the whole scroll" : "", t.kind === "valuable" && t.value_gp ? `worth ${t.value_gp} gp` : ""].filter(Boolean).join(", ");
     return h("li", {}, itemPic(t), h("div", { class: "grow" }, cap(t.name), note ? h("small", { textContent: note }) : null), h("div", { class: "acts" }, ...acts));
   });
   const coinGive =
@@ -221,8 +256,8 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
   );
 
   // The spell book --------------------------------------------------------------------------------
-  const spellName = (id: string) => v.spell_names[id] ?? id;
-  const memorized = (m.memorized_spells as { spell_id: string }[]).map((s) => spellName(s.spell_id));
+  const spellName = (id: string) => `L${v.spell_levels[id] ?? "?"} ${v.spell_names[id] ?? id}`;
+  const memorized = m.memorized_spells.map(s => s.reversed ? v.reversed_spell_names[String(s.spell_id)] : spellName(String(s.spell_id)));
   const book =
     m.spell_book.length || m.learnable_spells.length || m.spell_slots.some((n) => n > 0)
       ? h(
@@ -230,10 +265,10 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
           { class: "item wide" },
           h("strong", { textContent: "Spells" }),
           h("p", { textContent: `Slots by level: ${m.spell_slots.filter((n, i) => n > 0 || i === 0).join(" / ")}.` }),
-          m.spell_book.length ? h("p", { textContent: `Spell book: ${m.spell_book.map(spellName).join(", ")}.` }) : null,
+          m.spell_book.length ? h("p", { textContent: `Spell book: ${m.spell_book.map(spellName).join(", ")}.` }) : m.learnable_spells.length ? h("p", {}, "Your spell book is empty.") : null,
           h("p", { textContent: memorized.length ? `Memorized: ${memorized.join(", ")}.` : m.needs_sleep_to_prepare ? "Nothing memorized: needs a night's sleep, then prepare in Cast." : "Nothing memorized: prepare spells in Cast." }),
-          m.learnable_spells.length
-            ? h("div", { class: "acts" }, h("span", { textContent: "Learn:" }), ...m.learnable_spells.map((id) => act(spellName(id), can("learn_spell") ? null : "Not now", send({ command_type: "learn_spell", character_id: m.id, spell_id: id } as AnyCommand))))
+          m.spell_book.length || m.learnable_spells.length
+            ? h("small", { class: "hint" }, "Buy an arcane scroll at the Magic shop, then choose Record in your pack to consume the scroll and learn the spell. Each level holds as many spells as you have slots. Open Cast to prepare spells. Rest overnight between preparations.")
             : null,
         )
       : null;

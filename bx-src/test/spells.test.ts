@@ -1,3 +1,4 @@
+import { importPremade, premadeAt } from "../src/game/premades/pool";
 // Spells in battle for a first-level party: a declared spell is cast, by the player or by Quick.
 import { describe, expect, it } from "vitest";
 import type { AnyCommand, TacticalTurnPreview, TacticalView } from "../src/engine/api";
@@ -5,16 +6,17 @@ import { sendAsReferee } from "../src/module/runtime";
 import { premadeParty } from "./premade-party";
 import { buildProving, PROVING_DUNGEON } from "../src/game/adventures/proving-source";
 import { bootNodeEngine } from "./node-engine";
-import { quickCommand, quickPartyCommand, quickTurn, tacticalOf } from "../src/game/tactical";
+import { turnPreview, matchesDeclaration, magicUsable, quickCommand, quickPartyCommand, quickTurn, tacticalOf } from "../src/game/tactical";
 import { Game } from "../src/game/store";
 import { SCROLL_GP_PER_LEVEL, buyScroll, canRead, loadShopSpells } from "../src/game/magic-shop";
 import { gpWorth, purseOf } from "../src/game/sheet";
 
 describe("a declared spell", () => {
-  it("is cast by Quick, at the nearest foe: an elf's magic missile", async () => {
+  it.each([1, 6])("casts Magic Missile at the nearest foe at level %i", async (level) => {
     const { player: api } = await bootNodeEngine();
     const info = await api.call("upload_adventure", { body: buildProving().doc as never, role: "referee" });
     const chars = await premadeParty(api, ["Ragnor", "Faelan", "Imra"]);
+    if (level === 6) chars[1] = await importPremade(api, {...(await premadeAt("Imra", 6))!, name:"Test mage"});
     const s = await api.call("create_session", { body: { adventure_id: info.id!, character_ids: chars, seed: 5, ruleset: { combat_mode: "tactical" } }, role: "referee" });
     const path = { session_id: s.id };
     const send = async (c: Record<string, unknown>) => {
@@ -24,7 +26,8 @@ describe("a declared spell", () => {
     };
     // A night's sleep in town, then the spells of the day.
     const party = (await send({ command_type: "rest", kind: "night" })).view!.party;
-    const elf = party.find((m) => m.name === "Faelan")!.id;
+    const elf = party[1]!.id;
+    await send({ command_type: "learn_spell", character_id: elf, spell_id: "magic_missile" });
     await send({ command_type: "prepare_spells", character_id: elf, selections: [{ spell_id: "magic_missile" }] });
     await send({ command_type: "enter_dungeon", dungeon_id: PROVING_DUNGEON });
     for (const item_id of ["torch", "tinder_box"])
@@ -57,7 +60,11 @@ describe("a declared spell", () => {
     let cast: { event_type: string; target_ids?: string[] } | undefined;
     for (let i = 0; i < 30 && t?.round_open && !cast; i++) {
       if (t.acting.includes(elf)) {
-        const q = await quickTurn(api, s.id, t, await api.call("preview_tactical_turn", { path: { session_id: s.id, character_id: elf } }));
+        const preview = await turnPreview(api,s.id,elf,t);
+        if (level === 6) expect(preview.magic.find(o=>o.action==="cast")).toMatchObject({targetCount:3,rejection:null});
+        expect(t.casting).toContain(elf);
+        expect(preview.magic.some(o => matchesDeclaration(t, elf, o) && magicUsable(o) && o.action === "cast")).toBe(true);
+        const q = await quickTurn(api, s.id, t, preview);
         const o = await send(q.command as never);
         cast = (o.events as unknown as { event_type: string; target_ids?: string[] }[]).find((e) => e.event_type === "spell_cast");
         expect(cast, `Quick sent ${JSON.stringify(q.command)}`).toBeTruthy();
@@ -150,8 +157,13 @@ describe("the magic shop", () => {
     let read: string[] = [];
     for (let i = 0; i < 30 && t?.round_open; i++) {
       const who = t.acting.includes(elf.id) ? elf.id : null;
-      const cmd = who
-        ? (await quickTurn(api, s.id, t, await api.call("preview_tactical_turn", { path: { session_id: s.id, character_id: who } }))).command
+      const preview = who ? await api.call("preview_tactical_turn", { path: { session_id: s.id, character_id: who } }) : null;
+      if (preview) {
+        expect(t.casting).toContain(elf.id);
+        expect(preview.magic.some(o => matchesDeclaration(t, elf.id, o) && magicUsable(o) && o.item_id === scroll!.instance_id)).toBe(true);
+      }
+      const cmd = preview
+        ? (await quickTurn(api, s.id, t, preview)).command
         : await quickPartyCommand(api, s.id, o.view!);
       o = await api.call("send_command", { path, body: cmd!, query: { include: "view" } });
       expect(o.accepted, JSON.stringify(o.rejections)).toBe(true);

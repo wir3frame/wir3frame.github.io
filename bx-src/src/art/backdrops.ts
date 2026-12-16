@@ -1,3 +1,4 @@
+import { dungeonBanner } from "./dungeon-banner";
 import { landscape } from "./landscape";
 // Backdrops: the sky for any hour, the town scene, the combat board's backgrounds, the title
 // banner and the compass. Everything here is drawn to a given width and height.
@@ -125,13 +126,13 @@ export function compass(facing: string, size = 44): string {
   return `<svg class="compass" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="Facing ${esc(facing)}">${defs}<circle cx="32" cy="33.5" r="30" fill="#000" opacity="0.3"/><circle cx="32" cy="32" r="30" fill="url(#${id}-face)" stroke="url(#${id}-rim)" stroke-width="3"/><circle cx="32" cy="32" r="28" fill="none" stroke="#000" stroke-opacity="0.4" stroke-width="1"/><circle cx="32" cy="32" r="14" fill="none" stroke="#3e3858" stroke-width="1"/>${ticks}${letters}${needle}<path d="M12 22 A22 22 0 0 1 30 9" stroke="#fff" stroke-opacity="0.22" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 }
 
-/** The same valley as the live town, with a gilt seal on the western ridge. */
+/** A gilt seal beside the torchlit dungeon entrance. */
 export function titleBanner(title = "BX", subtitle = "", w = 720, h = 260): string {
   const id = uniq("seal");
   const ticks = Array.from({length:32},(_,i)=>`<path transform="rotate(${i*11.25} 143 128)" d="M143 22l3 5 -3 5 -3 -5Z" fill="#dfbb78" opacity="${i%4?.45:1}"/>`).join("");
   return `<svg class="title-banner" viewBox="0 0 720 260" width="${w}" height="${h}" role="img" aria-label="${esc(title)}">
     <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#ffedb6"/><stop offset="1" stop-color="#b68042"/></linearGradient></defs>
-    <svg width="720" height="260" viewBox="0 0 900 325" overflow="hidden">${landscape("Brackenford",skyAt(18),[],true)}</svg>
+    ${dungeonBanner(id)}
     <path d="M0 0H257L288 32V228L257 260H0Z" fill="#101921" fill-opacity=".96" stroke="#bc9259"/>
     <g fill="none" stroke="#927142"><circle cx="143" cy="128" r="96"/><circle cx="143" cy="128" r="106"/></g>${ticks}
     <text x="143" y="162" text-anchor="middle" class="title-text" font-size="95" fill="url(#${id})">${esc(title)}</text>

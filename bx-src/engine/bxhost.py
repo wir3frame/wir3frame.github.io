@@ -23,6 +23,18 @@ anyio.to_thread.run_sync = _run_inline
 from bxapi.app import create_app  # noqa: E402  (after the thread patch)
 from bxapi.openapi import _FixedSettings  # noqa: E402
 from bxapi.settings import ApiKey  # noqa: E402
+from osrlib.crawl.session import GameSession  # noqa: E402
+
+
+class _RestedSession(GameSession):
+    @classmethod
+    def new(cls, *args, **kwargs):
+        game = super().new(*args, **kwargs)
+        # Credit the night before the adventure without advancing time or consuming supplies.
+        # Each caster can prepare once per sleep. Restored games bypass this factory.
+        game.sleep_count = 1
+        return game
+
 
 PLAYER_KEY = "bx-local-player-key-0001"
 REFEREE_KEY = "bx-local-referee-key-0001"
@@ -46,6 +58,7 @@ def start(database: str = ":memory:", client: str = "bx", max_party: int = MAX_P
     import bxapi.session_manager
 
     bxapi.session_manager.MAX_PARTY_SIZE = max_party
+    bxapi.session_manager.GameSession = _RestedSession if client == "bx" else GameSession
     keys = (
         ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),
         ApiKey.model_validate({"client": client, "key": REFEREE_KEY, "role": "referee"}),

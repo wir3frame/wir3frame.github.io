@@ -1,6 +1,7 @@
 // The UA-style play screen: viewport, party roster, text window and menu bar. Every action is a
 // bxapi command sent through the Game store; buttons the rules would refuse are greyed out with
 // osrlib's reason where the view supplies one.
+import { hosts, townVisit } from "../art/town-scenes";
 import { compass } from "../art/backdrops";
 import { itemIcon } from "../art/items";
 import { monsterSmallpic } from "../art/monsters";
@@ -12,6 +13,8 @@ import { type BattleSummary, summarize, summaryPanel } from "./after-battle";
 import { tacticalOf } from "./tactical";
 import { TacticalScreen } from "./grid";
 import { lookFor, portraitSvg, svgEl } from "./looks";
+import { ShopFeedback } from "./shop-feedback";
+import { prepareForm } from "./preparation";
 import { characterSheet } from "./sheet";
 import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
@@ -31,17 +34,19 @@ import { EventRuntime, holds } from "../module/runtime";
 import { DialogUI } from "./events";
 import { SetPieces } from "./setpieces";
 import { FloorItems, floorItemsOn } from "./floor-items";
-import { areaArtMarkup, useModuleArt } from "./pictures";
+import { areaArtMarkup, useModuleArt, speakerLook, npcPortrait } from "./pictures";
 
 type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "magic" | "temple" | "sell" | "tavern" | "inn";
 /** Town services: opened from the town scene, not the menu bar. */
-const SERVICES: Menu[] = ["shop", "magic", "temple", "sell", "tavern", "inn"];
+const SERVICES = Object.keys(hosts) as Menu[];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
 const COMPASS: Record<string, string> = { north: "N", east: "E", south: "S", west: "W" };
 
 export class PlayScreen {
   private viewport: Viewport;
+  private townAction: string | null = null;
   private menu: Menu | null = null;
+  private shopFeedback = new ShopFeedback();
   private selected: string | null = null;
   private shown = 0;
   private dungeonNames = new Map<string, string>();
@@ -265,7 +270,13 @@ export class PlayScreen {
     this.viewport.setMonsters(v.encounter?.groups ?? []);
     if (!h0 || !ex) {
       const stones = Array.from({ length: 6 }, (_, i) => this.events?.flag(`ward${i+1}.set`) === true);
-      this.viewport.showTown(v.town_name, v.hour, stones);
+      const bx = this.dialog.sidecar;
+      const speaker = this.dialog.speakerId ?? (this.townAction && bx?.npcs?.[this.townAction] ? this.townAction : null);
+      const service = this.menu && SERVICES.includes(this.menu) ? this.menu : null;
+      const place = speaker ?? service;
+      const guest = speaker ? speakerLook(bx, speaker) ?? npcPortrait(bx, speaker, 300) : null;
+      const visit = v.mode === "town" && place ? townVisit(place, guest, v.hour ?? 12, stones) : undefined;
+      this.viewport.showTown(v.town_name, v.hour, stones, visit);
       $("where").textContent = v.town_name;
       $("compass").textContent = "";
       return;
@@ -287,9 +298,11 @@ export class PlayScreen {
   }
 
   private drawRoster() {
-    const sel = this.member?.id;
+    const battle = this.grid.active && this.menu !== "view";
+    const sel = battle ? this.grid.actor : this.member?.id;
     $("roster").replaceChildren(
       ...this.view.party.map((m) => {
+        const available = !battle || this.grid.canSelect(m.id);
         const hp = Math.max(0, m.current_hp);
         const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
         const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
@@ -298,8 +311,10 @@ export class PlayScreen {
           "tr",
           {
             class: m.id === sel ? "selected" : "",
-            title: "Select: the member who acts in menus",
+            title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
+            "aria-disabled": String(!available),
             onclick: () => {
+              if (battle) return this.grid.select(m.id);
               this.selected = m.id;
               this.render(null);
             },
@@ -371,7 +386,7 @@ export class PlayScreen {
     }
     // A module's event takes the scene until the player answers it.
     if (this.dialog.open) {
-      this.dialog.draw(el);
+      this.dialog.draw(el, v.mode === "town");
       return;
     }
     // A battle just won (or left): what it came to, until the player goes on.
@@ -386,7 +401,15 @@ export class PlayScreen {
       return;
     }
     const actions = (this.events?.actions() ?? []).map((a) =>
-      h("button", { type: "button", class: "event-action", textContent: a.label, onclick: () => void this.events!.runAction(a.id).then(() => this.render(null)) }),
+      h("button", { type: "button", class: "event-action", textContent: a.label, onclick: async () => {
+        if (v.mode === "town") this.townAction = a.id;
+        try {
+          await this.events!.runAction(a.id);
+        } finally {
+          this.townAction = null;
+          this.render(null);
+        }
+      } }),
     );
     switch (v.mode) {
       case "town": {
@@ -573,7 +596,9 @@ export class PlayScreen {
   }
 
   private toggle(m: Menu) {
+    if (m === "shop" || m === "magic") this.shopFeedback.reset();
     this.menu = this.menu === m || m === "move" ? null : m;
+    if (this.menu === "view" && this.grid.actor) this.selected = this.grid.actor;
     if (this.menu === "shop" && !this.catalog)
       void loadCatalog(this.game.api).then(
         (c) => {
@@ -590,6 +615,10 @@ export class PlayScreen {
         },
         (e: unknown) => this.game.say(`The magic shop is shut: ${e instanceof Error ? e.message : String(e)}`, "bad"),
       );
+    if (this.view.mode === "town") {
+      this.drawViewport(null);
+      this.drawScene();
+    }
     this.drawMenubar();
     this.drawSheet();
   }
@@ -694,8 +723,8 @@ export class PlayScreen {
       cast: () => this.castSheet(),
       party: () => partySheet(this.game, m),
       journal: () => this.journalSheet(),
-      shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
-      magic: () => (m ? magicShopSheet(this.game, m, this.shopSpells) : []),
+      shop: () => (m ? shopSheet(this.game, m, this.catalog, this.shopFeedback) : []),
+      magic: () => (m ? magicShopSheet(this.game, m, this.shopSpells, this.shopFeedback) : []),
       temple: () => templeSheet(this.game),
       sell: () => sellSheet(this.game),
       tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
@@ -910,17 +939,17 @@ export class PlayScreen {
   private castSheet(): HTMLElement[] {
     const v = this.view;
     const h0 = here(v);
-    const names = this.game.names;
     const out: HTMLElement[] = [];
     const casters = v.party.filter((m) => m.spell_slots.some((n) => n > 0));
     if (!casters.length) return [h("p", { textContent: "Nobody in the party casts spells." })];
     for (const m of casters) {
       const copies = (m.memorized_spells as { spell_id: string; reversed?: boolean }[]) ?? [];
       const card = h("div", { class: "item" }, h("strong", { textContent: m.name }));
-      if (!copies.length) {
-        card.append(h("span", { class: "why", textContent: m.can_prepare_now ? "No spells memorized yet." : m.needs_sleep_to_prepare ? "Needs a night's sleep to prepare spells." : "No spells memorized." }));
-        if (m.can_prepare_now && m.preparable_spells.length) card.append(this.prepareForm(m));
-      }
+      if (!m.spell_book.length && m.learnable_spells.length)
+        card.append(h("p", { class: "hint" }, "Empty spell book. Buy an arcane scroll at the Magic shop. Open View, select this caster and choose Record beside the scroll." + (m.needs_sleep_to_prepare ? " Rest at the inn before preparing again." : " Return here to prepare spells.")));
+      else if (m.can_prepare_now) card.append(prepareForm(this.game, m));
+      else card.append(h("p", {class:"hint",textContent:m.needs_sleep_to_prepare ? "Rest overnight before preparing a new list." : "Cannot prepare spells right now."}));
+      card.append(h("strong",{}, copies.length ? "Memorized" : "No spells memorized"));
       const seen = new Set<string>();
       for (const c of copies) {
         const key = `${c.spell_id}:${c.reversed ? 1 : 0}`;
@@ -949,23 +978,7 @@ export class PlayScreen {
       }
       out.push(card);
     }
-    void names;
-    return [h("div", { class: "grid" }, ...out)];
-  }
-
-  /** Fill the caster's slots from the spells they may prepare: a simple first-come form. */
-  private prepareForm(m: MemberView): HTMLElement {
-    const v = this.view;
-    const pick = h("select", { "aria-label": "Spell to prepare" }, ...m.preparable_spells.filter((id) => (v.spell_levels[id] ?? 1) === 1).map((id) => h("option", { value: id, textContent: v.spell_names[id] ?? id })));
-    const slots = m.spell_slots[0] ?? 0;
-    return h(
-      "div",
-      { class: "acts" },
-      pick,
-      act(`Prepare (${slots} at level 1)`, null, () =>
-        void this.game.send({ command_type: "prepare_spells", character_id: m.id, selections: Array.from({ length: slots }, () => ({ spell_id: pick.value })) } as AnyCommand),
-      ),
-    );
+    return [h("div", { class: "grid spell-cards" }, ...out)];
   }
 }
 

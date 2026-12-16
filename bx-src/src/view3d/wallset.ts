@@ -285,6 +285,8 @@ export function hash(text: string): number {
 export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron" | "accent" | "liquid" | "stain" | "crack" | "moss" | "hole" | "brass" | "soot";
 
 export interface Block {
+  /** Plain wall courses, replaceable independently of larger architectural details. */
+  masonry?: boolean;
   u0: number;
   u1: number;
   v0: number;
@@ -314,7 +316,7 @@ export function stoneLayout(seed: number): Block[] {
       const u0 = Math.max(0, u);
       const u1 = Math.min(1, u + w);
       if (u1 - u0 > 0.04) {
-        out.push({ u0: u0 + GAP / 2, u1: u1 - GAP / 2, v0: c * h + GAP / 2, v1: (c + 1) * h - GAP / 2, tone: r() * 2 - 1 });
+        out.push({ masonry: true, u0: u0 + GAP / 2, u1: u1 - GAP / 2, v0: c * h + GAP / 2, v1: (c + 1) * h - GAP / 2, tone: r() * 2 - 1 });
       }
       u += w;
     }
@@ -389,7 +391,7 @@ export function brickLayout(seed: number): Block[] {
       const w = 0.17 + r() * 0.04;
       const u0 = Math.max(0, u);
       const u1 = Math.min(1, u + w);
-      if (u1 - u0 > 0.03) out.push({ u0: u0 + g / 2, u1: u1 - g / 2, v0: c * h + g / 2, v1: (c + 1) * h - g / 2, tone: r() * 2 - 1 });
+      if (u1 - u0 > 0.03) out.push({ masonry: true, u0: u0 + g / 2, u1: u1 - g / 2, v0: c * h + g / 2, v1: (c + 1) * h - g / 2, tone: r() * 2 - 1 });
       u += w;
     }
   }
@@ -500,7 +502,7 @@ export function courses(r: () => number, v0: number, v1: number, rows: number, m
       const w = minW + r() * spread;
       const a = Math.max(0, u);
       const b = Math.min(1, u + w);
-      if (b - a > 0.04) out.push({ u0: a + gap / 2, u1: b - gap / 2, v0: v0 + c * h + gap / 2, v1: v0 + (c + 1) * h - gap / 2, tone: r() * 2 - 1 });
+      if (b - a > 0.04) out.push({ masonry: true, u0: a + gap / 2, u1: b - gap / 2, v0: v0 + c * h + gap / 2, v1: v0 + (c + 1) * h - gap / 2, tone: r() * 2 - 1 });
       u += w;
     }
   }
@@ -732,18 +734,18 @@ export function slabLayout(seed: number): Block[] {
 }
 
 /** Flagstones, and now and then a grave slab with a carved cross. */
-export function graveLayout(seed: number): Block[] {
+export function graveLayout(seed: number, flags = flagstones): Block[] {
   const r = rng(seed);
-  if (r() > 0.25) return flagstones(seed);
+  if (r() > 0.25) return flags(seed);
   const out: Block[] = [{ u0: 0.04, u1: 0.96, v0: 0.04, v1: 0.96, tone: -0.6 }, { u0: 0.22, u1: 0.78, v0: 0.12, v1: 0.88, tone: 0.5 }];
   out.push({ u0: 0.475, u1: 0.525, v0: 0.24, v1: 0.76, tone: -0.9 }, { u0: 0.34, u1: 0.66, v0: 0.56, v1: 0.6, tone: -0.9 });
   return out;
 }
 
 /** Sheets of ice with dark cracks and patches of frost. */
-export function iceFloorLayout(seed: number): Block[] {
+export function iceFloorLayout(seed: number, flags = flagstones): Block[] {
   const r = rng(seed ^ 0xf10e);
-  const out = flagstones(seed).map((b) => ({ ...b, tone: b.tone * 0.4 }));
+  const out = flags(seed).map((b) => ({ ...b, tone: b.tone * 0.4 }));
   for (let i = 0; i < 2; i++) {
     const u = 0.1 + r() * 0.35;
     const v = 0.25 + r() * 0.4;
@@ -763,10 +765,10 @@ export function iceFloorLayout(seed: number): Block[] {
 }
 
 /** Basalt flags, and in some cells a channel of molten rock running through. */
-export function lavaFloorLayout(seed: number): Block[] {
+export function lavaFloorLayout(seed: number, flags = flagstones): Block[] {
   const r = rng(seed ^ 0xf1a);
   if (r() > 0.4) {
-    const out = flagstones(seed);
+    const out = flags(seed);
     const u = 0.2 + r() * 0.6;
     out.push({ u0: u - 0.01, u1: u + 0.01, v0: 0.1, v1: 0.9, tone: 0, mat: "accent", poly: [[u - 0.008, 0.1], [u + 0.008, 0.1], [u + 0.06, 0.5], [u - 0.01, 0.9], [u - 0.02, 0.9], [u + 0.045, 0.5]] });
     return out;
@@ -782,7 +784,7 @@ export function lavaFloorLayout(seed: number): Block[] {
   return out;
 }
 
-export function floorLayout(style: WallStyle, seed: number): Block[] {
+export function floorLayout(style: WallStyle, seed: number, flags = flagstones): Block[] {
   switch (style) {
     case "wood":
       return boardsLayout(seed);
@@ -799,13 +801,13 @@ export function floorLayout(style: WallStyle, seed: number): Block[] {
     case "castle":
       return slabLayout(seed);
     case "crypt":
-      return graveLayout(seed);
+      return graveLayout(seed, flags);
     case "ice":
-      return iceFloorLayout(seed);
+      return iceFloorLayout(seed, flags);
     case "lava":
-      return lavaFloorLayout(seed);
+      return lavaFloorLayout(seed, flags);
     default:
-      return flagstones(seed);
+      return flags(seed);
   }
 }
 

@@ -40,7 +40,8 @@ describe("premade characters", () => {
                 alignment: p.alignment,
                 purchases: [...p.equip, ...p.carry].map((item_id) => ({ item_id })),
                 equip_item_ids: p.equip,
-                ...(p.spells ? { starting_spell_ids: p.spells } : {}),
+                // Creation requires one spell. The imported sample adventure begins with a blank book.
+                starting_spell_ids: ["magic_user","elf"].includes(p.class_id) ? ["sleep"] : [],
               } as never,
             });
           } catch (e) {
@@ -64,6 +65,8 @@ describe("premade characters", () => {
               .join(" | ")}`,
           );
         made.id = null;
+        made.spell_book = [];
+        made.memorized_spells = [];
         out.push(made);
       }
       writeFileSync("src/game/premades/premades.json", JSON.stringify(out) + "\n");
@@ -115,7 +118,6 @@ describe("premade characters", () => {
             await replace((await me()).inventory.worn_armour);
             await send({ command_type: "equip_item", item_id: gain.armour });
           }
-          for (const sp of gain.spells) await send({ command_type: "learn_spell", spell_id: sp });
           for (const m of gain.magic) {
             const before = new Set((await me()).inventory.items.map((x) => x.instance_id));
             await send({ command_type: "grant_item", item_id: m.id, quantity: 1, spell_ids: m.spells ?? [] });
@@ -130,6 +132,9 @@ describe("premade characters", () => {
             } else if (fresh.base_item_id && inv.wielded.some((w) => (w.base_item_id ?? w.template?.id) === fresh.base_item_id)) {
               // An enchanted form of the weapon in hand takes its place.
               await replace(inv.wielded.find((w) => (w.base_item_id ?? w.template?.id) === fresh.base_item_id));
+              await send({ command_type: "equip_item", item_id: fresh.instance_id });
+            } else if (fresh.base_item_id && fresh.base_item_id === p.upgradeWeapon) {
+              for (const held of inv.wielded) await send({ command_type: "unequip_item", item_id: idOf(held) });
               await send({ command_type: "equip_item", item_id: fresh.instance_id });
             } else if (fresh.base_item_id && inv.items.some((x) => x.instance_type === "item" && x.template?.id === fresh.base_item_id) && /^(sling|bow)_plus/.test(m.id))
               // A magic sling or bow takes the place of the plain one in the pack.
@@ -204,6 +209,32 @@ describe("premade characters", () => {
 });
 
 describe("premade levels", () => {
+  it("starts all arcane premades with empty books and funds for their first scroll", async () => {
+    const { loadPool, loadLevels } = await import("../src/game/premades/pool");
+    const { scrollPrice } = await import("../src/game/magic-shop");
+    const pool = [...await loadPool(), ...await loadLevels()];
+    const arcane = pool.filter(p => p.class_id === "elf" || p.class_id === "magic_user");
+    expect(arcane).toHaveLength(8 * TOP_LEVEL);
+    for (const caster of arcane) {
+      expect(caster.spell_book).toEqual([]);
+      expect(caster.memorized_spells).toEqual([]);
+      expect((caster.inventory as { purse: {gp:number} }).purse.gp).toBeGreaterThanOrEqual(scrollPrice({level:1}));
+    }
+  });
+
+  it("equips Bram's enchanted war hammer alongside his shield, keeping his hand axe", async () => {
+    const { loadLevels } = await import("../src/game/premades/pool");
+    for (const bram of (await loadLevels()).filter(p => p.name === "Bram")) {
+      const inv = bram.inventory as {wielded:unknown[];shield:unknown;items:unknown[]};
+      expect(inv.shield).toBeTruthy();
+      if (bram.level === 2) expect(inv.wielded[0]).toMatchObject({template:{id:"hand_axe"}});
+      else {
+        expect(inv.wielded[0]).toMatchObject({template_id:bram.level===6 ? "war_hammer_plus_2" : "war_hammer_plus_1",identified:true});
+        expect(inv.items).toContainEqual(expect.objectContaining({template:expect.objectContaining({id:"hand_axe"})}));
+      }
+    }
+  });
+
   it("has levels 2 to 6 of every premade, each stronger than the last, with its own magic item ids", async () => {
     const pool = (await import("../src/game/premades/premades.json")).default as unknown as { name: string; class_id: string; level: number; max_hp: number; xp: number }[];
     const levels = (await import("../src/game/premades/premade-levels.json")).default as unknown as typeof pool;
@@ -238,7 +269,7 @@ describe("premade levels", () => {
       const got = (await api.call("get_character", { path: { character_id: id } })) as unknown as { level: number; character: { spell_book: string[] } };
       expect(got.level).toBe(level);
       expect(await hasChanged(api, id)).toBe(false);
-      if (level === 3) expect(got.character.spell_book).toContain("web");
+      expect(got.character.spell_book).toEqual([]);
     }
     const roster = await api.call("list_characters", { query: { limit: 200 } });
     expect(roster.items.filter((c) => c.name === "Imra").map((c) => c.level)).toEqual([6]);
