@@ -1,28 +1,20 @@
-// The showcase module, The Sunstone of Wickhollow. Built from src/game/adventures/sunstone-source.ts
-// with the engine's own monster and item templates, it must match the committed
-// sunstone.bxmod.json (run with UPDATE_MODULE=1 to rewrite it), validate against osrlib and the
-// sidecar's ids, reach every room from the entrance, carry enough treasure per level for a party of
-// six to gain a level per dungeon level, and play: the winch, the rune gate's password, Thrain's
-// hammer, and taking the Sunstone home to win.
-import { readFileSync, writeFileSync } from "node:fs";
+// Legacy multilevel fixture for stairs, locks and quest regression tests.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { premadeParty } from "./premade-party";
 import type { AdventureDocument, AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure, Coins, LevelSpec } from "../src/engine/bxapi";
-import { pack, unpack } from "../src/module/bxmod";
+import { unpack } from "../src/module/bxmod";
 import { type EventUI, EventRuntime, type Page, sendAsReferee } from "../src/module/runtime";
 import { type Sidecar, validateSidecar } from "../src/module/sidecar";
-import { buildSunstone, SUNSTONE_NAME } from "../src/game/adventures/sunstone-source";
 import { bootNodeEngine } from "./node-engine";
 
-const FILE = fileURLToPath(new URL("../src/game/adventures/sunstone.bxmod.json", import.meta.url));
 const body = (doc: AdventureDocument) => doc as unknown as Record<string, unknown>;
 
 async function build(api: BxApi) {
-  const monster = async (id: string) => (await api.call("get_monster", { path: { monster_id: id } })) as unknown as Record<string, unknown>;
-  const gear = (await api.call("get_equipment_item", { path: { item_id: "crowbar" } })) as unknown as Record<string, unknown>;
-  return buildSunstone({ goblin: await monster("goblin"), acolyte: await monster("acolyte"), ogre: await monster("ogre"), gear });
+  const {adventure:doc, bx} = unpack(readFileSync(new URL("./fixtures/sunstone.bxmod.json",import.meta.url),"utf8"));
+  return {doc,bx:bx!};
 }
 
 async function catalogs(api: BxApi) {
@@ -45,20 +37,16 @@ function treasure(l: LevelSpec): number {
 }
 
 describe("The Sunstone of Wickhollow", () => {
-  it("is built from its source, validates, and every room can be reached", async () => {
+  it("validates, and every room can be reached", async () => {
     const { api } = await bootNodeEngine();
     const { doc, bx } = await build(api);
-    const text = `${JSON.stringify(pack(doc, bx), null, 1)}\n`;
-    if (process.env.UPDATE_MODULE) writeFileSync(FILE, text);
-    expect(unpack(readFileSync(FILE, "utf8")), "sunstone.bxmod.json is out of date: run with UPDATE_MODULE=1").toEqual(unpack(text));
-
     const check = await api.call("validate_adventure", { body: body(doc) });
     expect(check.valid, JSON.stringify(check).slice(0, 1500)).toBe(true);
     expect(check.unknown_fields).toEqual([]);
     expect(validateSidecar(bx, doc, await catalogs(api))).toEqual([]);
 
     const p = doc.payload as unknown as Adventure;
-    expect(p.name).toBe(SUNSTONE_NAME);
+    expect(p.name).toBe("The Sunstone of Wickhollow");
     const levels = p.dungeons[0]!.levels;
     expect(levels).toHaveLength(3);
     // Each level has its own wallset.

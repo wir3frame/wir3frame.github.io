@@ -37,7 +37,7 @@ describe("turning and picking", () => {
 });
 
 describe("the ground", () => {
-  const { adventure } = unpack(readFileSync(fileURLToPath(new URL("../src/game/adventures/sunstone.bxmod.json", import.meta.url)), "utf8"));
+  const { adventure } = unpack(readFileSync(fileURLToPath(new URL("./fixtures/sunstone.bxmod.json", import.meta.url)), "utf8"));
   const levels = (adventure.payload as unknown as { dungeons: { levels: LevelSpec[] }[] }).dungeons[0]!.levels;
 
   it("draws every Sunstone level as squares, with walls only round its floor", () => {

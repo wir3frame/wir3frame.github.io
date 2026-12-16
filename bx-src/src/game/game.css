@@ -593,6 +593,7 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 button.primary { background: #e5be79; color: #101921; box-shadow: inset 0 0 0 1px #ffdc97; }
 button.primary:hover:not(:disabled) { background: #f9d897; box-shadow: inset 0 0 0 1px #fff2c9; }
 .adventure-name { font: 16px/1.2 var(--read); }
+.adventure-level { margin-top: auto; color: var(--accent-2); font-size: 12px; }
 .adventure-tile.on { background: #2b3c42; box-shadow: inset 0 0 0 2px #162630, inset 0 0 0 3px #8e7148; }
 @media (max-width: 600px) {
   .sheethead { flex-wrap: wrap; }

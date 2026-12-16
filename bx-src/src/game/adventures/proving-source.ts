@@ -10,7 +10,7 @@ import type { AdventureDocument } from "../../engine/api";
 import { blankAdventure, payloadOf } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
 import type { Sidecar } from "../../module/sidecar";
-import { draw, enc } from "./sunstone-source";
+import { draw, enc } from "./dungeon-kit";
 
 export const PROVING_NAME = "The Proving Grounds";
 export const PROVING_DUNGEON = "grounds";

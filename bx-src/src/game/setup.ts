@@ -5,21 +5,25 @@ import type { Sidecar } from "../module/sidecar";
 import type { AdventureDocument } from "../engine/bxapi";
 import { closeSetPieceCells } from "../module/setpiece-place";
 import blackspur from "./adventures/blackspur.bxmod.json";
-import sunstone from "./adventures/sunstone.bxmod.json";
+import lowwater from "./adventures/lowwater.bxmod.json";
+import honeycomb from "./adventures/honeycomb.bxmod.json";
+import encore from "./adventures/encore.bxmod.json";
+import stormrent from "./adventures/stormrent.bxmod.json";
 import wardstones from "./adventures/wardstones.bxmod.json";
 
-/** The adventures BX ships, with their sidecars: the Sunstone, Blackspur and the Wardstones. Installed once, matched by name. */
-const BUNDLED: { doc: { payload: { name: string } }; bx?: Sidecar }[] = [
-  { doc: sunstone.adventure, bx: sunstone.bx as unknown as Sidecar },
-  { doc: blackspur.adventure, bx: blackspur.bx as unknown as Sidecar },
-  { doc: wardstones.adventure, bx: wardstones.bx as unknown as Sidecar },
-];
+/** Install the standalone expeditions in ascending order, alongside the campaign. */
+const BUNDLED = [blackspur, lowwater, honeycomb, encore, stormrent, wardstones].map((module) => ({
+  doc: module.adventure,
+  bx: module.bx as unknown as Sidecar,
+}));
 
 /** Adventures earlier versions of BX installed on first boot and no longer ship: removed on boot. */
-const RETIRED = new Set(["The Chapel Under the Hill", "The Bell of Greyfen"]);
+const RETIRED = new Set(["The Sunstone of Wickhollow", "The Chapel Under the Hill", "The Bell of Greyfen"]);
 
 /** Is this one of the adventures BX installs itself (so deleting it only lasts until the next boot)? */
 export const isBundled = (name: string) => BUNDLED.some((b) => b.doc.payload.name === name);
+
+export const recommendedLevel = (name: string) => BUNDLED.find((b) => b.doc.payload.name === name)?.doc.payload.party.min_level ?? 1;
 
 /** Where the digest of each bundled adventure BX installed is kept, by name. */
 const DIGEST_KEY = (name: string) => `bx.bundled.${name}`;
@@ -56,5 +60,5 @@ export async function installBundledAdventures(api: BxApi) {
   }
 }
 
-/** The sample party: premade first-level characters, one per class picked (src/game/premades). */
+/** The sample party: premade characters, one per class picked (src/game/premades). */
 export { createSampleParty } from "./premades/pool";

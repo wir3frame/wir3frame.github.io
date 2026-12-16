@@ -275,7 +275,7 @@ export class PlayScreen {
       const service = this.menu && SERVICES.includes(this.menu) ? this.menu : null;
       const place = speaker ?? service;
       const guest = speaker ? speakerLook(bx, speaker) ?? npcPortrait(bx, speaker, 300) : null;
-      const visit = v.mode === "town" && place ? townVisit(place, guest, v.hour ?? 12, stones) : undefined;
+      const visit = v.mode === "town" && place ? townVisit(place, guest, v.hour ?? 12, stones, v.town_name) : undefined;
       this.viewport.showTown(v.town_name, v.hour, stones, visit);
       $("where").textContent = v.town_name;
       $("compass").textContent = "";
@@ -293,7 +293,7 @@ export class PlayScreen {
     if (c?.cmd?.command_type === "move_party" && c.outcome && !c.outcome.accepted) this.viewport.bump(c.cmd.direction as Dir);
     const area = this.game.areaHere();
     const dungeon = this.dungeonNames.get(h0.dungeon) ?? h0.dungeon;
-    $("where").textContent = [dungeon, ex.name || `Level ${h0.level}`, area?.name].filter(Boolean).join(" · ");
+    $("where").textContent = [dungeon, ex.name === dungeon ? null : ex.name || `Level ${h0.level}`, area?.name].filter(Boolean).join(" · ");
     $("compass").innerHTML = `${compass(h0.facing, 30)}<span>${COMPASS[h0.facing]} · ${h0.x},${h0.y}</span>`;
   }
 

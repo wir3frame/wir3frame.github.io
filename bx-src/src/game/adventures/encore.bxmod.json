@@ -1,0 +1,4723 @@
+{
+ "kind": "bxmod",
+ "format_version": 1,
+ "adventure": {
+  "kind": "adventure",
+  "schema_version": 4,
+  "engine_version": "2.4.0",
+  "payload": {
+   "name": "One Last Bow",
+   "description": "The playhouse was built into a family vault. The ushers seat the audience, the chorus steals their breath and the stagehands sew it into the leading lady’s shroud. As long as she wears the final mask, the play starts over at midnight.",
+   "hooks": [
+    "I wrote the last verse. Arabel refuses to sing it. Get the final mask out of her hoard and we can give those poor souls a proper ending.",
+    "My brother took my place in the orchestra pit. We’re twins. Please make sure you save the one with the violin.",
+    "Arabel was my grandmother. Let her look in the dressing room mirror once without her mask. I want to remember her face."
+   ],
+   "party": {
+    "min_level": 4,
+    "max_level": 4,
+    "min_size": 6,
+    "max_size": 6
+   },
+   "referee_sections": [],
+   "roster": [],
+   "town": {
+    "name": "Vesper Cross",
+    "description": "The dead have been performing a mystery play under the churchyard for sixty years. Yesterday the box office started selling tickets to the living. This morning every buyer was missing, except for a neat pair of shoes.",
+    "description_when": [],
+    "referee_notes": "",
+    "services": [
+     "equipment",
+     "temple healing",
+     "treasure buyers"
+    ],
+    "travel_turns": {
+     "encore": 1
+    },
+    "healing_prices": {}
+   },
+   "dungeons": [
+    {
+     "id": "encore",
+     "name": "The Mourning Playhouse",
+     "description": "The playhouse was built into a family vault. The ushers seat the audience, the chorus steals their breath and the stagehands sew it into the leading lady’s shroud. As long as she wears the final mask, the play starts over at midnight.",
+     "referee_notes": "",
+     "levels": [
+      {
+       "number": 1,
+       "width": 21,
+       "height": 28,
+       "edges": {
+        "8,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,20:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,21:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,21:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,26:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,26:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,26:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,26:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,26:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,26:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,26:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,26:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,26:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,22:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,17:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "6,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,20:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,22:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "3,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,3:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "7,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,15:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "17,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,3:west": {
+         "kind": "open",
+         "door": null
+        }
+       },
+       "areas": [
+        {
+         "id": "subscribers-stair",
+         "name": "Subscribers’ stair",
+         "description": "Every step is a grave slab. A brass hand points north to the stalls. Below it a warning asks that patrons refrain from breathing during the overture.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           15,
+           22
+          ],
+          [
+           16,
+           22
+          ],
+          [
+           17,
+           22
+          ],
+          [
+           18,
+           22
+          ],
+          [
+           15,
+           23
+          ],
+          [
+           16,
+           23
+          ],
+          [
+           17,
+           23
+          ],
+          [
+           18,
+           23
+          ],
+          [
+           15,
+           24
+          ],
+          [
+           16,
+           24
+          ],
+          [
+           17,
+           24
+          ],
+          [
+           18,
+           24
+          ],
+          [
+           15,
+           25
+          ],
+          [
+           16,
+           25
+          ],
+          [
+           17,
+           25
+          ],
+          [
+           18,
+           25
+          ]
+         ],
+         "encounter": null,
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-stalls",
+         "name": "The stalls",
+         "description": "The ushers are seating a full house of skulls. Tattered velvet ropes keep the best rows clear for the next coachload.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           0,
+           15
+          ],
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           15
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           0,
+           16
+          ],
+          [
+           1,
+           16
+          ],
+          [
+           2,
+           16
+          ],
+          [
+           3,
+           16
+          ],
+          [
+           4,
+           16
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           0,
+           17
+          ],
+          [
+           1,
+           17
+          ],
+          [
+           2,
+           17
+          ],
+          [
+           3,
+           17
+          ],
+          [
+           4,
+           17
+          ],
+          [
+           5,
+           17
+          ],
+          [
+           0,
+           18
+          ],
+          [
+           1,
+           18
+          ],
+          [
+           2,
+           18
+          ],
+          [
+           3,
+           18
+          ],
+          [
+           4,
+           18
+          ],
+          [
+           5,
+           18
+          ],
+          [
+           0,
+           19
+          ],
+          [
+           1,
+           19
+          ],
+          [
+           2,
+           19
+          ],
+          [
+           3,
+           19
+          ],
+          [
+           4,
+           19
+          ],
+          [
+           5,
+           19
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "skeleton",
+            "count_fixed": 6,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "zombie",
+            "count_fixed": 3,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-b",
+           "kind": "treasure_cache",
+           "description": "A cache of pearl buttons.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 61,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Pearl buttons",
+             "kind": "gem",
+             "value_gp": 1851,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Pearl buttons",
+             "kind": "gem",
+             "value_gp": 1851,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "cloakroom",
+         "name": "Cloakroom",
+         "description": "The dead check their flesh here. A silvered sword hangs from a hook under a cloak embroidered with the sun.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           15
+          ],
+          [
+           10,
+           15
+          ],
+          [
+           11,
+           15
+          ],
+          [
+           12,
+           15
+          ],
+          [
+           8,
+           16
+          ],
+          [
+           9,
+           16
+          ],
+          [
+           10,
+           16
+          ],
+          [
+           11,
+           16
+          ],
+          [
+           12,
+           16
+          ],
+          [
+           8,
+           17
+          ],
+          [
+           9,
+           17
+          ],
+          [
+           10,
+           17
+          ],
+          [
+           11,
+           17
+          ],
+          [
+           12,
+           17
+          ],
+          [
+           8,
+           18
+          ],
+          [
+           9,
+           18
+          ],
+          [
+           10,
+           18
+          ],
+          [
+           11,
+           18
+          ],
+          [
+           12,
+           18
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "hoard-c",
+           "kind": "treasure_cache",
+           "description": "A cache of lapis brooches.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "sword_plus_1_plus_3_vs_undead"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 60,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Lapis brooches",
+             "kind": "gem",
+             "value_gp": 1475,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Lapis brooches",
+             "kind": "gem",
+             "value_gp": 1475,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "box-office",
+         "name": "Box office",
+         "description": "Clerks with empty sleeves count teeth in a shallow tray. Each ticket is punched with a crescent or a little coffin.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           15,
+           15
+          ],
+          [
+           16,
+           15
+          ],
+          [
+           17,
+           15
+          ],
+          [
+           18,
+           15
+          ],
+          [
+           15,
+           16
+          ],
+          [
+           16,
+           16
+          ],
+          [
+           17,
+           16
+          ],
+          [
+           18,
+           16
+          ],
+          [
+           15,
+           17
+          ],
+          [
+           16,
+           17
+          ],
+          [
+           17,
+           17
+          ],
+          [
+           18,
+           17
+          ],
+          [
+           15,
+           18
+          ],
+          [
+           16,
+           18
+          ],
+          [
+           17,
+           18
+          ],
+          [
+           18,
+           18
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "skeleton",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "ghoul",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-d",
+           "kind": "treasure_cache",
+           "description": "A cache of onyx tickets.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "potion_of_healing"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 61,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Onyx tickets",
+             "kind": "gem",
+             "value_gp": 2039,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Onyx tickets",
+             "kind": "gem",
+             "value_gp": 2039,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "scenery-dock",
+         "name": "Scenery dock",
+         "description": "Papier-mâché clouds float on strings above the scene shifters. An ancient thunder sheet hangs from a chain looped through the lid of the prop trunk.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           8
+          ],
+          [
+           3,
+           8
+          ],
+          [
+           4,
+           8
+          ],
+          [
+           5,
+           8
+          ],
+          [
+           1,
+           9
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           9
+          ],
+          [
+           4,
+           9
+          ],
+          [
+           5,
+           9
+          ],
+          [
+           1,
+           10
+          ],
+          [
+           2,
+           10
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           10
+          ],
+          [
+           5,
+           10
+          ],
+          [
+           1,
+           11
+          ],
+          [
+           2,
+           11
+          ],
+          [
+           3,
+           11
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           11
+          ],
+          [
+           1,
+           12
+          ],
+          [
+           2,
+           12
+          ],
+          [
+           3,
+           12
+          ],
+          [
+           4,
+           12
+          ],
+          [
+           5,
+           12
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "zombie",
+            "count_fixed": 5,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "ogre",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-e",
+           "kind": "treasure_cache",
+           "description": "A cache of rock crystal hailstones.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 60,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Rock crystal hailstones",
+             "kind": "gem",
+             "value_gp": 2416,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Rock crystal hailstones",
+             "kind": "gem",
+             "value_gp": 2416,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": {
+            "kind": "treasure",
+            "trigger": "open",
+            "affects": "triggerer",
+            "chance_in_six": 4,
+            "resets": false,
+            "effect": {
+             "damage_dice": "1d8",
+             "volley_dice": null,
+             "save": {
+              "category": "paralysis",
+              "modifier": 0,
+              "on_save": "negates"
+             },
+             "kills": false,
+             "poison": false,
+             "condition": null,
+             "condition_duration_dice": null,
+             "condition_duration_amount": null,
+             "condition_duration_unit": null,
+             "fall_feet": null,
+             "transition": null,
+             "manual": null
+            }
+           },
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "dressing-room",
+         "name": "Dressing room",
+         "description": "A silver mirror has been hung face to the wall. A glass slipper taps impatiently at the cracked end of the dressing table.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           15,
+           8
+          ],
+          [
+           16,
+           8
+          ],
+          [
+           17,
+           8
+          ],
+          [
+           18,
+           8
+          ],
+          [
+           15,
+           9
+          ],
+          [
+           16,
+           9
+          ],
+          [
+           17,
+           9
+          ],
+          [
+           18,
+           9
+          ],
+          [
+           15,
+           10
+          ],
+          [
+           16,
+           10
+          ],
+          [
+           17,
+           10
+          ],
+          [
+           18,
+           10
+          ],
+          [
+           15,
+           11
+          ],
+          [
+           16,
+           11
+          ],
+          [
+           17,
+           11
+          ],
+          [
+           18,
+           11
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "hoard-f",
+           "kind": "treasure_cache",
+           "description": "A cache of rose diamonds.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 30,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Rose diamonds",
+             "kind": "gem",
+             "value_gp": 1852,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": true,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "stage-right",
+         "name": "Stage right",
+         "description": "Pale understudies rehearse a scream in three parts. A mouth in the wall counts them in. Far above, a row of empty nooses awaits the curtain call.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           15,
+           1
+          ],
+          [
+           16,
+           1
+          ],
+          [
+           17,
+           1
+          ],
+          [
+           18,
+           1
+          ],
+          [
+           19,
+           1
+          ],
+          [
+           15,
+           2
+          ],
+          [
+           16,
+           2
+          ],
+          [
+           17,
+           2
+          ],
+          [
+           18,
+           2
+          ],
+          [
+           19,
+           2
+          ],
+          [
+           15,
+           3
+          ],
+          [
+           16,
+           3
+          ],
+          [
+           17,
+           3
+          ],
+          [
+           18,
+           3
+          ],
+          [
+           19,
+           3
+          ],
+          [
+           15,
+           4
+          ],
+          [
+           16,
+           4
+          ],
+          [
+           17,
+           4
+          ],
+          [
+           18,
+           4
+          ],
+          [
+           19,
+           4
+          ],
+          [
+           15,
+           5
+          ],
+          [
+           16,
+           5
+          ],
+          [
+           17,
+           5
+          ],
+          [
+           18,
+           5
+          ],
+          [
+           19,
+           5
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "ghoul",
+            "count_fixed": 3,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "skeleton",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-g",
+           "kind": "treasure_cache",
+           "description": "A cache of bloodstone cameos.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 60,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Bloodstone cameos",
+             "kind": "gem",
+             "value_gp": 2604,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Bloodstone cameos",
+             "kind": "gem",
+             "value_gp": 2604,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "stage-left",
+         "name": "Stage left",
+         "description": "An iron prompter looks up from a book bound in seat leather. Stagehands feed lines of brass type through the slot in its throat.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           4,
+           1
+          ],
+          [
+           5,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           4,
+           2
+          ],
+          [
+           5,
+           2
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           3
+          ],
+          [
+           5,
+           3
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           3,
+           4
+          ],
+          [
+           4,
+           4
+          ],
+          [
+           5,
+           4
+          ],
+          [
+           1,
+           5
+          ],
+          [
+           2,
+           5
+          ],
+          [
+           3,
+           5
+          ],
+          [
+           4,
+           5
+          ],
+          [
+           5,
+           5
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "iron_living_statue",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "zombie",
+            "count_fixed": 3,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-h",
+           "kind": "treasure_cache",
+           "description": "A cache of spessartine initials.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 61,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Spessartine initials",
+             "kind": "gem",
+             "value_gp": 1851,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Spessartine initials",
+             "kind": "gem",
+             "value_gp": 1851,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "orchestra-pit",
+         "name": "Orchestra pit",
+         "description": "A dozen living musicians hang by their puppet strings. A wheel marked CURTAIN sits beside a second marked BOW. The violist shakes his head at the first.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           22
+          ],
+          [
+           2,
+           22
+          ],
+          [
+           3,
+           22
+          ],
+          [
+           4,
+           22
+          ],
+          [
+           5,
+           22
+          ],
+          [
+           1,
+           23
+          ],
+          [
+           2,
+           23
+          ],
+          [
+           3,
+           23
+          ],
+          [
+           4,
+           23
+          ],
+          [
+           5,
+           23
+          ],
+          [
+           1,
+           24
+          ],
+          [
+           2,
+           24
+          ],
+          [
+           3,
+           24
+          ],
+          [
+           4,
+           24
+          ],
+          [
+           5,
+           24
+          ],
+          [
+           1,
+           25
+          ],
+          [
+           2,
+           25
+          ],
+          [
+           3,
+           25
+          ],
+          [
+           4,
+           25
+          ],
+          [
+           5,
+           25
+          ],
+          [
+           1,
+           26
+          ],
+          [
+           2,
+           26
+          ],
+          [
+           3,
+           26
+          ],
+          [
+           4,
+           26
+          ],
+          [
+           5,
+           26
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "hoard-i",
+           "kind": "treasure_cache",
+           "description": "A cache of amber tuning pegs.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 30,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Amber tuning pegs",
+             "kind": "gem",
+             "value_gp": 2604,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-revolving-stage",
+         "name": "The revolving stage",
+         "description": "Two painted moons revolve around an open tomb. In the royal box, the stolen audience mouths the same word over and over. Beneath the footlights a silver mask waits for its wearer.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           7,
+           0
+          ],
+          [
+           8,
+           0
+          ],
+          [
+           9,
+           0
+          ],
+          [
+           10,
+           0
+          ],
+          [
+           11,
+           0
+          ],
+          [
+           12,
+           0
+          ],
+          [
+           13,
+           0
+          ],
+          [
+           7,
+           1
+          ],
+          [
+           8,
+           1
+          ],
+          [
+           9,
+           1
+          ],
+          [
+           10,
+           1
+          ],
+          [
+           11,
+           1
+          ],
+          [
+           12,
+           1
+          ],
+          [
+           13,
+           1
+          ],
+          [
+           7,
+           2
+          ],
+          [
+           8,
+           2
+          ],
+          [
+           9,
+           2
+          ],
+          [
+           10,
+           2
+          ],
+          [
+           11,
+           2
+          ],
+          [
+           12,
+           2
+          ],
+          [
+           13,
+           2
+          ],
+          [
+           7,
+           3
+          ],
+          [
+           8,
+           3
+          ],
+          [
+           9,
+           3
+          ],
+          [
+           10,
+           3
+          ],
+          [
+           11,
+           3
+          ],
+          [
+           12,
+           3
+          ],
+          [
+           13,
+           3
+          ],
+          [
+           7,
+           4
+          ],
+          [
+           8,
+           4
+          ],
+          [
+           9,
+           4
+          ],
+          [
+           10,
+           4
+          ],
+          [
+           11,
+           4
+          ],
+          [
+           12,
+           4
+          ],
+          [
+           13,
+           4
+          ],
+          [
+           7,
+           5
+          ],
+          [
+           8,
+           5
+          ],
+          [
+           9,
+           5
+          ],
+          [
+           10,
+           5
+          ],
+          [
+           11,
+           5
+          ],
+          [
+           12,
+           5
+          ],
+          [
+           13,
+           5
+          ],
+          [
+           7,
+           6
+          ],
+          [
+           8,
+           6
+          ],
+          [
+           9,
+           6
+          ],
+          [
+           10,
+           6
+          ],
+          [
+           11,
+           6
+          ],
+          [
+           12,
+           6
+          ],
+          [
+           13,
+           6
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "duchess-arabel",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "skeleton",
+            "count_fixed": 5,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "zombie",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-j",
+           "kind": "treasure_cache",
+           "description": "The final mask and the spoils of the lair.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [
+            "the-final-mask"
+           ],
+           "magic_item_ids": [
+            "mace_plus_2"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 92,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Black star sapphires",
+             "kind": "gem",
+             "value_gp": 2729,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Black star sapphires",
+             "kind": "gem",
+             "value_gp": 2729,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Black star sapphires",
+             "kind": "gem",
+             "value_gp": 2729,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        }
+       ],
+       "features": [],
+       "transitions": [],
+       "wandering": {
+        "chance_in_six": 1,
+        "interval_turns": 5,
+        "table": {
+         "id": "encore-watch",
+         "label": "The Mourning Playhouse",
+         "min_level": 1,
+         "max_level": 1,
+         "dice": "1d6",
+         "rows": [
+          {
+           "roll": 1,
+           "roll_max": null,
+           "name": "Ushers",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "skeleton"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d4",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 2,
+           "roll_max": null,
+           "name": "Stagehands",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "zombie"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 3,
+           "roll_max": null,
+           "name": "Understudies",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "ghoul"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 4,
+           "roll_max": null,
+           "name": "Ushers",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "skeleton"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d4",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 5,
+           "roll_max": null,
+           "name": "Stagehands",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "zombie"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 6,
+           "roll_max": null,
+           "name": "Understudies",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "ghoul"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null,
+           "requires": null
+          }
+         ],
+         "overrides_applied": []
+        },
+        "enabled": true
+       },
+       "entrance": [
+        17,
+        25
+       ],
+       "name": "The Mourning Playhouse",
+       "description": "The playhouse was built into a family vault. The ushers seat the audience, the chorus steals their breath and the stagehands sew it into the leading lady’s shroud. As long as she wears the final mask, the play starts over at midnight.",
+       "referee_notes": "",
+       "guidance": "",
+       "light": "dark"
+      }
+     ]
+    }
+   ],
+   "monsters": [
+    {
+     "id": "duchess-arabel",
+     "name": "Duchess Arabel",
+     "display_name": "Duchess Arabel",
+     "display_name_plural": "Duchess Arabel",
+     "family_id": "mummy",
+     "appears_as": null,
+     "page": "Mummy.md",
+     "intro": "The curtain rises on a duchess swathed in ancient playbills. A silver mask applauds with teeth of its own.",
+     "ac": 3,
+     "ac_ascending": 16,
+     "ac_alternates": [],
+     "attack_roll_required": true,
+     "hit_dice": {
+      "count": 5,
+      "die": 8,
+      "modifier": 1,
+      "asterisks": 1,
+      "average_hp": 23,
+      "fixed_hp": null
+     },
+     "attacks": [
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "touch",
+         "damage": "1d12",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [
+          "disease"
+         ],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "primary"
+      }
+     ],
+     "thac0": 14,
+     "attack_bonus": 5,
+     "movement": [
+      {
+       "rate_feet": 60,
+       "encounter_rate_feet": 20,
+       "descriptor": null
+      }
+     ],
+     "saves": {
+      "values": {
+       "death": 10,
+       "wands": 11,
+       "paralysis": 12,
+       "breath": 13,
+       "spells": 14
+      },
+      "save_as": "5"
+     },
+     "morale": 12,
+     "morale_alternates": [],
+     "alignment": {
+      "options": [
+       "chaotic"
+      ],
+      "usual": null
+     },
+     "xp": 400,
+     "xp_notes": [],
+     "number_appearing": {
+      "dungeon": {
+       "dice": "1d4",
+       "fixed": null,
+       "see_below": false
+      },
+      "lair": {
+       "dice": "1d12",
+       "fixed": null,
+       "see_below": false
+      }
+     },
+     "treasure": {
+      "letters": [
+       "D"
+      ],
+      "parenthetical": [],
+      "extra_gp": 0,
+      "multiplier": 1,
+      "special": [],
+      "see_below": false
+     },
+     "abilities": [
+      {
+       "tag": "paralyse_with_terror",
+       "name": "Paralyse with terror",
+       "prose": "Anyone seeing a mummy must save versus paralysis or be paralysed with terror. Paralysis is broken if the mummy attacks or goes out of sight.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "disease",
+       "name": "Disease",
+       "prose": "Anyone hit contracts a horrible rotting disease. Magical healing is ineffective; natural healing is ten times slower. The disease can only be removed by magic.",
+       "manual": false,
+       "params": {
+        "kind": "mummy_rot"
+       }
+      },
+      {
+       "tag": "damage_immunity",
+       "name": "Damage immunity",
+       "prose": "Only harmed by fire or magic. All damage reduced by half.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "undead",
+       "name": "Undead",
+       "prose": "Make no noise, until they attack. Immune to effects that affect living creatures (e.g. poison). Immune to mind-affecting or mind-reading spells (e.g. charm, hold, sleep).",
+       "manual": true,
+       "params": {}
+      }
+     ],
+     "defenses": {
+      "harmed_only_by": [
+       "fire",
+       "magic"
+      ],
+      "reductions": [
+       {
+        "keys": [],
+        "divisor": 2
+       }
+      ],
+      "energy": {},
+      "condition_immunities": [
+       "poisoned",
+       "charmed",
+       "asleep"
+      ]
+     },
+     "categories": [
+      "undead"
+     ],
+     "intelligent": null,
+     "always_attacks": false,
+     "large": false,
+     "overrides_applied": []
+    }
+   ],
+   "items": [
+    {
+     "item_type": "gear",
+     "id": "the-final-mask",
+     "name": "The final mask",
+     "display_name": "The final mask",
+     "display_name_plural": "The final mask",
+     "cost_gp": 0,
+     "lot_size": 1,
+     "capacity_coins": null,
+     "combat": null,
+     "params": {},
+     "overrides_applied": []
+    }
+   ],
+   "spells": [],
+   "triggers": [
+    {
+     "id": "deposit",
+     "name": "The final mask",
+     "when": {
+      "pattern_type": "town_entered"
+     },
+     "conditions": [
+      {
+       "condition_type": "has_item",
+       "item_id": "the-final-mask",
+       "consumes": false,
+       "negate": false
+      }
+     ],
+     "repeatable": false,
+     "chance_in_six": null,
+     "consequences": [
+      {
+       "command_type": "set_flag",
+       "source": null,
+       "key": "proof.home",
+       "value": true
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "",
+      "progress": "",
+      "completion": "",
+      "journal": "Deliver The final mask to Lucan Vale when ready to finish.",
+      "guidance": "",
+      "speaker": ""
+     }
+    }
+   ],
+   "quests": [
+    {
+     "id": "charter",
+     "name": "One Last Bow",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "charter.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "recover",
+       "name": "Bring The final mask back to town",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "proof.home",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      },
+      {
+       "id": "report",
+       "name": "Report to Lucan Vale",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "charter.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": true,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 1440
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "I wrote the last verse. Arabel refuses to sing it. Get the final mask out of her hoard and we can give those poor souls a proper ending.",
+      "progress": "",
+      "completion": "Listen. That’s the end of the song. I’ve spent sixty years trying to imagine the sound of the silence after it.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Lucan Vale"
+     }
+    },
+    {
+     "id": "ivo",
+     "name": "The missing downbeat",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "ivo.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "return",
+       "name": "Lower the orchestra and report to Ivo the violist",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "ivo.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": false,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 560
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "My brother took my place in the orchestra pit. We’re twins. Please make sure you save the one with the violin.",
+      "progress": "",
+      "completion": "My brother’s home. He’s promised me the next sixty years off.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Ivo the violist"
+     }
+    },
+    {
+     "id": "linen",
+     "name": "A face of her own",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "linen.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "return",
+       "name": "Turn the silver mirror and report to Sister Linen",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "linen.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": false,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 560
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "Arabel was my grandmother. Let her look in the dressing room mirror once without her mask. I want to remember her face.",
+      "progress": "",
+      "completion": "She had my nose. I’d wondered where it came from.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Sister Linen"
+     }
+    }
+   ],
+   "start_hour": 8,
+   "dawn_hour": 6,
+   "dusk_hour": 18
+  }
+ },
+ "bx": {
+  "kind": "bx-sidecar",
+  "schema_version": 1,
+  "adventure": "One Last Bow",
+  "events": [
+   {
+    "id": "lucan",
+    "name": "Lucan Vale",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Lucan Vale · the old stage door"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "charter.accepted",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "proof.home",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "ask",
+          "npc": "lucan",
+          "text": "The guilds have set aside training for the company. Settle our account now? This ends the adventure, including any unfinished jobs.",
+          "choices": [
+           {
+            "label": "Finish the adventure",
+            "steps": [
+             {
+              "do": "say",
+              "npc": "lucan",
+              "text": "Listen. That’s the end of the song. I’ve spent sixty years trying to imagine the sound of the silence after it."
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "remove_item",
+               "character_id": "@holder",
+               "item_id": "the-final-mask",
+               "quantity": 1
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:elf",
+               "amount": 8000
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:magic_user",
+               "amount": 2000
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:dwarf",
+               "amount": 800
+              }
+             },
+             {
+              "do": "flag",
+              "key": "charter.done",
+              "value": true
+             }
+            ]
+           },
+           {
+            "label": "Not yet.",
+            "steps": []
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "do": "say",
+          "npc": "lucan",
+          "text": "The wings meet at centre stage. Enchanted weapons will serve you best. Look in the cloakroom for a blade from a knight’s funeral."
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "do": "ask",
+        "npc": "lucan",
+        "text": "I wrote the last verse. Arabel refuses to sing it. Get the final mask out of her hoard and we can give those poor souls a proper ending.",
+        "choices": [
+         {
+          "label": "Accept the charter",
+          "steps": [
+           {
+            "do": "flag",
+            "key": "charter.accepted",
+            "value": true
+           },
+           {
+            "do": "journal",
+            "text": "I wrote the last verse. Arabel refuses to sing it. Get the final mask out of her hoard and we can give those poor souls a proper ending. The wings meet at centre stage. Enchanted weapons will serve you best. Look in the cloakroom for a blade from a knight’s funeral."
+           },
+           {
+            "do": "say",
+            "npc": "lucan",
+            "text": "The wings meet at centre stage. Enchanted weapons will serve you best. Look in the cloakroom for a blade from a knight’s funeral."
+           }
+          ]
+         },
+         {
+          "label": "Not yet.",
+          "steps": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ivo",
+    "name": "Ivo the violist",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Ivo the violist · the tavern stage"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "ivo.done",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "say",
+        "npc": "ivo",
+        "text": "My brother’s home. He’s promised me the next sixty years off."
+       }
+      ],
+      "else": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "ivo.ready",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "flag",
+          "key": "ivo.accepted",
+          "value": true
+         },
+         {
+          "do": "say",
+          "npc": "ivo",
+          "text": "My brother’s home. He’s promised me the next sixty years off."
+         },
+         {
+          "do": "flag",
+          "key": "ivo.done",
+          "value": true
+         }
+        ],
+        "else": [
+         {
+          "do": "if",
+          "when": [
+           {
+            "flag": "ivo.accepted",
+            "set": true
+           }
+          ],
+          "then": [
+           {
+            "do": "say",
+            "npc": "ivo",
+            "text": "Bow before the curtain. A bow lowers the strings. The curtain cuts them."
+           }
+          ],
+          "else": [
+           {
+            "do": "ask",
+            "npc": "ivo",
+            "text": "My brother took my place in the orchestra pit. We’re twins. Please make sure you save the one with the violin.",
+            "choices": [
+             {
+              "label": "Take the job",
+              "steps": [
+               {
+                "do": "flag",
+                "key": "ivo.accepted",
+                "value": true
+               },
+               {
+                "do": "journal",
+                "text": "My brother took my place in the orchestra pit. We’re twins. Please make sure you save the one with the violin. Bow before the curtain. A bow lowers the strings. The curtain cuts them."
+               },
+               {
+                "do": "say",
+                "npc": "ivo",
+                "text": "Bow before the curtain. A bow lowers the strings. The curtain cuts them."
+               }
+              ]
+             },
+             {
+              "label": "Not yet.",
+              "steps": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ivo-work",
+    "name": "The missing downbeat",
+    "trigger": {
+     "on": "action",
+     "where": {
+      "dungeon": "encore",
+      "level": 1,
+      "area": "orchestra-pit"
+     },
+     "label": "Lower the orchestra"
+    },
+    "conditions": [
+     {
+      "flag": "ivo.ready",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "The musicians swing a little higher on every beat. Which wheel turns first?",
+      "choices": [
+       {
+        "label": "Bow",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "grant_item",
+           "character_id": "@first",
+           "item_id": "holy_water",
+           "quantity": 1,
+           "spell_ids": []
+          }
+         },
+         {
+          "do": "flag",
+          "key": "ivo.ready",
+          "value": true
+         },
+         {
+          "do": "text",
+          "text": "The strings unwind and the orchestra files out, playing very softly. The violist slips you the chapel’s last vial of holy water."
+         },
+         {
+          "do": "journal",
+          "text": "The strings unwind and the orchestra files out, playing very softly. The violist slips you the chapel’s last vial of holy water. Return to Ivo the violist."
+         }
+        ]
+       },
+       {
+        "label": "Curtain",
+        "steps": [
+         {
+          "do": "text",
+          "text": "A blade glints overhead. The conductor signals a frantic rest."
+         }
+        ]
+       },
+       {
+        "label": "Leave it alone",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "linen",
+    "name": "Sister Linen",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Sister Linen · the mortuary chapel"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "linen.done",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "say",
+        "npc": "linen",
+        "text": "She had my nose. I’d wondered where it came from."
+       }
+      ],
+      "else": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "linen.ready",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "flag",
+          "key": "linen.accepted",
+          "value": true
+         },
+         {
+          "do": "say",
+          "npc": "linen",
+          "text": "She had my nose. I’d wondered where it came from."
+         },
+         {
+          "do": "flag",
+          "key": "linen.done",
+          "value": true
+         }
+        ],
+        "else": [
+         {
+          "do": "if",
+          "when": [
+           {
+            "flag": "linen.accepted",
+            "set": true
+           }
+          ],
+          "then": [
+           {
+            "do": "say",
+            "npc": "linen",
+            "text": "Turn the glass to the empty chair. No living person should stand in front of it."
+           }
+          ],
+          "else": [
+           {
+            "do": "ask",
+            "npc": "linen",
+            "text": "Arabel was my grandmother. Let her look in the dressing room mirror once without her mask. I want to remember her face.",
+            "choices": [
+             {
+              "label": "Take the job",
+              "steps": [
+               {
+                "do": "flag",
+                "key": "linen.accepted",
+                "value": true
+               },
+               {
+                "do": "journal",
+                "text": "Arabel was my grandmother. Let her look in the dressing room mirror once without her mask. I want to remember her face. Turn the glass to the empty chair. No living person should stand in front of it."
+               },
+               {
+                "do": "say",
+                "npc": "linen",
+                "text": "Turn the glass to the empty chair. No living person should stand in front of it."
+               }
+              ]
+             },
+             {
+              "label": "Not yet.",
+              "steps": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "linen-work",
+    "name": "A face of her own",
+    "trigger": {
+     "on": "action",
+     "where": {
+      "dungeon": "encore",
+      "level": 1,
+      "area": "dressing-room"
+     },
+     "label": "Turn the silver mirror"
+    },
+    "conditions": [
+     {
+      "flag": "linen.ready",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "Someone has placed fresh violets on a chair. A second bunch rests at your feet.",
+      "choices": [
+       {
+        "label": "Look into the glass",
+        "steps": [
+         {
+          "do": "text",
+          "text": "You see a very good likeness of yourself, some years after your funeral."
+         }
+        ]
+       },
+       {
+        "label": "Face the chair",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "set_hidden_state",
+           "dungeon_id": "encore",
+           "level_number": 1,
+           "feature_id": "hoard-f",
+           "x": null,
+           "y": null,
+           "side": null,
+           "found": true
+          }
+         },
+         {
+          "do": "flag",
+          "key": "linen.ready",
+          "value": true
+         },
+         {
+          "do": "text",
+          "text": "A tired woman in a violet dress smiles and leaves a miniature in the frame. She points to a hidden compartment in the dressing table."
+         },
+         {
+          "do": "journal",
+          "text": "A tired woman in a violet dress smiles and leaves a miniature in the frame. She points to a hidden compartment in the dressing table. Return to Sister Linen."
+         }
+        ]
+       },
+       {
+        "label": "Leave it alone",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "arrival",
+    "trigger": {
+     "on": "area",
+     "dungeon": "encore",
+     "level": 1,
+     "area": "subscribers-stair"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "title": "The Mourning Playhouse",
+      "text": "The playhouse was built into a family vault. The ushers seat the audience, the chorus steals their breath and the stagehands sew it into the leading lady’s shroud. As long as she wears the final mask, the play starts over at midnight."
+     }
+    ]
+   }
+  ],
+  "ruleset": {
+   "combat_mode": "tactical",
+   "tactical_side_turns": "combatants"
+  },
+  "title": {
+   "subtitle": "Six level 4 adventurers · One floor · Advance to level 5",
+   "icon": "skull",
+   "credits": "Written for BX."
+  },
+  "start_text": "The dead have been performing a mystery play under the churchyard for sixty years. Yesterday the box office started selling tickets to the living. This morning every buyer was missing, except for a neat pair of shoes. Lucan Vale is waiting at the old stage door.",
+  "rumours": [
+   {
+    "text": "The old critic said it was the first performance he’d ever seen where the audience died before the actors."
+   },
+   {
+    "text": "A ticket punched with a crescent admits the bearer to the orchestra pit. The other kind admits you to the orchestra."
+   },
+   {
+    "text": "Arabel never allows a mirror backstage. The real duchess was buried without her mask."
+   }
+  ],
+  "levels": {
+   "encore:1": {
+    "wallset": "crypt",
+    "doors": {}
+   }
+  },
+  "set_pieces": {
+   "encore:1:subscribers-stair": {
+    "notes": "Subscribers’ stair",
+    "rows": [
+     "#####>>###",
+     "#S......S#",
+     "#....M...#",
+     "#........#",
+     "#........#",
+     "#........#",
+     "#........#",
+     "#....@...#",
+     "#*......,#",
+     "#####>>###"
+    ]
+   },
+   "encore:1:the-stalls": {
+    "notes": "The stalls",
+    "rows": [
+     "#######>>#####",
+     "#P...%......P#",
+     "#......M.....#",
+     "#..=......=..#",
+     "#............#",
+     "#..=......=..>",
+     "#............>",
+     "#............#",
+     "#............#",
+     "#......@.....#",
+     "#P...%......P#",
+     "#######>>#####"
+    ]
+   },
+   "encore:1:cloakroom": {
+    "notes": "Cloakroom",
+    "rows": [
+     "############",
+     "#*........X#",
+     "#.....M....#",
+     "#....~.....#",
+     "#..........#",
+     ">..........>",
+     ">..........>",
+     "#.....@....#",
+     "#X......,.T#",
+     "############"
+    ]
+   },
+   "encore:1:box-office": {
+    "notes": "Box office",
+    "rows": [
+     "#####>>###",
+     "#T......P#",
+     "#....M...#",
+     "#........#",
+     "#........#",
+     ">........#",
+     ">*......~#",
+     "#....@...#",
+     "#X......T#",
+     "#####>>###"
+    ]
+   },
+   "encore:1:scenery-dock": {
+    "notes": "Scenery dock",
+    "rows": [
+     "#####>>#####",
+     "#X........X#",
+     "#.....M....#",
+     "#~.........#",
+     "#..........#",
+     "#..........#",
+     "#..........#",
+     "#..........#",
+     "#,...~.....#",
+     "#.....@....#",
+     "#O........P#",
+     "#####>>#####"
+    ]
+   },
+   "encore:1:dressing-room": {
+    "notes": "Dressing room",
+    "rows": [
+     "#####>>###",
+     "#S......B#",
+     "#....M...#",
+     "#........#",
+     "#........#",
+     "#........#",
+     "#.......*#",
+     "#....@...#",
+     "#T......=#",
+     "#####>>###"
+    ]
+   },
+   "encore:1:stage-right": {
+    "notes": "Stage right",
+    "rows": [
+     "############",
+     "#B......~..#",
+     "#.....M....#",
+     "#....%.....#",
+     "#..........#",
+     ">..........#",
+     ">..........#",
+     "#..........#",
+     "#..*......P#",
+     "#.....@....#",
+     "#S........B#",
+     "#####>>#####"
+    ]
+   },
+   "encore:1:stage-left": {
+    "notes": "Stage left",
+    "rows": [
+     "############",
+     "#T........B#",
+     "#.....M....#",
+     "#....*.....#",
+     "#..........#",
+     "#..........>",
+     "#..........>",
+     "#..........#",
+     "#.......~..#",
+     "#.....@....#",
+     "#P........X#",
+     "#####>>#####"
+    ]
+   },
+   "encore:1:orchestra-pit": {
+    "notes": "Orchestra pit",
+    "rows": [
+     "#####>>#####",
+     "#~........~#",
+     "#.....M....#",
+     "#..........#",
+     "#..........#",
+     "#T.........#",
+     "#..........#",
+     "#..........#",
+     "#....%.....#",
+     "#.....@....#",
+     "#B........B#",
+     "############"
+    ]
+   },
+   "encore:1:the-revolving-stage": {
+    "notes": "The revolving stage",
+    "rows": [
+     "################",
+     "#B.....S......B#",
+     "#.......M......#",
+     "#..P........P..#",
+     "#..............#",
+     "#....%....%....#",
+     "#..............#",
+     ">~............~>",
+     ">..............>",
+     "#..............#",
+     "#..B........B..#",
+     "#..............#",
+     "#......=.......#",
+     "#.......@......#",
+     "#P............P#",
+     "################"
+    ]
+   }
+  },
+  "npcs": {
+   "lucan": {
+    "name": "Lucan Vale",
+    "portrait": {
+     "preset": "minstrel"
+    }
+   },
+   "ivo": {
+    "name": "Ivo the violist",
+    "portrait": {
+     "preset": "lord"
+    }
+   },
+   "linen": {
+    "name": "Sister Linen",
+    "portrait": {
+     "preset": "priestess"
+    }
+   }
+  },
+  "dungeons": {
+   "encore": {
+    "label": "Level 4",
+    "opens_when": [
+     {
+      "flag": "charter.accepted",
+      "set": true
+     }
+    ],
+    "done_when": [
+     {
+      "flag": "charter.done",
+      "set": true
+     }
+    ],
+    "sealed": "Speak to Lucan Vale at the old stage door."
+   }
+  }
+ }
+}

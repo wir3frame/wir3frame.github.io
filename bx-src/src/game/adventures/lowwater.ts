@@ -1,0 +1,158 @@
+import type { Expedition } from "./expedition";
+export const lowwater: Expedition = {
+  id: "lowwater",
+  level: 2,
+  title: "The Ferry That Stole a Street",
+  town: "Siltwick",
+  icon: "ship",
+  style: "wood",
+  dungeon: "The Dry Dock",
+  intro:
+    "At first light the tax collector came for Wharf Street. All twelve houses had sailed away. From the last chimney on the river a woman waved her frying pan and shouted that breakfast would be late.",
+  lair: "The Red Eels have cut the floating street loose and moored it over an abandoned dry dock. Their ogre turns the capstan. Pirates sort the cargo and feed scraps to the creatures under the walkways. The tide is coming in.",
+  boss: ["ogre", "Moll Nine Knots", "A dock ogre in a sailcloth coat braces a bare foot against the winch. A whole street tugs at her belt."],
+  proof: "Wharf Street’s mooring chain",
+  patron: [
+    "quill",
+    "Harbourmaster Quill",
+    "merchant",
+    "the customs desk",
+    "They want twelve ransoms. I have eleven taxpayers and a public convenience. Bring back the mooring chain from Moll’s capstan so we can tow our street home.",
+    "Follow the taut cable north from the ropewalk. Cut through the salt store if the counting house is too hot. Take the chain from the capstan hoard.",
+    "We had a little trouble putting the houses back in order. The privy has a sea view now. Nobody has complained.",
+  ],
+  map: ["HIJ", "EFG", "BCD", ".A."],
+  paths: "A-C C+B C-D B-E D+G E-F F+G F-I E+H H-I I+J G*J",
+  patrol: [
+    ["Boat crew", "pirate", "1d3"],
+    ["Bilge rats", "giant_rat", "1d4"],
+    ["Shore watch", "buccaneer", "1d3"],
+  ],
+  gossip: [
+    "The Eels roll barrels through the north wall of the salt store. Try the bit without any salt on it.",
+    "Moll marks paid cargo with a dab of yellow paint. The harbourmaster has yellow paint on his cuffs.",
+    "Wharf Street is still serving breakfast. You have to row out for it.",
+  ],
+  rooms: {
+    A: {
+      name: "The ebb stair",
+      description: "Bladderwrack hangs six steps above your heads. Wet boot prints go north beside a deep groove in the timber.",
+      plan: "~..O/..../..../,...",
+    },
+    B: {
+      name: "The customs cage",
+      description: "The Eels charge their own men a penny to leave. A knotted string of pennies runs through the lid of the strongbox.",
+      plan: "T..X/..../~.../O..,",
+      foes: [
+        ["buccaneer", 3],
+        ["pirate", 2],
+      ],
+      loot: [10, "River pearls", undefined, "trap"],
+    },
+    C: {
+      name: "Ropewalk",
+      description: "Three ropes run through polished rings. The tarred one strains north. A pair of lookouts sit on the slack ones, playing dice.",
+      plan: "O....X/.~..~./....../X....O",
+      foes: [["pirate", 4]],
+      loot: [6, "Green sea glass", "potion_of_healing"],
+    },
+    D: {
+      name: "The duck pens",
+      description:
+        "A duck in a red neckerchief beats its wings against a wicker gate. A second gate faces the river. The scratching beneath it is much too loud for ducks.",
+      plan: ";..;/O.../..../;..X",
+      foes: [["giant_rat", 6]],
+    },
+    E: {
+      name: "Tar kitchen",
+      description: "Hot pitch bubbles beside a cauldron of chowder. A cook has chalked a skull above one pot and a question mark above the other.",
+      plan: "H...O/...;./T..../...../O...X",
+      loot: [6, "Black coral", undefined, "hidden"],
+    },
+    F: {
+      name: "The auction floor",
+      description: "A chalk circle surrounds a dozen front doors, each with a brass lot number. Two buyers have brought their enforcers.",
+      plan: "T...T/.;.../...../,...~/P...P",
+      foes: [
+        ["bandit", 4],
+        ["hobgoblin", 2],
+      ],
+      loot: [16, "Blue topaz", "shield_plus_1"],
+    },
+    G: {
+      name: "Salt store",
+      description: "Salt crusts every plank except a man-sized patch to the north. An open sack crawls sideways on bright red legs.",
+      plan: "X..O/..../,..~/X..X",
+      foes: [["crab_giant", 1]],
+      loot: [10, "Salt diamonds"],
+    },
+    H: {
+      name: "Signal loft",
+      description: "Two shuttered lamps overlook the mudbanks. A customs boat circles below. A slate beside the lamps reads TWO SHORT, HOME.",
+      plan: "B..B/..../..../T..~",
+      loot: [8, "Amber lenses"],
+    },
+    I: {
+      name: "The counting house",
+      description: "A bookie has laid odds on which house breaks free first. Moll’s boys are keeping the bets in a hollow beam.",
+      plan: "X...T/.=.../...../...=./T...O",
+      foes: [
+        ["pirate", 3],
+        ["bugbear", 1],
+      ],
+      loot: [14, "Garnet counters"],
+    },
+    J: {
+      name: "Moll’s capstan",
+      description:
+        "Six hawsers sing like harp strings. Each turn of the oak drum pulls another house within reach of the wrecking crew. The chain is wound around the spindle.",
+      plan: "O.~..O/.P..P./~....~/..N.../.~..~./X....X",
+      foes: [
+        ["boss", 1],
+        ["pirate", 3],
+      ],
+      loot: [30, "Crown sapphires", "sword_plus_1"],
+    },
+  },
+  jobs: [
+    {
+      title: "A duck of some standing",
+      patron: [
+        "peggy",
+        "Peggy Pike",
+        "barmaid",
+        "the ferry inn",
+        "My duck is the elected mayor. We held the vote on market day and he had the best speech. Get him out of the duck pens.",
+        "Open the wicker gate inland. He can walk home, but the river gate opens into a crab pot.",
+        "He’s back! First order of business was a ban on orange sauce.",
+      ],
+      boon: { reveal: "E" },
+      room: "D",
+      action: "Free the mayor",
+      prompt: "Which gate will you lift?",
+      choices: ["The wicker gate", "The river gate"],
+      success:
+        "The mayor waddles up the stair with all due ceremony. On the way out he pecks a loose board in the tar kitchen. There’s coral underneath.",
+      failure: "A claw snips off the latch cord. The mayor pointedly faces inland.",
+    },
+    {
+      title: "A light on the mud",
+      patron: [
+        "fenn",
+        "Pilot Fenn",
+        "huntsman",
+        "the boatyard",
+        "My patrol’s been circling for two tides. Send the home signal from the signal loft.",
+        "Two short flashes. One long one means we’re boarding and I promised my wife we wouldn’t.",
+        "All hands safe. My wife says the next patrol can take a picnic.",
+      ],
+      boon: { supply: "holy_water" },
+      room: "H",
+      action: "Signal the patrol",
+      prompt: "A green sail heels over below the lamp.",
+      choices: ["Flash twice", "Hold the shutters open"],
+      success: "Two quick flashes answer. The boat slips cleanly across the bar. A line comes flying up with a flask of holy water tied to it.",
+      failure: "The crew start climbing into their boarding gear. Try the signal on the slate.",
+    },
+  ],
+};

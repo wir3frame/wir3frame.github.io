@@ -119,6 +119,7 @@ export type Pic = { npc: string } | { monster: string } | { item: string } | { s
 
 /**
  * Who a referee command acts on: a member id, or the event's chosen, first or every living member,
+ * "@class:elf" for each living elf (and likewise for other class ids),
  * or "@holder": the first living member carrying the command's `item_id` (to take a quest item back).
  */
 export type Who = "@chosen" | "@first" | "@party" | "@holder" | string;

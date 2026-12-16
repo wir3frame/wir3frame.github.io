@@ -16,7 +16,8 @@ import { CreateScreen } from "./create";
 import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
-import { createSampleParty, installBundledAdventures, isBundled } from "./setup";
+import { createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "./setup";
+import { TOP_LEVEL } from "./premades/levels";
 import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool";
 import { CLASS_NAMES } from "./premades/spec";
 import { Game } from "./store";
@@ -182,6 +183,7 @@ async function drawAdventures() {
   const pick = list.items.find((a) => a.id === prev) ?? list.items[0];
   chosen = pick ? { id: pick.id, name: pick.name } : null;
   if (chosen) localStorage.setItem("bx.game.adventure", chosen.id);
+  if (!$("sample-builder").hidden) drawSampleLevels();
   const tiles = list.items.map((a) =>
     h(
       "button",
@@ -198,6 +200,7 @@ async function drawAdventures() {
       },
       iconFor(a.name, 88),
       h("span", { class: "adventure-name", textContent: a.name }),
+      isBundled(a.name) ? h("small", { class: "adventure-level", textContent: "Start at level " + recommendedLevel(a.name) }) : null,
     ),
   );
   $("adventures").replaceChildren(...tiles);
@@ -517,6 +520,14 @@ async function drawSaves() {
 
 // The sample party: a class for each of the six places, each filled with a premade of that class.
 // The picks are kept for next time, in bx.game.samplepicks.
+function drawSampleLevels() {
+  const recommended = recommendedLevel(chosen?.name ?? "");
+  $("sample-level").replaceChildren(
+    ...Array.from({ length: TOP_LEVEL }, (_, i) =>
+      h("option", { value: String(i + 1), selected: i + 1 === recommended, textContent: String(i + 1) + (recommended === i + 1 ? " (recommended)" : "") }),
+    ),
+  );
+}
 const SAMPLE_PICKS = "bx.game.samplepicks";
 const sampleSlots = ((saved: unknown) =>
   Array.isArray(saved) && saved.length === 6 && saved.every((c) => typeof c === "string" && c in CLASS_NAMES) ? (saved as string[]) : [...DEFAULT_SLOTS])(JSON.parse(localStorage.getItem(SAMPLE_PICKS) ?? "null"));
@@ -524,6 +535,7 @@ $("sample-party").addEventListener("click", () => {
   const box = $("sample-builder");
   box.hidden = !box.hidden;
   if (box.hidden) return;
+  drawSampleLevels();
   $("sample-slots").replaceChildren(
     ...sampleSlots.map((cls, i) =>
       h(
@@ -551,7 +563,7 @@ $("sample-create").addEventListener("click", async (e) => {
   b.disabled = true;
   try {
     // Importing a character document is the referee's to do.
-    partyOrder = await createSampleParty(referee, sampleSlots);
+    partyOrder = await createSampleParty(referee, sampleSlots, Number(($("sample-level") as HTMLSelectElement).value));
     $("sample-builder").hidden = true;
     await drawRoster();
   } catch (err) {

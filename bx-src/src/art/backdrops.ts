@@ -1,4 +1,5 @@
 import { dungeonBanner } from "./dungeon-banner";
+import { district, isPlace } from "./expedition-towns";
 import { landscape } from "./landscape";
 // Backdrops: the sky for any hour, the town scene, the combat board's backgrounds, the title
 // banner and the compass. Everything here is drawn to a given width and height.
@@ -41,12 +42,28 @@ export function skyAt(hour: number): SkyLook {
   let orb: SkyLook["orb"];
   if (daytime) {
     const p = (h - 6) / 13.5;
-    orb = { u: 0.1 + p * 0.8, v: Math.sin(p * Math.PI) * 0.85, colour: h < 8 || h > 17.5 ? "#ffc07a" : "#fff1b8", r: 16 };
+    orb = {
+      u: 0.1 + p * 0.8,
+      v: Math.sin(p * Math.PI) * 0.85,
+      colour: h < 8 || h > 17.5 ? "#ffc07a" : "#fff1b8",
+      r: 16,
+    };
   } else {
-    const p = (((h + 24 - 19.5) % 24) / 10.5);
-    orb = { u: 0.1 + p * 0.8, v: Math.sin(Math.min(1, p) * Math.PI) * 0.7, colour: "#e8ecf8", r: 11 };
+    const p = ((h + 24 - 19.5) % 24) / 10.5;
+    orb = {
+      u: 0.1 + p * 0.8,
+      v: Math.sin(Math.min(1, p) * Math.PI) * 0.7,
+      colour: "#e8ecf8",
+      r: 11,
+    };
   }
-  return { top, horizon, orb, stars: !daytime, day: daytime ? 0.35 + day * 0.65 : 0.2 };
+  return {
+    top,
+    horizon,
+    orb,
+    stars: !daytime,
+    day: daytime ? 0.35 + day * 0.65 : 0.2,
+  };
 }
 
 /** Parse a hex colour into an RGB triple, for the 3D view's fog. */
@@ -57,7 +74,9 @@ export function rgbOf(hex: Hex): [number, number, number] {
 
 /** The sky of an hour, `w` × `h`: its gradient, stars, the sun or moon in a soft halo, clouds and a haze low down. */
 export function skyRect(id: string, sky: SkyLook, w: number, h: number): string {
-  const halo = sky.orb ? `<radialGradient id="${id}-halo"><stop offset="0" stop-color="${sky.orb.colour}" stop-opacity="0.55"/><stop offset="0.35" stop-color="${sky.orb.colour}" stop-opacity="0.18"/><stop offset="1" stop-color="${sky.orb.colour}" stop-opacity="0"/></radialGradient>` : "";
+  const halo = sky.orb
+    ? `<radialGradient id="${id}-halo"><stop offset="0" stop-color="${sky.orb.colour}" stop-opacity="0.55"/><stop offset="0.35" stop-color="${sky.orb.colour}" stop-opacity="0.18"/><stop offset="1" stop-color="${sky.orb.colour}" stop-opacity="0"/></radialGradient>`
+    : "";
   let out = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.horizon}"/></linearGradient><linearGradient id="${id}-haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.horizon}" stop-opacity="0"/><stop offset="1" stop-color="${mix(sky.horizon, "#ffffff", 0.25)}" stop-opacity="0.45"/></linearGradient>${halo}</defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
   if (sky.stars) {
     let n = 4242;
@@ -99,6 +118,10 @@ export function skyRect(id: string, sky: SkyLook, w: number, h: number): string 
 
 /** The town: rooftops against the sky of the hour, with the Wardring reflecting quest progress. */
 export function townScene(name: string, hour: number, w = 640, h = 400, stones: readonly boolean[] = []): string {
+  if (isPlace(name)) {
+    const sky = skyAt(hour);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" overflow="hidden">${skyRect(uniq("town"), sky, 640, 280)}${district(name, sky.day)}</svg>`;
+  }
   return `<svg width="${w}" height="${h}" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice" overflow="hidden">${landscape(name, skyAt(hour), stones)}</svg>`;
 }
 
@@ -129,7 +152,10 @@ export function compass(facing: string, size = 44): string {
 /** A gilt seal beside the torchlit dungeon entrance. */
 export function titleBanner(title = "BX", subtitle = "", w = 720, h = 260): string {
   const id = uniq("seal");
-  const ticks = Array.from({length:32},(_,i)=>`<path transform="rotate(${i*11.25} 143 128)" d="M143 22l3 5 -3 5 -3 -5Z" fill="#dfbb78" opacity="${i%4?.45:1}"/>`).join("");
+  const ticks = Array.from(
+    { length: 32 },
+    (_, i) => `<path transform="rotate(${i * 11.25} 143 128)" d="M143 22l3 5 -3 5 -3 -5Z" fill="#dfbb78" opacity="${i % 4 ? 0.45 : 1}"/>`,
+  ).join("");
   return `<svg class="title-banner" viewBox="0 0 720 260" width="${w}" height="${h}" role="img" aria-label="${esc(title)}">
     <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#ffedb6"/><stop offset="1" stop-color="#b68042"/></linearGradient></defs>
     ${dungeonBanner(id)}

@@ -1,11 +1,19 @@
 // Town stage, 640 × 400. Work and wares on the left, a full-size speaker on the right.
-import { skyAt, skyRect } from "./backdrops";
+import { isPlace, type Place } from "./expedition-towns";
+import { skyAt, skyRect, townScene } from "./backdrops";
 import { npcLook } from "./npcs";
 import { uid } from "./paint";
 import { townBust, type PcLook } from "./pcs";
 import { ink, gold, paper, teal, rust, many, g, path, line, r, oval, url, grad, diamond } from "./scenery";
 
-export const hosts = { shop: "smith", magic: "hedge_witch", temple: "acolyte", sell: "merchant", tavern: "barmaid", inn: "halfling_cook" };
+export const hosts = {
+  shop: "smith",
+  magic: "hedge_witch",
+  temple: "acolyte",
+  sell: "merchant",
+  tavern: "barmaid",
+  inn: "halfling_cook",
+};
 export type Service = keyof typeof hosts;
 const oak = "#603923",
   brass = "#ae7539",
@@ -26,16 +34,31 @@ const books = () =>
         diamond(10, -h / 2, 4),
     );
   });
-const shield = (color: string) =>
+function emblem(town: string) {
+  switch (town) {
+    case "Siltwick":
+      return path("M-43 12H43L24 34H-22ZM-5 -51V5H-39ZM3 -37L37 5H3Z", paper);
+    case "Pippin End":
+      return (
+        oval(-12, 4, 23, 32, rust) + oval(12, 4, 23, 32, rust) + path("M0 -21Q-28 -25 -30 -51Q-7 -49 0 -21M0 -21Q8 -46 31 -43Q27 -23 0 -21", gold)
+      );
+    case "Vesper Cross":
+      return (
+        path("M-37 -41Q0 -28 37 -41L31 12Q0 71 -31 12Z", paper) +
+        path("M-26 -19L-6 -11Q-22 0 -26 -19M26 -19L6 -11Q22 0 26 -19M-17 9Q0 16 17 9Q0 39 -17 9", ink)
+      );
+    case "Drymere":
+      return path("M22 -56L-35 8H-7L-23 55L35 -12H6Z", gold);
+    default:
+      return path("M0 -62L12 -15L44 -5L12 5L0 62L-12 5L-44 -5L-12 -15Z", gold) + oval(0, -5, 12, 12, brass, paper);
+  }
+}
+const shield = (color: string, town = "") =>
   path("M-65 -68Q0 -90 65 -68L59 14Q48 64 0 92Q-48 64 -59 14Z", color, ink, 8) +
   line("M-59 -63Q0 -83 59 -63L53 13Q44 59 0 85Q-44 59 -53 13Z", gold, 5) +
-  path("M0 -62L12 -15L44 -5L12 5L0 62L-12 5L-44 -5L-12 -15Z", gold) +
-  oval(0, -5, 12, 12, brass, paper);
+  emblem(town);
 const wheel = (mill: boolean) =>
-  rays(
-    12,
-    r(-5, -100, 10, 100, oak, ink) + line("M-3 -95V0", brass, 2) + (mill ? r(-24, -111, 48, 20, oak, ink) + r(-23, -111, 47, 4, brass) : ""),
-  ) +
+  rays(12, r(-5, -100, 10, 100, oak, ink) + line("M-3 -95V0", brass, 2) + (mill ? r(-24, -111, 48, 20, oak, ink) + r(-23, -111, 47, 4, brass) : "")) +
   ring(90, ink, 16) +
   ring(90, oak, 11) +
   ring(85, brass, 2) +
@@ -108,14 +131,75 @@ const timber = () =>
 // Dress recurring character types for their jobs while retaining the module's colours.
 function costume(place: string, look: PcLook): PcLook {
   switch (place) {
+    case "volt":
+      return { ...look, style: "long", hair: "#c39355", extras: ["spectacles", "long_beard"], garb: "#334e76" };
+    case "pome":
+      return { ...look, style: "braids", hair: "#51312b", extras: ["circlet", "spectacles"], garb: "#6c2733" };
+    case "hett":
+      return { ...look, style: "braids", hair: "#cf8a43", extras: ["straw_hat", "apron"] };
+    case "lucan":
+      return { ...look, style: "long", hair: "#311e28", extras: ["moustache", "earrings", "cap"], garb: "#823951" };
+    case "fenn":
+      return { ...look, style: "cropped", hair: "#bea487", extras: ["eyepatch", "long_beard", "cap"] };
+    case "quill":
+      return {
+        ...look,
+        style: "long",
+        extras: ["moustache", "spectacles", "cap"],
+      };
+    case "peggy":
+      return {
+        ...look,
+        style: "long",
+        garb: "#8b3942",
+        extras: ["earrings", "apron"],
+      };
+    case "moss":
+      return {
+        ...look,
+        style: "bald",
+        garb: "#315848",
+        extras: ["moustache", "apron"],
+      };
+    case "ivo":
+      return { ...look, style: "long", extras: ["wrinkles", "moustache"] };
+    case "kit":
+      return {
+        ...look,
+        hair: "#815141",
+        style: "cropped",
+        extras: ["apron", "moustache"],
+      };
+    case "linen":
+      return {
+        ...look,
+        style: "long",
+        hair: "#aaa4a1",
+        extras: ["circlet", "wrinkles"],
+      };
     case "elspeth":
-      return { ...look, female: true, style: "long", extras: ["circlet", "wrinkles"] };
+      return {
+        ...look,
+        female: true,
+        style: "long",
+        extras: ["circlet", "wrinkles"],
+      };
     case "nell":
-      return { ...look, classId: "commoner", garb: "#863e25", style: "braids", extras: ["apron", "spectacles"] };
+      return {
+        ...look,
+        classId: "commoner",
+        garb: "#863e25",
+        style: "braids",
+        extras: ["apron", "spectacles"],
+      };
     case "halvard":
       return { ...look, style: "cropped", extras: ["scar", "cap"] };
     case "brannoc":
-      return { ...look, style: "long", extras: ["cap", "moustache", "wrinkles"] };
+      return {
+        ...look,
+        style: "long",
+        extras: ["cap", "moustache", "wrinkles"],
+      };
     case "odo":
       return { ...look, extras: ["straw_hat", "long_beard", "apron"] };
     case "tobin":
@@ -127,7 +211,74 @@ function costume(place: string, look: PcLook): PcLook {
   }
 }
 
-export function townVisit(place: string, guest: PcLook | string | null, hour: number, stones: readonly boolean[]) {
+const keepers: Record<Place, Record<Service, string>> = {
+  Siltwick: {
+    shop: "guard",
+    magic: "hedge_witch",
+    temple: "acolyte",
+    sell: "fence",
+    tavern: "barmaid",
+    inn: "innkeeper",
+  },
+  "Pippin End": {
+    shop: "huntsman",
+    magic: "hermit",
+    temple: "priestess",
+    sell: "farmer",
+    tavern: "halfling_cook",
+    inn: "lady",
+  },
+  "Vesper Cross": {
+    shop: "knight",
+    magic: "elf_mage",
+    temple: "priest",
+    sell: "merchant",
+    tavern: "minstrel",
+    inn: "lord",
+  },
+  Drymere: {
+    shop: "dwarf_smith",
+    magic: "alchemist",
+    temple: "sage",
+    sell: "dwarf_lord",
+    tavern: "mercenary",
+    inn: "apprentice",
+  },
+};
+function shopWindow(town: Place, hour: number) {
+  const view = g(326, 0, 1, townScene(town, hour, 314, 242));
+  switch (town) {
+    case "Siltwick":
+      return (
+        view +
+        line("M327 0V246H640M326 9H640", oak, 18) +
+        line("M330 8Q412 89 494 8T658 8", gold, 4) +
+        many(7, (i) => line(`M${332 + i * 15} 11l-8 39`, brass, 2))
+      );
+    case "Pippin End":
+      return (
+        view +
+        many(8, (i) => g(320 + i * 40, 0, 1, path("M0 0H40V33Q20 63 0 33Z", i % 2 ? paper : rust, oak, 2))) +
+        line("M332 44V245H640", oak, 11) +
+        many(5, (i) => g(346 + 60 * i, 230, 1, oval(0, 0, 14, 13, rust, ink) + path("M0 -10Q0 -28 20 -21Q16 -10 0 -10", "#85a848", ink)))
+      );
+    case "Vesper Cross":
+      return (
+        view +
+        path("M315 0H640V240H604L615 83Q480 38 354 87L382 242H315L334 84Z", "#641d37", gold, 4) +
+        line("M321 0Q485 84 640 0M322 85L359 81M610 80L640 87", gold, 5)
+      );
+    case "Drymere":
+      return (
+        view +
+        path("M318 250V0H640V250H620V149A137 125 0 0 0 346 149V250Z", "#a76240", ink, 5) +
+        line("M329 248V149A154 141 0 0 1 637 149V248", gold, 5) +
+        path("M452 0H510L501 44H462Z", brass, ink, 3) +
+        path("M480 4L469 24H480L477 40L495 16H484L491 4Z", paper)
+      );
+  }
+}
+export function townVisit(place: string, guest: PcLook | string | null, hour: number, stones: readonly boolean[], town = "") {
   const id = uid("visit"),
     paint = (key: string) => url(id + key);
   const defs =
@@ -138,32 +289,183 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
  <radialGradient id="${id}shade" r="68%"><stop offset=".49" stop-color="#100d20" stop-opacity="0"/><stop offset="1" stop-color="#0c0918" stop-opacity=".64"/></radialGradient>`;
   const glow = (x: number, y: number, size: number) => oval(x, y, size, size, paint("light"));
   const candle = (x: number, y: number, s = 1) =>
-    g(
-      x,
-      y,
-      s,
-      oval(0, 0, 27, 6, brass, ink) + r(-10, -60, 20, 59, paper, brass) + r(-9, -58, 5, 54, gold) + glow(0, -68, 77) + g(0, -60, 1, flame),
-    );
+    g(x, y, s, oval(0, 0, 27, 6, brass, ink) + r(-10, -60, 20, 59, paper, brass) + r(-9, -58, 5, 54, gold) + glow(0, -68, 77) + g(0, -60, 1, flame));
   const windowPane = () =>
     path("M-46 205V76Q-45 30 0 0Q45 30 46 76V205Z", paint("glass"), ink, 13) +
     line("M0 6V205M-45 78H45M-45 147H45", ink, 5) +
     many(3, (i) => g(0, 78 + i * 35, 1, line("M-45 0L0 35L45 0M-45 35L0 0L45 35", "#4f6361", 2)));
   const sun = () => rays(12, path("M-7 -30L0 -71L7 -30Z", gold, brass)) + oval(0, 0, 31, 31, paint("metal"), paper) + oval(0, 0, 21, 21, gold);
-  const outdoors = ["odo", "elspeth", "brannoc"].includes(place);
+  const outdoors = ["odo", "elspeth", "brannoc", "fenn", "hett", "moss"].includes(place);
   let wall = outdoors
     ? skyRect(id + "sky", skyAt(hour), 640, 250) +
       path("M0 157L87 96L106 107L172 72L311 158L500 93L640 136V288H0Z", "#435666") +
       path("M0 177Q100 116 321 181T640 155V400H0Z", "#39584a") +
       path("M0 223Q223 176 640 237V400H0Z", "#768148")
-    : ["temple", "tobin", "nell", "halvard", "maren"].includes(place)
+    : ["temple", "tobin", "nell", "halvard", "maren", "kit", "ada", "linen", "volt"].includes(place)
       ? stone()
       : timber();
   let front = "";
   switch (place) {
+    case "quill":
+      wall +=
+        r(23, 44, 283, 223, paint("glass"), ink) +
+        r(24, 190, 281, 78, "#296271") +
+        path("M47 188H273L245 221H83Z", oak, ink, 4) +
+        line("M157 60V194", oak, 7) +
+        path("M148 74L59 171H148ZM167 90L235 167H167Z", paper, oak, 3) +
+        many(9, (i) => line(`M${29 + ((i * 93) % 215)} ${229 + i * 4}h49`, teal, 2)) +
+        shelf(269);
+      front = g(146, 373, 1, book()) + g(294, 366, 0.7, bottle("#193346")) + path("M297 323Q257 286 257 224Q308 252 297 323", gold, brass);
+      break;
+    case "peggy":
+      wall +=
+        g(154, 0, 1.21, banner("#24605c")) +
+        path("M54 145Q108 183 163 140C135 54 239 56 221 119L262 127L217 137Q251 225 137 225Q79 211 54 145Z", paper, ink, 4) +
+        oval(205, 104, 5, 5, ink) +
+        path("M158 130L218 142L205 158L162 149L124 173L134 146Z", rust, ink);
+      front = g(56, 372, 1, mug()) + g(232, 356, 1.35, mug()) + g(134, 355, 1.3, bottle("#325046"));
+      break;
+    case "fenn":
+      wall +=
+        r(0, 205, 640, 198, "#416c75") +
+        many(22, (i) => r((i * 97) % 315, 215 + i * 9, 39, 2, "#b1cec4")) +
+        path("M9 162Q149 208 330 154L270 238H62Z", oak, ink, 6) +
+        line("M10 166Q149 213 329 158", gold, 6) +
+        line("M108 180V18", oak, 8) +
+        path("M115 30Q198 96 242 154H115Z", paper, brass, 3) +
+        path("M100 55L37 155H100Z", rust, ink);
+      front = g(123, 382, 1.27, wheel(false)) + line("M0 389H320", oak, 18);
+      break;
+    case "pome":
+      wall +=
+        r(42, 43, 26, 292, oak, ink) +
+        r(257, 43, 26, 292, oak, ink) +
+        r(21, 66, 286, 33, paint("wood"), ink) +
+        r(144, 12, 32, 174, oak, ink) +
+        many(9, (i) => line(`M143 ${103 + i * 8}l34 -6`, gold, 3)) +
+        r(80, 178, 162, 19, brass, ink) +
+        many(11, (i) => r(76 + i * 16, 199, 16, 119, oak, ink)) +
+        line("M73 214H254M73 291H254", slate, 12);
+      front = many(7, (i) =>
+        g(
+          46 + i * 33,
+          353 + (i % 2) * 15,
+          1,
+          oval(0, 0, 23, 20, i % 3 ? rust : "#989640", oak) + line("M0 -15l-6 -17", oak, 4) + path("M-3 -23Q14 -41 17 -27Z", "#548154"),
+        ),
+      );
+      break;
+    case "moss":
+      wall +=
+        many(7, (i) => path(`M${i * 94} 0h94v75q-47 69 -94 0Z`, i % 2 ? paper : rust, oak, 3)) +
+        g(
+          139,
+          236,
+          1,
+          oval(0, 0, 95, 69, ink) + oval(0, -28, 96, 23, slate, ink) + oval(0, -28, 86, 16, "#d0893c") + line("M24 -22L111 -129", brass, 13),
+        ) +
+        shelf(306);
+      front =
+        oval(162, 365, 133, 18, oak, gold) +
+        many(3, (i) => g(82 + i * 80, 344, 1, oval(0, 0, 47, 23, paint("wood"), oak) + line("M-20 -18l-7 17M4 -20l-7 17M28 -17l-7 17", gold, 4)));
+      break;
+    case "hett":
+      wall +=
+        many(3, (i) =>
+          g(
+            55 + i * 104,
+            266,
+            [0.81, 1.18, 0.92][i]!,
+            many(9, (j) => oval(0, -14 * j, 61 - j * j * 0.67, 18, paint("metal"), oak)) + oval(0, -23, 13, 14, ink),
+          ),
+        ) +
+        r(0, 282, 330, 21, oak, ink) +
+        many(3, (i) => r(18 + i * 134, 301, 24, 105, oak, ink)) +
+        many(10, (i) =>
+          g(
+            33 + i * 28,
+            69 + ((i * 47) % 72),
+            0.8,
+            oval(-6, -7, 8, 6, paper) + oval(6, -7, 8, 6, paper) + oval(0, 0, 9, 5, gold, ink) + r(-3, -5, 6, 10, ink),
+          ),
+        );
+      break;
+    case "lucan":
+      wall +=
+        r(24, 29, 297, 294, ink) +
+        g(173, 128, 1, sun()) +
+        [-1, 1]
+          .map((k) => g(172 + k * 92, 0, 1, path("M-60 0H60L26 181L68 308H-66L-23 181Z", "#8a2939", gold, 3) + line("M-25 181H26", gold, 12)))
+          .join("");
+      front = many(5, (i) => candle(34 + i * 61, 371, 0.9 + (i % 2) * 0.25));
+      break;
+    case "ivo":
+      wall +=
+        g(
+          171,
+          167,
+          1,
+          turn(
+            28,
+            path("M-16 -51Q-82 -39 -46 4Q-30 26 -59 55Q-104 131 0 137Q104 131 59 55Q30 26 46 4Q82 -39 16 -51Z", paint("wood"), gold, 4) +
+              r(-13, -134, 26, 211, ink, brass) +
+              oval(0, -137, 21, 19, brass, ink) +
+              many(4, (i) => r(-9 + i * 6, -133, 2, 230, paper)) +
+              r(-29, 91, 58, 10, oak, ink),
+          ),
+        ) + line("M58 269L287 38", gold, 5);
+      front = g(145, 367, 0.85, book()) + candle(288, 375, 1);
+      break;
+    case "linen":
+      wall += g(163, 14, 1.4, windowPane()) + path("M162 60L221 148L162 233L103 148Z", "#734564", gold, 4) + g(162, 148, 0.58, sun()) + shelf(301);
+      front = many(5, (i) => candle(31 + i * 67, 370, i % 2 ? 1.8 : 1.1)) + g(168, 377, 0.78, scroll());
+      break;
+    case "ada":
+      wall +=
+        r(32, 45, 270, 210, paper, oak) +
+        many(6, (i) =>
+          g(
+            54,
+            76 + i * 29,
+            1,
+            many(4, (j) => g(j * 57, 0, 1, line("M0 0V17M10 0V17M20 0V17M30 0V17M-5 16L36 0", i === 5 ? rust : oak, 3))),
+          ),
+        ) +
+        shelf(257);
+      front = g(91, 366, 1, scroll()) + g(211, 360, 1.07, mug()) + g(272, 365, 0.74, turn(-12, scroll()));
+      break;
+    case "kit":
+      wall +=
+        path("M34 297V164A124 124 0 0 1 282 164V297Z", ink, slate, 14) +
+        glow(153, 208, 170) +
+        many(7, (i) => fire(63 + i * 30, 293, 1.5 + ((i * 7) % 4) * 0.52)) +
+        shelf(294);
+      front = g(
+        149,
+        314,
+        1,
+        line("M-63 -49C-109 84 109 84 63 -49", ink, 42) +
+          line("M-63 -49C-109 84 109 84 63 -49", "#86939a", 32) +
+          [-1, 1].map((k) => many(4, (i) => oval(k * [68, 69, 61, 40][i]!, i * 22 - 29, 5, 5, ink))).join(""),
+      );
+      break;
+    case "volt":
+      wall +=
+        g(
+          163,
+          162,
+          1,
+          oval(0, 0, 122, 121, "#23394a", gold) +
+            ring(109, brass, 4) +
+            rays(24, line("M0 -103V-90", gold, 3)) +
+            path("M26 -81L-48 13H-4L-28 79L49 -12H9Z", gold, paper, 3),
+        ) + shelf(284);
+      front = many(4, (i) => g(49 + i * 64, 366 + (i % 2) * 8, 1 + (i % 2) * 0.3, bottle(["#308578", "#983e25", "#9c7942", "#453279"][i]!)));
+      break;
     case "shop":
       wall +=
         shelf(227) +
-        g(198, 135, 0.92, shield("#235258")) +
+        g(198, 135, 0.92, shield("#235258", town)) +
         many(3, (i) => g(42 + i * 22, 222, 1, line("M0 0V-123", brass, 8) + path("M0 -175L-9 -119H9Z", slate, paper, 2))) +
         many(4, (i) => g(44 + i * 75, 320, 0.72, r(-37, -83, 74, 83, oak, ink) + line("M-36 -80L36 -4M36 -80L-36 -4", brass, 7)));
       front =
@@ -390,10 +692,7 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
       break;
     case "maren":
       wall +=
-        many(3, (i) => g(72 + i * 100, 47 - (i % 2) * 38, 0.92, windowPane())) +
-        g(172, 140, 1.25, sun()) +
-        shelf(243) +
-        g(17, 316, 0.9, books());
+        many(3, (i) => g(72 + i * 100, 47 - (i % 2) * 38, 0.92, windowPane())) + g(172, 140, 1.25, sun()) + shelf(243) + g(17, 316, 0.9, books());
       front = g(138, 363, 1.04, book()) + candle(289, 371, 1.7);
       break;
     case "marta":
@@ -421,7 +720,10 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
         shelf(290);
       front = g(137, 375, 1.2, turn(-7, scroll())) + g(130, 345, 1, turn(6, scroll())) + candle(276, 367, 1.3);
   }
-  const look = guest ?? npcLook(Object.hasOwn(hosts, place) ? hosts[place as Service] : "merchant");
+  const service = Object.hasOwn(hosts, place) ? (place as Service) : null;
+  const local = service && isPlace(town) ? town : null;
+  if (local) wall += shopWindow(local, hour);
+  const look = guest ?? npcLook(service ? (local ? keepers[local] : hosts)[service] : "merchant");
   const counter = outdoors
     ? ""
     : r(0, 327, 640, 73, paint("wood"), ink) + many(4, (i) => line(`M0 ${332 + i * 19}h640`, oak, 2)) + line("M0 329H640", gold, 3);

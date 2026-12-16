@@ -1,13 +1,20 @@
+import { places } from "../src/art/expedition-towns";
+import { townScene } from "../src/art/backdrops";
 import { expect, it } from "vitest";
 import { hosts, townVisit } from "../src/art/town-scenes";
 import { speakerLook } from "../src/game/pictures";
 import { DialogUI } from "../src/game/events";
 import type { Sidecar } from "../src/module/sidecar";
 
-const adventures = import.meta.glob<{ bx: Sidecar }>("../src/game/adventures/*.bxmod.json", { eager: true });
+const adventures = import.meta.glob<{ bx: Sidecar }>(
+  "../src/game/adventures/*.bxmod.json",
+  { eager: true },
+);
 
 it("draws the six services and all bundled town conversations with local SVG paints", () => {
-  const scenes = Object.keys(hosts).map((place) => townVisit(place, null, 12, []));
+  const scenes = Object.keys(hosts).map((place) =>
+    townVisit(place, null, 12, []),
+  );
   expect(scenes).toHaveLength(6);
   for (const { bx } of Object.values(adventures)) {
     for (const { trigger, id } of bx.events ?? []) {
@@ -18,7 +25,12 @@ it("draws the six services and all bundled town conversations with local SVG pai
       scenes.push(townVisit(id, guest, 12, []));
     }
   }
-  expect(scenes).toHaveLength(16);
+  expect(scenes).toHaveLength(25);
+  for (const town of places) {
+    scenes.push(townScene(town, 12), townScene(town, 22));
+    for (const service of Object.keys(hosts))
+      scenes.push(townVisit(service, null, 12, [], town));
+  }
   const all = new Set<string>();
   for (const scene of scenes) {
     expect(scene).toContain('viewBox="0 0 640 400"');
@@ -28,12 +40,20 @@ it("draws the six services and all bundled town conversations with local SVG pai
       expect(all.has(id), id).toBe(false);
       all.add(id);
     }
-    for (const [, ref] of scene.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(ref);
+    for (const [, ref] of scene.matchAll(/url\(#([^)]+)\)/g))
+      expect(ids).toContain(ref);
   }
 });
 
 it("lights only restored Wardring sockets", () => {
-  const svg = townVisit("elspeth", null, 22, [true, false, false, true, false, true]);
+  const svg = townVisit("elspeth", null, 22, [
+    true,
+    false,
+    false,
+    true,
+    false,
+    true,
+  ]);
   expect(svg.match(/opacity=".22"/g)).toHaveLength(3);
 });
 
@@ -41,6 +61,10 @@ it("follows the current speaker and leaves other illustrations alone", () => {
   const ui = new DialogUI(() => {});
   void ui.page({ pic: { npc: "nell" }, text: "Hello", buttons: ["Continue"] });
   expect(ui.speakerId).toBe("nell");
-  void ui.page({ pic: { item: "torch" }, text: "A torch", buttons: ["Continue"] });
+  void ui.page({
+    pic: { item: "torch" },
+    text: "A torch",
+    buttons: ["Continue"],
+  });
   expect(ui.speakerId).toBeNull();
 });

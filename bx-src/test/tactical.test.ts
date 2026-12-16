@@ -87,7 +87,7 @@ describe("tactical helpers", () => {
   });
 });
 
-const SUNSTONE = fileURLToPath(new URL("../src/game/adventures/sunstone.bxmod.json", import.meta.url));
+const SUNSTONE = fileURLToPath(new URL("./fixtures/sunstone.bxmod.json", import.meta.url));
 
 /** Install the Sunstone, start a game on its own ruleset, and walk north from the stair foot into the watch post. */
 async function toWatchPost(api: BxApi, seed: number) {

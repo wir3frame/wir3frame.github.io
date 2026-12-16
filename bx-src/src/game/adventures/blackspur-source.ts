@@ -11,7 +11,7 @@
 //
 // The way through is a spine, not a maze: gate, watch, muster hall, forge, shrine, hall, vault. Short
 // branches lead off it to the kennel, the mess and larder, the pens, and the dwarves' old mint, which
-// the hobgoblins never found. It's drawn like the Sunstone's levels (see `draw` there): rooms in rock,
+// the hobgoblins never found. The map uses `draw` in dungeon-kit.ts: rooms in rock,
 // joined by passages, with no wall of no thickness.
 //
 // Treasure is placed by hand. Brought back to Ferrow's Crossing, with the monsters and the quests, it
@@ -24,7 +24,7 @@ import type { Coins, DungeonSpec, WanderingTable, LevelSpec, QuestSpec, TriggerS
 import { blankAdventure, customCopy, payloadOf } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
 import type { BxEvent, Pic, Sidecar, Step } from "../../module/sidecar";
-import { cache, draw, enc } from "./sunstone-source";
+import { cache, draw, enc } from "./dungeon-kit";
 
 export const BLACKSPUR_NAME = "The Iron Teeth of Blackspur";
 export const BLACKSPUR_DUNGEON = "blackspur";

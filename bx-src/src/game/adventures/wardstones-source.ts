@@ -21,7 +21,7 @@
 //
 // Each dungeon's rooms are a lair: the keeper at the end of a spine of rooms that serve them, with short
 // branches off it to the creatures that live alongside, a prisoner or two, and a hidden cache.
-// The maps are drawn like the Sunstone's (see `draw` in sunstone-source.ts), and every room has a set
+// The maps are drawn (see `draw` in dungeon-kit.ts), and every room has a set
 // piece: its battlefield on the grid, and its things in the 3D view (module/setpiece.ts).
 //
 // Treasure is placed by hand. Brought home, with the monsters' XP and the quests', each dungeon makes
@@ -29,12 +29,11 @@
 // first, 2,000 more from the second, then 4,000, 8,000, 16,000 and 32,000. test/wardstones.test.ts
 // checks the sums.
 import type { AdventureDocument } from "../../engine/api";
-import type { Coins, DungeonSpec, WanderingTable, FeatureSpec, LevelSpec, QuestSpec, TrapSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
+import type { Coins, DungeonSpec, FeatureSpec, LevelSpec, QuestSpec, TriggerSpec, ValuableSpec } from "../../engine/bxapi";
 import { addDungeon, blankAdventure, customCopy, type Dir, payloadOf } from "../../editor/model";
 import { emptySidecar } from "../../module/bxmod";
-import type { SetPiece } from "../../module/setpiece";
 import type { BxEvent, Condition, Pic, Sidecar, Step } from "../../module/sidecar";
-import { cache, draw, enc, type Link, type Room } from "./sunstone-source";
+import { cache, draw, enc, piece, trap, wandering, type Link, type Room } from "./dungeon-kit";
 
 export const WARDSTONES_NAME = "The Six Wardstones of Brackenford";
 
@@ -81,96 +80,6 @@ const narrative = (n: Partial<Record<"refusal" | "success" | "fired" | "offer" |
   speaker: "",
   ...n,
 });
-
-interface Effect {
-  damage?: string;
-  save?: "death" | "wands" | "paralysis" | "breath" | "spells";
-  half?: boolean;
-  fall?: number;
-}
-function trap(kind: "room" | "treasure", trigger: "enter" | "open" | "leave", e: Effect, o: { party?: boolean; chance?: number } = {}): TrapSpec {
-  return {
-    kind,
-    trigger,
-    affects: o.party ? "party" : "triggerer",
-    chance_in_six: o.chance ?? 2,
-    resets: false,
-    effect: {
-      damage_dice: e.damage ?? null,
-      volley_dice: null,
-      save: e.save ? { category: e.save, modifier: 0, on_save: e.half ? "half" : "negates" } : null,
-      kills: false,
-      poison: false,
-      condition: null,
-      condition_duration_dice: null,
-      condition_duration_amount: null,
-      condition_duration_unit: null,
-      fall_feet: e.fall ?? null,
-      transition: null,
-      manual: null,
-    },
-  };
-}
-
-/** A wandering-monster table for one dungeon: a d6, one row per entry. */
-function wandering(id: string, label: string, rows: [name: string, monster: string, dice: string][]): LevelSpec["wandering"] {
-  const table: WanderingTable = {
-    id,
-    label,
-    min_level: 1,
-    max_level: 1,
-    dice: "1d6",
-    rows: rows.map(([name, monster, dice], i) => ({
-      roll: i + 1,
-      roll_max: null,
-      name,
-      entry: { kind: "monster", monster_ids: [monster], variant_dice: null },
-      count_dice: dice,
-      count_fixed: null,
-      requires: null,
-    })) as WanderingTable["rows"],
-    overrides_applied: [],
-  };
-  return { chance_in_six: 1, interval_turns: 2, table, enabled: true };
-}
-
-const STEP: Record<Dir, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
-const OPPOSITE: Record<Dir, Dir> = { north: "south", south: "north", east: "west", west: "east" };
-
-/**
- * A room's set piece: the room's own squares, drawn by hand as `inside` (two squares per cell each way),
- * inside a border of rock with a way out wherever the map's links lead out of the room, and on `exit`'s
- * side of the entrance cell for the way back to town.
- */
-function piece(map: string[], letter: string, links: Link[], notes: string, inside: string[], exit?: { at: [number, number]; side: Dir }): SetPiece {
-  const cells: [number, number][] = [];
-  map.forEach((row, y) => [...row].forEach((c, x) => c === letter && cells.push([x, y])));
-  const xs = cells.map(([x]) => x);
-  const ys = cells.map(([, y]) => y);
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-  const [w, h] = [Math.max(...xs) - x0 + 1, Math.max(...ys) - y0 + 1];
-  if (cells.length !== w * h) throw new Error(`Room "${letter}" isn't a rectangle.`);
-  if (inside.length !== 2 * h || inside.some((r) => r.length !== 2 * w)) throw new Error(`Room "${letter}"'s set piece must be ${2 * w} squares wide and ${2 * h} deep.`);
-  const W = 2 * w + 2;
-  const H = 2 * h + 2;
-  const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (x === 0 || y === 0 || x === W - 1 || y === H - 1 ? "#" : inside[y - 1]![x - 1]!)));
-  const at = (x: number, y: number) => map[y]?.[x] ?? ".";
-  const out = (cx: number, cy: number, side: Dir) => {
-    const sx = 1 + 2 * (cx - x0);
-    const sy = 1 + 2 * (cy - y0);
-    if (side === "north") g[0]![sx] = g[0]![sx + 1] = ">";
-    if (side === "south") g[H - 1]![sx] = g[H - 1]![sx + 1] = ">";
-    if (side === "west") g[sy]![0] = g[sy + 1]![0] = ">";
-    if (side === "east") g[sy]![W - 1] = g[sy + 1]![W - 1] = ">";
-  };
-  for (const [x, y, dir] of links) {
-    const [dx, dy] = STEP[dir];
-    if (at(x, y) === letter && at(x + dx, y + dy) !== letter) out(x, y, dir);
-    if (at(x + dx, y + dy) === letter && at(x, y) !== letter) out(x + dx, y + dy, OPPOSITE[dir]);
-  }
-  if (exit) out(exit.at[0], exit.at[1], exit.side);
-  return { notes, rows: g.map((r) => r.join("")) };
-}
 
 /** One dungeon of the six: its map, rooms and links, and each room's set piece inside. */
 interface Site {

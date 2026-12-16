@@ -9,7 +9,6 @@ import { compileSetPiece, type SetPiece, setPieceFromCells, setPieceProblems } f
 import { sendAsReferee } from "../src/module/runtime";
 import { validateSidecar } from "../src/module/sidecar";
 import { SetPieces } from "../src/game/setpieces";
-import { buildSunstone } from "../src/game/adventures/sunstone-source";
 import { monsterFamilies, setPiecePicture } from "../src/editor/setpiece-iso";
 import { laySetPieces } from "../src/editor/level-iso";
 import { closeSetPieceCells, LARGE_PROPS, levelSetPieces, reopenSetPieceCells } from "../src/module/setpiece-place";
@@ -24,9 +23,8 @@ import { premadeParty } from "./premade-party";
 const SMALL: SetPiece = { rows: ["#####", "#@.M#", "#.P.#", "#>..#"] };
 
 async function sunstone(api: BxApi) {
-  const monster = async (id: string) => (await api.call("get_monster", { path: { monster_id: id } })) as unknown as Record<string, unknown>;
-  const gear = (await api.call("get_equipment_item", { path: { item_id: "crowbar" } })) as unknown as Record<string, unknown>;
-  return buildSunstone({ goblin: await monster("goblin"), acolyte: await monster("acolyte"), ogre: await monster("ogre"), gear });
+  const {adventure:doc, bx} = unpack(readFileSync(new URL("./fixtures/sunstone.bxmod.json",import.meta.url),"utf8"));
+  return {doc,bx:bx!};
 }
 
 describe("a set piece", () => {
@@ -193,7 +191,7 @@ describe("the editor's iso preview of a whole level", () => {
 });
 
 describe("a set piece's things while exploring", () => {
-  const read = (name: string) => unpack(readFileSync(fileURLToPath(new URL(`../src/game/adventures/${name}.bxmod.json`, import.meta.url)), "utf8"));
+  const read = (name: string) => unpack(readFileSync(fileURLToPath(new URL(name==="sunstone"?"./fixtures/sunstone.bxmod.json":`../src/game/adventures/${name}.bxmod.json`, import.meta.url)), "utf8"));
 
   it("close the cells they stand in, but not one with a door, or one whose closing cuts off another", () => {
     const { adventure, bx } = read("blackspur");

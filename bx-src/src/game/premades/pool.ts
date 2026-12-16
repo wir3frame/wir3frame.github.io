@@ -1,4 +1,4 @@
-// The sample party: six slots, each a class, filled with a premade first-level character of that
+// The sample party: six slots, each a class, filled with a premade character of that
 // class drawn at random from the pool (four of each), never the same one twice in a party.
 import type { BxApi } from "../../engine/api";
 import { TOP_LEVEL } from "./levels";
@@ -43,9 +43,10 @@ export function pickPremades(pool: PremadeDoc[], slots: string[], taken: Set<str
 }
 
 /** Create the party for these slots and return its ids in slot order (the marching order). */
-export async function createSampleParty(api: BxApi, slots: string[] = DEFAULT_SLOTS): Promise<string[]> {
+export async function createSampleParty(api: BxApi, slots: string[] = DEFAULT_SLOTS, level = 1): Promise<string[]> {
   const roster = await api.call("list_characters", { query: { limit: 200 } });
-  const picks = pickPremades(await loadPool(), slots, new Set(roster.items.map((c) => c.name)));
+  const pool = level === 1 ? await loadPool() : (await loadLevels()).filter(p=>p.level===level);
+  const picks = pickPremades(pool, slots, new Set(roster.items.map((c) => c.name)));
   const ids: string[] = [];
   for (const p of picks) ids.push(await importPremade(api, p));
   return ids;

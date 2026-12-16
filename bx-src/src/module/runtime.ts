@@ -350,6 +350,7 @@ export class EventRuntime {
     const living = this.host.view().party.filter((m) => m.current_hp > 0);
     let ids: (string | undefined)[] = [undefined];
     if (who === "@party") ids = living.map((m) => m.id);
+    else if (typeof who === "string" && who.startsWith("@class:")) ids = living.filter((m) => m.class_id === who.slice(7)).map((m) => m.id);
     else if (who === "@first") ids = [living[0]?.id];
     else if (who === "@chosen") ids = [chosen ?? living[0]?.id];
     else if (who === "@holder") {

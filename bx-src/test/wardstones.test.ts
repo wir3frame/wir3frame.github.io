@@ -1,3 +1,4 @@
+import {fightRoom} from "./expedition-battle";
 // The Six Wardstones of Brackenford: a campaign of six one-level dungeons. Built from
 // src/game/adventures/wardstones-source.ts with the engine's own templates, it must match the committed
 // wardstones.bxmod.json (run with UPDATE_MODULE=1 to rewrite it), validate, reach every room of every
@@ -16,8 +17,8 @@ import { type Sidecar, validateSidecar } from "../src/module/sidecar";
 import { buildWardstones, WARD_DUNGEONS, WARD_TEMPLATES, WARD_XP_NEEDED, WARDSTONES_NAME } from "../src/game/adventures/wardstones-source";
 import { bootNodeEngine } from "./node-engine";
 import { closeSetPieceCells } from "../src/module/setpiece-place";
-import { compileSetPiece, setBattlefieldCommand, setPieceProblems } from "../src/module/setpiece";
-import { quickPartyCommand, rulesetFor, tacticalOf } from "../src/game/tactical";
+import { setPieceProblems } from "../src/module/setpiece";
+import { rulesetFor } from "../src/game/tactical";
 
 const FILE = fileURLToPath(new URL("../src/game/adventures/wardstones.bxmod.json", import.meta.url));
 const body = (doc: AdventureDocument) => doc as unknown as Record<string, unknown>;
@@ -338,67 +339,7 @@ describe("The Wardstones' battles", () => {
             for (const item_id of ["torch", "tinder_box"]) await referee({ command_type: "grant_item", character_id: m.id, item_id, quantity: 1, spell_ids: [] });
             await send({ command_type: "light_source", character_id: m.id, item_id: "torch", until_lit: true } as AnyCommand);
           }
-          // Into the room from outside it, through whichever way in is open.
-          const inside = new Set(a.cells.map(([x, y]) => `${x},${y}`));
-          let entered = false;
-          for (const [x, y] of a.cells)
-            for (const [dir, dx, dy] of [
-              ["north", 0, -1],
-              ["south", 0, 1],
-              ["east", 1, 0],
-              ["west", -1, 0],
-            ] as const) {
-              if (entered || inside.has(`${x - dx},${y - dy}`)) continue;
-              const placed = await sendAsReferee(api, s.id, {
-                command_type: "place_party",
-                source: null,
-                location: { kind: "dungeon", dungeon_id: D, level_number: 1, position: [x - dx, y - dy], facing: dir },
-              } as unknown as AnyCommand);
-              if (!placed.outcome.accepted) continue;
-              view = await api.call("get_player_view", { path });
-              if (view.mode !== "exploring") {
-                entered = true;
-                continue;
-              }
-              // A locked door: the referee opens it, as the key would.
-              await sendAsReferee(api, s.id, {
-                command_type: "set_door_state",
-                source: null,
-                dungeon_id: D,
-                level_number: 1,
-                x: x - dx,
-                y: y - dy,
-                direction: dir,
-                open: true,
-                wedged: null,
-                discovered: true,
-                unlocked: true,
-                held_turns: null,
-                hold_caster_level: null,
-                wizard_lock_level: null,
-              } as unknown as AnyCommand);
-              view = await api.call("get_player_view", { path });
-              if ((await send({ command_type: "move_party", direction: dir } as AnyCommand)).accepted && view.mode !== "exploring") entered = true;
-            }
-          const sp = bx!.set_pieces![`${D}:1:${a.id}`]!;
-          const laid = view.mode === "encounter" || view.mode === "tactical" ? await sendAsReferee(api, s.id, setBattlefieldCommand(compileSetPiece(sp))) : null;
-          if (!laid?.outcome.accepted) {
-            results[`${a.id}/${seed}`] = `set piece not laid out (${view.mode})`;
-            continue;
-          }
-          view = await api.call("get_player_view", { path });
-          if (view.mode === "encounter") await send({ command_type: "engage_battle" } as AnyCommand);
-          if (!tacticalOf(view)) {
-            results[`${a.id}/${seed}`] = `no battle (${view.mode})`;
-            continue;
-          }
-          let n = 0;
-          for (; tacticalOf(view) && n < 800; n++) {
-            const c = await quickPartyCommand(api, s.id, view);
-            if (!c) break;
-            await send(c);
-          }
-          results[`${a.id}/${seed}`] = tacticalOf(view) ? `stuck after ${n}` : `${view.mode} ${view.party.filter((m) => m.current_hp > 0).length}/6`;
+          results[`${a.id}/${seed}`]=await fightRoom(api,s.id,D,a,bx!);
         }
       }
       console.log(

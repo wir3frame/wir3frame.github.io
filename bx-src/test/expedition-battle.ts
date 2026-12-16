@@ -1,0 +1,75 @@
+import type { AnyCommand, BxApi } from "../src/engine/api";
+import type { AreaSpec } from "../src/engine/bxapi";
+import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
+import type { Sidecar } from "../src/module/sidecar";
+import { sendAsReferee } from "../src/module/runtime";
+import { quickPartyCommand, tacticalOf } from "../src/game/tactical";
+export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar) {
+  const path = { session_id };
+  let view = await api.call("get_player_view", { path });
+  const send = async (body: AnyCommand) => {
+    const out = await api.call("send_command", { path, body, query: { include: "view" } });
+    if (out.accepted) view = out.view!;
+    return out;
+  };
+  // Into the room from outside it, through whichever way in is open.
+  const inside = new Set(a.cells.map(([x, y]) => `${x},${y}`));
+  let entered = false;
+  for (const [x, y] of a.cells)
+    for (const [dir, dx, dy] of [
+      ["north", 0, -1],
+      ["south", 0, 1],
+      ["east", 1, 0],
+      ["west", -1, 0],
+    ] as const) {
+      if (entered || inside.has(`${x - dx},${y - dy}`)) continue;
+      const placed = await sendAsReferee(api, session_id, {
+        command_type: "place_party",
+        source: null,
+        location: { kind: "dungeon", dungeon_id: D, level_number: 1, position: [x - dx, y - dy], facing: dir },
+      } as unknown as AnyCommand);
+      if (!placed.outcome.accepted) continue;
+      view = await api.call("get_player_view", { path });
+      if (view.mode !== "exploring") {
+        entered = true;
+        continue;
+      }
+      // A locked door: the referee opens it, as the key would.
+      await sendAsReferee(api, session_id, {
+        command_type: "set_door_state",
+        source: null,
+        dungeon_id: D,
+        level_number: 1,
+        x: x - dx,
+        y: y - dy,
+        direction: dir,
+        open: true,
+        wedged: null,
+        discovered: true,
+        unlocked: true,
+        held_turns: null,
+        hold_caster_level: null,
+        wizard_lock_level: null,
+      } as unknown as AnyCommand);
+      view = await api.call("get_player_view", { path });
+      if ((await send({ command_type: "move_party", direction: dir } as AnyCommand)).accepted && view.mode !== "exploring") entered = true;
+    }
+  const sp = bx!.set_pieces![`${D}:1:${a.id}`]!;
+  const laid =
+    view.mode === "encounter" || view.mode === "tactical" ? await sendAsReferee(api, session_id, setBattlefieldCommand(compileSetPiece(sp))) : null;
+  if (!laid?.outcome.accepted) {
+    return `set piece not laid out (${view.mode})`;
+  }
+  view = await api.call("get_player_view", { path });
+  if (view.mode === "encounter") await send({ command_type: "engage_battle" } as AnyCommand);
+  if (!tacticalOf(view)) {
+    return `no battle (${view.mode})`;
+  }
+  let n = 0;
+  for (; tacticalOf(view) && n < 800; n++) {
+    const c = await quickPartyCommand(api, session_id, view);
+    if (!c) break;
+    await send(c);
+  }
+  return tacticalOf(view) ? `stuck after ${n}` : `${view.mode} ${view.party.filter((m) => m.current_hp > 0).length}/6`;
+}
