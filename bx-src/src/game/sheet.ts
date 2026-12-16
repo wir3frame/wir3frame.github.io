@@ -35,6 +35,8 @@ type RawItem = {
   quantity?: number;
   display?: string;
   identified?: boolean;
+  /** A spell scroll's spells. */
+  spells?: string[];
   name?: string;
   phrase?: string;
   value_gp?: number | null;
@@ -62,7 +64,10 @@ export function carriedBy(m: MemberView, v: PlayerView): Carried[] {
         ? (v.valuable_names[ref] ?? i.name ?? "valuable")
         : q > 1
           ? `${q} ${v.item_names_plural[ref] ?? v.item_names[ref] ?? ref}`
-          : (v.item_names[ref] ?? i.display ?? ref);
+          : kind === "magic_item" && i.identified && i.spells?.length
+            ? // A spell scroll the party has identified says which spells are on it.
+              `Scroll of ${i.spells.map((sp) => v.spell_names[sp] ?? sp.replace(/_/g, " ")).join(" and ")}`
+            : (v.item_names[ref] ?? i.display ?? ref);
     return { ref, name, quantity: q, kind, type: i.template?.item_type ?? (kind === "magic_item" ? "magic" : kind), where, value_gp: i.value_gp, weight: i.template?.weight_coins ?? i.weight_coins };
   };
   return [

@@ -181,12 +181,79 @@ export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enem
  */
 export function quickCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
   const id = p.character_id;
+  // A member who declared a spell can't strike this round: Quick casts it.
+  const cast = quickCast(t, p);
+  if (cast) return cast;
   const attack = bestAttack(p);
   if (attack) return attackCommand(id, attack);
   const me = t.combatants.find((c) => c.id === id);
   const path = me ? approach(p, me, enemiesOf(t)) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
   return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
+}
+
+/** The foes among these ids, nearest the member first. */
+function foesByDistance(t: TacticalView, p: TacticalTurnPreview, ids?: string[]): TacticalCombatantView[] {
+  const me = t.combatants.find((c) => c.id === p.character_id);
+  const foes = enemiesOf(t).filter((c) => !ids || ids.includes(c.id));
+  return me ? foes.sort((a, b) => reach(me.square, a.square) - reach(me.square, b.square)) : foes;
+}
+
+/** Spells cast at a creature to help it: these aren't aimed at foes first, and Quick leaves them to the player. */
+export const FRIENDLY_SPELL = /cure|heal|bless|haste|invisib|resist|protection|remove|neutrali|raise|growth|strength|fly|water_breathing|speak|detect|purify|create/;
+
+/** Whether an option is the member's declared magic, open to them now: a memorized spell, or a scroll to read. */
+function declaredMagic(t: TacticalView, id: string, o: MagicOption): boolean {
+  if (o.rejection) return false;
+  if (o.action === "cast") return true;
+  const d = t.declarations[id] as { item_id?: string | null } | undefined;
+  return o.action === "use_item" && !!d?.item_id && o.item_id === d.item_id;
+}
+
+/** A spell's modes that take a group first (sleep's 2d8 Hit Dice, not its one creature of 4+1), for Quick. */
+const GROUP_MODES = ["hd_budget", "group"];
+const byMode = <T extends { spell_mode: string | null }>(options: T[]) => [...options].sort((a, b) => Number(GROUP_MODES.includes(b.spell_mode ?? "")) - Number(GROUP_MODES.includes(a.spell_mode ?? "")));
+
+/** A declared spell cast at a creature, at the nearest foe it can take. Spells on friends alone are left to the player. */
+export function quickCast(t: TacticalView, p: TacticalTurnPreview): AnyCommand | null {
+  for (const o of byMode(p.magic)) {
+    if (!declaredMagic(t, p.character_id, o) || o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
+    const foe = foesByDistance(t, p, o.targets)[0];
+    if (foe) return magicCommand(p.character_id, o, { target: foe.id });
+  }
+  return null;
+}
+
+/**
+ * A declared spell aimed at squares (a fireball, a web, a lightning bolt): aimed at the nearest foe the
+ * area preview accepts, catching foes and no member of the party. With the area, for playback.
+ */
+export async function quickAimedCast(api: BxApi, sessionId: string, t: TacticalView, p: TacticalTurnPreview): Promise<{ command: AnyCommand; area: Square[] } | null> {
+  const foes = foesByDistance(t, p).slice(0, 6);
+  const party = new Set(t.combatants.filter((c) => c.side === "party").map((c) => c.id));
+  for (const o of byMode(p.magic)) {
+    if (!declaredMagic(t, p.character_id, o) || !o.aim || FRIENDLY_SPELL.test(o.spell_id ?? "")) continue;
+    for (const f of foes) {
+      // A line runs from the nearest foe toward the farthest.
+      const far = foes.at(-1)!;
+      const toward: Square | null = o.aim.kind === "line" ? (far === f ? [f.square[0], f.square[1] + 1] : [far.square[0], far.square[1]]) : null;
+      const command = magicCommand(p.character_id, o, { aim: [f.square[0], f.square[1]], toward });
+      const body = (command as unknown as { action: never }).action;
+      const a = await api.call("preview_tactical_area", { path: { session_id: sessionId }, body });
+      if (a.rejections.length || a.affected.some((id) => party.has(id)) || !a.affected.some((id) => foes.some((x) => x.id === id))) continue;
+      return { command, area: a.squares.map((q) => [q[0], q[1]] as Square) };
+    }
+  }
+  return null;
+}
+
+/** Quick for one member: a declared spell (aimed ones need the area preview), else strike, close in or end the turn. */
+export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, p: TacticalTurnPreview): Promise<{ command: AnyCommand; area: Square[] | null }> {
+  const cast = quickCast(t, p);
+  if (cast) return { command: cast, area: null };
+  const aimed = await quickAimedCast(api, sessionId, t, p).catch(() => null);
+  if (aimed) return aimed;
+  return { command: quickCommand(t, p), area: null };
 }
 
 export async function turnPreview(api: BxApi, sessionId: string, characterId: string) {
@@ -200,7 +267,7 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  const cmd = quickCommand(t, await turnPreview(api, sessionId, id));
+  const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id))).command;
   // A move the engine took but that left the member where they were, with the movement they had
   // (it happens beside a foe on some fields): sending it again would go round for ever, so end the turn.
   const me = t.combatants.find((c) => c.id === id);
