@@ -181,7 +181,7 @@ export class Game {
    * Send a command as the referee, for a module's events: say what the players would see (never
    * the referee's own notes), then refresh the view.
    */
-  async referee(cmd: AnyCommand): Promise<CommandOutcome | null> {
+  async referee(cmd: AnyCommand, opts: { quiet?: boolean } = {}): Promise<CommandOutcome | null> {
     if (!this.session) return null;
     const before = this.view ? here(this.view) : null;
     const viewBefore = this.view;
@@ -197,7 +197,7 @@ export class Game {
     this.legal = new Set(legal.commands.map((c) => c.command_type));
     this.session = session;
     const names = new Map([...oldNames, ...this.names]);
-    for (const m of messages.filter(worthSaying)) this.say(named(m, names), "msg");
+    if (!opts.quiet) for (const m of messages.filter(worthSaying)) this.say(named(m, names), "msg");
     for (const e of outcome.events) if (e.event_type === "encounter_started") this.surprise = { party: e.party_surprised, monsters: e.monsters_surprised };
     this.emit({ before, cmd, outcome: { ...outcome, view }, viewBefore, names });
     return outcome;

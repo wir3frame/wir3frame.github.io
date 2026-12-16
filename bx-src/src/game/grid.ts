@@ -32,8 +32,10 @@ import {
   parseEdge,
   pathTo,
   darkPath,
-  quickCommand,
+  FRIENDLY_SPELL,
   quickPartyCommand,
+  quickTurn,
+  reach,
   readyCommand,
   rearArc,
   sameSquare,
@@ -86,6 +88,9 @@ interface Declaring {
 }
 
 const SIDE_LINE: Record<string, [number, number, number, number]> = { north: [0, 0, 1, 0], south: [0, 1, 1, 1], west: [0, 0, 0, 1], east: [1, 0, 1, 1] };
+
+/** Spell modes whose engine names don't read well. */
+const MODE_WORDS: Record<string, string> = { single_4_plus: "one creature of 4+1 Hit Dice", hd_budget: "a group, 2d8 Hit Dice", kill_green_slime: "kill green slime", restore_life: "restore life" };
 
 export class TacticalScreen {
   /** The member the player is giving orders to: one of `acting`. */
@@ -280,12 +285,12 @@ export class TacticalScreen {
     this.redraw();
   }
 
-  private async send(cmd: AnyCommand) {
+  private async send(cmd: AnyCommand, aimed: Square[] | null = null) {
     if (this.sending) return;
     this.sending = true;
     // An aimed spell's squares, as the preview gave them, so playback can burst over them.
     const m = this.mode;
-    this.aimed = m.kind === "magic" && m.o.aim && this.area?.preview?.squares.length ? { area: this.area.preview.squares.map((q) => [q[0], q[1]] as Square) } : null;
+    this.aimed = aimed ? { area: aimed } : m.kind === "magic" && m.o.aim && this.area?.preview?.squares.length ? { area: this.area.preview.squares.map((q) => [q[0], q[1]] as Square) } : null;
     this.hover = null;
     this.mode = { kind: "move" };
     this.magicList = false;
@@ -913,7 +918,9 @@ export class TacticalScreen {
       lines.push(h("span", { class: "dim", textContent: `${p.exits.length > 1 ? "← → other exits · " : ""}Enter leaves · Esc stays` }));
     } else {
       lines.push(h("span", { textContent: `${m.name}: moves left ${t.movement_left[m.id] ?? 0}` }));
-      if (p?.attacks.length) lines.push(h("span", { textContent: `Can strike: ${[...new Set(p.attacks.map((a) => n(a.target_id)))].join(", ")}` }));
+      // B/X: a caster hit before their turn loses the declared spell, and has nothing else to do this round.
+      if (t.disrupted.includes(m.id)) lines.push(h("span", { class: "bad", textContent: `${m.name} was hit before casting: the spell is lost, and with it this round. Done (Space) goes on.` }));
+      else if (p?.attacks.length) lines.push(h("span", { textContent: `Can strike: ${[...new Set(p.attacks.map((a) => n(a.target_id)))].join(", ")}` }));
       else if (p?.move_rejection) lines.push(h("span", { class: "dim", textContent: why(p.move_rejection) }));
       if (this.armed.startsWith("tap:")) lines.push(h("span", { class: "dim", textContent: "Tap again to go" }));
     }
@@ -984,7 +991,7 @@ export class TacticalScreen {
       if (!c.able) tags.push("down");
       if (t.delayed.includes(id)) tags.push("delayed");
       if (t.casting.includes(id)) tags.push("casting");
-      if (t.disrupted.includes(id)) tags.push("spell disrupted");
+      if (t.disrupted.includes(id)) tags.push("spell lost: hit before casting");
       rows.push(["Facing", c.facing]);
     } else if (t.left.includes(id)) tags.push("left the battle");
     else if (t.waiting.includes(id)) tags.push("waiting to enter");
@@ -1057,6 +1064,11 @@ export class TacticalScreen {
 
   /** Open the round with what the panel says. */
   private fight() {
+    return this.send(this.declareCommand());
+  }
+
+  /** The round's declarations, as the panel has them (and the panel is cleared for the next round). */
+  private declareCommand(): AnyCommand {
     const declarations = [...this.declaring.entries()]
       .filter(([id, d]) => this.declPreview?.members.some((o) => o.character_id === id) && (d.move || d.weapon || d.magic || d.gaze))
       .map(([id, d]) => {
@@ -1074,7 +1086,7 @@ export class TacticalScreen {
       });
     this.declaring.clear();
     this.declEl = null;
-    return this.send({ command_type: "declare_tactical_round", declarations } as AnyCommand);
+    return { command_type: "declare_tactical_round", declarations } as AnyCommand;
   }
 
   /** Items on the floor (emulated): what's in reach to pick up, and what the member can drop. Each spends the turn. */
@@ -1140,7 +1152,7 @@ export class TacticalScreen {
       case "cast": {
         const name = (o.reversed ? v.reversed_spell_names : v.spell_names)[o.spell_id ?? ""] ?? o.spell_id ?? "a spell";
         const same = this.preview?.magic.filter((x) => x.action === "cast" && x.spell_id === o.spell_id && x.reversed === o.reversed).length ?? 0;
-        return `Cast ${name}${same > 1 && o.spell_mode ? ` (${o.spell_mode.replace(/_/g, " ")})` : ""}`;
+        return `Cast ${name}${same > 1 && o.spell_mode ? ` (${MODE_WORDS[o.spell_mode] ?? o.spell_mode.replace(/_/g, " ")})` : ""}`;
       }
       case "use_item": {
         const name = this.itemName(o.item_id);
@@ -1208,7 +1220,12 @@ export class TacticalScreen {
     if (o.action === "ready_item") return void this.send(readyCommand(id, o.item_id!, this.game.view?.encounter?.readying_takes_action === false));
     // A turning, or a spell on the caster alone: no target to choose.
     if (o.accepted_untargeted && !o.targets.length && !o.aim) return void this.send(magicCommand(id, o));
-    this.setMode({ kind: "magic", o, i: 0, aim: null });
+    // At a creature: start on the nearest foe it can take, unless it's a spell for friends.
+    const t = this.t;
+    const me = t?.combatants.find((c) => c.id === id);
+    const foes = t && me ? o.targets.map((x, i) => ({ i, c: t.combatants.find((c) => c.id === x) })).filter((x) => x.c?.side === "monsters" && x.c.able) : [];
+    const first = me ? foes.sort((a, b) => reach(me.square, a.c!.square) - reach(me.square, b.c!.square))[0] : undefined;
+    this.setMode({ kind: "magic", o, i: first && !FRIENDLY_SPELL.test(o.spell_id ?? "") ? first.i : 0, aim: null });
   }
 
   /** Next or previous target (or exit) in the mode. */
@@ -1401,8 +1418,10 @@ export class TacticalScreen {
   /** Quick for the selected member: strike, close in, or end the turn, from the preview. */
   private async quick() {
     const t = this.t;
-    if (!t || !this.preview) return;
-    await this.send(quickCommand(t, this.preview));
+    const sid = this.game.session?.id;
+    if (!t || !this.preview || !sid) return;
+    const q = await quickTurn(this.game.api, sid, t, this.preview);
+    await this.send(q.command, q.area);
   }
 
   /** Quick for the whole party until the round is over (or the battle). */
@@ -1424,7 +1443,8 @@ export class TacticalScreen {
       const v = this.game.view;
       const t = tacticalOf(v);
       if (!t || (t.round !== start && !t.round_open) || (i > 0 && !t.round_open)) break;
-      const cmd = await quickPartyCommand(this.game.api, sid, v!);
+      // Between rounds, what the panel declares opens the round.
+      const cmd = !t.round_open && this.declPreview ? this.declareCommand() : await quickPartyCommand(this.game.api, sid, v!);
       if (!cmd) break;
       const out = await this.game.send(cmd);
       if (!out?.accepted) break;

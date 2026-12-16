@@ -12,6 +12,7 @@ import { type BattleSummary, summarize, summaryPanel } from "./after-battle";
 import { TacticalScreen } from "./grid";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
+import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
@@ -30,9 +31,9 @@ import { SetPieces } from "./setpieces";
 import { FloorItems, floorItemsOn } from "./floor-items";
 import { areaArtMarkup, useModuleArt } from "./pictures";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "temple" | "sell" | "tavern" | "inn";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "magic" | "temple" | "sell" | "tavern" | "inn";
 /** Town services: opened from the town scene, not the menu bar. */
-const SERVICES: Menu[] = ["shop", "temple", "sell", "tavern", "inn"];
+const SERVICES: Menu[] = ["shop", "magic", "temple", "sell", "tavern", "inn"];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
 const COMPASS: Record<string, string> = { north: "N", east: "E", south: "S", west: "W" };
 
@@ -46,6 +47,7 @@ export class PlayScreen {
   /** Each level's set pieces, by "dungeon:level": their things, and the cells they close (module/setpiece-place.ts). */
   private setPieceLevels = new Map<string, { pieces: LevelSetPieces; level: LevelSpec }>();
   private catalog: CatalogItem[] | null = null;
+  private shopSpells: ShopSpell[] | null = null;
   /** The battle screen: every fight is on the grid. */
   private grid: TacticalScreen;
   /** What the last battle came to, shown once its blows have played out, until the player goes on. */
@@ -374,6 +376,7 @@ export class PlayScreen {
             : null;
         const services: [Menu, string, boolean][] = [
           ["shop", "Shop", offered.has("equipment")],
+          ["magic", "Magic shop", true],
           ["temple", "Temple", offered.has("temple healing")],
           ["sell", "Sell treasure", offered.has("treasure buyers")],
           ["tavern", "Tavern", true],
@@ -513,6 +516,7 @@ export class PlayScreen {
       party: ["Party", "P"],
       journal: ["Journal", "J"],
       shop: ["Shop", ""],
+      magic: ["Magic shop", ""],
       temple: ["Temple", ""],
       sell: ["Sell", ""],
       tavern: ["Tavern", ""],
@@ -553,6 +557,14 @@ export class PlayScreen {
           this.drawSheet();
         },
         (e: unknown) => this.game.say(`The shop is shut: ${e instanceof Error ? e.message : String(e)}`, "bad"),
+      );
+    if (this.menu === "magic" && !this.shopSpells)
+      void loadShopSpells(this.game.api).then(
+        (s) => {
+          this.shopSpells = s;
+          this.drawSheet();
+        },
+        (e: unknown) => this.game.say(`The magic shop is shut: ${e instanceof Error ? e.message : String(e)}`, "bad"),
       );
     this.drawMenubar();
     this.drawSheet();
@@ -659,13 +671,14 @@ export class PlayScreen {
       party: () => partySheet(this.game, m),
       journal: () => this.journalSheet(),
       shop: () => (m ? shopSheet(this.game, m, this.catalog) : []),
+      magic: () => (m ? magicShopSheet(this.game, m, this.shopSpells) : []),
       temple: () => templeSheet(this.game),
       sell: () => sellSheet(this.game),
       tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
       inn: () => innSheet(this.game),
       move: () => [],
     }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
     sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
   }
 
