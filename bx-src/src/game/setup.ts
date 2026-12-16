@@ -8,11 +8,12 @@ import blackspur from "./adventures/blackspur.bxmod.json";
 import lowwater from "./adventures/lowwater.bxmod.json";
 import honeycomb from "./adventures/honeycomb.bxmod.json";
 import encore from "./adventures/encore.bxmod.json";
+import longyear from "./adventures/longyear.bxmod.json";
 import stormrent from "./adventures/stormrent.bxmod.json";
 import wardstones from "./adventures/wardstones.bxmod.json";
 
 /** Install the standalone expeditions in ascending order, alongside the campaign. */
-const BUNDLED = [blackspur, lowwater, honeycomb, encore, stormrent, wardstones].map((module) => ({
+const BUNDLED = [blackspur, lowwater, honeycomb, encore, stormrent, longyear, wardstones].map((module) => ({
   doc: module.adventure,
   bx: module.bx as unknown as Sidecar,
 }));

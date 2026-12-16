@@ -31,7 +31,7 @@ describe("Set piece projections", () => {
         expect(wall).not.toContain("NaN");
       }
   });
-  for (const module of ["wardstones", "blackspur", "lowwater", "honeycomb", "encore", "stormrent", "sunstone"]) {
+  for (const module of ["wardstones", "blackspur", "lowwater", "honeycomb", "encore", "stormrent", "longyear", "sunstone"]) {
     it("keeps " + module + " exits open and matches the level's prop locations", () => {
       const doc = JSON.parse(readFileSync(new URL((module === "sunstone" ? "./fixtures/" : "../src/game/adventures/") + module + ".bxmod.json", import.meta.url), "utf8"));
       for (const d of doc.adventure.payload.dungeons)

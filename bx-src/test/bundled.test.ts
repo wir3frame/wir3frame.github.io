@@ -16,7 +16,7 @@ it("retires the old module, installs each expedition once and creates a party at
   await installBundledAdventures(api);
   const { items } = await api.call("list_adventures", { query: { limit: 200 } });
   expect(items.map((a) => a.name)).not.toContain(old.payload.name);
-  expect(items.filter((a) => isBundled(a.name))).toHaveLength(6);
+  expect(items.filter((a) => isBundled(a.name))).toHaveLength(7);
   expect((await api.call("get_player_view", { path: { session_id: s.id } })).party).toHaveLength(6);
   const levels: number[] = [];
   for (const a of items.filter((a) => isBundled(a.name))) {
@@ -29,5 +29,5 @@ it("retires the old module, installs each expedition once and creates a party at
     const v = await api.call("get_player_view", { path: { session_id: session.id } });
     expect(v.party.map((m) => m.level)).toEqual(Array(6).fill(level));
   }
-  expect(levels.sort()).toEqual([2, 3, 4, 5]);
+  expect(levels.sort()).toEqual([2, 3, 4, 5, 6]);
 }, 120000);

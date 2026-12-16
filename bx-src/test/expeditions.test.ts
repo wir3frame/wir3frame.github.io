@@ -1,3 +1,5 @@
+import { carryParty } from "../src/game/journey";
+import { longyear } from "../src/game/adventures/longyear";
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { bootNodeEngine } from "./node-engine";
@@ -19,7 +21,7 @@ import { rulesetFor } from "../src/game/tactical";
 import { EventRuntime, sendAsReferee } from "../src/module/runtime";
 import type { AnyCommand, BxApi } from "../src/engine/api";
 // UPDATE_EXPEDITIONS=1 npm exec -- vitest run test/expeditions.test.ts -t builds
-const sites = [lowwater, honeycomb, encore, stormrent];
+const sites = [lowwater, honeycomb, encore, stormrent, longyear];
 const file = (id: string) => new URL("../src/game/adventures/" + id + ".bxmod.json", import.meta.url);
 it("builds the standalone adventures and checks their installed maps, encounters and income", async () => {
   const { api } = await bootNodeEngine();
@@ -90,9 +92,12 @@ it("builds the standalone adventures and checks their installed maps, encounters
   }
 }, 120000);
 
-async function six(api: BxApi, level: number) {
+async function six(api: BxApi, level: number, learned = false) {
   const ids: string[] = [];
-  for (const name of SIX) ids.push(await importPremade(api, (await premadeAt(name, level))!));
+  for (const name of SIX) {
+    const pc = (await premadeAt(name, level))!;
+    ids.push(await importPremade(api, learned && pc.class_id === "magic_user" ? { ...pc, spell_book: ["magic_missile"] } : pc));
+  }
   return ids;
 }
 for (const site of sites)
@@ -158,7 +163,7 @@ for (const site of sites)
       const { adventure, bx } = unpack(readFileSync(file(site.id), "utf8"));
       const doc = closeSetPieceCells(adventure, bx);
       const info = await api.call("upload_adventure", { body: doc as never, role: "referee" });
-      const character_ids = await six(api, site.level);
+      const character_ids = await six(api, site.level, true);
       const session = await api.call("create_session", {
         body: { adventure_id: info.id!, character_ids, seed: 9, ruleset: rulesetFor(bx?.ruleset) },
         role: "referee",
@@ -243,6 +248,18 @@ for (const site of sites)
         gains.map((m) => m[1]),
         JSON.stringify(gains),
       ).toEqual(Array(6).fill(site.level + 1));
+      const next = sites[sites.indexOf(site) + 1] ?? sites[0]!;
+      const target = unpack(readFileSync(file(next.id), "utf8"));
+      const dest = await api.call("upload_adventure", { body: closeSetPieceCells(target.adventure, target.bx) as never, role: "referee" });
+      const before = await api.call("get_referee_view", { path, role: "referee" });
+      expect(before.party.members.find((m) => m.class_id === "magic_user")?.spell_book).toContain("magic_missile");
+      const moved = await carryParty(api, session.id, { id: dest.id!, name: next.title });
+      const after = await api.call("get_referee_view", { path: { session_id: moved.id }, role: "referee" });
+      expect(after.mode).toBe("town");
+      expect(after.adventure.name).toBe(next.title);
+      expect(after.party.members).toEqual(before.party.members);
+      expect((await api.call("get_player_view", { path })).mode).toBe("victory");
+      await expect(carryParty(api, moved.id, { id: info.id!, name: site.title })).rejects.toThrow("Finish this adventure");
     },
     120000,
   );

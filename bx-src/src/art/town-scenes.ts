@@ -47,6 +47,8 @@ function emblem(town: string) {
         path("M-37 -41Q0 -28 37 -41L31 12Q0 71 -31 12Z", paper) +
         path("M-26 -19L-6 -11Q-22 0 -26 -19M26 -19L6 -11Q22 0 26 -19M-17 9Q0 16 17 9Q0 39 -17 9", ink)
       );
+    case "Lastlight":
+      return rays(6, line("M0 0V-46M-10 -36L0 -25L10 -36", paper, 4));
     case "Drymere":
       return path("M22 -56L-35 8H-7L-23 55L35 -12H6Z", gold);
     default:
@@ -131,6 +133,12 @@ const timber = () =>
 // Dress recurring character types for their jobs while retaining the module's colours.
 function costume(place: string, look: PcLook): PcLook {
   switch (place) {
+    case "strike":
+      return { ...look, female: true, style: "braids", hair: "#e0d1bc", garb: "#27606d", extras: ["spectacles", "earrings"] };
+    case "post":
+      return { ...look, style: "cropped", hair: "#9e5034", garb: "#753237", extras: ["moustache", "cap"] };
+    case "peal":
+      return { ...look, style: "long", garb: "#2c3d62", extras: ["veil", "wrinkles"] };
     case "volt":
       return { ...look, style: "long", hair: "#c39355", extras: ["spectacles", "long_beard"], garb: "#334e76" };
     case "pome":
@@ -236,6 +244,7 @@ const keepers: Record<Place, Record<Service, string>> = {
     tavern: "minstrel",
     inn: "lord",
   },
+  Lastlight: { shop: "smith", magic: "elf_mage", temple: "acolyte", sell: "dwarf_lord", tavern: "halfling_cook", inn: "minstrel" },
   Drymere: {
     shop: "dwarf_smith",
     magic: "alchemist",
@@ -248,6 +257,12 @@ const keepers: Record<Place, Record<Service, string>> = {
 function shopWindow(town: Place, hour: number) {
   const view = g(326, 0, 1, townScene(town, hour, 314, 242));
   switch (town) {
+    case "Lastlight":
+      return (
+        view +
+        line("M330 0V245H640M330 7H640M482 0V245M330 110H640", oak, 10) +
+        many(16, (i) => g(334 + i * 19, 10, 1, path("M0 0L7 " + (13 + ((i * 23) % 41)) + "L14 0Z", "#c8ecf2")))
+      );
     case "Siltwick":
       return (
         view +
@@ -419,6 +434,42 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
     case "linen":
       wall += g(163, 14, 1.4, windowPane()) + path("M162 60L221 148L162 233L103 148Z", "#734564", gold, 4) + g(162, 148, 0.58, sun()) + shelf(301);
       front = many(5, (i) => candle(31 + i * 67, 370, i % 2 ? 1.8 : 1.1)) + g(168, 377, 0.78, scroll());
+      break;
+    case "strike":
+      wall +=
+        g(
+          151,
+          127,
+          1,
+          oval(0, 0, 105, 105, oak, ink) +
+            ring(95, gold, 6) +
+            oval(0, 0, 87, 87, paper) +
+            rays(12, line("M0 -78V-62", ink, 6)) +
+            line("M0 -57V0L-17 -69", ink, 7) +
+            diamond(0, 0, 9, brass),
+        ) +
+        line("M127 228V269M174 228V300", gold, 4) +
+        oval(127, 275, 11, 24, brass, ink) +
+        oval(174, 297, 11, 24, brass, ink);
+      front = g(208, 365, 0.94, book()) + candle(46, 365, 1.3);
+      break;
+    case "post": {
+      const letter = r(-39, -21, 78, 42, paper, oak) + line("M-39 -21L0 7L39 -21", brass, 2) + oval(0, 5, 7, 7, rust);
+      wall +=
+        many(9, (i) => g(67 + (i % 3) * 91, 83 + Math.floor(i / 3) * 74, 1, r(-46, -42, 92, 74, ink, brass) + turn(((i * 13) % 17) - 8, letter))) +
+        shelf(264);
+      front = g(130, 352, 1.75, turn(-8, letter)) + g(247, 339, 1.27, turn(9, letter));
+      break;
+    }
+    case "peal":
+      wall +=
+        g(169, 22, 1, windowPane()) +
+        r(21, 43, 286, 21, oak, ink) +
+        line("M160 59V265", gold, 6) +
+        oval(160, 253, 18, 18, brass, ink) +
+        path("M68 238Q103 204 103 151C103 52 217 52 217 151Q217 204 252 238Z", paint("metal"), ink, 5) +
+        line("M93 212H227M87 222H234", gold, 4);
+      front = many(5, (i) => candle(45 + i * 53, 373, 1 + (i % 3) * 0.24));
       break;
     case "ada":
       wall +=

@@ -3,7 +3,7 @@
 import { uid } from "./paint";
 import { ink, gold, paper, teal, rust, many, g, path, line, r, oval, url, grad, diamond } from "./scenery";
 
-export const places = ["Siltwick", "Pippin End", "Vesper Cross", "Drymere"] as const;
+export const places = ["Siltwick", "Pippin End", "Vesper Cross", "Drymere", "Lastlight"] as const;
 export type Place = (typeof places)[number];
 export function isPlace(name: string): name is Place {
   return places.some((p) => p === name);
@@ -389,6 +389,46 @@ function mint() {
 }
 const brassColor = "#bb803c";
 
+function winter() {
+  const snow = "#e3edf3",
+    blue = "#738aa7";
+  const fir = (x: number, y: number, s: number) =>
+    g(
+      x,
+      y,
+      s,
+      r(-5, -61, 10, 61, wood, ink) +
+        many(3, (i) =>
+          g(0, -i * 37, 1 - i * 0.15, path("M-42 -21L0 -96L42 -21Z", "#194452", ink, 2) + path("M-31 -40L0 -96L32 -40L9 -52L-6 -45L-11 -54Z", snow)),
+        ),
+    );
+  return (
+    path("M0 112L49 146L160 28L262 152L402 97L485 17L640 161V295H0Z", blue) +
+    path("M160 28L262 152L158 82L137 99L138 73L85 108ZM485 17L618 140L492 74L471 102L453 80L402 97Z", snow) +
+    path("M0 150L124 211L230 162L366 204L497 116L640 166V302H0Z", slate) +
+    many(21, (i) => fir(30 * i, 232 + (i % 3) * 7, 0.39 + (i % 4) * 0.09)) +
+    path("M0 217Q274 267 640 208V400H0Z", "#b4c8df") +
+    many(7, (i) => cottage(31 + i * 93, 271 + (i % 2) * 9, 1.18 + (i % 2) * 0.23, snow, i % 2 ? cream : "#a5674c")) +
+    path("M275 284V108H363V284Z", slate, ink, 4) +
+    r(285, 114, 67, 164, "#814f42", ink) +
+    path("M257 115L320 17L382 115Z", snow, ink, 4) +
+    path("M320 23L339 83L356 92L379 113H361Z", blue) +
+    line("M271 115H369M274 208H365", wood, 10) +
+    oval(319, 154, 37, 37, ink, gold) +
+    oval(319, 154, 31, 31, cream, gold) +
+    many(12, (i) => g(319, 154, 1, line("M0 -29V-23", ink, 3), "rotate(" + i * 30 + ")")) +
+    line("M319 132V154L314 134", ink, 4) +
+    arch(319, 284, 37, 61, ink) +
+    path("M0 277Q185 264 301 284L339 284Q523 263 640 281V400H0Z", snow) +
+    path("M301 284H339Q439 311 374 343L526 400H240Q396 327 301 284Z", "#a1b3cd") +
+    fir(62, 385, 1.76) +
+    fir(141, 361, 1.16) +
+    fir(585, 389, 1.84) +
+    fir(521, 341, 1.17) +
+    [204, 437].map((x) => r(x - 4, 291, 8, 57, wood, ink) + lamp(x, 295, 1.1)).join("") +
+    many(78, (i) => oval((i * 167) % 640, (i * 71) % 377, 1 + (i % 2), 1 + (i % 2), snow))
+  );
+}
 export function district(name: Place, day: number) {
   const id = uid("district");
   const buildings = {
@@ -396,6 +436,7 @@ export function district(name: Place, day: number) {
     "Pippin End": fair,
     "Vesper Cross": theatre,
     Drymere: mint,
+    Lastlight: winter,
   }[name]();
   const defs =
     grad("water", "#729da2", "#33637a", "#172f45") +
@@ -418,6 +459,11 @@ export function district(name: Place, day: number) {
       [532, 296],
       [192, 252],
       [450, 252],
+    ],
+    Lastlight: [
+      [319, 154],
+      [204, 295],
+      [437, 295],
     ],
     Drymere: [
       [304, 118],

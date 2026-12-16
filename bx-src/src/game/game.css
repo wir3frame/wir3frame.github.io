@@ -625,3 +625,8 @@ button.primary:hover:not(:disabled) { background: #f9d897; box-shadow: inset 0 0
 }
 .sheet .shop-status.purchased { background: #193737; color: #adedd2; border-left: 3px solid var(--accent); }
 .sheet .shop-status.bad { color: var(--bad); }
+
+dialog.journey { width: min(440px, 94vw); color: var(--fg); }
+dialog.journey::backdrop { background: rgb(4 9 15 / .8); }
+.journey select { width: 100%; }
+.journey-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

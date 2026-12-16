@@ -1,0 +1,5490 @@
+{
+ "kind": "bxmod",
+ "format_version": 1,
+ "adventure": {
+  "kind": "adventure",
+  "schema_version": 4,
+  "engine_version": "2.4.0",
+  "payload": {
+   "name": "The Thirteenth Midnight",
+   "description": "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast.",
+   "hooks": [
+    "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright.",
+    "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
+    "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?"
+   ],
+   "party": {
+    "min_level": 6,
+    "max_level": 6,
+    "min_size": 6,
+    "max_size": 6
+   },
+   "referee_sections": [],
+   "roster": [],
+   "town": {
+    "name": "Lastlight",
+    "description": "The clock strikes twelve. A cork pops, a goose bites the mayor and the year fails to turn. For the thirteenth night running. Above the roofs a white dragon flies home with a small, bright sunrise between her teeth.",
+    "description_when": [],
+    "referee_notes": "",
+    "services": [
+     "equipment",
+     "temple healing",
+     "treasure buyers"
+    ],
+    "travel_turns": {
+     "longyear": 1
+    },
+    "healing_prices": {}
+   },
+   "dungeons": [
+    {
+     "id": "longyear",
+     "name": "The Calendar Glacier",
+     "description": "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast.",
+     "referee_notes": "",
+     "levels": [
+      {
+       "number": 1,
+       "width": 28,
+       "height": 28,
+       "edges": {
+        "15,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,0:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,1:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "20,6:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "25,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "25,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,9:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "25,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,9:west": {
+         "kind": "open",
+         "door": null
+        },
+        "25,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,10:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "21,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "25,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "25,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,11:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "0,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "15,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "19,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "23,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "24,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "25,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,11:west": {
+         "kind": "open",
+         "door": null
+        },
+        "25,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "26,12:north": {
+         "kind": "open",
+         "door": null
+        },
+        "1,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "19,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "23,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "24,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "25,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "26,12:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,14:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,15:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,16:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "14,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "17,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "16,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "18,18:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "8,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "7,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "12,19:north": {
+         "kind": "open",
+         "door": null
+        },
+        "16,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "18,18:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "12,19:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,21:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,22:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,23:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,23:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,24:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "8,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "9,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,24:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "11,25:north": {
+         "kind": "open",
+         "door": null
+        },
+        "9,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "11,25:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,22:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,20:north": {
+         "kind": "open",
+         "door": null
+        },
+        "7,17:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "6,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,15:north": {
+         "kind": "open",
+         "door": null
+        },
+        "10,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,10:west": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "7,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "10,8:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "10,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,10:west": {
+         "kind": "door",
+         "door": {
+          "kind": "secret",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "14,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "13,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "14,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,8:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "17,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "20,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "22,10:west": {
+         "kind": "open",
+         "door": null
+        },
+        "17,15:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "17,13:north": {
+         "kind": "open",
+         "door": null
+        },
+        "13,17:west": {
+         "kind": "open",
+         "door": null
+        },
+        "15,17:west": {
+         "kind": "open",
+         "door": null
+        }
+       },
+       "areas": [
+        {
+         "id": "the-last-minute",
+         "name": "The last minute",
+         "description": "Thirteen sets of bootprints follow exactly the same path across the ice. The fourteenth set is yours. A bell sounds far above.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           8,
+           22
+          ],
+          [
+           9,
+           22
+          ],
+          [
+           10,
+           22
+          ],
+          [
+           11,
+           22
+          ],
+          [
+           8,
+           23
+          ],
+          [
+           9,
+           23
+          ],
+          [
+           10,
+           23
+          ],
+          [
+           11,
+           23
+          ],
+          [
+           8,
+           24
+          ],
+          [
+           9,
+           24
+          ],
+          [
+           10,
+           24
+          ],
+          [
+           11,
+           24
+          ],
+          [
+           8,
+           25
+          ],
+          [
+           9,
+           25
+          ],
+          [
+           10,
+           25
+          ],
+          [
+           11,
+           25
+          ]
+         ],
+         "encounter": null,
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "sledge-yard",
+         "name": "Sledge yard",
+         "description": "A giant in a patched woollen cap straps a crate marked TUESDAY to a sledge. Two white bears strain at the traces.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           15
+          ],
+          [
+           2,
+           15
+          ],
+          [
+           3,
+           15
+          ],
+          [
+           4,
+           15
+          ],
+          [
+           5,
+           15
+          ],
+          [
+           1,
+           16
+          ],
+          [
+           2,
+           16
+          ],
+          [
+           3,
+           16
+          ],
+          [
+           4,
+           16
+          ],
+          [
+           5,
+           16
+          ],
+          [
+           1,
+           17
+          ],
+          [
+           2,
+           17
+          ],
+          [
+           3,
+           17
+          ],
+          [
+           4,
+           17
+          ],
+          [
+           5,
+           17
+          ],
+          [
+           1,
+           18
+          ],
+          [
+           2,
+           18
+          ],
+          [
+           3,
+           18
+          ],
+          [
+           4,
+           18
+          ],
+          [
+           5,
+           18
+          ],
+          [
+           1,
+           19
+          ],
+          [
+           2,
+           19
+          ],
+          [
+           3,
+           19
+          ],
+          [
+           4,
+           19
+          ],
+          [
+           5,
+           19
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "frost_giant",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "polar_bear",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-b",
+           "kind": "treasure_cache",
+           "description": "A cache of sledge bells of amber.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "potion_of_healing"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 150,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Sledge bells of amber",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Sledge bells of amber",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Sledge bells of amber",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Sledge bells of amber",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Sledge bells of amber",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-sorting-table",
+         "name": "The sorting table",
+         "description": "Ogres sort slivers of daylight into long and short piles. A pair of wolves noses through the offcuts for a lost afternoon.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           7,
+           15
+          ],
+          [
+           8,
+           15
+          ],
+          [
+           9,
+           15
+          ],
+          [
+           10,
+           15
+          ],
+          [
+           11,
+           15
+          ],
+          [
+           12,
+           15
+          ],
+          [
+           7,
+           16
+          ],
+          [
+           8,
+           16
+          ],
+          [
+           9,
+           16
+          ],
+          [
+           10,
+           16
+          ],
+          [
+           11,
+           16
+          ],
+          [
+           12,
+           16
+          ],
+          [
+           7,
+           17
+          ],
+          [
+           8,
+           17
+          ],
+          [
+           9,
+           17
+          ],
+          [
+           10,
+           17
+          ],
+          [
+           11,
+           17
+          ],
+          [
+           12,
+           17
+          ],
+          [
+           7,
+           18
+          ],
+          [
+           8,
+           18
+          ],
+          [
+           9,
+           18
+          ],
+          [
+           10,
+           18
+          ],
+          [
+           11,
+           18
+          ],
+          [
+           12,
+           18
+          ],
+          [
+           7,
+           19
+          ],
+          [
+           8,
+           19
+          ],
+          [
+           9,
+           19
+          ],
+          [
+           10,
+           19
+          ],
+          [
+           11,
+           19
+          ],
+          [
+           12,
+           19
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "ogre",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "dire_wolf",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-c",
+           "kind": "treasure_cache",
+           "description": "A cache of carnelian hours.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 153,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Carnelian hours",
+             "kind": "gem",
+             "value_gp": 2618,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Carnelian hours",
+             "kind": "gem",
+             "value_gp": 2618,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Carnelian hours",
+             "kind": "gem",
+             "value_gp": 2618,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Carnelian hours",
+             "kind": "gem",
+             "value_gp": 2618,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Carnelian hours",
+             "kind": "gem",
+             "value_gp": 2618,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-dead-letter-room",
+         "name": "The dead letter room",
+         "description": "Bundles of letters addressed to next year fill a hollow in the ice. A blue mailbag beats like a heart under a drift.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           15,
+           15
+          ],
+          [
+           16,
+           15
+          ],
+          [
+           17,
+           15
+          ],
+          [
+           18,
+           15
+          ],
+          [
+           15,
+           16
+          ],
+          [
+           16,
+           16
+          ],
+          [
+           17,
+           16
+          ],
+          [
+           18,
+           16
+          ],
+          [
+           15,
+           17
+          ],
+          [
+           16,
+           17
+          ],
+          [
+           17,
+           17
+          ],
+          [
+           18,
+           17
+          ],
+          [
+           15,
+           18
+          ],
+          [
+           16,
+           18
+          ],
+          [
+           17,
+           18
+          ],
+          [
+           18,
+           18
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "hoard-d",
+           "kind": "treasure_cache",
+           "description": "A cache of postage pearls.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 60,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Postage pearls",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Postage pearls",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": true,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-wolf-run",
+         "name": "The wolf run",
+         "description": "Silver leads hang from hooks under a painted moon. The pack guards a strongbox fixed to the kennel gate by a fine loop of wire.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           0,
+           8
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           8
+          ],
+          [
+           3,
+           8
+          ],
+          [
+           4,
+           8
+          ],
+          [
+           5,
+           8
+          ],
+          [
+           0,
+           9
+          ],
+          [
+           1,
+           9
+          ],
+          [
+           2,
+           9
+          ],
+          [
+           3,
+           9
+          ],
+          [
+           4,
+           9
+          ],
+          [
+           5,
+           9
+          ],
+          [
+           0,
+           10
+          ],
+          [
+           1,
+           10
+          ],
+          [
+           2,
+           10
+          ],
+          [
+           3,
+           10
+          ],
+          [
+           4,
+           10
+          ],
+          [
+           5,
+           10
+          ],
+          [
+           0,
+           11
+          ],
+          [
+           1,
+           11
+          ],
+          [
+           2,
+           11
+          ],
+          [
+           3,
+           11
+          ],
+          [
+           4,
+           11
+          ],
+          [
+           5,
+           11
+          ],
+          [
+           0,
+           12
+          ],
+          [
+           1,
+           12
+          ],
+          [
+           2,
+           12
+          ],
+          [
+           3,
+           12
+          ],
+          [
+           4,
+           12
+          ],
+          [
+           5,
+           12
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "dire_wolf",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "ogre",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-e",
+           "kind": "treasure_cache",
+           "description": "A cache of moonstones.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 185,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Moonstones",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": {
+            "kind": "treasure",
+            "trigger": "open",
+            "affects": "triggerer",
+            "chance_in_six": 4,
+            "resets": false,
+            "effect": {
+             "damage_dice": "1d8",
+             "volley_dice": null,
+             "save": {
+              "category": "paralysis",
+              "modifier": 0,
+              "on_save": "negates"
+             },
+             "kills": false,
+             "poison": false,
+             "condition": null,
+             "condition_duration_dice": null,
+             "condition_duration_amount": null,
+             "condition_duration_unit": null,
+             "fall_feet": null,
+             "transition": null,
+             "manual": null
+            }
+           },
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "solstice-sawmill",
+         "name": "Solstice sawmill",
+         "description": "Two frost giants draw a saw back and forth across the longest day. A thin line of sunlight traces a door in the eastern wall.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           7,
+           8
+          ],
+          [
+           8,
+           8
+          ],
+          [
+           9,
+           8
+          ],
+          [
+           10,
+           8
+          ],
+          [
+           11,
+           8
+          ],
+          [
+           12,
+           8
+          ],
+          [
+           7,
+           9
+          ],
+          [
+           8,
+           9
+          ],
+          [
+           9,
+           9
+          ],
+          [
+           10,
+           9
+          ],
+          [
+           11,
+           9
+          ],
+          [
+           12,
+           9
+          ],
+          [
+           7,
+           10
+          ],
+          [
+           8,
+           10
+          ],
+          [
+           9,
+           10
+          ],
+          [
+           10,
+           10
+          ],
+          [
+           11,
+           10
+          ],
+          [
+           12,
+           10
+          ],
+          [
+           7,
+           11
+          ],
+          [
+           8,
+           11
+          ],
+          [
+           9,
+           11
+          ],
+          [
+           10,
+           11
+          ],
+          [
+           11,
+           11
+          ],
+          [
+           12,
+           11
+          ],
+          [
+           7,
+           12
+          ],
+          [
+           8,
+           12
+          ],
+          [
+           9,
+           12
+          ],
+          [
+           10,
+           12
+          ],
+          [
+           11,
+           12
+          ],
+          [
+           12,
+           12
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "frost_giant",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-f",
+           "kind": "treasure_cache",
+           "description": "A cache of noon diamonds.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "shield_plus_2"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 216,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Noon diamonds",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "house-of-the-pendulum",
+         "name": "House of the pendulum",
+         "description": "A brass weight scythes back and forth above the floor. A giant calls the stroke while his crew heaves on the winding ropes.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           14,
+           8
+          ],
+          [
+           15,
+           8
+          ],
+          [
+           16,
+           8
+          ],
+          [
+           17,
+           8
+          ],
+          [
+           18,
+           8
+          ],
+          [
+           19,
+           8
+          ],
+          [
+           14,
+           9
+          ],
+          [
+           15,
+           9
+          ],
+          [
+           16,
+           9
+          ],
+          [
+           17,
+           9
+          ],
+          [
+           18,
+           9
+          ],
+          [
+           19,
+           9
+          ],
+          [
+           14,
+           10
+          ],
+          [
+           15,
+           10
+          ],
+          [
+           16,
+           10
+          ],
+          [
+           17,
+           10
+          ],
+          [
+           18,
+           10
+          ],
+          [
+           19,
+           10
+          ],
+          [
+           14,
+           11
+          ],
+          [
+           15,
+           11
+          ],
+          [
+           16,
+           11
+          ],
+          [
+           17,
+           11
+          ],
+          [
+           18,
+           11
+          ],
+          [
+           19,
+           11
+          ],
+          [
+           14,
+           12
+          ],
+          [
+           15,
+           12
+          ],
+          [
+           16,
+           12
+          ],
+          [
+           17,
+           12
+          ],
+          [
+           18,
+           12
+          ],
+          [
+           19,
+           12
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "frost_giant",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "ogre",
+            "count_fixed": 3,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-g",
+           "kind": "treasure_cache",
+           "description": "A cache of star sapphires.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 185,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Star sapphires",
+             "kind": "gem",
+             "value_gp": 2912,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-nursery",
+         "name": "The nursery",
+         "description": "Twelve great stone cradles rock to the rhythm of the clock. The youngest bears sleep under quilts sewn from the banners of defeated kings. The adults keep watch.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           7,
+           1
+          ],
+          [
+           8,
+           1
+          ],
+          [
+           9,
+           1
+          ],
+          [
+           10,
+           1
+          ],
+          [
+           11,
+           1
+          ],
+          [
+           12,
+           1
+          ],
+          [
+           7,
+           2
+          ],
+          [
+           8,
+           2
+          ],
+          [
+           9,
+           2
+          ],
+          [
+           10,
+           2
+          ],
+          [
+           11,
+           2
+          ],
+          [
+           12,
+           2
+          ],
+          [
+           7,
+           3
+          ],
+          [
+           8,
+           3
+          ],
+          [
+           9,
+           3
+          ],
+          [
+           10,
+           3
+          ],
+          [
+           11,
+           3
+          ],
+          [
+           12,
+           3
+          ],
+          [
+           7,
+           4
+          ],
+          [
+           8,
+           4
+          ],
+          [
+           9,
+           4
+          ],
+          [
+           10,
+           4
+          ],
+          [
+           11,
+           4
+          ],
+          [
+           12,
+           4
+          ],
+          [
+           7,
+           5
+          ],
+          [
+           8,
+           5
+          ],
+          [
+           9,
+           5
+          ],
+          [
+           10,
+           5
+          ],
+          [
+           11,
+           5
+          ],
+          [
+           12,
+           5
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "polar_bear",
+            "count_fixed": 3,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "ogre",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-h",
+           "kind": "treasure_cache",
+           "description": "A cache of milk diamonds.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [
+            "ring_of_protection"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 150,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Milk diamonds",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Milk diamonds",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Milk diamonds",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Milk diamonds",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Milk diamonds",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-chime-loft",
+         "name": "The chime loft",
+         "description": "A web of ropes descends from a shaft of blue light. A tiny bronze bell swings frantically between the massive iron ones.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           22,
+           8
+          ],
+          [
+           23,
+           8
+          ],
+          [
+           24,
+           8
+          ],
+          [
+           25,
+           8
+          ],
+          [
+           26,
+           8
+          ],
+          [
+           22,
+           9
+          ],
+          [
+           23,
+           9
+          ],
+          [
+           24,
+           9
+          ],
+          [
+           25,
+           9
+          ],
+          [
+           26,
+           9
+          ],
+          [
+           22,
+           10
+          ],
+          [
+           23,
+           10
+          ],
+          [
+           24,
+           10
+          ],
+          [
+           25,
+           10
+          ],
+          [
+           26,
+           10
+          ],
+          [
+           22,
+           11
+          ],
+          [
+           23,
+           11
+          ],
+          [
+           24,
+           11
+          ],
+          [
+           25,
+           11
+          ],
+          [
+           26,
+           11
+          ],
+          [
+           22,
+           12
+          ],
+          [
+           23,
+           12
+          ],
+          [
+           24,
+           12
+          ],
+          [
+           25,
+           12
+          ],
+          [
+           26,
+           12
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "hoard-i",
+           "kind": "treasure_cache",
+           "description": "A cache of bell beryls.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 90,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Bell beryls",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Bell beryls",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Bell beryls",
+             "kind": "gem",
+             "value_gp": 2913,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "the-year-wheel",
+         "name": "The year wheel",
+         "description": "A ring of pillars frames the open sky. A hundred frozen summers burn beneath the glass floor. At the very centre, inside the nest, the first sunrise struggles against the bars of a gilded cage.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           14,
+           0
+          ],
+          [
+           15,
+           0
+          ],
+          [
+           16,
+           0
+          ],
+          [
+           17,
+           0
+          ],
+          [
+           18,
+           0
+          ],
+          [
+           19,
+           0
+          ],
+          [
+           20,
+           0
+          ],
+          [
+           14,
+           1
+          ],
+          [
+           15,
+           1
+          ],
+          [
+           16,
+           1
+          ],
+          [
+           17,
+           1
+          ],
+          [
+           18,
+           1
+          ],
+          [
+           19,
+           1
+          ],
+          [
+           20,
+           1
+          ],
+          [
+           14,
+           2
+          ],
+          [
+           15,
+           2
+          ],
+          [
+           16,
+           2
+          ],
+          [
+           17,
+           2
+          ],
+          [
+           18,
+           2
+          ],
+          [
+           19,
+           2
+          ],
+          [
+           20,
+           2
+          ],
+          [
+           14,
+           3
+          ],
+          [
+           15,
+           3
+          ],
+          [
+           16,
+           3
+          ],
+          [
+           17,
+           3
+          ],
+          [
+           18,
+           3
+          ],
+          [
+           19,
+           3
+          ],
+          [
+           20,
+           3
+          ],
+          [
+           14,
+           4
+          ],
+          [
+           15,
+           4
+          ],
+          [
+           16,
+           4
+          ],
+          [
+           17,
+           4
+          ],
+          [
+           18,
+           4
+          ],
+          [
+           19,
+           4
+          ],
+          [
+           20,
+           4
+          ],
+          [
+           14,
+           5
+          ],
+          [
+           15,
+           5
+          ],
+          [
+           16,
+           5
+          ],
+          [
+           17,
+           5
+          ],
+          [
+           18,
+           5
+          ],
+          [
+           19,
+           5
+          ],
+          [
+           20,
+           5
+          ],
+          [
+           14,
+           6
+          ],
+          [
+           15,
+           6
+          ],
+          [
+           16,
+           6
+          ],
+          [
+           17,
+           6
+          ],
+          [
+           18,
+           6
+          ],
+          [
+           19,
+           6
+          ],
+          [
+           20,
+           6
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "mother-rime",
+            "count_fixed": 1,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           },
+           {
+            "template_id": "polar_bear",
+            "count_fixed": 2,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "alignment": null,
+          "aware": true,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [
+          {
+           "id": "hoard-j",
+           "kind": "treasure_cache",
+           "description": "The first sunrise and the spoils of the lair.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [
+            "the-first-sunrise"
+           ],
+           "magic_item_ids": [
+            "war_hammer_plus_2"
+           ],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 363,
+            "ep": 0,
+            "sp": 0,
+            "cp": 0
+           },
+           "valuables": [
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            },
+            {
+             "id": "",
+             "name": "Dawn rubies",
+             "kind": "gem",
+             "value_gp": 2790,
+             "phrase": "",
+             "weight_coins": 0
+            }
+           ],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        }
+       ],
+       "features": [],
+       "transitions": [],
+       "wandering": {
+        "chance_in_six": 1,
+        "interval_turns": 5,
+        "table": {
+         "id": "longyear-watch",
+         "label": "The Calendar Glacier",
+         "min_level": 1,
+         "max_level": 1,
+         "dice": "1d6",
+         "rows": [
+          {
+           "roll": 1,
+           "roll_max": null,
+           "name": "Sledge team",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "polar_bear"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 2,
+           "roll_max": null,
+           "name": "Ice carters",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "ogre"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 3,
+           "roll_max": null,
+           "name": "Kennel escapees",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "dire_wolf"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d4",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 4,
+           "roll_max": null,
+           "name": "Sledge team",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "polar_bear"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d2",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 5,
+           "roll_max": null,
+           "name": "Ice carters",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "ogre"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d3",
+           "count_fixed": null,
+           "requires": null
+          },
+          {
+           "roll": 6,
+           "roll_max": null,
+           "name": "Kennel escapees",
+           "entry": {
+            "kind": "monster",
+            "monster_ids": [
+             "dire_wolf"
+            ],
+            "variant_dice": null
+           },
+           "count_dice": "1d4",
+           "count_fixed": null,
+           "requires": null
+          }
+         ],
+         "overrides_applied": []
+        },
+        "enabled": true
+       },
+       "entrance": [
+        10,
+        25
+       ],
+       "name": "The Calendar Glacier",
+       "description": "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast.",
+       "referee_notes": "",
+       "guidance": "",
+       "light": "dark"
+      }
+     ]
+    }
+   ],
+   "monsters": [
+    {
+     "id": "mother-rime",
+     "name": "Mother Rime",
+     "display_name": "Mother Rime",
+     "display_name_plural": "Mother Rime",
+     "family_id": "white_dragon",
+     "appears_as": null,
+     "page": "Dragon.md",
+     "intro": "A white dragon curls around a clutch of translucent eggs. Tiny shadows turn inside them whenever the great brass clock ticks.",
+     "ac": 3,
+     "ac_ascending": 16,
+     "ac_alternates": [],
+     "attack_roll_required": true,
+     "hit_dice": {
+      "count": 6,
+      "die": 8,
+      "modifier": 0,
+      "asterisks": 2,
+      "average_hp": 27,
+      "fixed_hp": null
+     },
+     "attacks": [
+      {
+       "attacks": [
+        {
+         "count": 2,
+         "name": "claw",
+         "damage": "1d4",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        },
+        {
+         "count": 1,
+         "name": "bite",
+         "damage": "2d8",
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "primary"
+      },
+      {
+       "attacks": [
+        {
+         "count": 1,
+         "name": "breath",
+         "damage": null,
+         "fixed_damage": null,
+         "fixed_damage_options": [],
+         "by_weapon": false,
+         "by_weapon_modifier": 0,
+         "effects": [],
+         "range_feet": null,
+         "small_missile": false,
+         "target_ac": null,
+         "supply": null
+        }
+       ],
+       "use": "special"
+      }
+     ],
+     "thac0": 14,
+     "attack_bonus": 5,
+     "movement": [
+      {
+       "rate_feet": 90,
+       "encounter_rate_feet": 30,
+       "descriptor": null
+      },
+      {
+       "rate_feet": 240,
+       "encounter_rate_feet": 80,
+       "descriptor": "flying"
+      }
+     ],
+     "saves": {
+      "values": {
+       "death": 10,
+       "wands": 11,
+       "paralysis": 12,
+       "breath": 13,
+       "spells": 14
+      },
+      "save_as": "6"
+     },
+     "morale": 8,
+     "morale_alternates": [],
+     "alignment": {
+      "options": [
+       "neutral"
+      ],
+      "usual": null
+     },
+     "xp": 725,
+     "xp_notes": [],
+     "number_appearing": {
+      "dungeon": {
+       "dice": "1d4",
+       "fixed": null,
+       "see_below": false
+      },
+      "lair": {
+       "dice": "1d4",
+       "fixed": null,
+       "see_below": false
+      }
+     },
+     "treasure": {
+      "letters": [
+       "H"
+      ],
+      "parenthetical": [],
+      "extra_gp": 0,
+      "multiplier": 1,
+      "special": [],
+      "see_below": false
+     },
+     "abilities": [
+      {
+       "tag": "breath_weapon",
+       "name": "Breath weapon",
+       "prose": "80’ long cone of cold.",
+       "manual": false,
+       "params": {
+        "damage": "current_hp",
+        "element": "cold",
+        "end_width_feet": 30,
+        "length_feet": 80,
+        "mouth_width_feet": 2,
+        "save": "breath",
+        "save_effect": "half",
+        "shape": "cone",
+        "targeting": "area",
+        "uses_per_day": 3
+       }
+      },
+      {
+       "tag": "language_and_spells",
+       "name": "Language and spells",
+       "prose": "10%; 3 × 1st level.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "sleeping",
+       "name": "Sleeping",
+       "prose": "50%.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "behaviour",
+       "name": "Behaviour",
+       "prose": "Chaotic dragons usually try to eat humans, but may sometimes capture them. Neutral dragons may attack or ignore humans. Lawful dragons may aid parties worthy of the honour.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "pride",
+       "name": "Pride",
+       "prose": "Dragons are immensely proud creatures and will always listen to flattery.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "attack_pattern",
+       "name": "Attack pattern",
+       "prose": "A dragon always attacks first with its breath weapon, then either breathes again or makes melee attacks (equal chance of either).",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "energy_immunity",
+       "name": "Energy immunity",
+       "prose": "Unharmed by their own breath weapon or lesser versions thereof. Automatically save versus similar attack forms. (For example, a red dragon is immune to flaming oil and suffers half damage from fire ball spells.)",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "subduing",
+       "name": "Subduing",
+       "prose": "Will surrender if reduced to 0hp by non-lethal attacks (see Subduing), admitting that it has been defeated. (Subdual damage does not reduce the damage done by the breath weapon.) A subdued dragon will attempt to escape or attack its captors, if the opportunity presents itself or if given a suicidal command. A subdued dragon may be sold for up to 1,000gp per hp.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "age",
+       "name": "Age",
+       "prose": "The following stats describe dragons of average size. Younger dragons may have up to 3 HD less and ¼ or ½ as much treasure. Older dragons may have up to 3 HD more and twice as much treasure.",
+       "manual": true,
+       "params": {}
+      },
+      {
+       "tag": "lairs",
+       "name": "Lairs",
+       "prose": "A dragon’s treasure is always kept in its well-hidden lair and is seldom unguarded.",
+       "manual": true,
+       "params": {}
+      }
+     ],
+     "defenses": {
+      "harmed_only_by": [],
+      "reductions": [],
+      "energy": {
+       "cold": {
+        "immunity": "nonmagical",
+        "auto_save_magical": true
+       }
+      },
+      "condition_immunities": []
+     },
+     "categories": [],
+     "intelligent": null,
+     "always_attacks": false,
+     "large": true,
+     "overrides_applied": []
+    }
+   ],
+   "items": [
+    {
+     "item_type": "gear",
+     "id": "the-first-sunrise",
+     "name": "The first sunrise",
+     "display_name": "The first sunrise",
+     "display_name_plural": "The first sunrise",
+     "cost_gp": 0,
+     "lot_size": 1,
+     "capacity_coins": null,
+     "combat": null,
+     "params": {},
+     "overrides_applied": []
+    }
+   ],
+   "spells": [],
+   "triggers": [
+    {
+     "id": "deposit",
+     "name": "The first sunrise",
+     "when": {
+      "pattern_type": "town_entered"
+     },
+     "conditions": [
+      {
+       "condition_type": "has_item",
+       "item_id": "the-first-sunrise",
+       "consumes": false,
+       "negate": false
+      }
+     ],
+     "repeatable": false,
+     "chance_in_six": null,
+     "consequences": [
+      {
+       "command_type": "set_flag",
+       "source": null,
+       "key": "proof.home",
+       "value": true
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "",
+      "progress": "",
+      "completion": "",
+      "journal": "Deliver The first sunrise to Keeper Sella when ready to finish.",
+      "guidance": "",
+      "speaker": ""
+     }
+    }
+   ],
+   "quests": [
+    {
+     "id": "charter",
+     "name": "The Thirteenth Midnight",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "charter.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "recover",
+       "name": "Bring The first sunrise back to town",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "proof.home",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      },
+      {
+       "id": "report",
+       "name": "Report to Keeper Sella",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "charter.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": true,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 5760
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright.",
+      "progress": "",
+      "completion": "One minute past midnight. Listen to that lovely silence. Oh, there’s the goose again.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Keeper Sella"
+     }
+    },
+    {
+     "id": "post",
+     "name": "Return to sender",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "post.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "return",
+       "name": "Sort tomorrow’s mail and report to Postmaster Penn",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "post.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": false,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 2240
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
+      "progress": "",
+      "completion": "I arrived just in time to do my own rounds. I’ve given myself the day off.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Postmaster Penn"
+     }
+    },
+    {
+     "id": "peal",
+     "name": "A minute for the missing",
+     "activation": {
+      "pattern": {
+       "pattern_type": "flag_set",
+       "key": "peal.accepted",
+       "value": true
+      },
+      "conditions": []
+     },
+     "objectives": [
+      {
+       "id": "return",
+       "name": "Sound the little bell and report to Bellringer Orra",
+       "when": {
+        "pattern": {
+         "pattern_type": "flag_set",
+         "key": "peal.done",
+         "value": true
+        },
+        "conditions": []
+       },
+       "hidden": false,
+       "reveal_when": null,
+       "narrative": null
+      }
+     ],
+     "completion": "all",
+     "concludes_adventure": false,
+     "rewards": [
+      {
+       "command_type": "award_xp",
+       "source": null,
+       "character_id": "@party",
+       "amount": 2240
+      }
+     ],
+     "narrative": {
+      "refusal": "",
+      "success": "",
+      "fired": "",
+      "offer": "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?",
+      "progress": "",
+      "completion": "I heard it. For a whole minute the snow stopped falling.",
+      "journal": "",
+      "guidance": "",
+      "speaker": "Bellringer Orra"
+     }
+    }
+   ],
+   "start_hour": 8,
+   "dawn_hour": 6,
+   "dusk_hour": 18
+  }
+ },
+ "bx": {
+  "kind": "bx-sidecar",
+  "schema_version": 1,
+  "adventure": "The Thirteenth Midnight",
+  "events": [
+   {
+    "id": "strike",
+    "name": "Keeper Sella",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Keeper Sella · the clock shop"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "charter.accepted",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "proof.home",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "ask",
+          "npc": "strike",
+          "text": "The guilds have set aside training for the company. Settle our account now? This ends the adventure, including any unfinished jobs.",
+          "choices": [
+           {
+            "label": "Finish the adventure",
+            "steps": [
+             {
+              "do": "say",
+              "npc": "strike",
+              "text": "One minute past midnight. Listen to that lovely silence. Oh, there’s the goose again."
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "remove_item",
+               "character_id": "@holder",
+               "item_id": "the-first-sunrise",
+               "quantity": 1
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:elf",
+               "amount": 32000
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:magic_user",
+               "amount": 8000
+              }
+             },
+             {
+              "do": "referee",
+              "command": {
+               "command_type": "award_xp",
+               "character_id": "@class:dwarf",
+               "amount": 3200
+              }
+             },
+             {
+              "do": "flag",
+              "key": "charter.done",
+              "value": true
+             }
+            ]
+           },
+           {
+            "label": "Not yet.",
+            "steps": []
+           }
+          ]
+         }
+        ],
+        "else": [
+         {
+          "do": "say",
+          "npc": "strike",
+          "text": "The cutters can reach the nest from the west through the nursery. The bear road runs up the east side. Beware the keepers in the middle."
+         }
+        ]
+       }
+      ],
+      "else": [
+       {
+        "do": "ask",
+        "npc": "strike",
+        "text": "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright.",
+        "choices": [
+         {
+          "label": "Accept the charter",
+          "steps": [
+           {
+            "do": "flag",
+            "key": "charter.accepted",
+            "value": true
+           },
+           {
+            "do": "journal",
+            "text": "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright. The cutters can reach the nest from the west through the nursery. The bear road runs up the east side. Beware the keepers in the middle."
+           },
+           {
+            "do": "say",
+            "npc": "strike",
+            "text": "The cutters can reach the nest from the west through the nursery. The bear road runs up the east side. Beware the keepers in the middle."
+           }
+          ]
+         },
+         {
+          "label": "Not yet.",
+          "steps": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "post",
+    "name": "Postmaster Penn",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Postmaster Penn · the post office"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "post.done",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "say",
+        "npc": "post",
+        "text": "I arrived just in time to do my own rounds. I’ve given myself the day off."
+       }
+      ],
+      "else": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "post.ready",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "flag",
+          "key": "post.accepted",
+          "value": true
+         },
+         {
+          "do": "say",
+          "npc": "post",
+          "text": "I arrived just in time to do my own rounds. I’ve given myself the day off."
+         },
+         {
+          "do": "flag",
+          "key": "post.done",
+          "value": true
+         }
+        ],
+        "else": [
+         {
+          "do": "if",
+          "when": [
+           {
+            "flag": "post.accepted",
+            "set": true
+           }
+          ],
+          "then": [
+           {
+            "do": "say",
+            "npc": "post",
+            "text": "The bag is blue. Stamp it RETURN, or we’ll have two of me collecting a salary."
+           }
+          ],
+          "else": [
+           {
+            "do": "ask",
+            "npc": "post",
+            "text": "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
+            "choices": [
+             {
+              "label": "Take the job",
+              "steps": [
+               {
+                "do": "flag",
+                "key": "post.accepted",
+                "value": true
+               },
+               {
+                "do": "journal",
+                "text": "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home. The bag is blue. Stamp it RETURN, or we’ll have two of me collecting a salary."
+               },
+               {
+                "do": "say",
+                "npc": "post",
+                "text": "The bag is blue. Stamp it RETURN, or we’ll have two of me collecting a salary."
+               }
+              ]
+             },
+             {
+              "label": "Not yet.",
+              "steps": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "post-work",
+    "name": "Return to sender",
+    "trigger": {
+     "on": "action",
+     "where": {
+      "dungeon": "longyear",
+      "level": 1,
+      "area": "the-dead-letter-room"
+     },
+     "label": "Sort tomorrow’s mail"
+    },
+    "conditions": [
+     {
+      "flag": "post.ready",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "The blue sack sneezes. Two brass stamps hang on chains beside it.",
+      "choices": [
+       {
+        "label": "Stamp it RETURN",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "set_hidden_state",
+           "dungeon_id": "longyear",
+           "level_number": 1,
+           "feature_id": "hoard-d",
+           "x": null,
+           "y": null,
+           "side": null,
+           "found": true
+          }
+         },
+         {
+          "do": "flag",
+          "key": "post.ready",
+          "value": true
+         },
+         {
+          "do": "text",
+          "text": "The sack vanishes with a pop. A handful of pearls rolls from the hollow beneath it."
+         },
+         {
+          "do": "journal",
+          "text": "The sack vanishes with a pop. A handful of pearls rolls from the hollow beneath it. Return to Postmaster Penn."
+         }
+        ]
+       },
+       {
+        "label": "Stamp it EXPRESS",
+        "steps": [
+         {
+          "do": "text",
+          "text": "A second sack arrives. One of them politely requests a different stamp."
+         }
+        ]
+       },
+       {
+        "label": "Leave it alone",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "peal",
+    "name": "Bellringer Orra",
+    "trigger": {
+     "on": "action",
+     "where": "town",
+     "label": "Bellringer Orra · the belfry"
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "if",
+      "when": [
+       {
+        "flag": "peal.done",
+        "set": true
+       }
+      ],
+      "then": [
+       {
+        "do": "say",
+        "npc": "peal",
+        "text": "I heard it. For a whole minute the snow stopped falling."
+       }
+      ],
+      "else": [
+       {
+        "do": "if",
+        "when": [
+         {
+          "flag": "peal.ready",
+          "set": true
+         }
+        ],
+        "then": [
+         {
+          "do": "flag",
+          "key": "peal.accepted",
+          "value": true
+         },
+         {
+          "do": "say",
+          "npc": "peal",
+          "text": "I heard it. For a whole minute the snow stopped falling."
+         },
+         {
+          "do": "flag",
+          "key": "peal.done",
+          "value": true
+         }
+        ],
+        "else": [
+         {
+          "do": "if",
+          "when": [
+           {
+            "flag": "peal.accepted",
+            "set": true
+           }
+          ],
+          "then": [
+           {
+            "do": "say",
+            "npc": "peal",
+            "text": "One stroke, then hold the clapper. I’d like a minute that belongs to us."
+           }
+          ],
+          "else": [
+           {
+            "do": "ask",
+            "npc": "peal",
+            "text": "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?",
+            "choices": [
+             {
+              "label": "Take the job",
+              "steps": [
+               {
+                "do": "flag",
+                "key": "peal.accepted",
+                "value": true
+               },
+               {
+                "do": "journal",
+                "text": "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him? One stroke, then hold the clapper. I’d like a minute that belongs to us."
+               },
+               {
+                "do": "say",
+                "npc": "peal",
+                "text": "One stroke, then hold the clapper. I’d like a minute that belongs to us."
+               }
+              ]
+             },
+             {
+              "label": "Not yet.",
+              "steps": []
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "peal-work",
+    "name": "A minute for the missing",
+    "trigger": {
+     "on": "action",
+     "where": {
+      "dungeon": "longyear",
+      "level": 1,
+      "area": "the-chime-loft"
+     },
+     "label": "Sound the little bell"
+    },
+    "conditions": [
+     {
+      "flag": "peal.ready",
+      "set": true,
+      "not": true
+     }
+    ],
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "The little bell is warm. A single name is scratched into the rim.",
+      "choices": [
+       {
+        "label": "Let the bell swing freely",
+        "steps": [
+         {
+          "do": "text",
+          "text": "The iron bells drown out the little one. Wait for the echoes to die."
+         }
+        ]
+       },
+       {
+        "label": "Ring once and still the clapper",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "heal_member",
+           "character_id": "@party",
+           "amount": 10
+          }
+         },
+         {
+          "do": "flag",
+          "key": "peal.ready",
+          "value": true
+         },
+         {
+          "do": "text",
+          "text": "One clear note crosses the mountains. In the quiet that follows each companion heals up to ten hit points."
+         },
+         {
+          "do": "journal",
+          "text": "One clear note crosses the mountains. In the quiet that follows each companion heals up to ten hit points. Return to Bellringer Orra."
+         }
+        ]
+       },
+       {
+        "label": "Leave it alone",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "arrival",
+    "trigger": {
+     "on": "area",
+     "dungeon": "longyear",
+     "level": 1,
+     "area": "the-last-minute"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "title": "The Calendar Glacier",
+      "text": "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast."
+     }
+    ]
+   }
+  ],
+  "ruleset": {
+   "combat_mode": "tactical",
+   "tactical_side_turns": "combatants"
+  },
+  "title": {
+   "subtitle": "Six level 6 adventurers · One floor · Advance to level 7",
+   "icon": "dragon",
+   "credits": "Written for BX."
+  },
+  "start_text": "The clock strikes twelve. A cork pops, a goose bites the mayor and the year fails to turn. For the thirteenth night running. Above the roofs a white dragon flies home with a small, bright sunrise between her teeth. Keeper Sella is waiting at the clock shop.",
+  "rumours": [
+   {
+    "text": "The great dial leaks warm light through the ice behind the cutters. Try the east wall."
+   },
+   {
+    "text": "The mayor has taken to wearing a second pair of trousers."
+   },
+   {
+    "text": "The dragon’s young can hear their mother singing through a hundred feet of ice."
+   }
+  ],
+  "levels": {
+   "longyear:1": {
+    "wallset": "ice",
+    "doors": {}
+   }
+  },
+  "set_pieces": {
+   "longyear:1:the-last-minute": {
+    "notes": "The last minute",
+    "rows": [
+     "#####>>###",
+     "#P......P#",
+     "#....M...#",
+     "#.....~..#",
+     "#........#",
+     "#........#",
+     "#..,.....#",
+     "#....@...#",
+     "#B......B#",
+     "#####>>###"
+    ]
+   },
+   "longyear:1:sledge-yard": {
+    "notes": "Sledge yard",
+    "rows": [
+     "#####>>#####",
+     "#O........X#",
+     "#.....M....#",
+     "#..~.......#",
+     "#..........#",
+     "#..........>",
+     "#..........>",
+     "#..........#",
+     "#....,.....#",
+     "#.....@....#",
+     "#T........O#",
+     "############"
+    ]
+   },
+   "longyear:1:the-sorting-table": {
+    "notes": "The sorting table",
+    "rows": [
+     "#######>>#####",
+     "#T......T...T#",
+     "#......M.....#",
+     "#............#",
+     "#............#",
+     ">....~.......>",
+     ">............>",
+     "#............#",
+     "#.........,..#",
+     "#......@.....#",
+     "#X..........X#",
+     "#######>>#####"
+    ]
+   },
+   "longyear:1:the-dead-letter-room": {
+    "notes": "The dead letter room",
+    "rows": [
+     "#####>>###",
+     "#X......O#",
+     "#....M...#",
+     "#..,.....#",
+     "#........#",
+     ">........#",
+     ">.....~..#",
+     "#....@...#",
+     "#O......X#",
+     "##########"
+    ]
+   },
+   "longyear:1:the-wolf-run": {
+    "notes": "The wolf run",
+    "rows": [
+     "##############",
+     "#P..........P#",
+     "#......M.....#",
+     "#..O......O..#",
+     "#............#",
+     "#....~..~....>",
+     "#............>",
+     "#............#",
+     "#............#",
+     "#......@.....#",
+     "#X..........X#",
+     "#######>>#####"
+    ]
+   },
+   "longyear:1:solstice-sawmill": {
+    "notes": "Solstice sawmill",
+    "rows": [
+     "#######>>#####",
+     "#P..........P#",
+     "#......M.....#",
+     "#..N......N..#",
+     "#............#",
+     ">....~.......>",
+     ">............>",
+     "#............#",
+     "#............#",
+     "#......@.....#",
+     "#T..........T#",
+     "#######>>#####"
+    ]
+   },
+   "longyear:1:house-of-the-pendulum": {
+    "notes": "House of the pendulum",
+    "rows": [
+     "#######>>#####",
+     "#S..........S#",
+     "#......M.....#",
+     "#....~.......#",
+     "#............#",
+     ">..P......P..>",
+     ">............>",
+     "#............#",
+     "#.......~....#",
+     "#......@.....#",
+     "#B..........B#",
+     "#######>>#####"
+    ]
+   },
+   "longyear:1:the-nursery": {
+    "notes": "The nursery",
+    "rows": [
+     "##############",
+     "#S......S...S#",
+     "#......M.....#",
+     "#..~.........#",
+     "#............#",
+     "#............>",
+     "#............>",
+     "#............#",
+     "#.........~..#",
+     "#......@.....#",
+     "#T..........T#",
+     "#######>>#####"
+    ]
+   },
+   "longyear:1:the-chime-loft": {
+    "notes": "The chime loft",
+    "rows": [
+     "############",
+     "#B........B#",
+     "#.....M....#",
+     "#..P....P..#",
+     "#..........#",
+     ">....~.....#",
+     ">..........#",
+     "#..........#",
+     "#..........#",
+     "#.....@....#",
+     "#T........B#",
+     "############"
+    ]
+   },
+   "longyear:1:the-year-wheel": {
+    "notes": "The year wheel",
+    "rows": [
+     "################",
+     "#S.....A......S#",
+     "#.......M......#",
+     "#..P........P..#",
+     "#..............#",
+     "#....~....~....#",
+     "#..............#",
+     ">B.....N......B#",
+     ">..............#",
+     "#..............#",
+     "#..............#",
+     "#..............#",
+     "#..P........P..#",
+     "#.......@......#",
+     "#X............X#",
+     "#######>>#######"
+    ]
+   }
+  },
+  "npcs": {
+   "strike": {
+    "name": "Keeper Sella",
+    "portrait": {
+     "preset": "sage"
+    }
+   },
+   "post": {
+    "name": "Postmaster Penn",
+    "portrait": {
+     "preset": "merchant"
+    }
+   },
+   "peal": {
+    "name": "Bellringer Orra",
+    "portrait": {
+     "preset": "priestess"
+    }
+   }
+  },
+  "dungeons": {
+   "longyear": {
+    "label": "Level 6",
+    "opens_when": [
+     {
+      "flag": "charter.accepted",
+      "set": true
+     }
+    ],
+    "done_when": [
+     {
+      "flag": "charter.done",
+      "set": true
+     }
+    ],
+    "sealed": "Speak to Keeper Sella at the clock shop."
+   }
+  }
+ }
+}

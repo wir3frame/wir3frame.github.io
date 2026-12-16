@@ -1,0 +1,168 @@
+import type { Expedition } from "./expedition";
+export const longyear: Expedition = {
+  id: "longyear",
+  level: 6,
+  title: "The Thirteenth Midnight",
+  town: "Lastlight",
+  icon: "dragon",
+  style: "ice",
+  dungeon: "The Calendar Glacier",
+  intro:
+    "The clock strikes twelve. A cork pops, a goose bites the mayor and the year fails to turn. For the thirteenth night running. Above the roofs a white dragon flies home with a small, bright sunrise between her teeth.",
+  lair: "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast.",
+  boss: [
+    "white_dragon",
+    "Mother Rime",
+    "A white dragon curls around a clutch of translucent eggs. Tiny shadows turn inside them whenever the great brass clock ticks.",
+  ],
+  proof: "The first sunrise",
+  patron: [
+    "strike",
+    "Keeper Sella",
+    "sage",
+    "the clock shop",
+    "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright.",
+    "The cutters can reach the nest from the west through the nursery. The bear road runs up the east side. Beware the keepers in the middle.",
+    "One minute past midnight. Listen to that lovely silence. Oh, there’s the goose again.",
+  ],
+  map: [".HJ.", "EFGI", "BCD.", ".A.."],
+  paths: "A-C C+B B-E C-F E+F F+H F*G H-J G+J G-I D+G C-D",
+  patrol: [
+    ["Sledge team", "polar_bear", "1d2"],
+    ["Ice carters", "ogre", "1d3"],
+    ["Kennel escapees", "dire_wolf", "1d4"],
+  ],
+  gossip: [
+    "The great dial leaks warm light through the ice behind the cutters. Try the east wall.",
+    "The mayor has taken to wearing a second pair of trousers.",
+    "The dragon’s young can hear their mother singing through a hundred feet of ice.",
+  ],
+  rooms: {
+    A: {
+      name: "The last minute",
+      description: "Thirteen sets of bootprints follow exactly the same path across the ice. The fourteenth set is yours. A bell sounds far above.",
+      plan: "P..P/..~./.,../B..B",
+    },
+    B: {
+      name: "Sledge yard",
+      description: "A giant in a patched woollen cap straps a crate marked TUESDAY to a sledge. Two white bears strain at the traces.",
+      plan: "O...X/.~.../...../..,../T...O",
+      foes: [
+        ["frost_giant", 1],
+        ["polar_bear", 2],
+      ],
+      loot: [10, "Sledge bells of amber", "potion_of_healing"],
+    },
+    C: {
+      name: "The sorting table",
+      description: "Ogres sort slivers of daylight into long and short piles. A pair of wolves noses through the offcuts for a lost afternoon.",
+      plan: "T..T.T/....../..~.../....,./X....X",
+      foes: [
+        ["ogre", 4],
+        ["dire_wolf", 2],
+      ],
+      loot: [9, "Carnelian hours"],
+    },
+    D: {
+      name: "The dead letter room",
+      description: "Bundles of letters addressed to next year fill a hollow in the ice. A blue mailbag beats like a heart under a drift.",
+      plan: "X..O/.,../..~./O..X",
+      loot: [4, "Postage pearls", undefined, "hidden"],
+    },
+    E: {
+      name: "The wolf run",
+      description: "Silver leads hang from hooks under a painted moon. The pack guards a strongbox fixed to the kennel gate by a fine loop of wire.",
+      plan: "P....P/.O..O./..~~../....../X....X",
+      foes: [
+        ["dire_wolf", 4],
+        ["ogre", 2],
+      ],
+      loot: [12, "Moonstones", undefined, "trap"],
+    },
+    F: {
+      name: "Solstice sawmill",
+      description: "Two frost giants draw a saw back and forth across the longest day. A thin line of sunlight traces a door in the eastern wall.",
+      plan: "P....P/.N..N./..~.../....../T....T",
+      foes: [["frost_giant", 2]],
+      loot: [14, "Noon diamonds", "shield_plus_2"],
+    },
+    G: {
+      name: "House of the pendulum",
+      description: "A brass weight scythes back and forth above the floor. A giant calls the stroke while his crew heaves on the winding ropes.",
+      plan: "S....S/..~.../.P..P./...~../B....B",
+      foes: [
+        ["frost_giant", 1],
+        ["ogre", 3],
+      ],
+      loot: [12, "Star sapphires"],
+    },
+    H: {
+      name: "The nursery",
+      description:
+        "Twelve great stone cradles rock to the rhythm of the clock. The youngest bears sleep under quilts sewn from the banners of defeated kings. The adults keep watch.",
+      plan: "S..S.S/.~..../....../....~./T....T",
+      foes: [
+        ["polar_bear", 3],
+        ["ogre", 2],
+      ],
+      loot: [10, "Milk diamonds", "ring_of_protection"],
+    },
+    I: {
+      name: "The chime loft",
+      description: "A web of ropes descends from a shaft of blue light. A tiny bronze bell swings frantically between the massive iron ones.",
+      plan: "B...B/.P.P./..~../...../T...B",
+      loot: [6, "Bell beryls"],
+    },
+    J: {
+      name: "The year wheel",
+      description:
+        "A ring of pillars frames the open sky. A hundred frozen summers burn beneath the glass floor. At the very centre, inside the nest, the first sunrise struggles against the bars of a gilded cage.",
+      plan: "S..A..S/.P...P./..~.~../B..N..B/......./.P...P./X.....X",
+      foes: [
+        ["boss", 1],
+        ["polar_bear", 2],
+      ],
+      loot: [23, "Dawn rubies", "war_hammer_plus_2"],
+    },
+  },
+  jobs: [
+    {
+      title: "Return to sender",
+      patron: [
+        "post",
+        "Postmaster Penn",
+        "merchant",
+        "the post office",
+        "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
+        "The bag is blue. Stamp it RETURN, or we’ll have two of me collecting a salary.",
+        "I arrived just in time to do my own rounds. I’ve given myself the day off.",
+      ],
+      boon: { reveal: "D" },
+      room: "D",
+      action: "Sort tomorrow’s mail",
+      prompt: "The blue sack sneezes. Two brass stamps hang on chains beside it.",
+      choices: ["Stamp it RETURN", "Stamp it EXPRESS"],
+      success: "The sack vanishes with a pop. A handful of pearls rolls from the hollow beneath it.",
+      failure: "A second sack arrives. One of them politely requests a different stamp.",
+    },
+    {
+      title: "A minute for the missing",
+      patron: [
+        "peal",
+        "Bellringer Orra",
+        "priestess",
+        "the belfry",
+        "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?",
+        "One stroke, then hold the clapper. I’d like a minute that belongs to us.",
+        "I heard it. For a whole minute the snow stopped falling.",
+      ],
+      boon: { heal: 10 },
+      room: "I",
+      action: "Sound the little bell",
+      prompt: "The little bell is warm. A single name is scratched into the rim.",
+      choices: ["Ring once and still the clapper", "Let the bell swing freely"],
+      success: "One clear note crosses the mountains. In the quiet that follows each companion heals up to ten hit points.",
+      failure: "The iron bells drown out the little one. Wait for the echoes to die.",
+    },
+  ],
+};

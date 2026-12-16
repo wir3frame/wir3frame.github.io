@@ -25,7 +25,7 @@ it("draws the six services and all bundled town conversations with local SVG pai
       scenes.push(townVisit(id, guest, 12, []));
     }
   }
-  expect(scenes).toHaveLength(25);
+  expect(scenes).toHaveLength(28);
   for (const town of places) {
     scenes.push(townScene(town, 12), townScene(town, 22));
     for (const service of Object.keys(hosts))

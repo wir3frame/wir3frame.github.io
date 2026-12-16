@@ -1,3 +1,4 @@
+import { carryParty } from "./journey";
 // BX: boot the rules engine, then the title screen (continue, load, or start an adventure) and the
 // UA-style play screen.
 import "@fontsource/cinzel/700.css";
@@ -29,7 +30,7 @@ const transport = new LocalTransport();
 const player = new BxApi(transport, "player");
 const referee = new BxApi(transport, "referee");
 const game = new Game(player);
-const play = new PlayScreen(game, () => void showTitle());
+const play = new PlayScreen(game, () => void showTitle(), chooseJourney);
 const create = new CreateScreen(player, (id) => {
   if (id && partyOrder.length < 6) partyOrder = [...partyOrder, id];
   void showTitle();
@@ -110,8 +111,8 @@ async function openGame(sessionId: string) {
 }
 
 async function drawSessions() {
-  const list = await player.call("list_sessions", { query: { limit: 50 } });
-  const live = list.items.filter((s: SessionInfo) => !s.ended);
+  const list = await player.call("list_sessions", { query: { limit: 200 } });
+  const live = list.items.filter((s: SessionInfo) => !s.ended || s.mode === "victory");
   $("sessions").replaceChildren(
     ...(live.length
       ? []
@@ -141,8 +142,8 @@ async function drawSessions() {
         h("button", {
           type: "button",
           class: "primary",
-          textContent: "Continue",
-          onclick: () => void openGame(s.id),
+          textContent: s.mode === "victory" ? "Next adventure" : "Continue",
+          onclick: () => s.mode === "victory" ? chooseJourney(s.id) : void openGame(s.id),
         }),
         h("button", {
           type: "button",
@@ -171,6 +172,55 @@ function iconFor(name: string, size: number): HTMLElement {
     "aria-hidden": "true",
     innerHTML: adventureIcon(adventureIconId(sidecarFor(name)?.title?.icon), size),
   });
+}
+
+function chooseJourney(sessionId: string) {
+  if (document.querySelector("dialog.journey")) return;
+  const dialog = h("dialog", { class: "card journey", "aria-labelledby": "journey-title" });
+  const heading = h("h2", { id: "journey-title", textContent: "Next adventure" });
+  const info = h("p", { textContent: "Gathering the party…" });
+  const options = h("select", { "aria-label": "Destination" });
+  const cancel = h("button", { type: "button", textContent: "Cancel", onclick: () => dialog.close() });
+  const begin = h("button", { type: "button", class: "primary", textContent: "Travel with this party", disabled: true });
+  const status = h("p", { class: "hint", role: "status" });
+  dialog.append(heading, info, options, status, h("div", { class: "journey-actions" }, cancel, begin));
+  dialog.onclose = () => dialog.remove();
+  dialog.oncancel = (e) => { if (cancel.disabled) e.preventDefault(); };
+  document.body.append(dialog);
+  dialog.showModal();
+  void Promise.all([
+    player.call("get_player_view", { path: { session_id: sessionId } }),
+    player.call("list_adventures", { query: { limit: 200 } }),
+  ]).then(([view, all]) => {
+    const from = view.adventure_name;
+    const destinations = all.items.filter((a): a is typeof a & { id: string } => !!a.id && !a.id.startsWith("builtin-") && a.name !== from)
+      .sort((a, b) => recommendedLevel(a.name) - recommendedLevel(b.name));
+    info.replaceChildren(h("strong", { textContent: from }), h("br"), view.party.map(m => m.name + " Lv " + m.level).join("   /   "));
+    for (const a of destinations) options.add(new Option((isBundled(a.name) ? "Level " + recommendedLevel(a.name) + " — " : "") + a.name, a.id));
+    const partyLevel = Math.round(view.party.reduce((sum, member) => sum + member.level, 0) / view.party.length);
+    const suggested = Math.max(partyLevel, recommendedLevel(from) + 1);
+    const next = destinations.find(a => isBundled(a.name) && recommendedLevel(a.name) === suggested);
+    if (next) options.value = next.id;
+    else options.add(new Option("Choose an adventure", "", true, true), 0);
+    options.onchange = () => { begin.disabled = !options.value; };
+    begin.disabled = !options.value;
+    status.textContent = destinations.length ? "Keep your characters, XP, gold, gear and spells. Your completed game stays here." : "Install another adventure to continue.";
+    begin.onclick = async () => {
+      const destination = destinations.find(a => a.id === options.value);
+      if (!destination || begin.disabled) return;
+      begin.disabled = cancel.disabled = options.disabled = true;
+      status.textContent = "Travelling to " + destination.name + "…";
+      try {
+        const session = await carryParty(player, sessionId, destination);
+        dialog.close();
+        await openGame(session.id);
+      } catch (e) {
+        begin.disabled = cancel.disabled = options.disabled = false;
+        if (dialog.open) status.textContent = problem(e);
+        else alert("Couldn't open the next adventure: " + problem(e));
+      }
+    };
+  }).catch(e => { info.textContent = problem(e); });
 }
 
 async function drawAdventures() {

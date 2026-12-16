@@ -68,6 +68,7 @@ export class PlayScreen {
   constructor(
     private game: Game,
     private onQuit: () => void,
+    private onJourney: (id: string) => void,
   ) {
     this.viewport = new Viewport($("viewport"));
     this.setPieces = new SetPieces(game, () => this.dialog.sidecar ?? null);
@@ -150,6 +151,10 @@ export class PlayScreen {
 
   /** Called when a session opens: learn the adventure's dungeons for the town screen. */
   async opened() {
+    this.townAction = null;
+    this.after = null;
+    this.shopFeedback.reset();
+    this.dungeonNames.clear();
     this.adventureDungeons = [];
     const id = await this.adventureId();
     if (id) {
@@ -510,7 +515,10 @@ export class PlayScreen {
           h("h2", { textContent: v.mode === "victory" ? "Victory!" : wiped ? "The party has fallen" : "The adventure is over" }),
           h("p", { textContent: last }),
           ...(wiped ? [h("p", { class: "hint", textContent: `Here lie ${listOf(v.party.map((m) => `${m.name} the ${m.class_name.toLowerCase()}`))}.` })] : []),
-          h("div", { class: "actions" }, act("Back to the title", null, () => this.onQuit(), "")),
+          h("div", { class: "actions" },
+            v.mode === "victory" ? act("Next adventure", null, () => this.onJourney(this.game.session!.id), "primary") : null,
+            act("Back to the title", null, () => this.onQuit(), ""),
+          ),
         );
         return;
       }
@@ -651,7 +659,7 @@ export class PlayScreen {
   }
 
   private key(e: KeyboardEvent) {
-    if (!this.game.view || $("play").hidden) return;
+    if (!this.game.view || $("play").hidden || document.querySelector("dialog[open]")) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (!this.menu && this.grid.key(e)) {
