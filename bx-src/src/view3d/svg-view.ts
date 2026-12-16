@@ -1,3 +1,4 @@
+import { coursesFor } from "../art/furnishings";
 // Renderer A: pure SVG. Every frame, project each visible stone, flagstone and door plank as a
 // polygon, lit per piece by distance from the party's light (and any torches on the walls), and
 // draw far to near. The wallset decides how walls and floors are laid out: stone, brick, planks,
@@ -40,6 +41,7 @@ interface Decor {
 
 /** A thing on a 5-foot square of the floor (Level.props): its square, and its middle in world space. */
 interface Prop {
+  room?: string;
   kind: string;
   sx: number;
   sy: number;
@@ -155,7 +157,7 @@ export class SvgView {
       .map((p) => {
         const [sx, sy] = p.square;
         const same = (dx: number, dy: number) => at.get(`${sx + dx},${sy + dy}`) === p.kind;
-        return { kind: p.kind, sx, sy, X: sx / 2 + 0.25, Y: sy / 2 + 0.25, same };
+        return { room: p.room, kind: p.kind, sx, sy, X: sx / 2 + 0.25, Y: sy / 2 + 0.25, same };
       });
   }
 
@@ -393,7 +395,12 @@ export class SvgView {
           prims.push(`<path d="${q.d}" fill="${c}" fill-opacity="${b.alpha}"/>`);
           continue;
         }
-        const r = (0.014 * this.vp.f) / Math.max(q.depth, 0.3);
+        // Thin mortar joints, with a small lip catching torchlight on dressed blocks.
+        if (!b.poly && !ws.outdoor && q.depth < 3 && b.u1-b.u0 > .09 && b.v1-b.v0 > .07) {
+          const lip = rect(b.u0, b.u1, b.v1, b.v1+.005);
+          if (lip) prims.push(`<path d="${lip.d}" fill="${lit(ws,base,L,shade*1.23)}"/>`);
+        }
+        const r = (0.009 * this.vp.f) / Math.max(q.depth, 0.3);
         prims.push(`<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>`);
       }
       if (f.kind === "door") {
@@ -491,11 +498,25 @@ export class SvgView {
       return q ? `<path d="${q.d}" fill="${colour}"/>` : "";
     };
     const Lf = light(p.X, p.Y, 0);
+    const courses = coursesFor(p.kind, p.room, ws);
+    if (courses) {
+      const layers = courses.flatMap(([a, bottom, top, colour, joined]) => inset(a/2, bottom, top, wood(colour), joined));
+      if (p.kind === "altar" && !p.same(-1,0) && !p.same(0,-1)) {
+        const cx = p.X + (p.same(1,0) ? .25 : 0);
+        const cy = p.Y + (p.same(0,1) ? .25 : 0);
+        if (p.room === "ember-deep:1:ash-sanctum") {
+          layers.push(...this.box(cam,cx-.065,cy-.065,cx+.065,cy+.065,.36,.49,()=>"#89d9ef",light));
+        } else if (p.room === "greymantle:3:sanctum") {
+          layers.push(...this.box(cam,cx-.06,cy-.06,cx+.06,cy+.06,.35,.5,()=>"#ffcb62",light));
+          for(const u of [-.105,.105]) for(const v of [-.105,.105]) {
+            layers.push(...this.box(cam,cx+u-.01,cy+v-.01,cx+u+.01,cy+v+.01,.35,.6,iron,light));
+          }
+          layers.push(...this.box(cam,cx-.12,cy-.12,cx+.12,cy+.12,.60,.63,iron,light));
+        }
+      }
+      return layers;
+    }
     switch (p.kind) {
-      case "pillar":
-        return [...inset(0.06, 0, 0.08, stone(-0.1)), ...inset(0.13, 0.08, 0.9, stone(0)), ...inset(0.07, 0.9, 1, stone(0.1))];
-      case "altar":
-        return inset(0.02, 0, 0.32, stone(-0.25), true);
       case "table": {
         const legs: string[] = [];
         for (const [u, v] of [[0.08, 0.08], [0.42, 0.08], [0.08, 0.42], [0.42, 0.42]] as const) {
@@ -504,8 +525,6 @@ export class SvgView {
         }
         return [...legs, ...inset(0.03, 0.33, 0.37, wood(ws.wood), true)];
       }
-      case "statue":
-        return [...inset(0.06, 0, 0.12, stone(-0.15)), ...inset(0.14, 0.12, 0.62, stone(-0.05)), ...inset(0.17, 0.62, 0.76, stone(0.05))];
       case "brazier":
         return [...this.box(cam, x + 0.23, y + 0.23, x + 0.27, y + 0.27, 0, 0.36, iron, light), ...this.box(cam, x + 0.14, y + 0.14, x + 0.36, y + 0.36, 0.36, 0.42, iron, light), ...this.flame(cam, p, 0.42, 0.06, now)];
       case "hearth":
@@ -541,6 +560,10 @@ export class SvgView {
       case "mat":
         return [flat([[0.15, 0.08], [0.85, 0.08], [0.85, 0.92], [0.15, 0.92]], lit(ws, [112, 64, 52], Lf))];
       case "rubble":
+        if (p.room === "rimefang:1:rimefang-lair") return [0,1,2,3,4].map(i => {
+          const u=.17+(i%3)*.29, v=.23+(i%2)*.34;
+          return flat([[u-.11,v],[u,v-.11],[u+.11,v],[u,v+.11]], lit(ws, [239,181,72], Lf));
+        });
         return [flat([[0.15, 0.25], [0.4, 0.18], [0.45, 0.42], [0.2, 0.45]], lit(ws, tone(ws.stone, -0.1, 0.1), Lf)), flat([[0.55, 0.55], [0.8, 0.5], [0.85, 0.78], [0.6, 0.82]], lit(ws, tone(ws.stone, 0.1, 0.1), Lf))];
       case "chains":
         return [flat([[0.2, 0.46], [0.8, 0.5], [0.8, 0.56], [0.2, 0.52]], lit(ws, ws.iron, Lf)), flat([[0.45, 0.2], [0.51, 0.2], [0.55, 0.8], [0.49, 0.8]], lit(ws, ws.iron, Lf))];

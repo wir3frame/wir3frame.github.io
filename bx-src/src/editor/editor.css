@@ -1,6 +1,6 @@
 /* The BX module editor: tree, tools and map, inspector, issues. Builds on the game's palette. */
 body.editor { font-family: var(--ui); font-size: 14px; min-height: 100vh; }
-.ed-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #221f36, var(--panel)); position: sticky; top: 0; z-index: 2; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+.ed-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #243946, var(--panel)); position: sticky; top: 0; z-index: 2; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
 .ed-top h1 { font-family: var(--display); font-size: 20px; margin: 0 8px 0 0; color: var(--accent); letter-spacing: 3px; }
 .ed-top h1 span { color: var(--dim); font-size: 14px; letter-spacing: 1px; }
 .ed-top .grow { flex: 1; }
@@ -26,7 +26,7 @@ body.editor { font-family: var(--ui); font-size: 14px; min-height: 100vh; }
 #map .camera-ring { fill: rgb(127 211 255 / .18); stroke: #7fd3ff; stroke-width: .03; pointer-events: none; }
 .tree-item { text-align: left; background: none; border: 0; color: var(--fg); padding: 5px 8px; border-radius: 6px; width: 100%; cursor: pointer; font: inherit; }
 .tree-item:hover { background: var(--panel-2); }
-.tree-item.active { background: linear-gradient(90deg, rgb(244 162 97 / 0.14), rgb(244 162 97 / 0) 80%) var(--panel-2); color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); }
+.tree-item.active { background: linear-gradient(90deg, rgb(226 183 109 / 0.14), rgb(226 183 109 / 0) 80%) var(--panel-2); color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); }
 .tree-item.dungeon { font-weight: 700; margin-top: 8px; }
 .tree-item.level { padding-left: 20px; font-size: 13px; }
 .tree-dungeon .add { margin-left: 20px; }
@@ -73,7 +73,7 @@ body.editor { font-family: var(--ui); font-size: 14px; min-height: 100vh; }
 .ed-items { list-style: none; padding: 0; margin: 4px 0; }
 .ed-items li { display: flex; justify-content: space-between; align-items: center; }
 .ed-table .ed-row > input[type="number"] { width: 60px; flex: 0 0 60px; }
-.tag { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 12px; color: var(--accent-2); }
+.tag { background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px; font-size: 12px; color: var(--accent-2); }
 .small { font-size: 12px; }
 button.danger { color: var(--bad); }
 .ed-dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); min-width: 360px; }
@@ -99,16 +99,16 @@ button.danger { color: var(--bad); }
 #map .lock { fill: #ffd166; }
 #map .area-name { font: .2px var(--ui); fill: #fff; opacity: .9; pointer-events: none; }
 #map .mark { font: .4px var(--ui); text-anchor: middle; pointer-events: none; }
-#map .mark.entrance { fill: #8ad18a; font-size: .55px; }
-#map .mark.stairs { fill: #9cc3ff; font-size: .34px; }
+#map .mark.entrance { fill: #83bda6; font-size: .55px; }
+#map .mark.stairs { fill: #9fcad3; font-size: .34px; }
 #map .mark.stairs.hidden { opacity: .5; }
-#map .mark.feature { fill: #e9c46a; font-size: .3px; }
+#map .mark.feature { fill: #f1ce89; font-size: .3px; }
 #map .mark.monster { fill: #ef8a7a; font-size: .26px; }
 #map .mark.trap { fill: #ffd166; font-size: .3px; font-weight: bold; }
 #map .selected { fill: none; stroke: var(--accent); stroke-width: .07; }
 #map .hover-cell { fill: rgb(255 255 255 / .08); }
 #map .hover-edge { stroke: var(--accent); stroke-width: .14; stroke-linecap: round; opacity: .8; }
-#map .drag { fill: rgb(244 162 97 / .2); stroke: var(--accent); stroke-width: .04; stroke-dasharray: .1 .06; }
+#map .drag { fill: rgb(226 183 109 / .2); stroke: var(--accent); stroke-width: .04; stroke-dasharray: .1 .06; }
 #map .flagged { fill: none; stroke: var(--bad); stroke-width: .06; stroke-dasharray: .12 .08; }
 #map .mark.event { fill: #c6a6ff; font-size: .28px; text-anchor: start; }
 
@@ -139,10 +139,10 @@ textarea.bad { outline: 2px solid var(--bad); }
 .ed-node-body { padding: 2px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
 .ed-node-kind { font-weight: 700; font-size: 12px; color: var(--node, var(--fg)); }
 .ed-fold { background: none; border: none; color: var(--dim); padding: 0 2px; cursor: pointer; font-size: 13px; }
-.ed-node.k-text, .ed-node.k-journal { --node: #9cc3ff; }
-.ed-node.k-say { --node: #8ad18a; }
-.ed-node.k-ask, .ed-node.k-input { --node: #f4a261; }
-.ed-node.k-who_tries, .ed-node.k-random, .ed-node.k-if { --node: #e9c46a; }
+.ed-node.k-text, .ed-node.k-journal { --node: #9fcad3; }
+.ed-node.k-say { --node: #83bda6; }
+.ed-node.k-ask, .ed-node.k-input { --node: #e2b76d; }
+.ed-node.k-who_tries, .ed-node.k-random, .ed-node.k-if { --node: #f1ce89; }
 .ed-node.k-chain, .ed-node.k-end { --node: #c6a6ff; }
 .ed-node.k-flag, .ed-node.k-add, .ed-node.k-referee { --node: #ef8a7a; }
 .ed-branches { display: flex; flex-direction: column; gap: 8px; }

@@ -8,6 +8,7 @@ const PUBLIC = join(import.meta.dirname, "..", "public");
 /** Every file under a folder, relative to it, with "/" between parts. */
 function walk(dir, base = dir) {
   return readdirSync(dir).flatMap((name) => {
+    if (name === ".DS_Store") return [];
     const p = join(dir, name);
     return statSync(p).isDirectory() ? walk(p, base) : [relative(base, p).split("\\").join("/")];
   });

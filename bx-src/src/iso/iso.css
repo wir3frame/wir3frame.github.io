@@ -15,13 +15,13 @@ svg.iso:active { cursor: grabbing; }
 .iso .iso-breath { opacity: .55; mix-blend-mode: screen; }
 .iso .iso-exit { fill: #7fd18b; opacity: .85; }
 .iso .iso-mark { pointer-events: none; }
-.iso .iso-mark.reach { fill: rgb(233 196 106 / .2); stroke: rgb(233 196 106 / .5); stroke-width: 1; }
+.iso .iso-mark.reach { fill: rgb(229 190 121 / .2); stroke: rgb(229 190 121 / .5); stroke-width: 1; }
 .iso .iso-mark.ends { fill: rgb(239 138 122 / .22); stroke: rgb(239 138 122 / .5); stroke-width: 1; }
 .iso .iso-mark.hazard { fill: rgb(240 138 60 / .35); }
-.iso .iso-mark.hover { fill: rgb(233 196 106 / .45); stroke: #e9c46a; stroke-width: 2; }
+.iso .iso-mark.hover { fill: rgb(229 190 121 / .45); stroke: #f1ce89; stroke-width: 2; }
 .iso .iso-mark.target { fill: rgb(239 138 122 / .3); stroke: #ef8a7a; stroke-width: 2; }
-.iso .iso-path { fill: none; stroke: #e9c46a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; pointer-events: none; }
-.iso .iso-label { fill: #f4efe1; font: 700 15px var(--ui, sans-serif); text-anchor: middle; paint-order: stroke; stroke: #14121f; stroke-width: 4px; pointer-events: none; }
+.iso .iso-path { fill: none; stroke: #f1ce89; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; pointer-events: none; }
+.iso .iso-label { fill: #f4efe1; font: 700 15px var(--ui, sans-serif); text-anchor: middle; paint-order: stroke; stroke: #0f1921; stroke-width: 4px; pointer-events: none; }
 
 /* The lab page. */
 .iso-lab { max-width: 1400px; }
@@ -66,3 +66,10 @@ svg.iso .iso-feature.cache .lid { fill: #a8733a; stroke: #3a240e; stroke-width: 
 .iso .iso-prop.item .bundle { fill: #8a6a3e; stroke: #3b2a16; stroke-width: 1; }
 .iso .iso-prop.item .glint { fill: #fff3c0; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .iso .iso-prop .flame { animation: none; } }
+
+/* The gold route remains legible over the blue-green movement range. */
+svg.iso .iso-mark.reach { fill: #72c6bd30; stroke: #8be0ceaf; }
+svg.iso .iso-mark.ends { stroke-dasharray: 5 3; }
+svg.iso .iso-mark.target { stroke: #ff9770; stroke-dasharray: 10 3; }
+svg.iso .iso-mark.hazard { stroke: #ffb86b; stroke-dasharray: 2 3; stroke-width: 2; }
+svg.iso .iso-mark.exit { stroke: #95e2bf; stroke-dasharray: 8 2 2 2; }

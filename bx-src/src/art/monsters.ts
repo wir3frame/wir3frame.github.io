@@ -1,3 +1,5 @@
+import { cameo } from "./cameos";
+import { setting } from "./settings";
 // The parametric monster builder (PLAN §2.6). A body archetype (humanoid, quadruped, insect,
 // spider, serpent, lizard, flyer, blob, cube or worm) is combined with parts (heads, garb, weapons,
 // wings, tails) and a palette. Each monster family gets one spec, drawn three ways: a combat icon,
@@ -607,7 +609,11 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
     default: {
       // human, hag, fey
       const narrow = s.head === "fey" ? 0.86 : 1;
-      out += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r * 0.9 * narrow)}" ry="${f1(r)}" fill="${fill}" stroke="${ol}" stroke-width="1.1"/>`;
+      out += `<g transform="translate(${cx} ${cy}) scale(${r*narrow} ${r})">
+        <path d="M-.93 -.12Q-.91 -1 0 -1Q.9 -.96 .93 -.1L.77 .51L.26 .96H-.25L-.74 .52Z" fill="${fill}" stroke="${ol}" stroke-width=".12"/>
+        <path d="M.18 -.86L.82 -.39L.85 .13L.23 .93L.49 .38L.06 .27L.28 -.2Z" opacity=".3" fill="#311727"/>
+        <path d="M-.76 -.36L-.55 -.46L-.08 -.22ZM.76 -.45L.58 -.54L.1 -.22Z" fill="#1a1721"/>
+      </g>`;
       out += eyesAt(cx, cy - r * 0.08, r * 0.34, r * (s.eyes ? 0.13 : 0.115), eye, glowEyes, true);
       if (s.head === "hag") out += `<path d="M${f1(cx)} ${f1(cy)} L${f1(cx + r * 0.1)} ${f1(cy + r * 0.4)} L${f1(cx - r * 0.08)} ${f1(cy + r * 0.35)}" stroke="${ol}" stroke-width="0.9" fill="none" stroke-linejoin="round"/>`;
       out += `<path d="M${f1(cx - r * 0.28)} ${f1(cy + r * 0.52)} Q${f1(cx)} ${f1(cy + r * (s.tusks || s.eyes ? 0.48 : 0.64))} ${f1(cx + r * 0.28)} ${f1(cy + r * 0.52)}" stroke="${ol}" stroke-width="0.9" fill="none" stroke-linecap="round"/>`;
@@ -652,9 +658,9 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
   const cx = 50;
   const bulk = s.bulk ?? 1;
   const drop = s.hunch ? 6 : 0;
-  const headR = 10.5;
+  const headR = s.hunch ? 10.5 : 9.7;
   const headY = 18 + drop;
-  const sh = 14.5 * bulk;
+  const sh = 16 * bulk;
   const hip = 10.5 * bulk;
   const shoulderY = 33 + drop;
   const hipY = 64;
@@ -688,10 +694,10 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
     return o;
   };
   if (!gown) {
-    out += capsule(cx - 5.5 * bulk, hipY - 2, cx - 7 * bulk, 92, legW, c.g(legC, "leg"), line(legC));
-    out += capsule(cx + 5.5 * bulk, hipY - 2, cx + 7 * bulk, 92, legW, c.g(legC, "leg"), line(legC));
+    out += capsule(cx - 5.5 * bulk, hipY - 2, cx - 10 * bulk, 92, legW, c.g(legC, "leg"), line(legC));
+    out += capsule(cx + 5.5 * bulk, hipY - 2, cx + 10 * bulk, 92, legW, c.g(legC, "leg"), line(legC));
     const boot = garb === "none" || garb === "loin" || garb === "rags" || garb === "fur" || garb === "wraps" ? skin : "#4a3020";
-    out += `<ellipse cx="${f1(cx - 8 * bulk)}" cy="94" rx="${f1(5.5 * bulk)}" ry="3" fill="${boot}" stroke="${line(boot)}" stroke-width="1"/><ellipse cx="${f1(cx + 8 * bulk)}" cy="94" rx="${f1(5.5 * bulk)}" ry="3" fill="${boot}" stroke="${line(boot)}" stroke-width="1"/>`;
+    out += `<ellipse cx="${f1(cx - 11 * bulk)}" cy="94" rx="${f1(5.5 * bulk)}" ry="3" fill="${boot}" stroke="${line(boot)}" stroke-width="1"/><ellipse cx="${f1(cx + 11 * bulk)}" cy="94" rx="${f1(5.5 * bulk)}" ry="3" fill="${boot}" stroke="${line(boot)}" stroke-width="1"/>`;
   }
 
   // Torso, then garb over it.
@@ -1993,20 +1999,21 @@ function portraitMotes(seed: string, c: string): string {
 
 /** A square head-and-shoulders portrait of a monster, for NPC dialogs: humanoids close up. */
 export function monsterPortrait(family: string, size = 96): string {
+  const close = monsterRef(family) ? undefined : cameo(family);
   const { markup, spec } = figureMarkup(family);
   const humanish = spec.body === "humanoid" || spec.body === "skeleton";
   const drop = spec.hunch ? 6 : 0;
   const [x, y, w] = humanish ? [22, Math.max(-6, drop - 4 - (spec.horns || spec.snakes || spec.crest ? 6 : 0)), 56] : iconBox(spec);
   const bg = mix(spec.skin, "#1b1826", 0.75);
   const id = uniq(`mp-${family}`);
-  const fin = frameFinish(id, 96, 96, 18);
+  const fin = frameFinish(id, 96, 96, 4);
   return svg(
     "0 0 96 96",
-    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="18"/></clipPath>
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${mix(shade(bg, 0.32), "#ffd9a0", 0.12)}"/><stop offset="0.6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg, -0.45)}"/></radialGradient><clipPath id="${id}-clip"><rect width="96" height="96" rx="4"/></clipPath>
     <radialGradient id="${id}-back"><stop offset="0" stop-color="${mix(spec.skin, "#ffe6b8", 0.6)}" stop-opacity="0.38"/><stop offset="1" stop-color="${mix(spec.skin, "#ffe6b8", 0.6)}" stop-opacity="0"/></radialGradient>
     <linearGradient id="${id}-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#0a0814" stop-opacity="0"/><stop offset="1" stop-color="#0a0814" stop-opacity="0.45"/></linearGradient>
     <filter id="${id}-lift" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.2" dy="1.6" stdDeviation="1.6" flood-color="#05040a" flood-opacity="0.55"/></filter></defs>
-    <rect width="96" height="96" rx="18" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)"><circle cx="46" cy="${humanish ? 34 : 44}" r="38" fill="url(#${id}-back)"/>${portraitMotes(family, spec.skin)}<g filter="url(#${id}-lift)"><svg x="0" y="0" width="96" height="96" viewBox="${x} ${y} ${w} ${w}">${markup}</svg></g><rect width="96" height="96" fill="url(#${id}-fall)"/></g>${fin.over}`,
+    <rect width="96" height="96" rx="4" fill="url(#${id}-bg)"/><g clip-path="url(#${id}-clip)">${setting(family)}<circle cx="46" cy="${humanish ? 34 : 44}" r="38" fill="url(#${id}-back)"/>${portraitMotes(family, spec.skin)}<g filter="url(#${id}-lift)"><svg x="0" y="0" width="96" height="96" viewBox="${close ? '0 0 100 100' : [x, y, w, w].join(' ')}">${close ?? markup}</svg></g><rect width="96" height="96" fill="url(#${id}-fall)"/></g>${fin.over}`,
     size,
     ` class="portrait" aria-hidden="true"`,
   );
@@ -2073,21 +2080,22 @@ function smallpicMotes(seed: string, w: number, h: number, c: string): string {
 }
 
 export function monsterSmallpic(family: string, label = "", w = 160, h = 120): string {
+  const close = monsterRef(family) ? undefined : cameo(family);
   const { markup, spec } = figureMarkup(family);
   const id = uniq(`ms-${family}`);
   const glow = mix(spec.skin, "#ffb35c", 0.6);
   const big = Math.min(1.5, Math.max(0.55, spec.scale));
-  const fh = 96 * (0.62 + big * 0.25);
+  const fh = close ? Math.min(w, h) : 96 * (0.62 + big * 0.25);
   const fx = (w - fh) / 2;
-  const smallFin = frameFinish(id, w, h, 12, 2);
+  const smallFin = frameFinish(id, w, h, 4, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs>${smallFin.defs}<linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient><linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161422"/><stop offset="1" stop-color="#24203a"/></linearGradient><linearGradient id="${id}-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient><radialGradient id="${id}-pool"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="${id}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.35"/><stop offset="0.25" stop-color="#0a0812" stop-opacity="0"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    `<defs>${smallFin.defs}<linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#14121f"/></linearGradient><linearGradient id="${id}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161422"/><stop offset="1" stop-color="#24203a"/></linearGradient><linearGradient id="${id}-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></linearGradient><radialGradient id="${id}-pool"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="${id}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.35"/><stop offset="0.25" stop-color="#0a0812" stop-opacity="0"/></linearGradient>${radial(`${id}-glow`, glow, glow, 0.35, 0)}<clipPath id="${id}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="4"/></clipPath></defs>
     <g clip-path="url(#${id}-clip)"><rect width="${w}" height="${h}" fill="url(#${id}-wall)"/>
-    ${smallpicStones(family, w, h)}<path d="M0 ${h * 0.78} L${w} ${h * 0.78} L${w} ${h} L0 ${h} Z" fill="url(#${id}-floor)"/>${smallpicFlags(w, h)}<path d="M0 ${f1(h * 0.78)} L${w} ${f1(h * 0.78)}" stroke="#fff" stroke-opacity="0.1" stroke-width="1"/><rect y="${f1(h * 0.78 - 10)}" width="${w}" height="10" fill="url(#${id}-foot)"/><ellipse cx="${w / 2}" cy="${h * 0.6}" rx="${w * 0.45}" ry="${h * 0.5}" fill="url(#${id}-glow)"/>
+    ${/construct|golem|gargoyle/.test(family) ? smallpicStones(family,w,h) : setting(family,family,w,h*.78)}<path d="M0 ${h * 0.78} L${w} ${h * 0.78} L${w} ${h} L0 ${h} Z" fill="url(#${id}-floor)"/>${smallpicFlags(w, h)}<path d="M0 ${f1(h * 0.78)} L${w} ${f1(h * 0.78)}" stroke="#fff" stroke-opacity="0.1" stroke-width="1"/><rect y="${f1(h * 0.78 - 10)}" width="${w}" height="10" fill="url(#${id}-foot)"/><ellipse cx="${w / 2}" cy="${h * 0.6}" rx="${w * 0.45}" ry="${h * 0.5}" fill="url(#${id}-glow)"/>
     <ellipse cx="${w / 2}" cy="${f1(h - 7)}" rx="${f1(fh * 0.36)}" ry="${f1(4 + big * 2)}" fill="url(#${id}-pool)"/>
-    <svg x="${f1(fx)}" y="${f1(h - fh - 4)}" width="${f1(fh)}" height="${f1(fh)}" viewBox="0 0 100 100">${markup}</svg>${smallpicMotes(family, w, h, glow)}<rect width="${w}" height="${h}" fill="url(#${id}-shade)"/></g>
-    ${smallFin.over}<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
+    <svg x="${f1(fx)}" y="${f1(h - fh - (close ? 0 : 4))}" width="${f1(fh)}" height="${f1(fh)}" viewBox="0 0 100 100">${close ?? markup}</svg>${smallpicMotes(family, w, h, glow)}<rect width="${w}" height="${h}" fill="url(#${id}-shade)"/></g>
+    ${smallFin.over}<rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="4" fill="none" stroke="#96754d" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
 }

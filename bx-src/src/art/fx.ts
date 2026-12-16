@@ -308,10 +308,10 @@ export function spellIcon(spellId: string, size = 40): string {
   const mark = SPELL_EMBLEMS[spellId.replace(/_(c|mu)$/, "")];
   const badge = mark ? `<circle cx="37" cy="37" r="8.5" fill="#1b1826" stroke="${fx.colour}" stroke-width="1.2"/>${emblem(mark, 31.5, 31.5, 11, fx.colour)}` : "";
   const id = uid("sp");
-  const fin = frameFinish(id, 48, 48, 10, 1);
+  const fin = frameFinish(id, 48, 48, 3, 1);
   return svg(
     "0 0 48 48",
-    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="${mix(fx.colour, "#1d1a2c", 0.78)}"/><stop offset="1" stop-color="#16131f"/></radialGradient></defs><rect x="1" y="1" width="46" height="46" rx="10" fill="url(#${id}-bg)" stroke="#3e3858"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${fin.over}${badge}`,
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="${mix(fx.colour, "#142832", 0.78)}"/><stop offset="1" stop-color="#0d1923"/></radialGradient></defs><rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-bg)" stroke="#94734d"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${fin.over}${badge}`,
     size,
     ' class="spell-icon" aria-hidden="true"',
   );

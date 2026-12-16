@@ -1,3 +1,4 @@
+import { coursesFor } from "../art/furnishings";
 // The isometric renderer (TACTICAL-PLAN.md T2): a field of 5-foot squares drawn in 2:1 dimetric SVG.
 //
 // - Art: each wallset's own stone, brick, plank or rock layouts (the ones the first-person view draws)
@@ -8,14 +9,17 @@
 // - Cutaway: a wall between a room and the viewer is drawn low, so nothing hides behind it.
 // - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
 //   inside a margin changes nothing but the viewBox.
-import { type Block, type RGB, type Wallset, floorLayout, lit, matColour, tone, wallLayout } from "../view3d/wallset";
-import { fixtureOf } from "../view3d/wall-looks";
+import { type Block, type RGB, type Wallset, floorLayout, hash, lit, matColour, tone, wallLayout } from "../view3d/wallset";
+import { doorLookOf, fixtureOf, wallLookOf } from "../view3d/wall-looks";
 
 export type Square = readonly [number, number];
 export type Side = "north" | "east" | "south" | "west";
 
 /** What the renderer draws. Squares are in the field's own coordinates: x east, y south. */
 export interface IsoField {
+  /** Local arena to level squares. Wall choices are keyed in level cells. */
+  dress?: { seed: string; offset?: Square; walls?: Record<string,string>; doors?: Record<string,string> };
+  shell?: ReturnType<typeof import("./room").roomShell>;
   floor: Square[];
   blocked?: Square[];
   /** Walls on the sides of squares. A wall shared by two squares may be listed from either. */
@@ -32,7 +36,7 @@ export interface IsoField {
    * drawn there instead of rock; rubble, chains and bones lie on the floor. Items dropped in a battle
    * lie on the floor too ("item", with how many).
    */
-  props?: { square: Square; kind: string; count?: number }[];
+  props?: { room?: string; square: Square; kind: string; count?: number }[];
 }
 
 /** The props that stand up from the floor (on blocked squares), rather than lie on it. */
@@ -42,7 +46,7 @@ export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "
  * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
  * whether the square that way (in turned squares) holds the same prop, so a 2 × 2 altar is one block.
  */
-function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: number, same: (dx: number, dy: number) => boolean): string {
+function propMarkup(kind: string, room: string | undefined, x: number, y: number, ws: Wallset, light: number, same: (dx: number, dy: number) => boolean): string {
   const stone = (t: number, shade = 1) => lit(ws, tone(ws.stone, t, 0.2), light, shade);
   const iron = (shade = 1) => lit(ws, ws.iron, light, shade);
   const pt = (u: number, v: number, z: number) => {
@@ -61,24 +65,29 @@ function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: numb
     const u1 = joined && same(0, 1) ? 1 : a1;
     return m + `<polygon points="${pt(t0, u0, z1)} ${pt(t1, u0, z1)} ${pt(t1, u1, z1)} ${pt(t0, u1, z1)}" fill="${colour(1.08)}"/>`;
   };
-  switch (kind) {
-    case "pillar":
-      return `<g class="iso-prop pillar">${box(0.1, 0, 7, (sh) => stone(-0.1, sh))}${box(0.24, 7, 52, (sh) => stone(0, sh))}${box(0.14, 52, 58, (sh) => stone(0.1, sh))}</g>`;
-    case "altar": {
-      let m = box(0.04, 0, 17, (sh) => stone(-0.25, sh), true);
+  const courses = coursesFor(kind, room, ws);
+  if (courses) {
+    let m = courses.map(([a, bottom, top, colour, joined]) => box(a, bottom*58, top*58, sh => lit(ws,colour,light,sh), joined)).join("");
+    if (kind === "altar" && room === "ember-deep:1:ash-sanctum" && !same(-1,0) && !same(0,-1)) {
+      const [cx,cy] = project(x+(same(1,0)?1:.5), y+(same(0,1)?1:.5));
+      m += `<g transform="translate(${cx} ${cy-27})"><ellipse rx="15" ry="9" fill="#61c4f0" opacity=".32"/><path d="M0 -7L5 0L0 6L-5 0Z" fill="#89d9ef" stroke="#ddfbff"/></g>`;
+    }
+    if (kind === "altar" && room === "greymantle:3:sanctum") {
       // The north-west square of a 2 × 2 altar (or a lone one) carries what's on it: an iron cage
       // over a glowing stone, at the altar's middle.
       const lone = !same(1, 0) && !same(0, 1) && !same(-1, 0) && !same(0, -1);
       if (lone || (same(1, 0) && same(0, 1) && !same(-1, 0) && !same(0, -1))) {
         const c = lone ? 0.5 : 1;
         const [cx, cy] = project(x + c, y + c);
-        const top = cy - 17;
+        const top = cy - 20;
         const bars = [-9, -4.5, 0, 4.5, 9].map((dx) => `<line x1="${(cx + dx).toFixed(1)}" y1="${top.toFixed(1)}" x2="${(cx + dx * 0.55).toFixed(1)}" y2="${(top - 22).toFixed(1)}"/>`).join("");
         m += `<ellipse class="glow" cx="${cx.toFixed(1)}" cy="${(top - 8).toFixed(1)}" rx="16" ry="11"/><circle class="stone" cx="${cx.toFixed(1)}" cy="${(top - 7).toFixed(1)}" r="5"/>`;
         m += `<g class="cage" stroke="${iron()}">${bars}<ellipse cx="${cx.toFixed(1)}" cy="${top.toFixed(1)}" rx="9" ry="4.5" fill="none"/><ellipse cx="${cx.toFixed(1)}" cy="${(top - 22).toFixed(1)}" rx="5" ry="2.5" fill="${iron(0.9)}"/></g>`;
       }
-      return `<g class="iso-prop altar">${m}</g>`;
     }
+    return `<g class="iso-prop ${kind}">${m}</g>`;
+  }
+  switch (kind) {
     case "table": {
       // A board on four legs; squares of the same table join into one top.
       const wood = (sh: number) => lit(ws, ws.wood, light, sh);
@@ -144,14 +153,6 @@ function propMarkup(kind: string, x: number, y: number, ws: Wallset, light: numb
         [[-10, -10], [4, -15], [12, -6], [-2, -4]].map(([dx, dy]) => `<ellipse cx="${cx + dx!}" cy="${top + dy!}" rx="3" ry="1.8" fill="${lit(ws, [232, 224, 200], light, 1)}"/>`).join("") +
         `</g>`
       );
-    }
-    case "statue": {
-      // A hooded figure on a plinth: the Hollow King, or whoever the room honours.
-      const [cx, cy] = project(x + 0.5, y + 0.5);
-      const b = cy - 11;
-      const robe = `M${cx - 10},${b} L${cx - 7},${b - 34} Q${cx},${b - 40} ${cx + 7},${b - 34} L${cx + 10},${b} Z`;
-      const hood = `M${cx - 7},${b - 33} Q${cx - 8},${b - 50} ${cx},${b - 53} Q${cx + 8},${b - 50} ${cx + 7},${b - 33} Q${cx},${b - 37} ${cx - 7},${b - 33} Z`;
-      return `<g class="iso-prop statue">${box(0.12, 0, 11, (sh) => stone(-0.15, sh))}<path d="${robe}" fill="${stone(-0.05, 0.84)}"/><path d="${robe} M${cx},${b} L${cx + 10},${b} L${cx + 7},${b - 34} Q${cx + 3},${b - 37} ${cx},${b - 38} Z" fill="${stone(-0.05, 0.66)}"/><path d="${hood}" fill="${stone(0.05)}"/><ellipse cx="${cx}" cy="${b - 42}" rx="3.5" ry="4.5" fill="rgb(0 0 0 / .75)"/></g>`;
     }
   }
   return "";
@@ -334,15 +335,13 @@ interface Drawable {
   markup: string;
 }
 
-/** The art for one wallset, as <defs>: floor tiles, wall faces, doors and block tops at each light level. */
-function wallsetDefs(ws: Wallset): string {
-  const id = ws.id;
-  const out: string[] = [];
-  // `eu` and `ev` are an edge strip's thickness across and down the unit square, about a pixel on screen.
+function blockPainter(ws: Wallset) {
+  // Edge strips catch the light along the upper and left faces.
   const blocks = (list: Block[], base: (b: Block) => RGB, light: number, shade: number, flipV: boolean, eu: number, ev: number) =>
     list
       .map((b) => {
-        const c = lit(ws, tone(base(b), b.tone, ws.stoneVariance), light, shade);
+        const variance = flipV ? (b.mat && b.mat !== "stone" ? 0.04 : ws.stoneVariance) : ws.style === "forest" ? 0.18 : b.mat === "liquid" ? 0.08 : 0.1;
+        const c = lit(ws, tone(base(b), b.tone, variance), light, shade);
         const op = b.alpha !== undefined ? ` fill-opacity="${b.alpha}"` : "";
         const fv = (v: number) => (flipV ? 1 - v : v);
         if (b.poly) return `<polygon points="${b.poly.map(([u, v]) => `${u.toFixed(3)},${fv(v).toFixed(3)}`).join(" ")}" fill="${c}"${op}/>`;
@@ -351,12 +350,65 @@ function wallsetDefs(ws: Wallset): string {
         let m = `<rect x="${b.u0.toFixed(3)}" y="${y0.toFixed(3)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" fill="${c}"${op}/>`;
         // A solid block catches the light on its upper and left edges and is shadowed on the others.
         if (b.alpha === undefined && b.mat !== "hole" && b.mat !== "liquid" && w > eu * 4 && h > ev * 4) {
-          const r = (x: number, y: number, rw: number, rh: number, fill: string, o: number) => `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${rw.toFixed(3)}" height="${rh.toFixed(3)}" fill="${fill}" fill-opacity="${o}"/>`;
+          const r = (x: number, y: number, rw: number, rh: number, fill: string, o: number) =>
+            `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${rw.toFixed(3)}" height="${rh.toFixed(3)}" fill="${fill}" fill-opacity="${o}"/>`;
           m += r(b.u0, y0, w, ev, "#fff", 0.16) + r(b.u0, y0, eu, h, "#fff", 0.1) + r(b.u0, y0 + h - ev, w, ev, "#000", 0.28) + r(b.u1 - eu, y0, eu, h, "#000", 0.2);
         }
         return m;
       })
       .join("");
+  return blocks;
+}
+
+/** One 5-foot half of the same 10-foot face used in first person, in level coordinates.
+ * A quarter turn changes projection, never the choice or position of the stones. */
+export function wallSlice(
+  ws: Wallset,
+  dress: NonNullable<IsoField["dress"]>,
+  square: Square,
+  side: Side,
+  turn: number,
+  light: number,
+  shade: number,
+  open?: boolean,
+): string {
+  const e = turnEdge(square, side, 0);
+  const [ox, oy] = dress.offset ?? [0, 0];
+  const x = e.x + ox,
+    y = e.y + oy;
+  const north = e.axis === "n";
+  const key = `${Math.floor(x / 2)},${Math.floor(y / 2)}:${north ? "north" : "west"}`;
+  const half = ((north ? x : y) & 1) / 2;
+  const [dx, dy] = rotVec(north ? 1 : 0, north ? 0 : 1, turn);
+  const flip = dx + dy < 0 ? ' transform="translate(1 0) scale(-1 1)"' : "";
+  const look = wallLookOf(ws.id, dress.seed, key, dress.walls?.[key]);
+  const stones = look ? look.layout(hash(dress.seed + "|" + key)) : wallLayout(ws.style, hash(key));
+  const color = (base: RGB) => lit(ws, base, light, shade);
+  let face = `<rect width="1" height="1" fill="${color(ws.mortar)}"/>` + blockPainter(ws)(stones, (b) => matColour(ws, b.mat), light, shade, true, 0.012, 0.019);
+  if (open !== undefined) {
+    const door = doorLookOf(dress.seed, key, dress.doors?.[key]).id;
+    const leaf = door === "arched" ? "M.24 1V.44A.26 .26 0 0 1 .76 .44V1Z" : "M.24 1V.19H.76V1Z";
+    face += `<path d="${leaf}" fill="${open ? color(ws.fog) : color(door === "iron" ? ws.iron : ws.wood)}" stroke="${color(ws.woodDark)}" stroke-width=".035"/>`;
+    if (!open) {
+      const seams = Array.from({ length: 5 }, (_, i) => `M${0.327 + i * 0.086} ${door === "arched" ? 0.44 : 0.2}V1`).join("");
+      const bands = "M.24 .45H.76M.24 .85H.76" + (door === "braced" ? "M.24 .85L.76 .45" : door === "banded" ? "M.24 .63H.76" : "");
+      face += `<path d="${seams}" stroke="#17191e" stroke-width=".009"/><path d="${bands}" stroke="${color(ws.iron)}" stroke-width=".053"/>`;
+      if (door === "double") face += '<path d="M.5 .19V1" stroke="#14181c" stroke-width=".024"/>';
+      if (door === "studded")
+        face += Array.from({ length: 12 }, (_, i) => `<circle cx="${0.3 + (i % 4) * 0.13}" cy="${0.31 + Math.floor(i / 4) * 0.3}" r=".017" fill="#d8bb83"/>`).join(
+          "",
+        );
+      face += '<circle cx=".62" cy=".64" r=".034" fill="none" stroke="#cfad76" stroke-width=".017"/>';
+    }
+  }
+  return `<g${flip}><svg width="1" height="1" viewBox="${half} 0 .5 1" preserveAspectRatio="none" overflow="hidden">${face}<rect width="1" height="1" fill="url(#iso-wsh-${ws.id})"/><rect width="1" height=".04" fill="${lit(ws, ws.stone, light, 1.25)}"/></svg></g>`;
+}
+
+/** The art for one wallset, as <defs>: floor tiles, wall faces, doors and block tops at each light level. */
+function wallsetDefs(ws: Wallset): string {
+  const id = ws.id;
+  const out: string[] = [];
+  const blocks = blockPainter(ws);
   for (let L = 0; L < LIGHTS.length; L++) {
     const light = LIGHTS[L]!;
     for (let v = 0; v < VARIANTS; v++) {
@@ -445,7 +497,9 @@ export class IsoView {
   }
 
   setField(field: IsoField, opts: IsoOptions = {}) {
-    this.field = field;
+    const shell = field.shell;
+    this.field = shell ? { ...field, walls: [...shell.walls, ...field.walls ?? []],
+      blocked: field.blocked?.filter(s => !shell.rim.has(String(s))) } : field;
     this.seenFloor = null;
     this.opts = opts;
     this.rebuild();
@@ -624,7 +678,16 @@ export class IsoView {
     if (!ws) return;
     const q = this.turn;
     const id = ws.id;
-    const light = this.opts.light ?? (() => 1);
+    const ambient = this.opts.light ?? (() => 1);
+    const fires = this.field.props?.filter(p=>p.kind==="brazier" || p.kind==="hearth") ?? [];
+    const light = (s: Square) => {
+      let value = ambient(s);
+      if (value < 1) for (const p of fires) {
+        const distance = Math.hypot(s[0]-p.square[0],s[1]-p.square[1]);
+        value = Math.max(value, 1-distance*.15);
+      }
+      return value;
+    };
     const floorSet = new Set<string>();
     const turnedFloor = this.field.floor.map((s) => {
       const t = rotSquare(s, q);
@@ -638,40 +701,68 @@ export class IsoView {
 
     // A whole 10-foot cell of floor at one light is one tile (its flagstones laid 2 × 2, as in the
     // first-person view); a cell only partly known, or lit unevenly, is drawn square by square.
-    const byCell = new Map<string, { s: Square; t: [number, number] }[]>();
+    const dress = this.field.dress;
+    const [ox,oy] = dress?.offset ?? [0,0];
+    const byCell = new Map<string, typeof turnedFloor>();
     for (const f of turnedFloor) {
-      const c = k(Math.floor(f.t[0] / 2), Math.floor(f.t[1] / 2));
+      const c = k(Math.floor((f.s[0] + ox) / 2), Math.floor((f.s[1] + oy) / 2));
       const list = byCell.get(c) ?? [];
       list.push(f);
       byCell.set(c, list);
     }
-    const tile = (x: number, y: number, size: number, Li: number): Drawable => {
-      const [sx, sy] = project(x, y);
-      const a = (TW / 2) * size;
-      const b = (TH / 2) * size;
-      return { depth: x + y, sx: sx, sy: sy + b, markup: `<use href="#iso-f-${id}-${variant(x, y)}-${Li}" transform="matrix(${a} ${b} ${-a} ${b} ${sx} ${sy})"/>` };
-    };
     this.floors = [];
-    for (const [c, list] of byCell) {
+    const paint = blockPainter(ws);
+    for (const [cell, list] of byCell) {
       const lights = list.map((f) => L(f.s));
-      if (list.length === 4 && lights.every((l) => l === lights[0])) {
-        const [cx, cy] = c.split(",").map(Number) as [number, number];
-        this.floors.push(tile(cx * 2, cy * 2, 2, lights[0]!));
-      } else list.forEach((f, i) => this.floors.push(tile(f.t[0], f.t[1], 1, lights[i]!)));
+      const whole = list.length === 4 && lights.every((l) => l === lights[0]);
+      const [cx, cy] = cell.split(",").map(Number) as [number, number];
+      const cache = new Map<number, string>();
+      for (const [i, { s, t }] of list.entries()) {
+        const size = whole ? 2 : 1;
+        const [x, y] = whole ? (rotPoint(cx * 2 - ox + 1, cy * 2 - oy + 1, q).map((v) => v - 1) as [number, number]) : t;
+        const [sx, sy] = project(x, y);
+        const a = (TW * size) / 2,
+          b = (TH * size) / 2;
+        const level = lights[i]!;
+        const matrix = `matrix(${a} ${b} ${-a} ${b} ${sx} ${sy}) rotate(${q * 90} .5 .5)`;
+        let markup = "";
+        this.floors.push({
+          depth: x + y,
+          sx,
+          sy: sy + b,
+          get markup() {
+            if (markup) return markup;
+            if (!dress) return (markup = `<use href="#iso-f-${id}-${variant(cx, cy)}-${level}" transform="${matrix}"/>`);
+            let base = cache.get(level);
+            if (!base) {
+              const light = LIGHTS[level]!;
+              base =
+                `<rect width="1" height="1" fill="${lit(ws, ws.floorGap, light)}"/>` +
+                paint(floorLayout(ws.style, hash(cell)), (b) => (b.mat ? matColour(ws, b.mat) : ws.floor), light, 1, false, 0.012, 0.012);
+              cache.set(level, base);
+            }
+            // Partial visibility, standing props and mixed light split a cell.
+            // Crop the correct quarter instead of shrinking a whole cell into it.
+            const box = whole ? "0 0 1 1" : `${((s[0] + ox) & 1) / 2} ${((s[1] + oy) & 1) / 2} .5 .5`;
+            return (markup = `<g transform="${matrix}"><svg width="1" height="1" viewBox="${box}" overflow="hidden">${base}</svg></g>`);
+          },
+        });
+        if (whole) break;
+      }
     }
 
     // Every wall once: by its turned edge.
-    const walls = new Map<string, { e: EdgeRef; s: Square; door?: boolean; open?: boolean }>();
+    const walls = new Map<string, { e: EdgeRef; s: Square; side: Side; door?: boolean; open?: boolean }>();
     for (const w of this.field.walls ?? []) {
       const e = turnEdge(w.square, w.side, q);
-      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: w.square });
+      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: w.square, side: w.side });
     }
     for (const d of this.field.doors ?? []) {
       const e = turnEdge(d.square, d.side, q);
-      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: d.square, door: true, open: d.open });
+      walls.set(`${e.x},${e.y}${e.axis}`, { e, s: d.square, side: d.side, door: true, open: d.open });
     }
     const statics: Drawable[] = [];
-    for (const { e, s, door, open } of walls.values()) {
+    for (const { e, s, side, door, open } of walls.values()) {
       const back: [number, number] = e.axis === "n" ? [e.x, e.y - 1] : [e.x - 1, e.y];
       const frontFloor = isFloor(e.x, e.y) || blockedSet.has(k(e.x, e.y));
       const backFloor = isFloor(...back);
@@ -682,13 +773,27 @@ export class IsoView {
       const o = e.axis === "n" ? "x" : "y";
       const ref = door ? `iso-d-${id}-${o}-${open ? 1 : 0}-${L(s)}` : `iso-w-${id}-${variant(e.x, e.y)}-${o}-${L(s)}`;
       // Unit square → the wall's face: u along the edge, v down from its top.
-      const face = `<use href="#${ref}" transform="matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})"/>`;
+      const matrix = `matrix(${x1 - x0} ${y1 - y0} 0 ${h} ${x0} ${y0 - h})`;
+      let face = dress ? "" : `<use href="#${ref}" transform="${matrix}"/>`;
       if (frontFloor && h > LOW) {
         // u along the wall, v a little way out into the room.
         const [ix, iy] = e.axis === "n" ? project(e.x, e.y + 0.45) : project(e.x + 0.45, e.y);
-        this.floors.push({ depth: e.x + e.y + 0.01, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: `<use href="#iso-ao-${id}" transform="matrix(${x1 - x0} ${y1 - y0} ${ix - x0} ${iy - y0} ${x0} ${y0})"/>` });
+        this.floors.push({
+          depth: e.x + e.y + 0.01,
+          sx: (x0 + x1) / 2,
+          sy: (y0 + y1) / 2,
+          markup: `<use href="#iso-ao-${id}" transform="matrix(${x1 - x0} ${y1 - y0} ${ix - x0} ${iy - y0} ${x0} ${y0})"/>`,
+        });
       }
-      statics.push({ depth: e.x + e.y + 0.5, sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, markup: face });
+      statics.push({
+        depth: e.x + e.y + 0.5,
+        sx: (x0 + x1) / 2,
+        sy: (y0 + y1) / 2,
+        get markup() {
+          // Only build dressed walls once they enter the camera, then retain until the field changes.
+          return (face ||= `<g transform="${matrix}">${wallSlice(ws, dress!, s, side, q, LIGHTS[L(s)]!, o === "x" ? 1 : 0.84, door ? !!open : undefined)}</g>`);
+        },
+      });
     }
     // Fixtures, on far walls only (a near wall is cut away): the first-person view's art, mapped onto
     // the 10-foot face with u along it, left to right as seen from the cell, and v up it.
@@ -699,7 +804,7 @@ export class IsoView {
       const sq: Square = fx.side === "north" || fx.side === "west" ? [cx, cy] : [cx + 1, cy + 1];
       const e = turnEdge(sq, fx.side, q);
       const back: [number, number] = e.axis === "n" ? [e.x, e.y - 1] : [e.x - 1, e.y];
-      if (!isFloor(e.x, e.y) || isFloor(...back)) continue;
+      if ((!isFloor(e.x, e.y) && !blockedSet.has(k(e.x,e.y))) || isFloor(...back)) continue;
       const ends: Record<Side, [[number, number], [number, number]]> = {
         north: [[cx, cy], [cx + 2, cy]],
         east: [[cx + 2, cy], [cx + 2, cy + 2]],
@@ -728,7 +833,7 @@ export class IsoView {
     for (const p of this.field.props ?? []) {
       if (!STANDING_PROPS.has(p.kind)) continue;
       const [x, y] = rotSquare(p.square, q);
-      const markup = propMarkup(p.kind, x, y, ws, LIGHTS[L(p.square)]!, (dx, dy) => standing.get(k(x + dx, y + dy)) === p.kind);
+      const markup = propMarkup(p.kind, p.room, x, y, ws, LIGHTS[L(p.square)]!, (dx, dy) => standing.get(k(x + dx, y + dy)) === p.kind);
       const [sx, sy] = project(x + 0.5, y + 0.5);
       statics.push({ depth: x + y + 1, sx, sy, markup });
     }
@@ -786,6 +891,15 @@ export class IsoView {
     // The floor layer: tiles, effects, exits and the caller's marks.
     let floor = "";
     for (const f of this.floors) if (inBox(f.sx, f.sy)) floor += f.markup;
+    // A single stroke path preserves the 5-foot grid over wide flagstones.
+    if (this.field.shell || this.opts.light) {
+      let grid = "";
+      for (const s of this.field.floor) {
+        const [sx,sy] = this.screenOf(s);
+        if (inBox(sx,sy)) grid += "M"+diamond(s).replaceAll(" ","L")+"Z";
+      }
+      floor += `<path d="${grid}" fill="none" stroke="#101921" stroke-opacity=".52" stroke-width="1.25" pointer-events="none"/>`;
+    }
     // Effects lie on the floor; their flames go on top of every effect square, so none is covered.
     let flames = "";
     for (const fx of this.field.effects ?? [])
@@ -799,7 +913,12 @@ export class IsoView {
     for (const p of this.field.props ?? []) {
       if (STANDING_PROPS.has(p.kind)) continue;
       const [x, y] = rotSquare(p.square, q);
-      floor += floorPropMarkup(p.kind, x, y, p.count);
+      if (p.kind === "rubble" && p.room === "rimefang:1:rimefang-lair") {
+        for (let i=0;i<5;i++) {
+          const [cx,cy]=project(x+.17+(i%3)*.29,y+.23+(i%2)*.34);
+          floor += `<ellipse cx="${cx}" cy="${cy}" rx="4" ry="2" fill="#efb548" stroke="#714225"/>`;
+        }
+      } else floor += floorPropMarkup(p.kind, x, y, p.count);
     }
     // Stairs and the like, on cells the party has seen.
     const seenFloor = this.seenFloor ?? (this.seenFloor = new Set(this.field.floor.map((s) => k(s[0], s[1]))));

@@ -15,6 +15,7 @@ type Cell = [number, number];
 
 /** A set piece and the cells of the room it's fought in. */
 export interface PlacedSetPiece {
+  areaId?: string;
   cells: readonly (readonly [number, number])[];
   piece: SetPiece;
 }
@@ -24,22 +25,22 @@ export interface PlacedSetPiece {
  * the room's own squares change; the level's walls and doors stay as the map has them. A set piece
  * that can't be used isn't drawn.
  */
-export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[]): IsoField {
+export function laySetPieces(field: IsoField, pieces: PlacedSetPiece[], seed = ""): IsoField {
   const blocked = new Map((field.blocked ?? []).map((s) => [`${s[0]},${s[1]}`, s]));
   const props = [...(field.props ?? [])];
-  for (const { cells, piece } of pieces) {
+  for (const { cells, piece, areaId } of pieces) {
     const placed = placeSetPiece(piece, cells);
     if (!placed) continue;
     for (const t of placed.blocked) blocked.set(`${t[0]},${t[1]}`, t);
-    props.push(...placed.props);
+    props.push(...[...placed.props, ...placed.fringe ?? []].map(p => areaId ? {...p, room: seed+":"+areaId} : p));
   }
   const floor = field.floor.filter((s) => !blocked.has(`${s[0]},${s[1]}`));
   return { ...field, floor, blocked: [...blocked.values()], props };
 }
 
 /** What the preview draws of a level: its ground from the map, the things on it, and its set pieces' rooms. */
-export function levelPicture(l: LevelSpec, dressing: LevelDressing | undefined, pieces: PlacedSetPiece[] = []): IsoField {
-  const field = laySetPieces(fieldFromLevel(l), pieces);
+export function levelPicture(l: LevelSpec, dressing: LevelDressing | undefined, pieces: PlacedSetPiece[] = [], seed = ""): IsoField {
+  const field = laySetPieces(fieldFromLevel(l), pieces, seed);
   const features = [
     ...l.transitions.map((t) => ({ kind: t.kind as string, cell: [t.position[0], t.position[1]] as Square })),
     ...l.features.filter((f) => f.cell && f.kind === "treasure_cache").map((f) => ({ kind: "cache", cell: [f.cell![0], f.cell![1]] as Square })),
@@ -48,7 +49,7 @@ export function levelPicture(l: LevelSpec, dressing: LevelDressing | undefined, 
     const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(side);
     return m ? [{ cell: [Number(m[1]), Number(m[2])] as Square, side: m[3] as Side, id }] : [];
   });
-  return { ...field, features, fixtures };
+  return { ...field, features, fixtures, dress: {seed, walls:dressing?.walls, doors:dressing?.doors} };
 }
 
 /** The four squares of a 10-foot cell. */
@@ -98,7 +99,7 @@ export class LevelIso {
 
   /** Draw this level (its key names it, so a different level is fitted afresh), with this cell selected. */
   show(key: string, l: LevelSpec, dressing: LevelDressing | undefined, wallset: Wallset, selected: Cell | null, pieces: PlacedSetPiece[] = []) {
-    const field = levelPicture(l, dressing, pieces);
+    const field = levelPicture(l, dressing, pieces, key.split(":").slice(-2).join(":"));
     const sig = JSON.stringify([key, wallset.id, field]);
     if (sig !== this.drawn) {
       const sameLevel = this.drawn.startsWith(JSON.stringify([key]).slice(0, -1));

@@ -1,3 +1,4 @@
+import { roomShell } from "../iso/room";
 // The editor's isometric preview of a set piece (module/setpiece.ts): the field drawn by the battle
 // screen's own renderer (src/iso/iso.ts), in the level's wallset, with its pillars, altars, braziers,
 // statues and floor clutter, a few of the party at their anchor and the encounter's monsters at
@@ -76,7 +77,7 @@ export function setPiecePicture(sp: SetPiece, partyCount: number, monsterCount: 
   // Exits marked on the square inside each one. osrlib keys a way out by the square's north or west
   // side, so one off the south or east edge is named from the square beyond the field.
   const marks: IsoMark[] = exits.map((e) => ({ square: [Math.min(e.square[0], w - 1), Math.min(e.square[1], hgt - 1)] as Square, cls: "exit" }));
-  return { field: { floor, blocked: c.battlefield.blocked, walls: [], exits, props: c.props }, party, monsters, marks };
+  return { field: { floor, blocked: c.battlefield.blocked, walls: [], shell: roomShell(c), exits, props: c.props }, party, monsters, marks };
 }
 
 /** How many of each monster the encounter has, for the preview: fixed counts as they are, dice as two. */
@@ -87,13 +88,13 @@ export function monsterFamilies(lines: { template_id: string; count_fixed: numbe
 }
 
 /** The preview itself: the view, with buttons to turn it and to fit it. */
-export function setPieceIsoPreview(sp: SetPiece, wallset: Wallset, families: string[]): HTMLElement {
+export function setPieceIsoPreview(sp: SetPiece, wallset: Wallset, families: string[], room?: string): HTMLElement {
   const host = h("div", { class: "setpiece-iso" });
   const iso = new IsoView(host);
   const pic = setPiecePicture(sp, PARTY.length, families.length);
   const c = compileSetPiece(sp);
   iso.setWallset(wallset);
-  iso.setField(pic.field);
+  iso.setField({ ...pic.field, props: c.props.map(p => ({...p, room})) });
   if (lastTurn) iso.rotate(lastTurn);
   const towards = (from: readonly [number, number], to: readonly [number, number]) => {
     const [ux, uy] = iso.screenDir(Math.sign(to[0] - from[0]), Math.sign(to[1] - from[1]) || (to[0] === from[0] ? 1 : 0));

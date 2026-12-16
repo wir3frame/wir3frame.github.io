@@ -12,7 +12,7 @@ details > summary { cursor: pointer; color: var(--fg); font-weight: bold; }
 label { display: block; margin: 6px 0; }
 label.check { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
 label select, label input:not([type="checkbox"]) { width: 100%; margin-top: 2px; }
-select, textarea { background: #14121f; color: var(--fg); border: 1px solid var(--line); padding: 5px; font: inherit; border-radius: 4px; }
+select, textarea { background: #0f1921; color: var(--fg); border: 1px solid var(--line); padding: 5px; font: inherit; border-radius: 4px; }
 input { border-radius: 4px; }
 button { border-radius: 6px; }
 button.primary { border-color: var(--accent); color: var(--accent); }

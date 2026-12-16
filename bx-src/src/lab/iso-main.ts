@@ -4,7 +4,9 @@
 import { BxApi } from "../engine/api";
 import type { Adventure, LevelSpec } from "../engine/bxapi";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
-import { fieldFromLevel, worstCaseField } from "../iso/fields";
+import { levelPicture } from "../editor/level-iso";
+import { piecesOfLevel } from "../module/setpiece-place";
+import { worstCaseField } from "../iso/fields";
 import { type IsoField, IsoView } from "../iso/iso";
 import { sidecarFor } from "../module/bxmod";
 import { installBundledAdventures } from "../game/setup";
@@ -63,9 +65,11 @@ function show() {
   } else {
     const l = levels.find((x) => x.key === levelSel.value);
     if (!l) return;
-    field = fieldFromLevel(l.spec);
     const a = adventures.get(advSel.value)!;
-    const chosen = sidecarFor(a.name)?.levels?.[l.key]?.wallset;
+    const bx = sidecarFor(a.name);
+    const dressing = bx?.levels?.[l.key];
+    field = levelPicture(l.spec, dressing, piecesOfLevel(l.spec, l.key.slice(0, l.key.lastIndexOf(":")), bx), l.key);
+    const chosen = dressing?.wallset;
     wsId ||= wallsetForLevel(l.spec.light, l.spec.number, chosen).id;
   }
   view.setWallset(WALLSETS.find((w) => w.id === wsId) ?? WALLSETS[0]!);

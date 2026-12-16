@@ -1,0 +1,276 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BX · The Six Wardstones — Art study</title>
+<style>
+body{margin:0;background:#070e13;display:grid;place-items:center;min-height:100vh}
+svg{display:block;width:min(100vw,153vh)}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" aria-label="BX art preview"></svg>
+<script>
+const ink='#101921',gold='#e5be79',paper='#f2e3c4',dim='#b6b7aa',teal='#8de5cd',rust='#b45337'
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const g=(x,y,s,body,t='')=>`<g transform="translate(${x} ${y}) scale(${s}) ${t}">${body}</g>`
+const path=(d,c=ink,l='none',w=1)=>`<path d="${d}" fill="${c}" stroke="${l}" stroke-width="${w}"/>`
+const line=(d,c=gold,w=1)=>path(d,'none',c,w)
+const r=(x,y,w,h,c,l='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${l}"/>`
+const oval=(x,y,a,b,c,l='none')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${l}"/>`
+const txt=(x,y,v,n=18,c=paper,a='start',style='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${n}" fill="${c}" class="${style}">${v}</text>`
+const cap=(x,y,v,a='start',c=gold)=>txt(x,y,v.toUpperCase(),13,c,a,'label')
+const url=id=>'url(#'+id+')'
+const grad=(id,...cs)=>`<linearGradient id="${id}" x2="0" y2="1">${cs.map((c,i)=>`<stop offset="${i/(cs.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+const defs=`<style>
+text{font-family:Georgia,serif;pointer-events:none}
+.label,.ui{font-family:Arial,sans-serif}
+.label{letter-spacing:2px;font-weight:bold}
+[role=button]{cursor:pointer;outline:none}
+[role=button]:hover>rect:first-child,[role=button]:focus-visible>rect:first-child{stroke:#fff1b9;stroke-width:3}
+</style><defs>
+${grad('sky','#253c51','#c7795f','#ffcd82','#f3d395')}
+${grad('land','#9c7342','#414d3d','#10202a')}
+${grad('bronze','#fff0b6','#d29a54','#815032')}
+${grad('iron','#acc3bb','#506575','#182936')}
+${grad('night','#10171f','#344655','#a96946')}
+${grad('cloak','#365a61','#112331')}
+<radialGradient id="glow"><stop stop-color="#ffd47c"/><stop offset="1" stop-color="#fda054" stop-opacity="0"/></radialGradient>
+<pattern id="etch" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L5 0" stroke="#060e19" opacity=".28"/></pattern>
+<clipPath id="side"><rect width="330" height="480"/></clipPath>
+<clipPath id="face"><rect width="160" height="190"/></clipPath>
+<clipPath id="view"><rect width="900" height="480"/></clipPath>
+</defs>`
+const diamond=(x,y,s=5,c=gold)=>path(`M${x} ${y-s}l${s} ${s} -${s} ${s} -${s} -${s}Z`,c)
+function frame(x,y,w,h){
+ return r(x,y,w,h,'none','#93754b')+r(x+5,y+5,w-10,h-10,'none','#67553d')+
+ many(4,i=>g(x+(i%2?w:0),y+(i>1?h:0),1,line('M0 34V0H34M4 22L22 4M10 10L16 16',gold,2)+diamond(14,14,4),`scale(${i%2?-1:1} ${i>1?-1:1})`))
+}
+let seed=1
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function pine(x,y,s,c){
+ return g(x,y,s,path('M-2 0V-23L-25 -19L-8 -40L-20 -37L-7 -57L-14 -54L-4 -76L-8 -74L0 -104L9 -72L5 -75L16 -54L9 -56L21 -35L10 -38L26 -17L3 -22V0Z',c))
+}
+function house(x,y,s,tower=false){
+ const roof=tower?'M-25 2L-12 -20L0 -72L11 -22L25 2Z':'M-34 0L-11 -34H27L44 0Z'
+ return g(x,y,s,
+ r(-19,-4,41,67,'#573e39',ink)+r(-18,0,18,60,'#bb8050')+
+ (tower?line('M0 -69V-97','#412f30',2)+path('M1 -97Q13 -102 34 -93L21 -91L29 -85L1 -89Z',rust):r(18,-46,6,25,'#543939'))+
+ path(roof,'#243340',ink)+path(roof,url('etch'))+path(tower?'M-25 2L-12 -20L0 -72L-7 -20L-11 2Z':'M-34 0L-11 -34L-5 0Z','#cc7442')+
+ line('M-18 4H21M-18 21H20M-2 1V50M-17 23L-2 39M20 23L0 39','#362f32',2)+
+ many(3,i=>r(i*13-15,8,5,9,i===1?'#ffc675':ink,ink))+r(-9,29,9,21,ink))
+}
+let restored=0
+function town(){
+ seed=81
+ return r(0,0,900,480,url('sky'))+
+ oval(590,133,234,205,url('glow'))+oval(590,133,65,65,'#ffe7a1')+
+ many(42,i=>g(590,133,1,line('M0 -71V-'+(82+rand()*110),'#f6cb82',.65),'rotate('+i*360/42+')'))+
+ many(18,()=>g(rand()*900,50+rand()*123,.4+rand(),path('M-90 0L-14 -3L2 -7L19 -4L50 -4L90 0Z','#ffcf8b88')))+
+ path('M0 85L90 133L174 78L207 115L225 107L340 172L398 117L454 160L504 133L607 202L730 98L766 125L830 67L900 130V300H0Z','#805054')+
+ path('M0 85L90 133L174 78L207 115L225 107L340 172L398 117L454 160L504 133L607 202L730 98L766 125L830 67L900 130V300H0Z',url('etch'))+
+ path('M0 128L180 200L263 149L415 232L493 177L602 230L788 145L900 166V310H0Z','#4c4148')+
+ many(130,i=>pine(i*7,273,.2+rand()*.45+.5*Math.cos(i/15)**2,'#303340'))+
+ many(9,i=>g(382+rand()*138,59+rand()*60,.35+rand()*.55,path('M-12 -3Q-6 -5 0 0Q6 -7 12 -6Q4 -3 0 4Z')))+
+ house(304,155,1.35,true)+house(366,192,1.2,true)+house(250,201,.9,true)+house(647,185,1.05,true)+
+ many(18,i=>house(i*54,234+rand()*20,.8+rand()*.6))+
+ path('M0 280Q280 297 510 277T900 271V480H0Z',url('land'))+
+ path('M0 301Q460 262 618 294Q725 304 900 290V320Q737 330 574 302Q433 284 0 314Z','#daa165')+
+ many(80,()=>r(rand()*880,284+rand()*17,rand()*42,1,'#ffdc8daa'))+
+ many(24,i=>pine(i%2?900-rand()*125:rand()*94,328+rand()*120,1+rand()*3,ink))+
+ oval(455,385,251,44,'#252a29')+oval(455,385,216,31,'#111d20','#93754b')+
+ many(6,i=>{
+ const [x,y,s]=[[295,362,.8],[455,351,.82],[615,362,.8],[213,402,1.05],[698,402,1.05],[455,439,1.12]][i]
+ return g(x,y,s,oval(0,0,53,6,ink)+path('M-25 0L-19 -75L-10 -91L12 -95L23 -80L28 0Z','#364651',ink,2)+
+ path('M-25 0L-19 -75L-10 -91L12 -95L-11 -79L-14 -46Z','#e4af68')+
+ path('M12 -95L23 -80L28 0H12Z','#1c2831')+line('M-9 -43L0 -36L10 -43M0 -36V-15M-6 -30L6 -23','#a79062',2)+
+ oval(0,-61,10,12,ink,gold)+(i<restored?oval(0,-61,49,49,url('glow'))+diamond(0,-61,10,teal):''))
+ })+
+ many(380,()=>g(rand()*900,393+rand()*88,.25+rand(),path('M0 1L-8 -11L0 -5L4 -17L4 -3L12 -8L6 1Z',rand()>.8?'#ad8348':ink)))+
+ path('M0 402Q207 453 359 462L511 474Q706 465 900 405V480H0Z',ink)
+}
+const people=['Brenna','Bram','Mirelle','Goblin','Skeleton','Ash Drake']
+const classes=['Fighter','Dwarf','Magic-user','Goblinoid','Undead','Dragon']
+const colors=['#993e2c','#956136','#306062','#535c36','#5b4450','#933722']
+function dragon(){
+ return path('M6 196Q94 148 96 104L62 125L9 94L12 78L54 67L75 36L103 46L151 11L135 56L160 39L139 82L160 67L143 106L157 97L141 143L160 190Z','#86382e',ink,4)+
+ path('M39 185Q123 128 99 82L136 61L121 105L136 97L111 140L127 133L75 189Z','#cc6940')+
+ path('M72 52L93 11L92 41L147 6L110 53L57 71L12 78L51 61Z',url('bronze'),ink,2)+
+ path('M10 93L69 86L100 69L71 111L39 102Z')+path('M24 93L31 109L36 91L43 99L47 88L57 103L61 87L76 82L66 99L88 79L69 108L44 105Z',paper)+
+ path('M51 69L91 48L73 70Z')+oval(71,62,7,4,'#ffe263')+diamond(71,62,3,ink)+oval(21,84,5,3,ink)+
+ line('M75 76L115 53L105 68M19 80L50 74M116 39L140 15',gold,2)+many(6,i=>g(89-i*9,122+i*11,1,path('M0 0L13 12L42 6L18 20Z','#572328',ink)))
+}
+function portrait(i,mini=false){
+ const dwarf=i===1,mage=i===2,gob=i===3,dead=i===4
+ const skin=['#df996b','#c58154','#af6644','#9da356','#e1cea4'][i]
+ const shade=['#994f39','#83432f','#713632','#596232','#92785c'][i]
+ const jaw=dwarf?'M31 53L48 32H111L125 61L120 112L100 135H53L32 111Z':
+ gob?'M33 67L60 34L106 40L127 77L110 103L84 137L56 113Z':
+ 'M43 54Q67 12 110 46L118 82L109 108L86 132L72 130L50 108Z'
+ const eyes=many(2,j=>g(j?104:57,79,1,
+ dead?path('M-17 0L-8 -9L11 -5L10 8L-9 13L-18 8Z')+oval(-3,4,2,3,teal):
+ path('M-15 -2Q-3 -9 12 0L1 4Z',gob?'#ffe480':paper,ink,1.6)+oval(-1,-1,3.7,4,ink)+oval(-2,-2,1,1,paper)+
+ path(dwarf||gob?'M-21 -16L-10 -13L16 -5L10 0Z':'M-15 -11L-6 -14L12 -7L12 -4L-6 -9Z')+
+ line('M-11 5L-1 8L8 6','#62352e',1.3),j?'scale(-1 1)':''))
+ const bust=path('M-18 198L3 152L53 128L60 104H103L116 132L152 147L177 200Z',mage?url('cloak'):url('iron'),ink,3)+
+ path('M6 146L42 127L88 166L124 131L163 148L116 199H57Z',colors[i],ink,3)+
+ line('M10 150L43 136L93 180L126 141L157 155',gold,2)+diamond(90,170,14,gold)+diamond(90,170,9,ink)+diamond(90,170,5,mage?teal:rust)
+ const head=path(jaw,skin,ink,3)+path('M81 44L108 50L117 81L107 107L86 130L78 129L89 114L83 104L91 99L81 81L106 72L89 66Z',shade)+
+ path('M47 69L70 76L77 90L55 87Z',shade)+eyes+
+ (dead?path('M81 84L70 101L80 97L87 102Z')+r(62,107,38,12,ink)+many(7,k=>r(63+k*5,108,4,9,paper)):
+ path('M79 76L72 98L85 102L91 97L81 98Z',shade)+line('M76 99L81 101L89 98M65 110L77 108L84 109L97 106',ink,1.8)+line('M72 115H86M61 91L55 92M97 91L105 89',shade,2))
+ const details=[
+ path('M48 124Q1 105 28 42Q37 7 82 12Q129 9 135 72L117 130L113 98L117 69L94 39Q73 61 46 64L49 92L40 105L52 95Z','#532b27',ink,3)+
+ path('M31 76Q36 12 86 18L53 32L78 26L37 58L60 47Z','#b35131')+
+ line('M39 82Q29 31 87 18M48 55L94 29L116 45M100 58L92 71M91 84L85 94','#f0b27b',1.5)+diamond(43,104,6,gold),
+ path('M25 51Q29 9 81 10Q128 10 134 52L125 93L110 61H47L34 91Z',url('iron'),ink,3)+r(24,46,111,16,url('bronze'),ink)+diamond(80,51,17,gold)+diamond(80,51,10,ink)+
+ path('M31 86L63 108L82 100L102 106L126 82L117 136L81 181L43 140Z','#692f21',ink,3)+
+ many(7,j=>g(43+j*12,109+Math.sin(j*.52)*10,1,path('M0 0Q-1 14 7 30L5 14L12 20Z','#c06635')))+line('M56 117L81 108L107 117M74 157H90',gold,3),
+ path('M6 161L20 61Q28 23 94 3L137 41L154 158L111 116L117 74L87 40L45 74L57 122Z',url('cloak'),ink,4)+
+ line('M10 158L36 62L87 26L128 66L149 150M14 153L41 66L87 33L123 67L145 149',gold,1.6)+diamond(83,45,10,gold)+diamond(83,45,6,teal)+
+ line('M54 91L66 100M105 95L98 101',gold,2),
+ path('M38 69L0 43L21 91L45 101M121 70L159 39L142 88L115 98',skin,ink,3)+path('M49 116L58 100L67 116L105 113L113 95L112 120Z',paper,ink,2)+path('M84 76L61 102L91 97Z',skin,ink,2)+line('M26 84L10 59L40 79M124 79L149 57L136 82',shade,3),
+ path('M34 65L46 28L86 14L118 36L126 66L102 57L80 66L54 57Z',url('iron'),ink,3)+line('M40 57L55 50L79 58L102 50L121 57',gold,3)+line('M94 23L84 34L95 41L92 54',ink,2)
+ ][i]
+ return '<g clip-path="url(#face)">'+(mini?'':r(0,0,160,190,colors[i])+oval(75,78,64,64,'#e8b368')+
+ many(32,k=>g(75,78,1,line('M0 -68V-103',gold,.7),'rotate('+11.25*k+')')))+
+ (i===5?dragon():bust+head+details)+path('M0 0H17L0 123ZM160 0V190H104L139 125Z',url('etch'))+'</g>'
+}
+function crypt(){
+ seed=7
+ const blocks=(x,y,w,h,n,m,c)=>many(n,i=>many(m,j=>{
+ const a=w/n,b=h/m
+ return g(x+i*a,y+j*b,1,r(0,0,a-2,b-2,c[Math.floor(rand()*c.length)])+line('M2 '+(b-4)+'V2H'+(a-4),'#c8c7ac44',2)+(rand()<.3?line('M8 0L15 9L12 15L21 25','#0d1a24',1.5):''))
+ }))
+ const stone=['#384956','#43525a','#233441','#2e404b']
+ const arch='M-100 430V204Q-100 111 0 67Q100 111 100 204V430Z'
+ const side=path('M0 0H330V480H0Z','#263744')+
+ many(9,i=>g(0,0,1,line('M0 '+i*60+'L450 241',ink,3)))+
+ many(7,i=>line('M'+(i*50)+' 0v480',ink,3))+
+ many(3,i=>g(450,241,[.5,.78,1.25][i],g(-343,-241,1,
+ blocks(0,0,80,480,1,10,stone)+r(55,0,24,480,url('etch'))+r(-10,74,102,31,'#49545b',ink)+r(-10,398,102,80,'#243441',ink)+line('M-10 80H92M-10 101H92',gold,2)+diamond(40,89,10,ink))))+
+ oval(125,218,168,220,url('glow'))+path('M110 228L125 327L141 228Z',ink,gold)+
+ path('M124 235Q94 218 116 184L120 199L132 155Q131 177 147 196Q154 220 124 235Z','#ed7934')+
+ path('M123 231Q112 215 133 183Q146 215 123 231Z','#fff0a3')+
+ many(23,()=>diamond(93+rand()*65,90+rand()*95,rand()*2.3,gold))
+ return r(0,0,900,480,ink)+blocks(276,0,350,480,6,13,stone)+
+ g(450,0,1,path(arch,url('night'),ink,26)+line(arch,'#a78b5f',4)+g(0,57,.8,path(arch,ink,'#627378',12))+
+ path('M-70 345V238Q-70 190 0 154Q70 190 70 238V345Z',url('cloak'))+oval(0,250,61,85,url('glow'))+
+ path('M-38 366L-23 256L0 225L23 256L38 366Z',ink,gold,2)+diamond(0,278,16,teal)+diamond(0,278,10,ink)+diamond(0,278,5,paper))+
+ '<g clip-path="url(#side)">'+side+'</g>'+g(900,0,1,'<g clip-path="url(#side)">'+side+'</g>','scale(-1 1)')+
+ path('M0 480L346 350H554L900 480Z','#283744')+
+ many(6,j=>many(9,i=>{
+ const p=(a,b)=>[450+(a-4.5)*(26+b*b*2.3),350+b*b*4]
+ return path('M'+[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)].join('L')+'Z',stone[Math.floor(rand()*4)],ink,2)
+ }))+path('M422 348L480 348L602 480H290Z','#e5ae5922')
+}
+let actor=0,step=0
+function arena(){
+ const tile=(i,j)=>g(450+(i-j)*54,32+(i+j)*27,1,
+ path('M-54 0L0 -27L54 0L0 27Z',(i+j)%2?'#394952':'#34434a',ink,2)+line('M-48 0L0 -24L48 0','#677279')+
+ (i+j===7?line('M-43 0L0 -21L43 0L0 21Z',teal,2):''))
+ const places=[[2+step,5-step],[4,5],[1,6],[4,2],[7,3],[5,0]]
+ const unit=([i,j],k)=>g(450+(i-j)*54,32+(i+j)*27,1,
+ oval(0,2,42,16,'#101a22aa')+
+ (k===actor?line('M-50 0L0 -25L50 0L0 25ZM-42 0L0 -20L42 0L0 20Z',gold,2)+diamond(0,-113,8,gold):'')+
+ (k===5?g(-45,-108,.58,dragon())+path('M18 -22Q56 -35 93 -120L107 -49L81 -59L71 -29L53 -43Z',rust,ink,3):
+ path('M-12 -46L-21 1H-6L0 -22L11 4H23L13 -44Z',ink)+
+ path('M-34 -14L-20 -60L0 -74L24 -58L19 -16L-3 -26Z',colors[k],ink,3)+
+ line('M-23 -18L-16 -51L12 -24',gold,2)+g(-23,-97,.285,portrait(k,true))+
+ (k===2?line('M23 -3L31 -87',gold,4)+diamond(31,-90,9,teal):
+ path('M5 -52L31 -49Q35 -19 17 -12Q-1 -24 5 -52Z',url('iron'),gold,2)+diamond(18,-36,8,k<3?gold:rust)))+
+ r(-21,11,42,5,ink)+r(-20,12,k===3?24:40,3,k<3?teal:'#e88463'))
+ return r(0,0,900,480,url('night'))+many(8,i=>many(8,j=>tile(i,j)))+
+ places.map((p,k)=>unit(p,k)).join('')+
+ cap(32,46,'Round I')+cap(868,445,'Ash vault','end')
+}
+let page=0,hero=0,creature=0
+const tabs=['Title','Brackenford','Crypt','Encounter','Character','Bestiary']
+let actions=[]
+function hit(x,y,w,h,name,fn,body,bg='transparent',border='none'){
+ const id=actions.push(fn)-1
+ return g(x,y,1,'<g role="button" tabindex="0" data-id="'+id+'" aria-label="'+name+'">'+r(0,0,w,h,bg,border)+body+'</g>')
+}
+function button(x,y,w,label,fn,primary=false){
+ return hit(x,y,w,44,label,fn,txt(w/2,28,label,16,primary?ink:paper,'middle','ui'),primary?gold:'#23343e','#947850')
+}
+const view=art=>'<g clip-path="url(#view)">'+art+'</g>'
+const nav=()=>many(6,i=>hit(24+i*192,710,190,48,tabs[i],()=>page=i,
+ cap(95,30,tabs[i],'middle',page===i?ink:paper),page===i?gold:'#192832','#68583f'))
+function title(){
+ return g(26,24,1.275,view(town())+r(0,0,900,480,'#08142344')+
+ path('M0 0H354L378 37V432L345 480H0Z','#0d1924f5','#ae8954',2)+
+ many(3,i=>oval(189,141,110+i*5,110+i*5,'none','#765f40'))+
+ many(24,i=>g(189,141,1,diamond(0,-115,i%3?2:5),'rotate('+i*15+')'))+
+ txt(189,184,'BX',132,url('bronze'),'middle')+
+ cap(189,291,'The Six Wardstones','middle')+txt(189,330,'of Brackenford',34,paper,'middle')+
+ button(84,371,210,'Enter Brackenford',()=>page=1,true))+
+ frame(25,23,1150,614)+cap(600,673,'Basic / Expert   ◆   An illustrated adventure','middle')
+}
+const hp=[6,7,3],ac=[3,4,9]
+function roster(){
+ return cap(967,63,'Party')+cap(1137,63,'AC','end')+
+ many(3,i=>hit(942,85+i*110,216,102,people[i],()=>{hero=i;page=4},
+ g(8,13,.4,portrait(i))+txt(81,34,people[i],21)+txt(81,56,classes[i],14,dim,'start','ui')+
+ txt(192,34,ac[i],18,gold,'middle')+r(81,73,70,5,'#83b394')+txt(160,80,hp[i]+'/'+hp[i],14,paper,'start','ui'),'#1a2934','#495050'))+
+ cap(955,456,'Wardstones')+many(6,i=>diamond(967+i*33,486,10,i<restored?teal:'#615744'))+
+ cap(955,555,'Expedition')+txt(955,589,page===1?'Evening · Day 1':'Dusk · Day 1',18)+txt(955,622,page===1?'Sunset':'Torchlight',18,dim)+txt(955,655,'12 torches',17,gold,'start','ui')
+}
+function play(){
+ const townMode=page===1,battle=page===3
+ const message=townMode?(restored===6?'The six stones sing together. A bell answers from the far bank.':restored?'A spark stirs in the grass. The ash begins to lift.':'Six empty sockets face the river. Ash drifts across the green.'):
+ battle?(step?'Brenna holds the crossing. The drake watches from the far side.':'A goblin and a skeleton stand between your party and the drake.'):'Torchlight catches on the seal. Beyond it, something stirs.'
+ return g(23,23,1,view(townMode?town():battle?arena():crypt()))+frame(23,23,900,480)+frame(933,23,244,660)+roster()+
+ txt(40,551,townMode?'Brackenford':battle?'The Ash Vault':'The Lower Crypt',34)+
+ cap(902,546,battle?people[actor]+' · active':townMode?'The Wardring':'Depth I','end')+
+ txt(40,586,message,21,dim)+
+ (townMode?button(40,615,220,restored===6?'Reset the ring':'Restore a stone',()=>restored=(restored+1)%7,true)+button(274,615,190,'Enter the crypt',()=>page=2):
+ battle?button(40,615,200,step?'Fall back':'Advance Brenna',()=>{step=1-step;actor=0},true)+button(252,615,185,'Next actor',()=>actor=(actor+1)%6):
+ button(40,615,210,'Break the seal',()=>page=3,true))+
+ button(717,615,186,'View character',()=>page=4)
+}
+function folio(){
+ const pc=page===4,i=pc?hero:creature+3
+ const bio=['First over the wall at Blackspur. Last to leave.','He remembers the old road beneath the mountain.','She reads the future in the ashes of the hearth.','A brass ring marks this scout of the Cinder clan.','Cold blue fire burns behind its iron visor.','Its scales glow like coals beneath a crust of ash.']
+ const info=pc?[
+ ['18','12','13','10','11','15'],['16','10','17','12','13','9'],['9','13','10','18','14','12']
+ ][i]:[['1–1','6','60′'],['1','7','60′'],['6','3','120′']][i-3]
+ const fields=pc?['STR','DEX','CON','INT','WIS','CHA']:['Hit dice','Armor class','Move']
+ const notes=[
+ ['Long sword','Chain mail','Oaken shield'],
+ ['Battle axe','Chain mail','Brass lantern'],
+ ['Oak staff','Spellbook','Sleep'],
+ ['Large ears','Ivory tusks','Clan ring'],
+ ['Iron helm','Exposed bone','Blue embers'],
+ ['Swept horns','Ember scales','Hooked teeth']][i]
+ return frame(24,24,1152,655)+g(56,57,3,portrait(i))+frame(55,56,482,572)+
+ cap(594,91,pc?'Party  /  Character record':'Field notes  /  Bestiary')+
+ txt(592,172,people[i],66)+line('M594 198H1112','#8e734c')+diamond(1112,198)+
+ cap(594,235,classes[i]+(pc?'   ·   Level 1   ·   HP '+hp[i]+' / '+hp[i]+'   ·   AC '+ac[i]:''))+
+ txt(594,282,bio[i],20,dim)+
+ many(fields.length,k=>g(594+530*k/fields.length,322,1,r(0,0,530/fields.length-9,82,'#1b2a34','#67583f')+
+ cap(260/fields.length-4,25,fields[k],'middle')+txt(260/fields.length-4,63,info[k],29,paper,'middle')))+
+ cap(594,458,pc?'Equipment and magic':'Identifying marks')+
+ many(3,k=>diamond(601,491+30*k,4)+txt(620,497+30*k,notes[k],19))+
+ many(3,k=>button(594+177*k,597,164,people[k+(pc?0:3)],()=>pc?hero=k:creature=k,i%3===k))
+}
+function render(){
+ actions=[]
+ return defs+r(0,0,1200,780,ink)+(page===0?title():page<=3?play():folio())+nav()
+}
+const svg=document.querySelector('svg')
+function draw(){svg.innerHTML=render()}
+function activate(event){
+ const target=event.target.closest('[data-id]')
+ if(!target)return
+ const old=page
+ actions[Number(target.dataset.id)]()
+ draw()
+ if(event.type==='keydown'){
+ const buttons=svg.querySelectorAll('[role=button]')
+ buttons[old===page?Number(target.dataset.id):buttons.length-6+page]?.focus()
+ }
+}
+svg.addEventListener('click',activate)
+svg.addEventListener('keydown',event=>{
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();activate(event)}
+})
+draw()
+</script>

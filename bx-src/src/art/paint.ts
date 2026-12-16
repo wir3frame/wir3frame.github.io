@@ -47,14 +47,14 @@ export function hash(text: string): number {
 
 /** Warm torchlight on the lit side, and a cool dusk in the shadow, as a painter would shade. */
 const KEY_LIGHT = "#fff0d4";
-const SHADOW = "#1a1734";
+const SHADOW = "#162635";
 
 /**
  * A light-from-the-top-left gradient for a body colour. The light side warms and the shadow side
  * cools as well as darkens, so forms read as round without going muddy.
  */
 export function bodyGrad(id: string, c: Hex): string {
-  return `<linearGradient id="${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${mix(c, KEY_LIGHT, 0.36)}"/><stop offset="0.24" stop-color="${mix(c, KEY_LIGHT, 0.12)}"/><stop offset="0.6" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, SHADOW, 0.48)}"/></linearGradient>`;
+  return `<linearGradient id="${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${mix(c, KEY_LIGHT, 0.36)}"/><stop offset="0.26" stop-color="${mix(c, KEY_LIGHT, 0.18)}"/><stop offset="0.27" stop-color="${c}"/><stop offset="0.63" stop-color="${c}"/><stop offset="0.64" stop-color="${mix(c, SHADOW, .26)}"/><stop offset="1" stop-color="${mix(c, SHADOW, 0.48)}"/></linearGradient>`;
 }
 
 /**
@@ -67,7 +67,14 @@ export function frameFinish(id: string, w: number, h: number, rx: number, inset 
     `<linearGradient id="${id}-bevel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.8" stop-color="#000" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></linearGradient>`;
   const r = (k: number) => `x="${inset + k}" y="${inset + k}" width="${w - 2 * (inset + k)}" height="${h - 2 * (inset + k)}" rx="${Math.max(0, rx - k)}"`;
   const over = `<rect ${r(0)} fill="url(#${id}-vig)"/><rect ${r(0.75)} fill="none" stroke="url(#${id}-bevel)" stroke-width="1.5"/>`;
-  return { defs, over };
+  const corners = [0, w]
+    .flatMap((x) =>
+      [0, h].map(
+        (y) => `<path transform="translate(${x} ${y}) scale(${x ? -1 : 1} ${y ? -1 : 1})" d="M4 15V4H15M4 11L11 4" stroke="#c59e60" stroke-width=".9" fill="none"/>`,
+      ),
+    )
+    .join("");
+  return { defs, over: over + corners };
 }
 
 /**

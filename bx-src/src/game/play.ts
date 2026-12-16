@@ -9,6 +9,7 @@ import type { Dir } from "../view3d/map";
 import { turned } from "../view3d/camera";
 import { areaMap } from "./areamap";
 import { type BattleSummary, summarize, summaryPanel } from "./after-battle";
+import { tacticalOf } from "./tactical";
 import { TacticalScreen } from "./grid";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { characterSheet } from "./sheet";
@@ -16,7 +17,8 @@ import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
-import { type LevelSetPieces, levelSetPieces } from "../module/setpiece-place";
+import { roomShell } from "../iso/room";
+import { type LevelSetPieces, levelSetPieces, placeSetPiece, LARGE_PROPS } from "../module/setpiece-place";
 import type { Condition, Sidecar } from "../module/sidecar";
 import type { AdventureDocument, LevelSpec } from "../engine/bxapi";
 import { switchFlag } from "../view3d/wall-looks";
@@ -77,18 +79,39 @@ export class PlayScreen {
         ...(ex?.transitions ?? []).map((t) => ({ kind: t.kind as string, cell: t.position })),
         ...(ex?.features ?? []).filter((f) => f.cell && !f.emptied && (f.kind === "treasure_cache" || f.kind === "generated_cache")).map((f) => ({ kind: "cache", cell: f.cell! })),
       ];
-      // A set piece has its own ground: its props, and none of the level's features or fixtures.
+      // A supplied battlefield uses local 5-foot squares. Map its dressing back to the room.
       const wallset = wallsetForLevel(light, h0?.level ?? 1, h0 ? this.wallsetOf(h0.dungeon, h0.level) : undefined);
       // Items dropped in the battle (emulated, when the player turned it on), and a set piece's props.
       const dropped = floorItemsOn() ? this.floor.props() : [];
       const setPiece = this.setPieces.active;
-      if (setPiece) return { wallset, lit: light !== "dark", props: [...setPiece.piece.props, ...dropped] };
       const dressing = h0 ? this.dialog.sidecar?.levels?.[`${h0.dungeon}:${h0.level}`] : undefined;
       const fixtures = Object.entries(dressing?.fixtures ?? {}).flatMap(([side, id]) => {
         const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(side);
         return m && h0 ? [{ cell: [Number(m[1]), Number(m[2])] as [number, number], side: m[3] as "north", id, on: this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true }] : [];
       });
-      return { wallset, lit: light !== "dark", features, fixtures, props: dropped };
+      const seed = h0 ? `${h0.dungeon}:${h0.level}` : "";
+      const dress = { seed, walls: dressing?.walls, doors: dressing?.doors };
+      const level = this.setPieceLevels.get(seed);
+      if (setPiece) {
+        const shell = roomShell(setPiece.piece);
+        const offset: [number, number] = [0, 0];
+        const room = level?.level.areas.find(a => `${seed}:${a.id}` === setPiece.ref);
+        const sp = this.dialog.sidecar?.set_pieces?.[setPiece.ref];
+        const mapped = room && sp && placeSetPiece(sp, room.cells, offset);
+        const cells = new Set(mapped ? room!.cells.map(String) : []);
+        const local = <T extends {cell: readonly [number,number]}>(list: T[]) =>
+          list.filter(f => cells.has(String(f.cell))).map(f => ({...f, cell: [f.cell[0]-offset[0]/2, f.cell[1]-offset[1]/2] as [number,number]}));
+        return { wallset, lit: light !== "dark", shell, dress: {...dress, offset}, features: local(features),
+          fixtures: local(fixtures), props: [...setPiece.piece.props.map(p => ({ ...p, room: setPiece.ref })), ...dropped] };
+      }
+      // Wandering encounters use level coordinates. Never reveal props beyond
+      // the squares supplied by the engine, or put a blocker on walkable ground.
+      const tactical = tacticalOf(v);
+      const seen = new Set(tactical?.seen?.map(String));
+      const blocked = new Set(tactical?.blocked.map(String));
+      const props = level?.pieces.props.filter(p => LARGE_PROPS.has(p.kind)
+        ? blocked.has(String(p.square)) : seen.has(String(p.square))) ?? [];
+      return { wallset, lit: light !== "dark", dress, features, fixtures, props: [...props, ...dropped] };
     }, $("battle-side"), $("decl-side"));
     this.grid.floor = this.floor;
     game.onChange((c) => this.update(c));
@@ -241,7 +264,8 @@ export class PlayScreen {
     const ex = currentLevel(v);
     this.viewport.setMonsters(v.encounter?.groups ?? []);
     if (!h0 || !ex) {
-      this.viewport.showTown(v.town_name, v.hour);
+      const stones = Array.from({ length: 6 }, (_, i) => this.events?.flag(`ward${i+1}.set`) === true);
+      this.viewport.showTown(v.town_name, v.hour, stones);
       $("where").textContent = v.town_name;
       $("compass").textContent = "";
       return;

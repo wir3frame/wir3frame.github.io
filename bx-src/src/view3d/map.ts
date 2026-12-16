@@ -51,7 +51,7 @@ export interface Level {
    * Things standing or lying on the floor, each on a 5-foot square (cell (x, y) holds squares (2x, 2y)
    * to (2x+1, 2y+1)): a set piece's pillars, altars, braziers, statues, tables, rubble, chains and bones.
    */
-  props?: { square: [number, number]; kind: string }[];
+  props?: { room?: string; square: [number, number]; kind: string }[];
   /** Edges drawn open that the camera can't step through: round a cell a set piece's things fill. */
   solid?: Set<string>;
 }

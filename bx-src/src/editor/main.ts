@@ -604,7 +604,7 @@ function drawLevelIso(l: LevelSpec) {
   }
   const pieces = l.areas.flatMap((a) => {
     const piece = bx()?.set_pieces?.[`${dungeon().id}:${l.number}:${a.id}`];
-    return piece ? [{ cells: a.cells, piece }] : [];
+    return piece ? [{ cells: a.cells, piece, areaId: a.id }] : [];
   });
   levelIso.show(`${project!.id}:${levelKey(l)}`, l, dressingOf(l), wallsetOfLevel(l), selected, pieces);
 }
@@ -1106,7 +1106,7 @@ function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     editor,
     h("p", { class: "dim small", textContent: legend }),
     problems.length ? h("ul", { class: "bad small" }, ...problems.map((p) => h("li", { textContent: p }))) : setPiecePreview(sp),
-    problems.length ? null : setPieceIsoPreview(sp, wallsetOfLevel(l), monsterFamilies(a.encounter?.monsters ?? [], familyOf)),
+    problems.length ? null : setPieceIsoPreview(sp, wallsetOfLevel(l), monsterFamilies(a.encounter?.monsters ?? [], familyOf), key),
     row(button("Start again from the room", () => confirm("Replace this set piece with one drawn from the room?") && store(setPieceFromCells(a.cells).rows), "quiet small"), button("Remove set piece", () => store(null), "quiet small danger")),
   );
 }

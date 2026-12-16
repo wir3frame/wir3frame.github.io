@@ -10,8 +10,8 @@ import { itemRef, sizedSvg } from "./registry";
  */
 function tile(id: string): { defs: string; back: string; front: string; lift: string } {
   return {
-    defs: `<linearGradient id="${id}-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312b4a"/><stop offset="1" stop-color="#1c1930"/></linearGradient><filter id="${id}-lift" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="0.7" dy="1.3" stdDeviation="0.8" flood-color="#06050c" flood-opacity="0.6"/></filter>`,
-    back: `<rect x="1" y="1" width="46" height="46" rx="10" fill="url(#${id}-tile)" stroke="#463f66" stroke-width="1"/>`,
+    defs: `<linearGradient id="${id}-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#314454"/><stop offset="1" stop-color="#0e1921"/></linearGradient><filter id="${id}-lift" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="0.7" dy="1.3" stdDeviation="0.8" flood-color="#06050c" flood-opacity="0.6"/></filter>`,
+    back: `<rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-tile)" stroke="#987547" stroke-width="1"/>`,
     front: `<path d="M10 2 H38" stroke="#fff" stroke-opacity="0.16" stroke-width="1" stroke-linecap="round"/>`,
     lift: `url(#${id}-lift)`,
   };

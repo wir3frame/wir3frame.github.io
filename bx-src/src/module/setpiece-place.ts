@@ -23,6 +23,7 @@ type Dir = "north" | "east" | "south" | "west";
 export const LARGE_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth", "mushroom"]);
 
 export interface PlacedProp {
+  room?: string;
   square: Square;
   kind: string;
 }
@@ -31,6 +32,8 @@ export interface PlacedProp {
 export interface PlacedPiece {
   blocked: Square[];
   props: PlacedProp[];
+  /** Visual only. Oversize arenas can extend past the exploration map. */
+  fringe?: PlacedProp[];
 }
 
 const key = (x: number, y: number) => `${x},${y}`;
@@ -54,7 +57,7 @@ export const squaresOfCell = (c: Cell): Square[] => [
 ];
 
 /** A set piece laid on the room of these cells, or null when it can't be used. Only the room's own squares are used. */
-export function placeSetPiece(piece: SetPiece, cells: readonly Cell[]): PlacedPiece | null {
+export function placeSetPiece(piece: SetPiece, cells: readonly Cell[], offset?: Square): PlacedPiece | null {
   if (!cells.length || setPieceProblems(piece).length) return null;
   const c = compileSetPiece(piece);
   const { width: w, height: h } = c.battlefield;
@@ -93,6 +96,7 @@ export function placeSetPiece(piece: SetPiece, cells: readonly Cell[]): PlacedPi
   const p = box(inside);
   const ox = r.x0 - p.x0 + Math.floor((r.x1 - r.x0 - (p.x1 - p.x0)) / 2);
   const oy = r.y0 - p.y0 + Math.floor((r.y1 - r.y0 - (p.y1 - p.y0)) / 2);
+  if (offset) [offset[0], offset[1]] = [ox, oy];
   const room = new Set(roomSquares.map((s) => key(s[0], s[1])));
   const at = (s: readonly [number, number]): Square | null => {
     const t: Square = [s[0] + ox, s[1] + oy];
@@ -103,7 +107,29 @@ export function placeSetPiece(piece: SetPiece, cells: readonly Cell[]): PlacedPi
     const t = at(pr.square);
     return t ? [{ square: t, kind: pr.kind }] : [];
   });
-  return { blocked, props };
+  // Keep the authored field and the exploration collision mask unchanged. Fit
+  // furnishings beyond the room (e.g. Gorrash's altar) to its nearest free
+  // edge in the two level previews and first-person view only.
+  const missing = c.props.filter((pr) => !at(pr.square));
+  if (!missing.length) return { blocked, props };
+  const used = new Set([...blocked, ...props.map((p) => p.square)].map(String));
+  const fringe: PlacedProp[] = [];
+  for (const pr of missing) {
+    const [x, y] = pr.square;
+    let best: Square | undefined;
+    let distance = Infinity;
+    for (const sq of roomSquares) {
+      const d = (sq[0] - x - ox) ** 2 + (sq[1] - y - oy) ** 2;
+      if (d < distance && !used.has(String(sq))) {
+        best = sq;
+        distance = d;
+      }
+    }
+    if (!best) break;
+    used.add(String(best));
+    fringe.push({ square: best, kind: pr.kind });
+  }
+  return { blocked, props, fringe };
 }
 
 /** A level's set pieces: each area's piece, by the sidecar's key "dungeon:level:area". */
@@ -216,7 +242,7 @@ export function levelSetPieces(l: LevelSpec, dungeonId: string, bx: Sidecar | nu
     const placed = placeSetPiece(piece, room);
     if (!placed) continue;
     out.rooms.add(areaId);
-    out.props.push(...placed.props);
+    out.props.push(...[...placed.props, ...placed.fringe ?? []].map(p => ({...p, room: `${dungeonId}:${l.number}:${areaId}`})));
     out.blocked.push(...placed.blocked);
     const large = new Set(placed.props.filter((p) => LARGE_PROPS.has(p.kind)).map((p) => key(Math.floor(p.square[0] / 2), Math.floor(p.square[1] / 2))));
     for (const [x, y] of [...room].sort((a, b) => a[1] - b[1] || a[0] - b[0])) {

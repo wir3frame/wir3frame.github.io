@@ -179,7 +179,7 @@ export class TacticalScreen {
     private host: HTMLElement,
     private redraw: () => void,
     /** The wallset of the level the battle is on, and whether it's lit. */
-    private ground: () => { wallset: Wallset; lit: boolean; features?: IsoField["features"]; fixtures?: IsoField["fixtures"]; props?: IsoField["props"] },
+    private ground: () => { wallset: Wallset; lit: boolean; dress?: IsoField["dress"]; shell?: IsoField["shell"]; features?: IsoField["features"]; fixtures?: IsoField["fixtures"]; props?: IsoField["props"] },
     /** The side panel's battle part: the magic list, the combatant card, the turn order. */
     private side: HTMLElement,
     /** The panel beside the log: the declarations, between rounds. */
@@ -379,7 +379,7 @@ export class TacticalScreen {
   /** The battlefield in isometric view: the level's wallset, lit by the party's torches. */
   private drawIso(t: TacticalView) {
     const iso = this.iso!;
-    const { wallset, lit, features, fixtures, props } = this.ground();
+    const { wallset, lit, features, fixtures, props, dress, shell } = this.ground();
     iso.setWallset(wallset);
     const party = t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.square);
     const light = (s: Square | readonly [number, number]) => {
@@ -390,7 +390,7 @@ export class TacticalScreen {
     // While events play back, there's floor wherever a figure stood or walked, seen or not.
     const sh = this.show;
     const ground = sh ? { ...t, bodies: [...t.bodies, ...[...sh.field.combatants.map((c) => c.square), ...sh.walked].map((square) => ({ id: "", group_id: null, square }))] } : t;
-    iso.setField({ ...fieldFromTactical(ground as TacticalView), features, fixtures, props }, { light });
+    iso.setField({ ...fieldFromTactical(ground as TacticalView), features, fixtures, props, dress, shell }, { light });
     // Each battle opens with the whole field in view; after that the camera is the player's.
     // Keyed to the game, so opening another game's battle (with no moment between them out of
     // battle) fits that one too.

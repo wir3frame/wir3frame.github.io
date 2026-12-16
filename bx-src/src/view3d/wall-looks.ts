@@ -1154,7 +1154,13 @@ export const WALL_LOOK_IDS = new Set(Object.values(WALL_LOOKS).flatMap((ls) => l
 export function wallLookOf(wallsetId: string, seed: string, key: string, chosen?: string): WallLook | null {
   const looks = WALL_LOOKS[wallsetId];
   if (!looks?.length) return null;
-  return looks.find((l) => l.id === chosen) ?? looks[hash(`${seed}|${key}|wall`) % looks.length]!;
+  const explicit = looks.find(l => l.id === chosen);
+  if (explicit) return explicit;
+  // Most walls of a keep share their mason's bond. Reserve rubble, missing
+  // blocks and decorative courses for occasional changes in construction.
+  const roll = hash(`${seed}|${key}|wall`);
+  if (["grey-stone", "red-dungeon", "castle", "crypt"].includes(wallsetId) && (roll >>> 8) % 3 !== 0) return looks[0]!;
+  return looks[roll % looks.length]!;
 }
 
 // ---- Door looks ---------------------------------------------------------------------------------

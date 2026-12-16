@@ -157,7 +157,7 @@ ${[50, 110].map((x) => `<rect x="${x - 1.6}" y="58" width="3.2" height="10" fill
     about: "Pillars, a long carpet and a throne on its dais",
     light: { x: 80, y: 40, c: "#ffe8b0", motes: "dust" },
     draw: (u) => ({
-      defs: lin(`${u}-bg`, [[0, "#2a2440"], [1, "#16131f"]]) + lin(`${u}-floor`, [[0, "#2a2436"], [1, "#4a4258"]]) + lin(`${u}-carpet`, [[0, "#7a1a2a"], [1, "#b02a3a"]]) + glow(`${u}-light`, "#ffe8b0", 0.35),
+      defs: lin(`${u}-bg`, [[0, "#2a2440"], [1, "#0d1923"]]) + lin(`${u}-floor`, [[0, "#2a2436"], [1, "#4a4258"]]) + lin(`${u}-carpet`, [[0, "#7a1a2a"], [1, "#b02a3a"]]) + glow(`${u}-light`, "#ffe8b0", 0.35),
       body: `<rect width="160" height="120" fill="url(#${u}-bg)"/><path d="M0 72 L160 72 L160 120 L0 120 Z" fill="url(#${u}-floor)"/><circle cx="80" cy="40" r="50" fill="url(#${u}-light)"/>
 ${[[0, 22, 1], [138, 22, 1], [30, 14, 0.7], [116, 14, 0.7], [50, 9, 0.5], [101, 9, 0.5]].map(([x, w, k]) => `<rect x="${x}" y="${72 - 72 * (k as number)}" width="${w}" height="${120 * (k as number)}" fill="#4a4258" opacity="${0.5 + (k as number) * 0.5}"/><rect x="${(x as number) - 2}" y="${72 - 72 * (k as number)}" width="${(w as number) + 4}" height="${5 * (k as number)}" fill="#5a5270"/>`).join("")}
 ${[40, 120].map((x) => `<path d="M${x - 5} 10 L${x + 5} 10 L${x + 5} 38 L${x} 34 L${x - 5} 38 Z" fill="#8a1a2a"/><circle cx="${x}" cy="22" r="2.6" fill="#e0b84e"/>`).join("")}
@@ -334,12 +334,12 @@ export function sceneArt(id: string, w = 160, h = 120, label = ""): string {
   const { defs, body } = scene.draw(u);
   const shade = `<linearGradient id="${u}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0812" stop-opacity="0.32"/><stop offset="0.2" stop-color="#0a0812" stop-opacity="0"/><stop offset="0.78" stop-color="#0a0812" stop-opacity="0"/><stop offset="1" stop-color="#0a0812" stop-opacity="0.42"/></linearGradient>`;
   const air = `${scene.light ? motes(id, scene.light) : ""}<rect width="160" height="120" fill="url(#${u}-shade)"/>`;
-  const fin = frameFinish(u, w, h, 12, 2);
+  const fin = frameFinish(u, w, h, 4, 2);
   return svg(
     `0 0 ${w} ${h}`,
-    `<defs>${defs}${shade}${fin.defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12"/></clipPath></defs>
+    `<defs>${defs}${shade}${fin.defs}<clipPath id="${u}-clip"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="4"/></clipPath></defs>
     <g clip-path="url(#${u}-clip)"><svg width="${w}" height="${h}" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${body}${air}</svg></g>${fin.over}
-    <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="12" fill="none" stroke="#4a4368" stroke-width="2.5"/>
+    <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="4" fill="none" stroke="#96754d" stroke-width="2.5"/>
     ${label ? `<text x="${w / 2}" y="${h - 9}" text-anchor="middle" fill="#ece8da" font-size="11" font-weight="700" style="paint-order:stroke" stroke="#14121f" stroke-width="3">${esc(label)}</text>` : ""}`,
   );
 }
