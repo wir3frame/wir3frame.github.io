@@ -559,6 +559,28 @@ async function drawSaves() {
             await openGame(restored.id);
           },
         }),
+        h("button", {
+          type: "button",
+          class: "quiet small",
+          textContent: "Delete",
+          "aria-label": `Delete ${s.label ?? "saved game"} from ${new Date(s.created_at).toLocaleString()}`,
+          onclick: async (event: MouseEvent) => {
+            const button = event.currentTarget as HTMLButtonElement;
+            const description = `"${s.label ?? "Saved game"}" · ${s.adventure_name} · ${new Date(s.created_at).toLocaleString()}`;
+            if (!confirm(`Permanently delete this save?\n\n${description}\n\nYour game in progress and other saves will stay.`)) return;
+            button.disabled = true;
+            try {
+              await player.call("delete_save", { path: { save_id: s.id } });
+            } catch (err) {
+              button.disabled = false;
+              alert(`Couldn't delete the save. ${problem(err)}`);
+              return;
+            }
+            button.closest("li")?.remove();
+            $("saves-card").hidden = !$("saves").childElementCount;
+            await drawSaves().catch(err => alert(`Save deleted. Couldn't refresh the list. ${problem(err)}`));
+          },
+        }),
       ),
     ),
   );
