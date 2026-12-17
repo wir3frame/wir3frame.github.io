@@ -73,6 +73,7 @@ export function pcSpec(l: PcLook, gear: Gear): MonsterSpec {
     scale: small ? 0.66 : dwarf ? 0.8 : l.female ? 0.96 : 1,
     skin: l.skin,
     head: "human",
+    playerStyle: l.style,
     bulk: dwarf ? 1.3 : small ? 0.95 : c === "fighter" && !l.female ? 1.08 : l.female ? 0.9 : 1,
     ears: c === "elf" ? "pointy" : "none",
     hair,

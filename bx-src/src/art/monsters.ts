@@ -1,3 +1,5 @@
+import { locks } from "./hair";
+import type { HairStyle } from "./pcs";
 import { cameo } from "./cameos";
 import { setting } from "./settings";
 // The parametric monster builder (PLAN §2.6). A body archetype (humanoid, quadruped, insect,
@@ -27,6 +29,7 @@ export interface MonsterSpec {
   tusks?: boolean;
   beard?: Hex;
   hair?: Hex;
+  playerStyle?: HairStyle;
   hood?: Hex;
   helm?: Hex;
   garb?: Garb;
@@ -486,7 +489,9 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
   }
   if (s.horns && s.head !== "bull") back += `<path d="M${f1(cx - r * 0.5)} ${f1(cy - r * 0.7)} Q${f1(cx - r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx - r * 0.9)} ${f1(cy - r * 2)} Q${f1(cx - r * 0.9)} ${f1(cy - r * 1.3)} ${f1(cx - r * 0.15)} ${f1(cy - r * 0.9)} Z M${f1(cx + r * 0.5)} ${f1(cy - r * 0.7)} Q${f1(cx + r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx + r * 0.9)} ${f1(cy - r * 2)} Q${f1(cx + r * 0.9)} ${f1(cy - r * 1.3)} ${f1(cx + r * 0.15)} ${f1(cy - r * 0.9)} Z" fill="${s.horns}" stroke="${line(s.horns)}" stroke-width="0.9" stroke-linejoin="round"/>`;
   if (s.crest) back += `<path d="M${f1(cx - r * 0.3)} ${f1(cy - r * 0.8)} L${f1(cx)} ${f1(cy - r * 1.7)} L${f1(cx + r * 0.35)} ${f1(cy - r * 0.8)} L${f1(cx + r * 0.6)} ${f1(cy - r * 1.4)} L${f1(cx + r * 0.75)} ${f1(cy - r * 0.5)} Z" fill="${s.crest}" stroke="${line(s.crest)}" stroke-width="0.8" stroke-linejoin="round"/>`;
-  if (s.hair && s.head !== "hag" && s.head !== "bull") back += `<ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.05)}" rx="${f1(r * 1.08)}" ry="${f1(r * 1.1)}" fill="${s.hair}"/>`;
+  const cut = s.playerStyle && s.hair ? locks(s.playerStyle, s.hair, c.g(s.hair,"hair"), s.scale < .75, cx, cy, r, r) : null;
+  if (cut) back += cut.back;
+  else if (s.hair && s.head !== "hag" && s.head !== "bull") back += `<ellipse cx="${f1(cx)}" cy="${f1(cy + r * 0.05)}" rx="${f1(r * 1.08)}" ry="${f1(r * 1.1)}" fill="${s.hair}"/>`;
   if (s.head === "hag" && s.hair) back += `<path d="M${f1(cx - r * 1.1)} ${f1(cy - r * 0.2)} Q${f1(cx - r * 1.6)} ${f1(cy + r * 1.6)} ${f1(cx - r * 0.6)} ${f1(cy + r * 2)} L${f1(cx + r * 0.6)} ${f1(cy + r * 2)} Q${f1(cx + r * 1.6)} ${f1(cy + r * 1.6)} ${f1(cx + r * 1.1)} ${f1(cy - r * 0.2)} Q${f1(cx)} ${f1(cy - r * 1.6)} ${f1(cx - r * 1.1)} ${f1(cy - r * 0.2)} Z" fill="${s.hair}"/>`;
   if (c.back) return back + backOfHead(s, c, cx, cy, r);
   if (s.hood) back += `<path d="M${f1(cx - r * 1.25)} ${f1(cy + r * 1.1)} Q${f1(cx - r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx)} ${f1(cy - r * 1.45)} Q${f1(cx + r * 1.4)} ${f1(cy - r * 1.5)} ${f1(cx + r * 1.25)} ${f1(cy + r * 1.1)} Z" fill="${c.g(s.hood, "hood")}" stroke="${line(s.hood)}" stroke-width="1"/>`;
@@ -611,8 +616,8 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
       const narrow = s.head === "fey" ? 0.86 : 1;
       out += `<g transform="translate(${cx} ${cy}) scale(${r*narrow} ${r})">
         <path d="M-.93 -.12Q-.91 -1 0 -1Q.9 -.96 .93 -.1L.77 .51L.26 .96H-.25L-.74 .52Z" fill="${fill}" stroke="${ol}" stroke-width=".12"/>
-        <path d="M.18 -.86L.82 -.39L.85 .13L.23 .93L.49 .38L.06 .27L.28 -.2Z" opacity=".3" fill="#311727"/>
-        <path d="M-.76 -.36L-.55 -.46L-.08 -.22ZM.76 -.45L.58 -.54L.1 -.22Z" fill="#1a1721"/>
+        <path d="M.35 -.87Q1 -.19 .18 .92Q.88 .56 .89 -.1Q.86 -.68 .35 -.87Z" opacity=".3" fill="#311727"/>
+        <path d="M-.68 -.27Q-.53 -.47 -.13 -.38L-.13 -.29Q-.46 -.36 -.68 -.27M.68 -.27Q.53 -.47 .13 -.38L.13 -.29Q.46 -.36 .68 -.27" fill="#1a1721"/>
       </g>`;
       out += eyesAt(cx, cy - r * 0.08, r * 0.34, r * (s.eyes ? 0.13 : 0.115), eye, glowEyes, true);
       if (s.head === "hag") out += `<path d="M${f1(cx)} ${f1(cy)} L${f1(cx + r * 0.1)} ${f1(cy + r * 0.4)} L${f1(cx - r * 0.08)} ${f1(cy + r * 0.35)}" stroke="${ol}" stroke-width="0.9" fill="none" stroke-linejoin="round"/>`;
@@ -621,8 +626,9 @@ function headArt(s: MonsterSpec, c: Ctx, cx: number, cy: number, r: number): str
   }
   if (s.tusks) out += `<path d="M${f1(cx - r * 0.3)} ${f1(cy + r * 0.55)} L${f1(cx - r * 0.36)} ${f1(cy + r * 0.2)} L${f1(cx - r * 0.18)} ${f1(cy + r * 0.52)} Z M${f1(cx + r * 0.3)} ${f1(cy + r * 0.55)} L${f1(cx + r * 0.36)} ${f1(cy + r * 0.2)} L${f1(cx + r * 0.18)} ${f1(cy + r * 0.52)} Z" fill="#f4eedc"/>`;
   if (s.beard) out += `<path d="M${f1(cx - r * 0.8)} ${f1(cy + r * 0.1)} Q${f1(cx - r * 0.9)} ${f1(cy + r * 1.7)} ${f1(cx)} ${f1(cy + r * 2)} Q${f1(cx + r * 0.9)} ${f1(cy + r * 1.7)} ${f1(cx + r * 0.8)} ${f1(cy + r * 0.1)} Q${f1(cx)} ${f1(cy + r * 0.85)} ${f1(cx - r * 0.8)} ${f1(cy + r * 0.1)} Z" fill="${c.g(s.beard, "beard")}" stroke="${line(s.beard)}" stroke-width="0.8"/>`;
-  if (s.hair && !s.helm && !s.hood && s.head !== "hag" && s.head !== "bull") out += `<path d="M${f1(cx - r * 0.92)} ${f1(cy - r * 0.05)} Q${f1(cx - r)} ${f1(cy - r * 1.15)} ${f1(cx)} ${f1(cy - r * 1.08)} Q${f1(cx + r)} ${f1(cy - r * 1.15)} ${f1(cx + r * 0.92)} ${f1(cy - r * 0.05)} Q${f1(cx + r * 0.4)} ${f1(cy - r * 0.7)} ${f1(cx - r * 0.92)} ${f1(cy - r * 0.05)} Z" fill="${c.g(s.hair, "hair")}"/>`;
-  if (s.helm) out += `<path d="M${f1(cx - r * 0.98)} ${f1(cy - r * 0.05)} Q${f1(cx - r)} ${f1(cy - r * 1.2)} ${f1(cx)} ${f1(cy - r * 1.18)} Q${f1(cx + r)} ${f1(cy - r * 1.2)} ${f1(cx + r * 0.98)} ${f1(cy - r * 0.05)} Z" fill="${c.g(s.helm, "helm")}" stroke="${line(s.helm)}" stroke-width="1"/><path d="M${f1(cx)} ${f1(cy - r * 0.1)} L${f1(cx)} ${f1(cy + r * 0.38)}" stroke="${s.helm}" stroke-width="${f1(r * 0.18)}" stroke-linecap="round"/>`;
+  if (cut) out += cut.front;
+  else if (s.hair && !s.helm && !s.hood && s.head !== "hag" && s.head !== "bull") out += `<path d="M${f1(cx - r * 0.92)} ${f1(cy - r * 0.05)} Q${f1(cx - r)} ${f1(cy - r * 1.15)} ${f1(cx)} ${f1(cy - r * 1.08)} Q${f1(cx + r)} ${f1(cy - r * 1.15)} ${f1(cx + r * 0.92)} ${f1(cy - r * 0.05)} Q${f1(cx + r * 0.4)} ${f1(cy - r * 0.7)} ${f1(cx - r * 0.92)} ${f1(cy - r * 0.05)} Z" fill="${c.g(s.hair, "hair")}"/>`;
+  if (s.helm) out += `<path d="M${f1(cx - r * 0.98)} ${f1(cy - r * (s.playerStyle ? .48 : .05))} Q${f1(cx - r)} ${f1(cy - r * 1.2)} ${f1(cx)} ${f1(cy - r * 1.18)} Q${f1(cx + r)} ${f1(cy - r * 1.2)} ${f1(cx + r * 0.98)} ${f1(cy - r * (s.playerStyle ? .48 : .05))} Z" fill="${c.g(s.helm, "helm")}" stroke="${line(s.helm)}" stroke-width="1"/><path d="M${f1(cx)} ${f1(cy - r * (s.playerStyle ? .5 : .1))} L${f1(cx)} ${f1(cy + r * 0.38)}" stroke="${s.helm}" stroke-width="${f1(r * 0.18)}" stroke-linecap="round"/>`;
   return back + out;
 }
 

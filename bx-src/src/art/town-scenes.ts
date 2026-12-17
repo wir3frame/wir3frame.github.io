@@ -201,7 +201,7 @@ function costume(place: string, look: PcLook): PcLook {
         extras: ["apron", "spectacles"],
       };
     case "halvard":
-      return { ...look, style: "cropped", extras: ["scar", "cap"] };
+      return { ...look, style: "cropped", extras: ["cap"] };
     case "brannoc":
       return {
         ...look,
