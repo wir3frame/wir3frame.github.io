@@ -27,6 +27,8 @@ export interface Change {
   viewBefore?: PlayerView | null;
   /** Names from before and after: monsters a battle's end took out of the view keep theirs. */
   names?: Map<string, string>;
+  /** Repeat inventory results over the view when a sheet covers the log. */
+  notice?: string[];
 }
 
 const LORE_KEY = (id: string) => `bx.lore.${id}`;
@@ -49,6 +51,32 @@ const QUIET: Record<string, (cmd: AnyCommand, view: PlayerView | null, names: Ma
   wait: () => "The party waits.",
 };
 const MAX_LINES = 400;
+
+/** Some potions attach a silent effect. Describe only changes in the player view, keeping durations secret. */
+function describePotion(told: string[], outcome: CommandOutcome, viewBefore: PlayerView | null, view: PlayerView) {
+  for (const e of outcome.events) {
+    if (e.event_type !== "item_used" || !e.code.startsWith("items.potion.")) continue;
+    const id = e.target_id ?? e.character_id;
+    const drinker = view.party.find(m => m.id === id);
+    if (!drinker) continue;
+    // The drink message already names the newly identified potion. Hide its instance id.
+    const identified = told.findIndex(m => m.startsWith(e.instance_id + " is identified"));
+    if (identified >= 0) told.splice(identified, 1);
+    const potion = e.item_names[e.instance_id] ?? "potion";
+    if (e.code === "items.potion.mixed") told.unshift(`${drinker.name} drinks the ${potion}.`);
+    const previous = viewBefore?.party.find(m => m.id === id);
+    if (previous && (previous.current_hp !== drinker.current_hp || potion === "potion of healing")) {
+      told.push(`${drinker.name} has ${drinker.current_hp}/${drinker.max_hp} HP${previous.current_hp === drinker.current_hp ? " (unchanged)" : ""}.`);
+    }
+    for (const effect of view.effects) {
+      if (effect.character_id !== id || effect.kind.endsWith("_cooldown")) continue;
+      if (viewBefore?.effects.some(old => old.character_id === id && old.kind === effect.kind)) continue;
+      const label = effect.kind === "potion_sickness" ? "potion sickness" : effect.kind.replace(/^potion_(of_)?/, "").replaceAll("_", " ");
+      told.push(`${drinker.name} ${effect.kind === "potion_sickness" ? "suffers from" : "gains"} ${label}.`);
+    }
+    for (const note of e.manual) if (!told.some(m => m.includes(note))) told.push(note);
+  }
+}
 
 export class Game {
   session: SessionInfo | null = null;
@@ -134,7 +162,12 @@ export class Game {
       const area = this.areaHere();
       const newArea = area && area.id !== areaBefore?.id && area.description ? area : null;
       let described = false;
+      const inventory = cmd.command_type === "use_item" || cmd.command_type === "take_treasure" ||
+        (cmd.command_type === "use_feature" && outcome.events.some(e => e.event_type === "item_acquired"));
       const told = outcome.messages.filter(worthSaying);
+      if (cmd.command_type === "use_item" && outcome.accepted && this.view) {
+        describePotion(told, outcome, viewBefore, this.view);
+      }
       for (const m of told) {
         this.say(named(m, names), "msg");
         if (newArea && !described && m.includes(`"${newArea.name}"`)) {
@@ -148,7 +181,9 @@ export class Game {
         const quiet = QUIET[cmd.command_type]?.(cmd, this.view, names);
         if (quiet) this.say(quiet, "msg");
       }
-      for (const r of outcome.rejections) this.say(reason(r, names), "bad");
+      const refusals = outcome.rejections.map(r => reason(r, names));
+      for (const refusal of refusals) this.say(refusal, "bad");
+      const notice = inventory ? [...told.map(m => named(m, names)), ...refusals] : undefined;
       for (const e of outcome.events) {
         if (e.event_type === "encounter_started") this.surprise = { party: e.party_surprised, monsters: e.monsters_surprised };
       }
@@ -165,12 +200,12 @@ export class Game {
       ]);
       this.legal = new Set(legal.commands.map((c) => c.command_type));
       this.session = session;
-      this.emit({ before, cmd, outcome, viewBefore, names });
+      this.emit({ before, cmd, outcome, viewBefore, names, notice });
       return outcome;
     } catch (e) {
       const text = e instanceof ApiError ? (e.problem.detail ?? e.problem.title ?? e.message) : String(e);
       this.say(text, "bad");
-      this.emit({ before, cmd, outcome: null });
+      this.emit({ before, cmd, outcome: null, notice: cmd.command_type === "use_item" || cmd.command_type === "take_treasure" ? [text] : undefined });
       return null;
     } finally {
       this.busy = false;

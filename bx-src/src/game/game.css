@@ -163,6 +163,13 @@ select:hover, input[type="text"]:hover { border-color: #4a4468; }
   border: 1px solid #93754b; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--edge-light), 0 0 0 1px rgb(0 0 0 / 0.4), var(--shadow);
   z-index: 2;
 }
+.inventory-notice {
+  position: absolute; z-index: 4; bottom: 10px; left: 3%; width: 94%; max-height: 75%; overflow: auto;
+  background: rgb(13 21 29 / 0.96); border: 1px solid #93754b; border-radius: var(--radius);
+  padding: 9px 12px; box-shadow: var(--edge-light), var(--shadow); color: var(--accent-2);
+  line-height: 1.45; white-space: pre-line;
+}
+.inventory-notice button { float: right; margin-left: 8px; position: sticky; top: 0; }
 .scene h2 { margin: 0 0 6px; font-size: 18px; }
 .scene p { margin: 4px 0; font-family: var(--read); }
 .scene .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

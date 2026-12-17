@@ -207,11 +207,25 @@ export class PlayScreen {
     return party.find((m) => m.id === this.selected) ?? party.find((m) => m.current_hp > 0) ?? party[0] ?? null;
   }
 
+  private noticeTimer?: number;
+
+  private showNotice(lines?: string[]) {
+    const panel = $("inventory-notice");
+    window.clearTimeout(this.noticeTimer);
+    panel.hidden = !lines?.length;
+    if (!lines?.length) return;
+    panel.querySelector("[role=status]")!.textContent = lines.join("\n");
+    panel.scrollTop = 0;
+    panel.querySelector("button")!.onclick = () => this.showNotice();
+    this.noticeTimer = window.setTimeout(() => this.showNotice(), Math.max(7000, lines.length * 2000));
+  }
+
   private update(c: Change) {
     if (!this.game.view) return;
     const summary = summarize((c.outcome?.events ?? []) as Parameters<typeof summarize>[0]);
     if (summary) this.after = summary;
     else if (this.game.view.mode === "tactical" || this.game.view.mode === "encounter") this.after = null;
+    if (c.notice || !c.cmd || c.viewBefore?.mode !== this.view.mode || c.cmd.command_type === "move_party") this.showNotice(c.notice);
     this.grid.update(c);
     this.render(c);
     // A keyed encounter with a hand-made battlefield: send it, then draw the battle on it.

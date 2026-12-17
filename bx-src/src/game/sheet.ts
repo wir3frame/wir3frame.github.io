@@ -214,6 +214,9 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
   const equippable = (t: Carried) => (t.kind === "magic_item" ? !/\b(potion|scroll|wand|staff|rod)s?\b/i.test(t.name) : t.type === "weapon" || t.type === "armour");
   const rows = things.map((t) => {
     const acts: (HTMLElement | null)[] = [];
+    if (t.where === "pack" && t.kind === "magic_item" && /\bpotion\b/i.test(t.name) && (v.mode === "town" || can("use_item"))) {
+      acts.push(act("Drink", m.current_hp > 0 ? null : "Cannot drink now", send({ command_type: "use_item", character_id: m.id, item_id: t.ref, target_id: m.id })));
+    }
     if (t.where === "pack" && equippable(t)) acts.push(act("Equip", can("equip_item") ? null : "Not now", send({ command_type: "equip_item", character_id: m.id, item_id: t.ref } as AnyCommand)));
     if (t.where !== "pack" && t.where !== "valuable") acts.push(act("Unequip", can("unequip_item") ? null : "Not now", send({ command_type: "unequip_item", character_id: m.id, item_id: t.ref } as AnyCommand)));
     for (const id of t.where === "pack" ? t.spells ?? [] : []) {

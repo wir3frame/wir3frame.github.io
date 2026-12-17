@@ -24,9 +24,27 @@ from bxapi.app import create_app  # noqa: E402  (after the thread patch)
 from bxapi.openapi import _FixedSettings  # noqa: E402
 from bxapi.settings import ApiKey  # noqa: E402
 from osrlib.crawl.session import GameSession  # noqa: E402
+from osrlib.crawl.commands import SessionMode, UseItem  # noqa: E402
+from osrlib.crawl._magic_items import MagicItemCategory, magic_item_template  # noqa: E402
+
+
+class _TownDrink(UseItem):
+    allowed_modes = frozenset({SessionMode.TOWN})
 
 
 class _RestedSession(GameSession):
+    def execute(self, command):
+        # Route only a carried potion through the normal item handler in town.
+        # Keep the engine's consumption, time, mixing, and command replay rules.
+        if self.mode is SessionMode.TOWN and isinstance(command, UseItem):
+            member = next((m for m in self.party.members if m.id == command.character_id), None)
+            item = member.inventory.magic_item(command.item_id) if member else None
+            if item and magic_item_template(item).category is MagicItemCategory.POTION:
+                handlers = self._handler_table()
+                handlers[_TownDrink] = handlers[UseItem]
+                command = _TownDrink(**command.model_dump())
+        return super().execute(command)
+
     @classmethod
     def new(cls, *args, **kwargs):
         game = super().new(*args, **kwargs)
