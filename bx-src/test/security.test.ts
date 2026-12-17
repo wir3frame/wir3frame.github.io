@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
-import { parseJson, stringifyJson } from "../src/engine/api";
+import { type BxApi, parseJson, stringifyJson } from "../src/engine/api";
 import { verifiedResponse } from "../src/engine/integrity";
 import { preference, stringList } from "../src/game/preferences";
 import { exportBackup, importBackup } from "../src/game/backup";
@@ -72,6 +72,20 @@ it("protects installed modules and restores a labelled backup without overwritin
   expect(backup.bx).toBeTruthy();
   const invalid = { ...backup, bx: { kind: "unknown" } };
   await expect(importBackup(api, stringifyJson(invalid))).rejects.toThrow();
+  const denied = { do: "referee", command: { command_type: "use_stairs" } };
+  const events = [{ id: "arrival", trigger: { on: "town" }, steps: [
+    { do: "if", when: [], then: [], else: [denied] },
+  ] }];
+  const badModule = JSON.parse(sample);
+  badModule.bx.events = events;
+  const approve = vi.fn(() => true);
+  const before = shelf.get("bx.sidecars");
+  await expect(importModule(api, JSON.stringify(badModule), approve)).rejects.toThrow(/can't send/);
+  expect(approve).not.toHaveBeenCalled();
+  expect(shelf.get("bx.sidecars")).toBe(before);
+  expect((await api.call("get_adventure", { path: { adventure_id: original.adventureId } })).name).toBe(original.name);
+  await expect(importBackup(api, stringifyJson({ ...backup, bx: badModule.bx }))).rejects.toThrow(/can't send/);
+  expect((await api.call("list_saves", { query: {} })).items.map(s => s.id)).toEqual([save.id]);
   const copy = await importBackup(api, stringifyJson(backup.document));
   expect(copy.id).not.toBe(save.id);
   const restored = await api.call("restore_save", { path: { save_id: copy.id }, body: {} });
@@ -79,3 +93,36 @@ it("protects installed modules and restores a labelled backup without overwritin
   expect((await view(restored.id)).party).toEqual((await view(session.id)).party);
   expect((await api.call("get_save", { path: { save_id: save.id } })).label).toBe(save.label);
 }, 90000);
+
+it("rolls back only the new save if restoring its label fails", async () => {
+  const call = vi.fn(async (op: string) => {
+    if (op === "import_save") return { id: "new-save", adventure_name: "Regression town" };
+    if (op === "relabel_save") throw new Error("label storage unavailable");
+    if (op !== "delete_save") throw new Error("Unexpected call " + op);
+  });
+  // A lightweight archive stub lets this Node test exercise the post-import rollback.
+  const revisions = await import("../src/module/revisions");
+  const archive = vi.spyOn(revisions, "archive").mockResolvedValue(undefined);
+  try {
+    const document = { kind: "save", payload: { adventure: unpack(sample).adventure.payload } };
+    const text = stringifyJson({ kind: "bx-backup", version: 1, document, label: "Before" });
+    await expect(importBackup({ call } as unknown as BxApi, text)).rejects.toThrow(/label storage/);
+    expect(call.mock.calls.map(([op]) => op)).toEqual(["import_save", "relabel_save", "delete_save"]);
+    expect(call).toHaveBeenLastCalledWith("delete_save", { path: { save_id: "new-save" } });
+  } finally {
+    archive.mockRestore();
+  }
+});
+
+it("rejects oversized collections and preserves safe SVG colours and local references", () => {
+  const bx = unpack(sample).bx!;
+  const svgs = Object.fromEntries(Array.from({ length: 257 }, (_, i) => [i, "<svg></svg>"]));
+  expect(() => cleanSidecar({ ...bx, svgs })).toThrow(/pictures/);
+  expect(() => cleanSidecar({ ...bx, events: Array(4097).fill(bx.events![0]) })).toThrow(/event list/);
+  expect(() => cleanSidecar({ ...bx, set_pieces: { room: { rows: [".".repeat(257)] } } })).toThrow(/battlefield/);
+  const art = cleanSidecar({ ...bx, svgs: {
+    crest: '<svg viewBox="0 0 10 10"><circle style="fill: #deaf00; stroke: url(#rim); position: fixed"/></svg>',
+  } });
+  expect(art.svgs!.crest).toContain("fill: #deaf00; stroke: url(#rim)");
+  expect(art.svgs!.crest).not.toContain("position");
+});

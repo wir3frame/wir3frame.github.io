@@ -32,4 +32,6 @@ jobs:
       - run: diff -qr public/engine ../bx/engine
       - run: node tools/check-wheels.mjs
       - run: npm run typecheck
-      - run: npm test -- test/security.test.ts test/art-import.test.ts test/module.test.ts test/bundled.test.ts
+      - run: npm run test:security
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npm run test:security:browser

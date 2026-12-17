@@ -291,6 +291,22 @@ async function drawProjects() {
 }
 
 async function openProject(p: Project) {
+  // Older engine documents can omit empty lists. Restore their defaults in
+  // the working copy before either preview or the tree reads them.
+  const adventure = payloadOf(p.doc);
+  adventure.quests ??= [];
+  adventure.triggers ??= [];
+  adventure.monsters ??= [];
+  adventure.items ??= [];
+  adventure.spells ??= [];
+  for (const dungeon of adventure.dungeons) {
+    for (const level of dungeon.levels) {
+      level.transitions ??= [];
+      level.features ??= [];
+      level.areas ??= [];
+      for (const area of level.areas) area.features ??= [];
+    }
+  }
   project = p;
   if (p.bx) project.bx = cleanSidecar(p.bx, true);
   if (!project.bx) project.bx = emptySidecar(payloadOf(p.doc).name);

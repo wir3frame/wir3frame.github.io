@@ -11,12 +11,15 @@
     "build": "npm run vendor && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:security": "vitest run test/security.test.ts test/security-events.test.ts test/art-import.test.ts test/module.test.ts test/bundled.test.ts test/editor.test.ts test/barrow.test.ts --maxWorkers=2",
+    "test:security:browser": "node tools/security-browser.mjs"
   },
   "devDependencies": {
     "@fontsource/cinzel": "5.3.1",
     "@fontsource/nunito": "5.3.1",
     "json-schema-to-typescript": "16.0.0",
+    "playwright": "1.66.0",
     "pyodide": "314.0.8",
     "typescript": "7.0.2",
     "vite": "8.3.8",

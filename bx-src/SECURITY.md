@@ -23,3 +23,13 @@ Production HTML enforces a content security policy and no-referrer policy. Inlin
 Debug tools and labs require developer mode in production. Open Developer tools on the title screen to opt in for the tab. Turn it off on the title screen or close the tab. This is a safeguard against accidental use. Anyone controlling their own browser still controls their game.
 
 The read-only GitHub Actions workflow checks npm advisories, release-specific PyPI advisories, engine reproducibility, types and selected regression tests on matching changes and weekly. The custom bxapi wheel is built from pinned, checksum-verified source. It has no separate PyPI advisory check.
+
+## Regression tests
+
+Run these from `bx-src` after `npm ci` and `npm run vendor`.
+
+- `npm run test:security` checks document and artwork limits, nested event permissions, looping event recovery, save rollback, module replacement, the engine, and compatibility with existing adventures.
+- Install the test browser once with `npx playwright install --only-shell chromium`. On Linux build agents, include `--with-deps`.
+- `npm run test:security:browser` builds a separate production copy under `node_modules/.bx-security-build` and serves it on loopback. Chromium uses a disposable profile. The test checks startup policies, offline play, engine cache repair, editor SVG previews after reload, developer mode, and a custom adventure backup restored after replacement.
+
+The BX security workflow runs both commands on changes to BX, weekly and on manual dispatch. It uses isolated fixtures. Keep personal save files out of the repository and CI logs.
