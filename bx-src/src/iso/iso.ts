@@ -197,6 +197,8 @@ export interface IsoToken {
   opacity?: number;
   /** SVG markup with its origin at the feet; up is -y. */
   markup: string;
+  /** Optional SVG above the depth layer, anchored at this token's feet. */
+  marker?: string;
   cls?: string;
 }
 
@@ -491,7 +493,7 @@ export class IsoView {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "iso");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    svg.innerHTML = `<defs class="iso-defs"></defs><g class="iso-floor"></g><g class="iso-depth"></g><g class="iso-top"></g><g class="iso-fx"></g>`;
+    svg.innerHTML = `<defs class="iso-defs"></defs><g class="iso-floor"></g><g class="iso-depth"></g><g class="iso-top"></g><g class="iso-markers" pointer-events="none"></g><g class="iso-fx"></g>`;
     host.append(svg);
     this.svg = svg;
     new ResizeObserver(() => {
@@ -540,6 +542,7 @@ export class IsoView {
     if (!this.drawn) return this.place();
     if (order !== this.lastOrder) return this.draw(this.drawn);
     for (const t of tokens) this.placeToken(t);
+    this.placeMarkers();
   }
 
   /** Markup over everything (missiles, flashes, numbers), in screen units of the turned frame. */
@@ -592,6 +595,19 @@ export class IsoView {
   private tokenDepth(t: IsoToken) {
     const [rx, ry] = rotPoint(t.square[0] + 0.5, t.square[1] + 0.5, this.turn);
     return rx + ry;
+  }
+
+  // Reuse the token transform so walls never obscure the marker and it
+  // follows jumps, walking, rotation and zoom without a separate camera.
+  private placeMarkers() {
+    const layer = this.svg.querySelector(".iso-markers")!;
+    let markup = "";
+    for (const t of this.tokens) {
+      if (!t.marker || t.opacity === 0) continue;
+      const transform = this.tokenEls.get(t.id)!.el.getAttribute("transform");
+      markup += `<g transform="${transform}">${t.marker}</g>`;
+    }
+    layer.innerHTML = markup;
   }
 
   /** The kept element for a figure, made afresh when its markup changes, moved to its place. */
@@ -981,6 +997,7 @@ export class IsoView {
     for (const el of [...layer.querySelectorAll(".iso-slot")]) el.replaceWith(this.placeToken(toks[Number(el.getAttribute("data-slot"))]!.t));
     const live = new Set(this.tokens.map((t) => t.id));
     for (const id of [...this.tokenEls.keys()]) if (!live.has(id)) this.tokenEls.delete(id);
+    this.placeMarkers();
     this.lastOrder = this.tokenOrder();
     this.svg.querySelector(".iso-top")!.innerHTML = top;
     this.lastDrawMs = performance.now() - t0;

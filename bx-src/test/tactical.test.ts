@@ -17,6 +17,19 @@ import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
 import { closeSetPieceCells } from "../src/module/setpiece-place";
 
 describe("tactical helpers", () => {
+  it("keeps the visible actor through damage and follows successive turns during playback", () => {
+    const scene = sceneFrom({ bodies: [], combatants: [] } as never);
+    const beats = beatsFor([
+      { event_type: "combatant_moved", combatant_id: "hero", path: [[1, 1], [1, 2]] },
+      { event_type: "attack_rolled", attacker_id: "hero", defender_id: "foe", total: 18, required: 12 },
+      { event_type: "damage_dealt", attacker_id: "hero", target_id: "foe", amount: 3 },
+      { event_type: "tactical_turn", combatant_id: "foe", code: "tactical.turn.started" },
+      { event_type: "combatant_faced", combatant_id: "foe", facing: "west" },
+      { event_type: "damage_dealt", attacker_id: "foe", target_id: "hero", amount: 2 },
+    ] as never, scene);
+    expect(beats.map(b => b.actor)).toEqual(["hero", "hero", "hero", "foe", "foe"]);
+  });
+
   it("strikes with an enchanted weapon before a plain one, but still in melee before a shot", () => {
     const option = (weapon_id: string, kind: string) => ({ target_id: "m", weapon_id, ammunition_id: null, kind, range_band: null, back_stab: null });
     const best = (...attacks: unknown[]) => bestAttack({ attacks } as unknown as Parameters<typeof bestAttack>[0])?.weapon_id;

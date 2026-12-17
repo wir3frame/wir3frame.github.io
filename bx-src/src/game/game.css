@@ -431,6 +431,9 @@ select:hover, input[type="text"]:hover { border-color: #4a4468; }
 .after-battle .actions { justify-content: center; }
 .scene.wiped { border-color: var(--bad); }
 .scene.wiped h2 { color: var(--bad); }
+.fighting .hud { bottom: 10px; align-items: flex-start; }
+.fighting .hud > .compass { position: absolute; right: 0; bottom: 0; }
+.fighting #where { max-width: calc(100% - 380px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fighting .view { aspect-ratio: auto; height: 54vh; max-height: none; }
 
 
@@ -630,3 +633,25 @@ dialog.journey { width: min(440px, 94vw); color: var(--fg); }
 dialog.journey::backdrop { background: rgb(4 9 15 / .8); }
 .journey select { width: 100%; }
 .journey-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* The same white pointer and warm name highlight follow the visible turn. */
+.tg-turn-arrow { filter: drop-shadow(0 2px 2px #080e16); }
+.roster tr[aria-current="step"] .who .svgbox svg,
+.tg-current .tg-card-head .svgbox svg {
+  outline: 2px solid white;
+  outline-offset: 1px;
+  box-shadow: 0 0 10px #f5bc5899;
+}
+.roster tr[aria-current="step"] .who { color: var(--accent-2); font-weight: 700; }
+.tg-info .tg-turn-name {
+  align-self: flex-start;
+  font-size: 16px;
+  line-height: 1.25;
+  color: #ffdf96;
+  background: #3d3020;
+  border-left: 3px solid var(--accent);
+  padding: 2px 8px;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+.tg-order-item.selected { font-weight: 700; color: #ffdf96; opacity: 1; }

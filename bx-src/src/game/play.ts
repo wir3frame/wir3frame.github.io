@@ -316,6 +316,7 @@ export class PlayScreen {
           "tr",
           {
             class: m.id === sel ? "selected" : "",
+            "aria-current": this.grid.active && m.id === this.grid.actor ? "step" : undefined,
             title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
             "aria-disabled": String(!available),
             onclick: () => {
@@ -607,6 +608,7 @@ export class PlayScreen {
     if (m === "shop" || m === "magic") this.shopFeedback.reset();
     this.menu = this.menu === m || m === "move" ? null : m;
     if (this.menu === "view" && this.grid.actor) this.selected = this.grid.actor;
+    if (this.grid.active) this.drawRoster();
     if (this.menu === "shop" && !this.catalog)
       void loadCatalog(this.game.api).then(
         (c) => {

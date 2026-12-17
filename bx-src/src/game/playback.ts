@@ -89,6 +89,8 @@ export interface Scene {
 
 /** A step of the animation: `ms` long, drawn by `at` for t from 0 to 1, after `start` once. */
 export interface Beat {
+  /** The combatant performing this part of the command, including its consequences. */
+  actor?: string;
   ms: number;
   start?(s: Scene): void;
   at(s: Scene, t: number): void;
@@ -191,20 +193,27 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
 
   /** Whose turn it is, and whether they've attacked or cast in it yet. */
   let actor: string | null = null;
+  // A command can span several turns. Keep the displayed actor independent
+  // from the engine's already-advanced list of eligible party members.
+  let performing: string | undefined;
   let cause = false;
   const inRun = new Set<number>();
   for (let i = 0; i < events.length; i++) {
     const e = events[i]! as unknown as Record<string, unknown> & { event_type: string };
+    const firstBeat = beats.length;
     if (e.event_type === "tactical_turn") {
       actor = (e.combatant_id as string) ?? null;
+      performing = actor ?? undefined;
       cause = false;
     } else if (e.event_type === "attack_rolled" || e.event_type === "spell_cast" || e.event_type === "item_used" || e.event_type === "undead_turned" || e.event_type === "trap") cause = true;
     switch (e.event_type) {
       case "spell_cast": {
+        performing = e.caster_id as string;
         magic(e.spell_id as string, e.caster_id as string, (e.target_ids as string[]) ?? []);
         break;
       }
       case "item_used": {
+        performing = e.character_id as string;
         // A scroll's spell has its own spell_cast to come; a potion just goes down.
         const rest = events.slice(i + 1, i + 6) as unknown as { event_type: string; caster_id?: string }[];
         if (rest.some((x) => x.event_type === "spell_cast" && x.caster_id === e.character_id)) break;
@@ -241,11 +250,13 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
         }
         by ??= actor;
         if (!by || !by.startsWith("monster")) break;
+        performing = by;
         if (e.category === "breath") magic("breath", by, [...new Set(run)], "breath", true);
         else magic("gaze", by, [...new Set(run)], "straight", false);
         break;
       }
       case "combatant_blocked": {
+        performing = e.combatant_id as string;
         // A walk into unseen ground stopped: by a wall, or by a creature nobody could see.
         const id = e.combatant_id as string;
         const what = e.problem === "occupied" ? "someone's there!" : "blocked";
@@ -282,11 +293,13 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
         break;
       }
       case "combatant_faced": {
+        performing = e.combatant_id as string;
         const id = e.combatant_id as string;
         beats.push({ ms: 90, at: (s) => void (s.puppets.get(id) && (s.puppets.get(id)!.facing = e.facing as string)) });
         break;
       }
       case "combatant_moved": {
+        performing = e.combatant_id as string;
         const id = e.combatant_id as string;
         const path = ((e.path as Pt[]) ?? []).map((q) => [q[0], q[1]] as Pt);
         if (!path.length) break;
@@ -325,6 +338,7 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
         break;
       }
       case "combatant_left": {
+        performing = e.combatant_id as string;
         const id = e.combatant_id as string;
         beats.push({
           ms: 300,
@@ -339,6 +353,7 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
       }
       case "attack_rolled": {
         const a = e.attacker_id as string;
+        performing = a;
         const d = e.defender_id as string;
         // A flask of oil or holy water is thrown: it arcs over and bursts, on the target or beside it.
         const thrown = e.missile ? itemLook(String(e.attack_name ?? "")) : null;
@@ -431,6 +446,7 @@ export function beatsFor(all: CommandOutcome["events"], scene: Scene, aimed: Aim
         break;
       }
     }
+    for (let j = firstBeat; j < beats.length; j++) beats[j]!.actor = performing;
   }
   return beats;
 }

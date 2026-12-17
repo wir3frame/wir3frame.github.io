@@ -53,6 +53,11 @@ const FACING: Record<string, number> = { north: 0, northeast: 45, east: 90, sout
 const FACE: Record<string, [number, number]> = { north: [0, -1], northeast: [1, -1], east: [1, 0], southeast: [1, 1], south: [0, 1], southwest: [-1, 1], west: [-1, 0], northwest: [-1, -1] };
 /** A figure's height for a man-sized creature, in screen units: a square is 64 wide. */
 const FIGURE = 58;
+
+// The point is the anchor, just above the figure's HP and spell indicators.
+function turnArrow(x: number, y: number, scale = 1) {
+  return `<path class="tg-turn-arrow" pointer-events="none" aria-hidden="true" transform="translate(${x} ${y}) scale(${scale})" d="M0 0L-12 -13H-5V-23H5V-13H12Z" fill="#fff" stroke="#101921" stroke-linejoin="round" stroke-width="2.2"/>`;
+}
 /** The conditions a figure shows a mark for, and the mark. */
 const MARKS: Record<string, Parameters<typeof lingerMark>[0]> = {
   asleep: "asleep",
@@ -277,6 +282,7 @@ export class TacticalScreen {
   }
 
   get actor() {
+    if (this.show) return this.show.beats[this.show.i]?.actor ?? null;
     return this.selected;
   }
 
@@ -383,8 +389,10 @@ export class TacticalScreen {
           `<g class="tg-body" transform="translate(${(bd.square[0] + 0.5) * S} ${(bd.square[1] + 0.5) * S})">${spriteUse(this.monsterArt(bd.group_id, 26))}<title>${esc(`The body of ${names.get(bd.id) ?? "a foe"}`)}</title></g>`,
       )
       .join("");
+    const active = t.combatants.find((c) => c.id === this.actor && c.able);
+    const arrow = active ? turnArrow((active.square[0] + .5) * S, active.square[1] * S + 2, .66) : "";
     const tokens = t.combatants.map((c) => this.token(c, t, targets.has(c.id))).join("");
-    svg.innerHTML = `<g>${floor}${reachable}</g><g>${walls}</g><g>${path}</g><g>${bodies}</g><g>${tokens}</g>`;
+    svg.innerHTML = `<g>${floor}${reachable}</g><g>${walls}</g><g>${path}</g><g>${bodies}</g><g>${tokens}</g>${arrow}`;
   }
 
   /** The battlefield in isometric view: the level's wallset, lit by the party's torches. */
@@ -504,7 +512,8 @@ export class TacticalScreen {
       if (p.gone && p.opacity <= 0) continue;
       const c = t.combatants.find((x) => x.id === p.id);
       const cls = p.body ? "body" : c ? this.tokenClass(c, t, targets.has(c.id)) : `tg-tok ${p.side}`;
-      out.push({ id: p.id, square: [p.at[0] + p.lunge[0], p.at[1] + p.lunge[1]], lift: p.lift, opacity: p.opacity, cls: `${cls}${p.hit ? " hit" : ""}`, markup: this.figureMarkup(p) });
+      const { markup, marker } = this.figureMarkup(p);
+      out.push({ id: p.id, square: [p.at[0] + p.lunge[0], p.at[1] + p.lunge[1]], lift: p.lift, opacity: p.opacity, cls: `${cls}${p.hit ? " hit" : ""}`, markup, marker });
     }
     return out;
   }
@@ -514,7 +523,7 @@ export class TacticalScreen {
    * (from behind when it faces away, turned the way it faces), its hit points and the marks of what
    * holds it. A body, or a member who has fallen, lies on the floor.
    */
-  private figureMarkup(p: Puppet): string {
+  private figureMarkup(p: Puppet): { markup: string; marker?: string } {
     const v = this.game.view!;
     const m = v.party.find((x) => x.id === p.id);
     const [fx, fy] = FACE[p.facing] ?? [0, 1];
@@ -538,7 +547,7 @@ export class TacticalScreen {
     if (conditions.includes("hidden")) cls += " hidden";
     const fall = p.fall;
     const pose = fall ? ` transform="translate(${(fig.height * 0.5 * fall).toFixed(1)} 0) scale(1 ${(1 - 0.5 * fall).toFixed(2)}) rotate(${(-90 * fall).toFixed(1)})"` : "";
-    if (p.body) return `<g class="iso-body"><g${pose}>${spriteUse(fig.markup)}</g></g>`;
+    if (p.body) return { markup: `<g class="iso-body"><g${pose}>${spriteUse(fig.markup)}</g></g>` };
     const tip = `${(ux * 27).toFixed(1)},${(uy * 13.5).toFixed(1)}`;
     const wing = (sgn: number) => `${(ux * 16 - uy * 9 * sgn).toFixed(1)},${(uy * 8 + ux * 4.5 * sgn).toFixed(1)}`;
     const top = -fig.height - 8;
@@ -560,7 +569,9 @@ export class TacticalScreen {
       ? ""
       : [...new Set(conditions.map((c) => MARKS[c]).filter((k) => !!k))].map((k, i) => `<g transform="translate(${18 + i * 11} ${(top + 6).toFixed(1)})">${lingerMark(k!)}</g>`).join("");
     const name = this.game.names.get(p.id) ?? p.id;
-    return `<ellipse class="iso-shadow" rx="17" ry="8.5"/><ellipse class="tg-ring" rx="22" ry="11"/>${fall ? "" : `<polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>`}<g class="fig${cls}"${pose}>${spriteUse(fig.markup)}</g>${hp}${marks}${status}<title>${esc(name)}</title>`;
+    const casting = t?.casting.includes(p.id) || t?.disrupted.includes(p.id);
+    const marker = p.id === this.actor && !fall && !p.gone ? turnArrow(0, top - (casting ? 24 : 4)) : undefined;
+    return { marker, markup: `<ellipse class="iso-shadow" rx="17" ry="8.5"/><ellipse class="tg-ring" rx="22" ry="11"/>${fall ? "" : `<polygon class="tg-facing" points="${tip} ${wing(1)} ${wing(-1)}"/>`}<g class="fig${cls}"${pose}>${spriteUse(fig.markup)}</g>${hp}${marks}${status}<title>${esc(name)}</title>` };
   }
 
   /** Who the spell being aimed would take, in the order it takes them (sleep: the weakest first). */
@@ -577,7 +588,7 @@ export class TacticalScreen {
   }
 
   private tokenClass(c: TacticalCombatantView, t: TacticalView, targeted: boolean) {
-    return ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.selected ? "selected" : "", targeted ? "target" : ""]
+    return ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.actor ? "selected" : "", targeted ? "target" : ""]
       .filter(Boolean)
       .join(" ");
   }
@@ -638,6 +649,7 @@ export class TacticalScreen {
     const frame = () => {
       const sh = this.show;
       if (sh) {
+        const previousActor = this.actor;
         const now = (performance.now() - sh.t0) * this.speed;
         sh.scene.now = now;
         // Run the beats due by now: each starts where the last one ended.
@@ -662,6 +674,7 @@ export class TacticalScreen {
           this.raf = requestAnimationFrame(frame);
           return;
         }
+        if (this.actor !== previousActor) this.redraw();
         const t = this.t ?? sh.field;
         this.iso?.setTokens(this.sceneTokens(sh.scene, t, new Set()));
         this.iso?.setOverlay(this.spellMarkup(sh.scene.spell) + this.overlay(sh.scene.floats, now, sh.scene.missile));
@@ -843,9 +856,7 @@ export class TacticalScreen {
     const cy = (c.square[1] + 0.5) * S;
     const size = S - 8;
     const art = spriteUse(m ? iconSvg(lookFor(m.name), m.class_id, size).replace("<svg ", `<svg x="${-size / 2}" y="${-size / 2}" `) : this.monsterArt(c.group_id, size));
-    const cls = ["tg-tok", c.side, c.able ? "" : "down", c.turn_over ? "spent" : "", t.acting.includes(c.id) ? "acting" : "", c.id === this.selected ? "selected" : "", targeted ? "target" : ""]
-      .filter(Boolean)
-      .join(" ");
+    const cls = this.tokenClass(c, t, targeted);
     const hp =
       m && m.max_hp
         ? `<rect class="tg-hpbg" x="${-S / 2 + 4}" y="${S / 2 - 5}" width="${S - 8}" height="3"/><rect class="tg-hp${m.current_hp / m.max_hp < 0.34 ? " low" : ""}" x="${-S / 2 + 4}" y="${S / 2 - 5}" width="${Math.max(0, ((S - 8) * m.current_hp) / m.max_hp)}" height="3"/>`
@@ -863,7 +874,12 @@ export class TacticalScreen {
     const names = this.game.names;
     const n = (id: string | null | undefined) => (id ? (names.get(id) ?? id) : "");
     if (this.show) {
-      info.replaceChildren(h("strong", { textContent: `Round ${t.round}` }), h("span", { class: "dim", textContent: "Click or press Enter to skip" }));
+      const name = this.actor && names.get(this.actor);
+      info.replaceChildren(
+        h("strong", { textContent: `Round ${t.round}` }),
+        ...(name ? [h("strong", { class: "tg-turn-name", textContent: name })] : []),
+        h("span", { class: "dim", textContent: "Click or press Enter to skip" }),
+      );
       return;
     }
     if (!t.round_open) {
@@ -877,18 +893,19 @@ export class TacticalScreen {
     const m = this.game.view!.party.find((x) => x.id === id);
     const p = this.preview;
     const lines: (HTMLElement | string)[] = [h("strong", { textContent: `Round ${t.round}${t.phase ? ` · ${t.phase}` : ""}` })];
+    if (m) lines.push(h("strong", { class: "tg-turn-name", textContent: m.name }));
     const why = (r: Rejection | null | undefined) => (r ? reason(r, names) : "");
     const mode = this.mode;
     if (!m) {
       if (t.side_acting === "monsters") lines.push(h("span", { textContent: "The monsters act…" }));
-    } else if (p?.rejection) lines.push(h("span", { textContent: m.name }), h("span", { class: "bad", textContent: why(p.rejection) }));
+    } else if (p?.rejection) lines.push(h("span", { class: "bad", textContent: why(p.rejection) }));
     else if (mode.kind === "attack" && p) {
       const cur = this.current(t);
       const a = cur ? bestAttack(p, cur) : null;
       const body = cur && !a ? p.body_attacks.find((x) => x.target_id === cur) : null;
       const weapon = this.itemName(a?.weapon_id ?? body?.weapon_id ?? null) || "bare hands";
       const how = a ? `${a.kind}${a.range_band ? `, ${a.range_band} range` : ""}` : body ? `${body.kind}, a body` : "";
-      lines.push(h("span", { textContent: `${m.name} attacks ${n(cur)} with ${weapon} (${how})` }));
+      lines.push(h("span", { textContent: `Attack ${n(cur)} with ${weapon} (${how})` }));
       if (a?.back_stab)
         lines.push(
           h("span", {
@@ -898,7 +915,7 @@ export class TacticalScreen {
         );
       lines.push(h("span", { class: "dim", textContent: "← → choose · Enter strikes · Esc back" }));
     } else if (mode.kind === "magic") {
-      lines.push(h("span", { textContent: `${m.name}: ${this.magicLabel(mode.o)}` }));
+      lines.push(h("span", { textContent: this.magicLabel(mode.o) }));
       if (mode.o.targetCount) {
         const picks = mode.picks ?? [];
         lines.push(h("span", {}, `Missile ${picks.length + 1} of ${mode.o.targetCount} · ${n(this.current(t))}`));
@@ -930,12 +947,12 @@ export class TacticalScreen {
     } else if (mode.kind === "leave" && p) {
       const x = p.exits[mode.i];
       const e = x ? parseEdge(x.exit) : null;
-      lines.push(h("span", { textContent: `${m.name} leaves the battle by the ${e?.side ?? ""} exit (${x?.cost ?? 0} moves), and takes no further part in it.` }));
+      lines.push(h("span", { textContent: `Leave by the ${e?.side ?? ""} exit (${x?.cost ?? 0} moves) and take no further part in this battle.` }));
       lines.push(h("span", { class: "dim", textContent: `${p.exits.length > 1 ? "← → other exits · " : ""}Enter leaves · Esc stays` }));
     } else {
-      lines.push(h("span", { textContent: `${m.name}: moves left ${t.movement_left[m.id] ?? 0}` }));
+      lines.push(h("span", { textContent: `Moves left ${t.movement_left[m.id] ?? 0}` }));
       // B/X: a caster hit before their turn loses the declared spell, and has nothing else to do this round.
-      if (t.disrupted.includes(m.id)) lines.push(h("span", { class: "bad", textContent: `${m.name} was hit before casting: the spell is lost, and with it this round. Done (Space) goes on.` }));
+      if (t.disrupted.includes(m.id)) lines.push(h("span", { class: "bad", textContent: `Hit before casting. The spell and turn are lost. Press Done (Space) to continue.` }));
       else if (t.casting.includes(m.id)) lines.push(h("span", {textContent: "Choose Cast or Read in the declared magic panel below."}));
       else if (p?.attacks.length) lines.push(h("span", { textContent: `Can strike: ${[...new Set(p.attacks.map((a) => n(a.target_id)))].join(", ")}` }));
       else if (p?.move_rejection) lines.push(h("span", { class: "dim", textContent: why(p.move_rejection) }));
@@ -963,7 +980,7 @@ export class TacticalScreen {
     }
     // The card: the creature under the cursor, else the member giving orders.
     const under = this.hover ? (t.combatants.find((c) => sameSquare(c.square, this.hover!))?.id ?? null) : null;
-    const id = under ?? this.selected ?? t.combatants.find((c) => c.side === "party")?.id ?? null;
+    const id = (this.show ? null : under) ?? this.actor ?? t.combatants.find((c) => c.side === "party")?.id ?? null;
     if (id) out.push(this.card(t, id));
     out.push(this.orderPanel(t));
     this.side.replaceChildren(...out);
@@ -1006,8 +1023,8 @@ export class TacticalScreen {
       if (g?.fleeing) tags.push("fleeing");
     }
     if (c) {
-      if (t.acting.includes(id)) tags.push("acting");
-      if (c.turn_over) tags.push("turn over");
+      if (id === this.actor) tags.push("acting");
+      else if (c.turn_over) tags.push("turn over");
       if (!c.able) tags.push("down");
       if (t.delayed.includes(id)) tags.push("delayed");
       if (t.casting.includes(id)) tags.push("casting");
@@ -1018,7 +1035,7 @@ export class TacticalScreen {
     if (!m && !c) title = names.get(id) ?? id;
     return h(
       "div",
-      { class: "tg-card" },
+      { class: id === this.actor ? "tg-card tg-current" : "tg-card" },
       h("div", { class: "tg-card-head" }, pic, h("div", {}, h("strong", { textContent: title }), h("span", { class: "dim", textContent: sub }))),
       m ? hpBar(m.current_hp, m.max_hp) : null,
       h("dl", {}, ...rows.flatMap(([k, val]) => [h("dt", { textContent: k }), h("dd", { textContent: val })])),
@@ -1030,10 +1047,12 @@ export class TacticalScreen {
   private orderPanel(t: TacticalView): HTMLElement {
     const names = this.game.names;
     const ids = individualInitiative(t) ? t.order : t.combatants.filter((c) => c.side === "party").map((c) => c.id);
-    const head = !t.round_open ? "Between rounds" : individualInitiative(t) ? "Order" : t.side_acting === "monsters" ? "The monsters' turn" : "The party's turn";
+    const playing = this.show && this.actor ? this.show.scene.puppets.get(this.actor) : null;
+    const head = playing ? (playing.side === "party" ? "The party's turn" : "The monsters' turn")
+      : !t.round_open ? "Between rounds" : individualInitiative(t) ? "Order" : t.side_acting === "monsters" ? "The monsters' turn" : "The party's turn";
     const items = ids.map((id) => {
       const c = t.combatants.find((x) => x.id === id);
-      const cls = ["tg-order-item", c?.side ?? "", t.acting.includes(id) ? "acting" : "", c?.turn_over ? "spent" : "", id === this.selected ? "selected" : ""].filter(Boolean).join(" ");
+      const cls = ["tg-order-item", c?.side ?? "", t.acting.includes(id) ? "acting" : "", c?.turn_over ? "spent" : "", id === this.actor ? "selected" : ""].filter(Boolean).join(" ");
       return h("li", { class: cls, onclick: () => t.acting.includes(id) && this.select(id) }, names.get(id) ?? id);
     });
     return h("div", { class: "tg-order" }, h("strong", { textContent: head }), h("ol", {}, ...items));
