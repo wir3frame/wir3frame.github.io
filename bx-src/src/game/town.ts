@@ -223,7 +223,7 @@ export function innSheet(game: Game): HTMLElement[] {
   ];
 }
 
-const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
+const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast (3 × 2 with six)", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
 
 export function partySheet(game: Game, acting: MemberView | null): HTMLElement[] {
   const v = game.view!;

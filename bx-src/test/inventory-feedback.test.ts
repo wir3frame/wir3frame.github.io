@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import type { AnyCommand } from "../src/engine/api";
 import { cache } from "../src/game/adventures/dungeon-kit";
 import { buildProving } from "../src/game/adventures/proving-source";
 import { premadeAt, importPremade } from "../src/game/premades/pool";
@@ -8,7 +9,7 @@ import { bootNodeEngine } from "./node-engine";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("reports real potion outcomes and each member's share of room loot", async () => {
+it("reports inventory transfers, potion outcomes and each member's share of room loot", async () => {
   vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
   const { player: api } = await bootNodeEngine();
   const doc = buildProving().doc;
@@ -32,8 +33,15 @@ it("reports real potion outcomes and each member's share of room loot", async ()
   const pack = () => carriedBy(bram(), game.view!);
   let notice = "";
   game.onChange(c => { notice = c.notice?.join(" ") ?? ""; });
+  const ally = game.view!.party[1]!.id;
+  await game.send({ command_type: "give_items", character_id, recipient_id: ally, coins: { gp: 1 } } as AnyCommand);
+  expect(notice).toContain("Bram gives 1 gp in coin to Brenna.");
   const drink = (item_id: string) => game.send({ command_type: "use_item", character_id, item_id, target_id: character_id });
   const bottle = pack().find(t => t.name === "potion of healing")!;
+  await game.send({ command_type: "give_items", character_id, recipient_id: ally, item_ids: [bottle.ref] });
+  expect(notice).toContain("Bram gives a potion of healing to Brenna.");
+  await game.send({ command_type: "give_items", character_id: ally, recipient_id: character_id, item_ids: [bottle.ref] });
+  expect(notice).toContain("Brenna gives a potion of healing to Bram.");
   expect((await drink(bottle.ref))?.accepted).toBe(true);
   expect(pack().some(t => t.ref === bottle.ref)).toBe(false);
   expect(bram().current_hp).toBeGreaterThan(3);
@@ -42,12 +50,17 @@ it("reports real potion outcomes and each member's share of room loot", async ()
   expect((await drink(bottle.ref))?.accepted).toBe(false);
   expect(notice).not.toContain("drinks");
 
+  await game.send({ command_type: "set_party_columns", columns: 1 });
+  const save = await api.call("save_session", { path: { session_id: session.id }, body: { label: "Single file" } });
+  const restored = await api.call("restore_save", { path: { save_id: save.id }, body: {} });
+  await game.open(restored.id);
+  expect(game.view!.party_columns).toBe(1);
   await game.send({ command_type: "enter_dungeon", dungeon_id: "grounds" });
   await game.send({ command_type: "take_treasure", feature_id: game.view!.features_here[0]! });
   expect(notice).toContain("Bram acquires a potion, an opal, 22 gp, and 5 sp");
   expect(notice).toContain("Brenna acquires 2 torches, a dagger, 21 gp, and 4 sp");
   expect(notice).not.toContain("healing");
-  const recipient_id = game.view!.party[1]!.id;
+  const recipient_id = ally;
   await game.send({ command_type: "drop_items", character_id: recipient_id, item_ids: ["torch"] });
   await game.send({ command_type: "take_treasure", feature_id: "pile", recipient_id });
   expect(notice).toMatch(/Brenna .*torch/);

@@ -51,6 +51,9 @@ class _RestedSession(GameSession):
         # Credit the night before the adventure without advancing time or consuming supplies.
         # Each caster can prepare once per sleep. Restored games bypass this factory.
         game.sleep_count = 1
+        # Three across, two ranks for a full party. Leave saved marching orders alone.
+        if game.party.columns is None:
+            game.party.columns = min(3, len(game.party.members))
         return game
 
 

@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { premadeParty } from "./premade-party";
+import { premadeParty, SIX } from "./premade-party";
 import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
@@ -67,6 +67,20 @@ describe("tactical helpers", () => {
     expect(pathTo(preview, [0, 0], [5, 5])).toBeNull();
   });
 
+  it("keeps a Quick magic-user in position while a fighter advances", () => {
+    const t = { combatants: [
+      { id: "pc", side: "party", square: [0, 0], able: true },
+      { id: "foe", side: "monsters", square: [2, 0], able: true },
+    ] } as Parameters<typeof quickCommand>[0];
+    const p = { character_id: "pc", magic: [], attacks: [], pass_through: [],
+      moves: [{ square: [1, 0], via: [0, 0], hazards: [], cost: 2 }] } as Parameters<typeof quickCommand>[1];
+    expect(quickCommand(t, p, "magic_user")).toEqual({ command_type: "end_tactical_turn", character_id: "pc" });
+    expect(quickCommand(t, p, "fighter").command_type).toBe("move_combatant");
+    expect(quickCommand(t, { ...p, attacks: [{ kind: "melee", target_id: "foe" } as never] }, "magic_user")).toMatchObject({
+      command_type: "take_tactical_action", action: { action: "attack" },
+    });
+  });
+
   it("reads edge keys", () => {
     expect(parseEdge("3,0:west")).toEqual({ square: [3, 0], side: "west" });
     expect(parseEdge("-1,12:south")).toEqual({ square: [-1, 12], side: "south" });
@@ -103,11 +117,11 @@ describe("tactical helpers", () => {
 const SUNSTONE = fileURLToPath(new URL("./fixtures/sunstone.bxmod.json", import.meta.url));
 
 /** Install the Sunstone, start a game on its own ruleset, and walk north from the stair foot into the watch post. */
-async function toWatchPost(api: BxApi, seed: number) {
+async function toWatchPost(api: BxApi, seed: number, names?: string[]) {
   const { adventure, bx } = unpack(readFileSync(SUNSTONE, "utf8"));
   expect(bx?.ruleset?.combat_mode).toBe("tactical");
   const info = await api.call("upload_adventure", { body: adventure as unknown as Record<string, unknown> });
-  const character_ids = await premadeParty(api);
+  const character_ids = await premadeParty(api, names);
   const session = await api.call("create_session", { body: { adventure_id: info.id!, character_ids, seed, ruleset: rulesetFor(bx?.ruleset) } });
   const sid = session.id;
   const send = async (body: AnyCommand) => {
@@ -136,6 +150,22 @@ async function fight(api: BxApi, sid: string, view: PlayerView, send: (c: AnyCom
 }
 
 describe("a battle on the grid", () => {
+  it("deploys six adventurers three across in two ranks on an open field", async () => {
+    const { api } = await bootNodeEngine();
+    const { sid, view } = await toWatchPost(api, 5, SIX);
+    expect(view.party_columns).toBe(3);
+    const field = compileSetPiece({ rows: [
+      ".........", "....M....", ".........", ".........", ".........",
+      ".........", ".........", "....@....", ".........",
+    ] });
+    const laid = await sendAsReferee(api, sid, setBattlefieldCommand(field));
+    expect(laid.outcome.accepted).toBe(true);
+    const battle = tacticalOf(await api.call("get_player_view", { path: { session_id: sid } }))!;
+    const squares = battle.combatants.filter(c => c.side === "party").map(c => key(c.square)).sort();
+    expect(squares).toEqual(["3,7", "3,8", "4,7", "4,8", "5,7", "5,8"]);
+  }, 60000);
+
+
   it("fights the Sunstone's watch-post goblins to the end with Quick, and a save mid-round plays on", async () => {
     const { api } = await bootNodeEngine();
     const { sid, view, send } = await toWatchPost(api, 5);

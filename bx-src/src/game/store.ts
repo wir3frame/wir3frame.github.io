@@ -52,6 +52,11 @@ const QUIET: Record<string, (cmd: AnyCommand, view: PlayerView | null, names: Ma
 };
 const MAX_LINES = 400;
 
+function inventoryAction(cmd: AnyCommand) {
+  return cmd.command_type === "use_item" || cmd.command_type === "take_treasure" ||
+    cmd.command_type === "give_items" || (cmd.command_type === "take_tactical_action" && cmd.action.action === "give_item");
+}
+
 /** Some potions attach a silent effect. Describe only changes in the player view, keeping durations secret. */
 function describePotion(told: string[], outcome: CommandOutcome, viewBefore: PlayerView | null, view: PlayerView) {
   for (const e of outcome.events) {
@@ -162,7 +167,7 @@ export class Game {
       const area = this.areaHere();
       const newArea = area && area.id !== areaBefore?.id && area.description ? area : null;
       let described = false;
-      const inventory = cmd.command_type === "use_item" || cmd.command_type === "take_treasure" ||
+      const inventory = inventoryAction(cmd) ||
         (cmd.command_type === "use_feature" && outcome.events.some(e => e.event_type === "item_acquired"));
       const told = outcome.messages.filter(worthSaying);
       if (cmd.command_type === "use_item" && outcome.accepted && this.view) {
@@ -205,7 +210,7 @@ export class Game {
     } catch (e) {
       const text = e instanceof ApiError ? (e.problem.detail ?? e.problem.title ?? e.message) : String(e);
       this.say(text, "bad");
-      this.emit({ before, cmd, outcome: null, notice: cmd.command_type === "use_item" || cmd.command_type === "take_treasure" ? [text] : undefined });
+      this.emit({ before, cmd, outcome: null, notice: inventoryAction(cmd) ? [text] : undefined });
       return null;
     } finally {
       this.busy = false;

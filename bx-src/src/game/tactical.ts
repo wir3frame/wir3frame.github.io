@@ -180,13 +180,15 @@ export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enem
  * close in, else end the turn. The party sees every foe that isn't invisible, in the light or not,
  * so there's nobody to go looking for. It plays only what the preview offers, so it never fakes a rule.
  */
-export function quickCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
+export function quickCommand(t: TacticalView, p: TacticalTurnPreview, classId?: string): AnyCommand {
   const id = p.character_id;
   // A member who declared a spell can't strike this round: Quick casts it.
   const cast = quickCast(t, p);
   if (cast) return cast;
   const attack = bestAttack(p);
   if (attack) return attackCommand(id, attack);
+  // Magic-users defend their position. Never chase a foe into melee.
+  if (classId === "magic_user") return { command_type: "end_tactical_turn", character_id: id };
   const me = t.combatants.find((c) => c.id === id);
   const path = me ? approach(p, me, enemiesOf(t)) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
@@ -248,12 +250,12 @@ export async function quickAimedCast(api: BxApi, sessionId: string, t: TacticalV
 }
 
 /** Quick for one member: a declared spell (aimed ones need the area preview), else strike, close in or end the turn. */
-export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, p: TacticalTurnPreview): Promise<{ command: AnyCommand; area: Square[] | null }> {
+export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, p: TacticalTurnPreview, party: PlayerView["party"] = []): Promise<{ command: AnyCommand; area: Square[] | null }> {
   const cast = quickCast(t, p);
   if (cast) return { command: cast, area: null };
   const aimed = await quickAimedCast(api, sessionId, t, p).catch(() => null);
   if (aimed) return aimed;
-  return { command: quickCommand(t, p), area: null };
+  return { command: quickCommand(t, p, party.find(m => m.id === p.character_id)?.class_id), area: null };
 }
 
 export async function turnPreview(api: BxApi, sessionId: string, characterId: string, battle?: TacticalView) {
@@ -291,7 +293,7 @@ export async function quickPartyCommand(api: BxApi, sessionId: string, v: Player
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
   const id = t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
-  const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id, t))).command;
+  const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id, t), v.party)).command;
   // A move the engine took but that left the member where they were, with the movement they had
   // (it happens beside a foe on some fields): sending it again would go round for ever, so end the turn.
   const me = t.combatants.find((c) => c.id === id);
