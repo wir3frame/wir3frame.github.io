@@ -17,7 +17,7 @@ import { CreateScreen } from "./create";
 import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
-import { createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "./setup";
+import { adventureChoices, createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "./setup";
 import { TOP_LEVEL } from "./premades/levels";
 import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool";
 import { CLASS_NAMES } from "./premades/spec";
@@ -225,12 +225,8 @@ function chooseJourney(sessionId: string) {
 
 async function drawAdventures() {
   const all = await player.call("list_adventures", { query: { limit: 200 } });
-  // bxapi's built-in adventures (the Barrow) are left out: the title screen offers modules only.
-  const list = {
-    items: all.items.filter((a): a is typeof a & { id: string } => !!a.id && !a.id.startsWith("builtin-")),
-  };
-  const prev = chosen?.id ?? localStorage.getItem("bx.game.adventure");
-  const pick = list.items.find((a) => a.id === prev) ?? list.items[0];
+  const list = adventureChoices(all.items, chosen?.id ?? localStorage.getItem("bx.game.adventure"));
+  const { pick } = list;
   chosen = pick ? { id: pick.id, name: pick.name } : null;
   if (chosen) localStorage.setItem("bx.game.adventure", chosen.id);
   if (!$("sample-builder").hidden) drawSampleLevels();

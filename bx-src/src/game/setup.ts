@@ -18,6 +18,15 @@ const BUNDLED = [blackspur, lowwater, honeycomb, encore, stormrent, longyear, wa
   bx: module.bx as unknown as Sidecar,
 }));
 
+/** Pin the campaign regardless of when this browser installed it. */
+export function adventureChoices<T extends { id?: string | null; name: string }>(all: T[], previous: string | null) {
+  const campaign = wardstones.adventure.payload.name;
+  const items = all
+    .filter((a): a is T & { id: string } => !!a.id && !a.id.startsWith("builtin-"))
+    .sort((a, b) => Number(b.name === campaign) - Number(a.name === campaign));
+  return { items, pick: items.find((a) => a.id === previous) ?? items[0] };
+}
+
 /** Adventures earlier versions of BX installed on first boot and no longer ship: removed on boot. */
 const RETIRED = new Set(["The Sunstone of Wickhollow", "The Chapel Under the Hill", "The Bell of Greyfen"]);
 

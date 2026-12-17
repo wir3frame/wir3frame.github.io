@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi, afterEach } from "vitest";
 import { bootNodeEngine } from "./node-engine";
 import { unpack, sidecarFor } from "../src/module/bxmod";
-import { createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "../src/game/setup";
+import { adventureChoices, createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "../src/game/setup";
 
 afterEach(() => vi.unstubAllGlobals());
 it("retires the old module, installs each expedition once and creates a party at its advertised level", async () => {
@@ -31,3 +31,13 @@ it("retires the old module, installs each expedition once and creates a party at
   }
   expect(levels.sort()).toEqual([2, 3, 4, 5, 6]);
 }, 120000);
+
+it("pins Wardstones first while respecting a previous selection", () => {
+  const campaign = { id: "campaign", name: "The Six Wardstones of Brackenford" };
+  const other = { id: "other", name: "Another adventure" };
+  const last = { id: "last", name: "Last adventure" };
+  const all = [{ id: "builtin-barrow", name: "Barrow" }, other, last, campaign];
+  expect(adventureChoices(all, null)).toEqual({ items: [campaign, other, last], pick: campaign });
+  expect(adventureChoices(all, "other").pick).toBe(other);
+  expect(adventureChoices(all, "removed").pick).toBe(campaign);
+});
