@@ -1,3 +1,8 @@
+import { preference, stringList } from "./preferences";
+import { exportBackup, importBackup } from "./backup";
+import { carryEdition } from "../module/revisions";
+import { developerMode } from "../developer";
+import { readDocument } from "../module/guard";
 import { carryParty } from "./journey";
 // BX: boot the rules engine, then the title screen (continue, load, or start an adventure) and the
 // UA-style play screen.
@@ -23,7 +28,7 @@ import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool"
 import { CLASS_NAMES } from "./premades/spec";
 import { Game } from "./store";
 
-import { ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
+import { archiveModule, ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
 import type { Issue } from "../module/sidecar";
 
 const transport = new LocalTransport();
@@ -41,10 +46,11 @@ interface SavedParty {
   ids: string[];
 }
 const PARTIES = "bx.game.parties";
-const savedParties = (): SavedParty[] => JSON.parse(localStorage.getItem(PARTIES) ?? "[]") as SavedParty[];
+const savedParties = (): SavedParty[] => preference(PARTIES, (v): v is SavedParty[] =>
+  Array.isArray(v) && v.every(p => typeof p?.name === "string" && stringList(p.ids)), []);
 
 /** The ticked characters, in marching order. */
-let partyOrder: string[] = JSON.parse(localStorage.getItem("bx.game.party") ?? "[]") as string[];
+let partyOrder: string[] = preference("bx.game.party", stringList, []);
 
 function problem(e: unknown) {
   return e instanceof ApiError ? (e.problem.detail ?? e.problem.title ?? e.message) : e instanceof Error ? e.message : String(e);
@@ -284,9 +290,10 @@ async function drawAdventures() {
 
 /** Delete an installed adventure, and the games in progress that play it. Saved games are kept. */
 async function deleteAdventure(id: string, name: string) {
-  const sessions = (await player.call("list_sessions", { query: { limit: 200 } })).items.filter((s) => !s.ended && s.adventure_name === name);
+  const sessions = (await player.call("list_sessions", { query: { limit: 200 } })).items.filter((s) => !s.ended && s.adventure_id === id);
   const games = sessions.length ? ` Its ${sessions.length === 1 ? "game" : `${sessions.length} games`} in progress will be deleted too.` : "";
   if (!confirm(`Delete "${name}" from this browser?${games} Saved games are kept. A module you made stays in the module editor.`)) return;
+  await archiveModule(id, name);
   for (const s of sessions) await player.call("delete_session", { path: { session_id: s.id } });
   await referee.call("delete_adventure", { path: { adventure_id: id } });
   if (chosen?.id === id) chosen = null;
@@ -531,7 +538,27 @@ function drawParties(existing: string[]) {
   $("parties").replaceChildren(...(chips.length ? [h("span", { class: "hint", textContent: "Saved parties:" })] : []), ...chips, save);
 }
 
+const importButton = $<HTMLButtonElement>("restore-backup");
+const backupFile = $<HTMLInputElement>("backup-file");
+importButton.onclick = () => backupFile.click();
+backupFile.onchange = async () => {
+  const file = backupFile.files?.[0];
+  backupFile.value = "";
+  if (!file) return;
+  importButton.disabled = true;
+  try {
+    const save = await importBackup(referee, await readDocument(file, 16 * 1024 * 1024));
+    $("backup-status").textContent = `Imported ${save.label ?? save.adventure_name} as a new save.`;
+    await drawSaves();
+  } catch (e) {
+    $("backup-status").textContent = `Backup import failed. ${problem(e)}`;
+  } finally {
+    importButton.disabled = false;
+  }
+};
+
 async function drawSaves() {
+  importButton.disabled = false;
   const list = await player.call("list_saves", { query: { limit: 50 } });
   $("saves-card").hidden = !list.items.length;
   $("saves").replaceChildren(
@@ -552,11 +579,29 @@ async function drawSaves() {
           type: "button",
           textContent: "Load",
           onclick: async () => {
-            const restored = await player.call("restore_save", {
-              path: { save_id: s.id },
-              body: {},
-            });
-            await openGame(restored.id);
+            try {
+              const restored = await player.call("restore_save", { path: { save_id: s.id }, body: {} });
+              if (!restored.adventure_id) await carryEdition(s.id, restored.id);
+              await openGame(restored.id);
+            } catch (err) {
+              alert(`Couldn't load the save. The original has been kept. ${problem(err)}`);
+            }
+          },
+        }),
+        h("button", {
+          type: "button",
+          class: "quiet small",
+          textContent: "Back up",
+          "aria-label": `Back up ${s.label ?? s.adventure_name}`,
+          onclick: async () => {
+            try {
+              const text = await exportBackup(referee, s);
+              const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+              h("a", { href: url, download: `BX-${(s.label || s.adventure_name).replace(/[^a-z0-9_-]+/gi, "-")}-${s.id}.json` }).click();
+              setTimeout(() => URL.revokeObjectURL(url), 30000);
+            } catch (err) {
+              alert(`Couldn't back up this save. ${problem(err)}`);
+            }
           },
         }),
         h("button", {
@@ -598,7 +643,7 @@ function drawSampleLevels() {
 }
 const SAMPLE_PICKS = "bx.game.samplepicks";
 const sampleSlots = ((saved: unknown) =>
-  Array.isArray(saved) && saved.length === 6 && saved.every((c) => typeof c === "string" && c in CLASS_NAMES) ? (saved as string[]) : [...DEFAULT_SLOTS])(JSON.parse(localStorage.getItem(SAMPLE_PICKS) ?? "null"));
+  Array.isArray(saved) && saved.length === 6 && saved.every((c) => typeof c === "string" && Object.hasOwn(CLASS_NAMES, c)) ? (saved as string[]) : [...DEFAULT_SLOTS])(preference(SAMPLE_PICKS, stringList, []));
 $("sample-party").addEventListener("click", () => {
   const box = $("sample-builder");
   box.hidden = !box.hidden;
@@ -663,7 +708,7 @@ $("module-file").addEventListener("change", async (e) => {
   input.value = "";
   if (!file) return;
   try {
-    const r = await importModule(referee, await file.text());
+    const r = await importModule(referee, await readDocument(file), name => confirm(`Replace the installed adventure “${name}”? Existing games and saves will be kept.`));
     showIssues(r.issues, `Installed "${r.name}"${r.hasSidecar ? " with its BX events" : " (rules only, default presentation)"}.`);
     localStorage.setItem("bx.game.adventure", r.adventureId);
     chosen = { id: r.adventureId, name: r.name };
@@ -709,7 +754,11 @@ $("begin").addEventListener("click", async () => {
   }
 });
 
-Object.assign(window, { bx: { game, player, referee, openGame, showTitle } });
+if (developerMode()) Object.assign(window, { bx: { game, player, referee, openGame, showTitle } });
+if (developerMode() && import.meta.env.PROD) {
+  $("disable-dev").hidden = false;
+  $("disable-dev").onclick = () => { sessionStorage.removeItem("bx.developer"); location.reload(); };
+}
 void boot();
 
 // The title screen's banner.

@@ -63,8 +63,9 @@ export async function installBundledAdventures(api: BxApi) {
     const installed = have.items.filter((a) => a.name === name && a.id);
     if (installed.length && localStorage.getItem(DIGEST_KEY(name)) === now) continue;
     // A newer copy ships (its maps redrawn, say): overwrite the old one.
-    for (const a of installed) await api.call("delete_adventure", { path: { adventure_id: a.id! } });
     const info = await api.call("upload_adventure", { body: doc as unknown as Record<string, unknown> });
+    if (!info.id) throw new Error("Missing bundled adventure ID.");
+    for (const a of installed) if (a.id !== info.id) await api.call("delete_adventure", { path: { adventure_id: a.id! } });
     if (installed.some((a) => a.id === localStorage.getItem("bx.game.adventure")) && info.id) localStorage.setItem("bx.game.adventure", info.id);
     localStorage.setItem(DIGEST_KEY(name), now);
   }

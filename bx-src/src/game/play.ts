@@ -1,3 +1,4 @@
+import { carryEdition, edition } from "../module/revisions";
 // The UA-style play screen: viewport, party roster, text window and menu bar. Every action is a
 // bxapi command sent through the Game store; buttons the rules would refuse are greyed out with
 // osrlib's reason where the view supplies one.
@@ -169,7 +170,8 @@ export class PlayScreen {
     this.shown = 0;
     $("text").replaceChildren();
     // The module's pictures are cleaned again here, and its art choices go to the drawers.
-    const bx = useModuleArt(this.game.view ? sidecarFor(this.game.view.adventure_name) : null);
+    const session = this.game.session!;
+    const bx = useModuleArt(await edition(session.adventure_id ?? session.id, () => sidecarFor(session.adventure_name)));
     await this.learnSetPieces(bx);
     this.dialog.sidecar = bx;
     this.events = bx?.events?.length || bx?.start_text
@@ -950,8 +952,13 @@ export class PlayScreen {
         { class: "acts" },
         label,
         act("Save", null, async () => {
-          await this.game.api.call("save_session", { path: { session_id: this.game.session!.id }, body: { label: label.value || "Saved game" } });
-          this.game.say(`Saved: ${label.value || "Saved game"}.`, "info");
+          try {
+            const saved = await this.game.api.call("save_session", { path: { session_id: this.game.session!.id }, body: { label: label.value || "Saved game" } });
+            if (!saved.adventure_id) await carryEdition(this.game.session!.id, saved.id);
+            this.game.say(`Saved: ${label.value || "Saved game"}.`, "info");
+          } catch (err) {
+            alert(`Could not finish saving. Keep this game open and check browser storage. ${String(err)}`);
+          }
           this.render(null);
         }),
         act("Quit to the title", null, () => this.onQuit()),

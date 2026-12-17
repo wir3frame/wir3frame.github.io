@@ -5,6 +5,9 @@
 // folder (public/engine/), because a worker can't see the page's base URL.
 // bxapi's SQLite database lives in /data, an IndexedDB-backed folder: it is loaded at boot and written
 // back after every request that may have changed it.
+import { verifiedResponse } from "./integrity";
+declare const __ENGINE_HASHES__: Record<string, string>;
+
 import bxhostSource from "../../engine/bxhost.py?raw";
 import type { ApiRequest, ApiResponse, BootProgress, EngineInfo } from "./api";
 import { type EngineManifest, type PyodideLike, installEngine } from "./install";
@@ -71,12 +74,31 @@ function countDownloads(engineBase: string, sizes: Record<string, number>) {
 
 async function boot(engineBase: string) {
   const t0 = performance.now();
+  if (new URL(engineBase).origin !== self.location.origin) throw new Error("BX requires its local engine.");
+  const hashes = __ENGINE_HASHES__;
+  const network = self.fetch.bind(self);
+  self.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), self.location.href);
+    const path = decodeURIComponent(url.href.split("?")[0]!.slice(engineBase.length));
+    if (!url.href.startsWith(engineBase) || !Object.hasOwn(hashes, path)) throw new Error("Unknown engine resource: " + url.pathname);
+    return verifiedResponse(url.href, hashes[path]!, network, init);
+  };
   const manifest: EngineManifest = await (await fetch(new URL("manifest.json", engineBase), { cache: "no-cache" })).json();
   const done = countDownloads(engineBase, manifest.sizes ?? {});
   const pyodideBase = new URL(`${manifest.pyodideDir ?? "pyodide"}/`, engineBase).href;
-  const { loadPyodide } = (await import(/* @vite-ignore */ pyodideBase + "pyodide.mjs")) as {
-    loadPyodide(opts: { indexURL: string }): Promise<Pyodide>;
+  // Native import() bypasses fetch. Import the exact verified bytes, including
+  // the Emscripten loader, and give Pyodide its normal base for relative assets.
+  const loadModule = async (name: string) => {
+    const data = await (await fetch(pyodideBase + name)).arrayBuffer();
+    const url = URL.createObjectURL(new Blob([data], { type: "text/javascript" }));
+    try {
+      return await import(/* @vite-ignore */ url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   };
+  const [{ loadPyodide }, { default: createPyodideModule }] =
+    await Promise.all([loadModule("pyodide.mjs"), loadModule("pyodide.asm.mjs")]);
   // The wheels download while Python starts, so the bar fills as one download.
   const read = async (path: string) => {
     const res = await fetch(new URL(path, engineBase));
@@ -85,7 +107,7 @@ async function boot(engineBase: string) {
   };
   const wheels = new Map<string, Promise<Uint8Array>>(manifest.wheels.map((w) => [`wheels/${w}`, read(`wheels/${w}`)]));
   for (const p of wheels.values()) p.catch(() => {});
-  const py = await loadPyodide({ indexURL: pyodideBase });
+  const py: Pyodide = await loadPyodide({ indexURL: pyodideBase, createPyodideModule });
   const timings: Record<string, number> = { pyodide: Math.round(performance.now() - t0) };
   progress({ step: "storage" });
 

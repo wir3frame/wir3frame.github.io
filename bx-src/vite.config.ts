@@ -1,10 +1,11 @@
 import { defineConfig } from "vitest/config";
-import { serviceWorker } from "./tools/sw-plugin.mjs";
+import { serviceWorker, engineHashes, browserPolicy } from "./tools/sw-plugin.mjs";
 
 // Source lives in bx-src/; the static build lands in ../bx, which GitHub Pages serves at /bx/.
 export default defineConfig({
   base: "./",
-  plugins: [serviceWorker()],
+  plugins: [serviceWorker(), browserPolicy()],
+  define: { __ENGINE_HASHES__: JSON.stringify(engineHashes()) },
   build: {
     outDir: "../bx",
     emptyOutDir: true,

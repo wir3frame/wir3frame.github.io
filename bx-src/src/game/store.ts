@@ -1,3 +1,4 @@
+import { preference } from "./preferences";
 // The game's state: the open session, its player view and legal commands, the text log, and the
 // door lore. The screen sends every command through `send`, and redraws when told to.
 import {
@@ -125,7 +126,7 @@ export class Game {
     this.session = session;
     this.view = view;
     this.legal = new Set(legal.commands.map((c) => c.command_type));
-    this.lore = JSON.parse(localStorage.getItem(LORE_KEY(session.id)) ?? "{}") as LoreBook;
+    this.lore = preference(LORE_KEY(session.id), (v): v is LoreBook => !!v && typeof v === "object" && !Array.isArray(v), {});
     this.lines = [];
     this.surprise = null;
     this.say(view.adventure_name, "title");

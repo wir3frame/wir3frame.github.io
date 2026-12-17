@@ -1,3 +1,4 @@
+import { readDocument } from "../module/guard";
 // BX debug console: everything bxapi offers, driven by hand. Start sessions from stored characters,
 // see the legal commands and send them through forms built from their JSON Schemas, inspect the player
 // and referee views and the event log, and save, restore, export and import games.
@@ -429,7 +430,7 @@ $<HTMLInputElement>("import").onchange = (e) => {
   const file = input.files?.[0];
   if (!file) return;
   void act(null, async () => {
-    const doc = parseJson(await file.text());
+    const doc = parseJson(await readDocument(file));
     const s = await api.call("import_save", { body: doc as never });
     log(`✓ imported "${s.label ?? s.id}"`, "ok");
     input.value = "";

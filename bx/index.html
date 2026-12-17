@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; base-uri &#39;none&#39;; object-src &#39;none&#39;; form-action &#39;none&#39;; script-src &#39;self&#39;; worker-src &#39;self&#39;; connect-src &#39;self&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; media-src &#39;self&#39; blob:">
+  <meta name="referrer" content="no-referrer">
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BX</title>
-  <script type="module" crossorigin src="./assets/main-DwG1Tdsv.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <script type="module" crossorigin src="./assets/main-DvupXKAc.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/developer-Bv_fY7Xd.js">
+  <link rel="modulepreload" crossorigin href="./assets/local-engine-Dvtmpizk.js">
   <link rel="modulepreload" crossorigin href="./assets/furnishings-9_xps5ET.js">
-  <link rel="modulepreload" crossorigin href="./assets/iso-2eJ6PvkJ.js">
-  <link rel="modulepreload" crossorigin href="./assets/fx-CIAPnmP7.js">
-  <link rel="modulepreload" crossorigin href="./assets/local-engine-D6JNcp5i.js">
-  <link rel="modulepreload" crossorigin href="./assets/setup-CrJiCRFv.js">
-  <link rel="modulepreload" crossorigin href="./assets/tactical-DAwzcRVd.js">
+  <link rel="modulepreload" crossorigin href="./assets/iso-ClBe1sYI.js">
+  <link rel="modulepreload" crossorigin href="./assets/fields-C9MAq2eq.js">
+  <link rel="modulepreload" crossorigin href="./assets/fx-B-BL_X4Z.js">
   <link rel="modulepreload" crossorigin href="./assets/svg-view-cM7wk5K2.js">
-  <link rel="modulepreload" crossorigin href="./assets/pool-8M3E5BPO.js">
+  <link rel="modulepreload" crossorigin href="./assets/pictures-D2zAKywE.js">
+  <link rel="modulepreload" crossorigin href="./assets/tactical-DAwzcRVd.js">
   <link rel="modulepreload" crossorigin href="./assets/boot-bar-C3In7JEq.js">
+  <link rel="stylesheet" crossorigin href="./assets/fx-tiD0OfRl.css">
+  <link rel="stylesheet" crossorigin href="./assets/game-DSbf6Tvt.css">
   <link rel="stylesheet" crossorigin href="./assets/iso-CtvjWkUe.css">
-  <link rel="stylesheet" crossorigin href="./assets/fx-J-cWpCxS.css">
 </head>
 <body>
   <!-- Title: continue a game, load a save, or start a new one. -->
@@ -49,6 +53,9 @@
       <div class="title-col">
         <section class="card" id="continue-card">
           <h2>Continue</h2>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <button id="restore-backup" type="button" class="quiet small" disabled>Import save backup…</button>
+          <p id="backup-status" role="status" class="hint"></p>
           <ul id="sessions" class="choices"><li class="empty"><span class="grow loading">Loading games…</span></li></ul>
         </section>
         <section class="card" id="saves-card" hidden>
@@ -81,7 +88,7 @@
     <footer class="credits">
       Rules content is Open Game Content: see the <a href="LICENSE-OGL.md">Open Game License</a>.
       Rules engine: <a href="https://github.com/mmacy/bxapi">bxapi</a> and osrlib (MIT), on <a href="https://pyodide.org">Pyodide</a>.
-      See <a href="THIRD-PARTY.md">third-party notices</a>. Write your own: the <a href="edit/">module editor</a>. Developers: <a href="debug/">debug console</a>.
+      See <a href="THIRD-PARTY.md">third-party notices</a>. Write your own: the <a href="edit/">module editor</a>. <a href="debug/">Developer tools</a>. <button type="button" class="small quiet" id="disable-dev" hidden>Turn off developer mode</button>
     </footer>
   </section>
 

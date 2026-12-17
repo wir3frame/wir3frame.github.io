@@ -1,3 +1,6 @@
+import { preference, stringList } from "../game/preferences";
+import { developerMode } from "../developer";
+import { readDocument, cleanSidecar } from "../module/guard";
 // The BX module editor at /bx/edit/ (PLAN Phase 7): a module manager, the adventure's global
 // settings, a grid level editor with keying panels, live validation through osrlib, the level
 // generator, and test play from the cursor.
@@ -15,7 +18,7 @@ import { LevelIso } from "./level-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
-import { createSampleParty, installBundledAdventures, registerBundledSidecars } from "../game/setup";
+import { isBundled, createSampleParty, installBundledAdventures, registerBundledSidecars } from "../game/setup";
 import { ModuleError, copySidecar, emptySidecar, importModule, pack, sidecarFor, unpack } from "../module/bxmod";
 import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import { type Dir, edgeKey } from "../view3d/map";
@@ -170,7 +173,10 @@ function changed(redraw: "map" | "all") {
   document.title = `${payloadOf(doc()).name} · BX editor`;
   clearTimeout(saveTimer);
   $("saved").textContent = "Saving…";
-  saveTimer = window.setTimeout(() => void save(), 400);
+  saveTimer = window.setTimeout(() => void save().catch(err => {
+    $("saved").textContent = "Not saved";
+    status(`Storage error. Export the module before closing the editor. ${problem(err)}`, "bad");
+  }), 400);
   clearTimeout(checkTimer);
   checkTimer = window.setTimeout(() => void validate(), 700);
   if (redraw === "all") render();
@@ -286,6 +292,7 @@ async function drawProjects() {
 
 async function openProject(p: Project) {
   project = p;
+  if (p.bx) project.bx = cleanSidecar(p.bx, true);
   if (!project.bx) project.bx = emptySidecar(payloadOf(p.doc).name);
   undo.length = 0;
   redo.length = 0;
@@ -354,7 +361,9 @@ $("file").addEventListener("change", async (e) => {
   input.value = "";
   if (!file) return;
   try {
-    const { adventure, bx: b } = unpack(await file.text());
+    const { adventure, bx: b } = unpack(await readDocument(file));
+    const checked = await api.call("validate_adventure", { body: adventure as unknown as Record<string, unknown> });
+    if (!checked.valid && checked.errors.length) throw new Error(checked.errors[0]!.msg);
     await createProject(adventure, b);
     status(`Imported ${file.name}.`, "ok");
   } catch (err) {
@@ -398,10 +407,15 @@ async function testPlay() {
   try {
     await save();
     status("Installing the module…");
-    const r = await importModule(api, JSON.stringify(pack(doc(), bx())));
+    const mod = structuredClone(pack(doc(), bx()));
+    if (isBundled(mod.adventure.payload.name)) {
+      mod.adventure.payload.name += " (editor test)";
+      mod.bx.adventure = mod.adventure.payload.name;
+    }
+    const r = await importModule(api, JSON.stringify(mod), name => confirm(`Replace the installed copy of “${name}” for test play?`));
     const roster = await api.call("list_characters", { query: { limit: 200 } });
     const have = new Set(roster.items.map((c) => c.id));
-    let party = (JSON.parse(localStorage.getItem("bx.game.party") ?? "[]") as string[]).filter((id) => have.has(id));
+    let party = preference("bx.game.party", stringList, []).filter((id) => have.has(id));
     if (!party.length) {
       status("Making a sample party…");
       party = await createSampleParty(api);
@@ -1821,5 +1835,5 @@ async function boot() {
   setTool("select");
 }
 
-Object.assign(window, { bxEditor: { api, get project() { return project; }, change, render, payloadOf, levelOf, carve, newArea } });
+if (developerMode()) Object.assign(window, { bxEditor: { api, get project() { return project; }, change, render, payloadOf, levelOf, carve, newArea } });
 void boot();

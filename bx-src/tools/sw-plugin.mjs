@@ -34,7 +34,7 @@ export function serviceWorker() {
       const small = walk(PUBLIC).filter((f) => !f.startsWith("engine/"));
       const fresh = [...pages, ...small, "engine/manifest.json"].sort();
       const shell = [...new Set([...fresh, ...built.filter((f) => !f.endsWith(".html"))])].sort();
-      const engine = createHash("sha256").update(JSON.stringify(manifest)).digest("hex").slice(0, 12);
+      const engine = createHash("sha256").update(JSON.stringify(engineHashes())).digest("hex").slice(0, 12);
       const build = createHash("sha256")
         .update(JSON.stringify([shell, engine]))
         .digest("hex")
@@ -43,6 +43,32 @@ export function serviceWorker() {
       const code = chunk.code.replace(/(["'`])BX_FILES\1/, () => JSON.stringify(files));
       if (code === chunk.code) throw new Error("bx-service-worker: BX_FILES not found in sw.js");
       chunk.code = code;
+    },
+  };
+}
+
+// Pin the exact local engine distribution in the compiled worker. Never rely on
+// a downloaded manifest to authenticate its own contents.
+export function engineHashes() {
+  const dir = join(PUBLIC, "engine");
+  return Object.fromEntries(walk(dir).map(path => [
+    path, createHash("sha256").update(readFileSync(join(dir, path))).digest("hex"),
+  ]));
+}
+
+export function browserPolicy() {
+  const policy = [
+    "default-src 'none'", "base-uri 'none'", "object-src 'none'", "form-action 'none'",
+    "script-src 'self'", "worker-src 'self'", "connect-src 'self'", "img-src 'self' data: blob:",
+    "font-src 'self' data:", "style-src 'self' 'unsafe-inline'", "media-src 'self' blob:",
+  ].join("; ");
+  return {
+    name: "bx-page-policy", apply: "build",
+    transformIndexHtml() {
+      return [
+        { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: policy }, injectTo: "head-prepend" },
+        { tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head-prepend" },
+      ];
     },
   };
 }

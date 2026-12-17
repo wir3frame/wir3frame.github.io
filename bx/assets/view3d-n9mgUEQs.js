@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./view3d-main-DVUq2PKU.js","./svg-view-cM7wk5K2.js","./furnishings-9_xps5ET.js"])))=>i.map(i=>d[i]);
+import{n as e,r as t}from"./developer-Bv_fY7Xd.js";/* empty css              *//* empty css            */e(()=>t(()=>import(`./view3d-main-DVUq2PKU.js`),__vite__mapDeps([0,1,2]),import.meta.url));

@@ -37,6 +37,18 @@ const escAttr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").
 /** A url(#…) or #… reference that stays inside the picture; anything else is dropped. */
 function safeValue(name: string, value: string, prefix: string): string | null {
   const v = value.trim();
+  if (/[\\{}@]|\/\*|\*\//.test(v)) return null;
+  if (name === "style") {
+    const styles: string[] = [];
+    for (const declaration of v.split(";")) {
+      const colon = declaration.indexOf(":");
+      const property = declaration.slice(0, colon).trim().toLowerCase();
+      if (colon < 1 || !ATTRS.has(property) || ["style", "id", "href", "xmlns"].includes(property)) continue;
+      const safe = safeValue(property, declaration.slice(colon + 1), prefix);
+      if (safe) styles.push(property + ": " + safe);
+    }
+    return styles.join("; ") || null;
+  }
   if (/javascript:|data:|vbscript:|expression\s*\(|@import|<|behaviou?r\s*:/i.test(v)) return null;
   if (name === "href" || name === "xlink:href") return /^#[\w.-]+$/.test(v) ? `#${prefix}${v.slice(1)}` : null;
   if (name === "id") return /^[\w.-]+$/.test(v) ? `${prefix}${v}` : null;
@@ -46,7 +58,7 @@ function safeValue(name: string, value: string, prefix: string): string | null {
     if (!/^#[\w.-]+$/.test(target)) bad = true;
     return `url(#${prefix}${target.slice(1)})`;
   });
-  return bad ? null : out;
+  return bad || /url\s*\(/i.test(out.replace(/url\(#[\w.-]+\)/gi, "")) ? null : out;
 }
 
 /** Decode the few entities attribute values use, so checks see the real text. */
@@ -65,6 +77,7 @@ const decode = (s: string) =>
  * there is no <svg> root or it is too big. `prefix` should be unique per picture.
  */
 export function sanitizeSvg(source: string, prefix: string): string {
+  if (!/^[\w.-]*$/.test(prefix)) throw new SvgRejected("Invalid picture prefix.");
   if (source.length > MAX_SVG) throw new SvgRejected(`The picture is too big (over ${MAX_SVG / 1000} kB).`);
   // Comments, processing instructions, doctypes and CDATA go first.
   let s = source.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?[\s\S]*?\?>/g, "").replace(/<!DOCTYPE[\s\S]*?>/gi, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
@@ -75,7 +88,7 @@ export function sanitizeSvg(source: string, prefix: string): string {
   const stack: string[] = [];
   // Depth inside a dropped element: its whole subtree (text included) goes.
   let dropping = 0;
-  const tag = /<(\/?)([a-zA-Z][\w:.-]*)((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)|(<)/g;
+  const tag = /<(\/?)([a-zA-Z][\w:.-]*)((?:[^<>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)|(<)/g;
   for (let m = tag.exec(s); m; m = tag.exec(s)) {
     const [, close, rawName, attrText, selfClose, text, stray] = m;
     if (stray) continue;
@@ -90,7 +103,7 @@ export function sanitizeSvg(source: string, prefix: string): string {
         dropping--;
         continue;
       }
-      const i = stack.lastIndexOf(name);
+      const i = stack.lastIndexOf(CAMEL[name] ?? name);
       if (i < 0) continue;
       while (stack.length > i) out.push(`</${stack.pop()}>`);
       if (!stack.length) break;

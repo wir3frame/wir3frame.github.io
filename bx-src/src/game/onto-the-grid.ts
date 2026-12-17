@@ -1,3 +1,4 @@
+import { carryEdition } from "../module/revisions";
 // Games begun before BX fought every battle on the grid keep the rules they started with: a session's
 // ruleset can't be changed. So an old game is moved over when it's opened: saved, its save document's
 // ruleset set to grid battles, and restored as a new session in place of the old one. A fight under way
@@ -34,6 +35,7 @@ export async function ontoTheGrid(api: BxApi, sessionId: string): Promise<Moved 
   const restored = await api.call("restore_save", { path: { save_id: imported.id }, body: {} as never });
   // The new session takes the old one's name, and the old one and the two saves made on the way go.
   const old = await api.call("get_session", { path });
+  await carryEdition(old.adventure_id ?? sessionId, restored.id);
   if (old.name) await api.call("rename_session", { path: { session_id: restored.id }, body: { name: old.name } }).catch(() => undefined);
   for (const id of [save.id, imported.id]) await api.call("delete_save", { path: { save_id: id } }).catch(() => undefined);
   await api.call("delete_session", { path });

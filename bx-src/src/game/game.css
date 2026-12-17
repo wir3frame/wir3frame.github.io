@@ -662,3 +662,7 @@ dialog.journey::backdrop { background: rgb(4 9 15 / .8); }
   overflow-wrap: anywhere;
 }
 .tg-order-item.selected { font-weight: 700; color: #ffdf96; opacity: 1; }
+
+#backup-status:empty { display: none; }
+#saves li { flex-wrap: wrap; }
+#saves .grow { min-width: min(145px, 100%); overflow-wrap: anywhere; }

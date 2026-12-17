@@ -93,6 +93,10 @@ sw.addEventListener("fetch", (e) => {
   if (rel === null) return;
   const key = new URL(rel, ROOT).href; // without its query: "?v=2" busts the HTTP cache, not this one
   const engine = rel.startsWith("engine/") && rel !== "engine/manifest.json";
+  if (req.cache === "reload" && rel.startsWith("engine/")) {
+    e.respondWith(networkFirst(req, key, engine ? ENGINE : SHELL));
+    return;
+  }
   if (req.mode === "navigate" || FRESH.has(rel)) e.respondWith(networkFirst(req, key, SHELL));
   else e.respondWith(cacheFirst(req, key, engine ? ENGINE : SHELL));
 });

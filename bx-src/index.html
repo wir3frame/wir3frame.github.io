@@ -38,6 +38,9 @@
       <div class="title-col">
         <section class="card" id="continue-card">
           <h2>Continue</h2>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <button id="restore-backup" type="button" class="quiet small" disabled>Import save backup…</button>
+          <p id="backup-status" role="status" class="hint"></p>
           <ul id="sessions" class="choices"><li class="empty"><span class="grow loading">Loading games…</span></li></ul>
         </section>
         <section class="card" id="saves-card" hidden>
@@ -70,7 +73,7 @@
     <footer class="credits">
       Rules content is Open Game Content: see the <a href="LICENSE-OGL.md">Open Game License</a>.
       Rules engine: <a href="https://github.com/mmacy/bxapi">bxapi</a> and osrlib (MIT), on <a href="https://pyodide.org">Pyodide</a>.
-      See <a href="THIRD-PARTY.md">third-party notices</a>. Write your own: the <a href="edit/">module editor</a>. Developers: <a href="debug/">debug console</a>.
+      See <a href="THIRD-PARTY.md">third-party notices</a>. Write your own: the <a href="edit/">module editor</a>. <a href="debug/">Developer tools</a>. <button type="button" class="small quiet" id="disable-dev" hidden>Turn off developer mode</button>
     </footer>
   </section>
 
