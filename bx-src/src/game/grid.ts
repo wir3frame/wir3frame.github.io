@@ -1639,7 +1639,7 @@ export class TacticalScreen {
     }
     if (k === "enter") return (void this.confirm(), true);
     if (k === "escape") return (this.cancel(), true);
-    if (/^[1-6]$/.test(k) && !e.code.startsWith("Numpad")) {
+    if (/^[1-9]$/.test(k) && !e.code.startsWith("Numpad")) {
       const id = t.acting[Number(k) - 1];
       if (id) this.select(id);
       return !!id;

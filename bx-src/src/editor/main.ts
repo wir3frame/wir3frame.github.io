@@ -74,6 +74,7 @@ import {
   transitionsAt,
   unassign,
 } from "./model";
+import { MAX_CHARACTERS } from "../game/company";
 import { type Project, deleteProject, getProject, listProjects, newProjectId, putProject } from "./projects";
 
 // The engine's files sit beside the game, one folder up.
@@ -438,7 +439,7 @@ async function testPlay() {
       party = await createSampleParty(api);
       localStorage.setItem("bx.game.party", JSON.stringify(party));
     }
-    const s = await api.call("create_session", { body: { adventure_id: r.adventureId, character_ids: party.slice(0, 6), name: `Test: ${r.name}`, ruleset: bx().ruleset ?? null } });
+    const s = await api.call("create_session", { body: { adventure_id: r.adventureId, character_ids: party.slice(0, MAX_CHARACTERS), name: `Test: ${r.name}`, ruleset: bx().ruleset ?? null } });
     if (view === "level" && selected) {
       const placed = await api.call("send_command", {
         path: { session_id: s.id },
@@ -1754,7 +1755,7 @@ function drawSettings() {
       ),
       row(
         field("Fewest members", num(party.min_size, (v) => change(() => void (party.min_size = v)), { min: 1, max: 6, blank: true })),
-        field("Most members", num(party.max_size, (v) => change(() => void (party.max_size = v)), { min: 1, max: 6, blank: true }), "BX parties have at most six."),
+        field("Most members", num(party.max_size, (v) => change(() => void (party.max_size = v)), { min: 1, max: 6, blank: true }), "BX parties have at most six characters. Hirelings come on top."),
       ),
     ),
     section(

@@ -221,8 +221,27 @@ export function approach(t: TacticalView, p: TacticalTurnPreview, me: TacticalCo
     return { move, near: near(move.square), foes: foes.length, friends: Math.max(0, ...foes.map((e) => helped.get(e.id)!)) };
   });
   const best = ranked.sort((a, b) => a.near - b.near || a.foes - b.foes || b.friends - a.friends || a.move.cost - b.move.cost)[0]?.move;
-  if (!best || near(best.square) >= near(me.square)) return null;
-  return pathTo(p, me.square, best.square);
+  if (best && near(best.square) < near(me.square)) return pathTo(p, me.square, best.square);
+  return feelOnward(t, p, me, near);
+}
+
+/** With no light and no nearer square in view: a walk into the dark, to the square nearest a foe. */
+function feelOnward(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView, near: (s: Square) => number): Square[] | null {
+  if (!t.seen) return null;
+  const far = Math.floor(t.movement_left[p.character_id] ?? 0);
+  const taken = new Set(t.combatants.map((c) => key(c.square)));
+  const squares: Square[] = [];
+  for (let dx = -far; dx <= far; dx++)
+    for (let dy = -far; dy <= far; dy++) {
+      const to: Square = [me.square[0] + dx, me.square[1] + dy];
+      if (near(to) < near(me.square) && !taken.has(key(to))) squares.push(to);
+    }
+  squares.sort((a, b) => near(a) - near(b));
+  for (const to of squares) {
+    const walk = darkPath(t, p, me.square, to);
+    if (walk) return walk.path;
+  }
+  return null;
 }
 
 /**
@@ -247,7 +266,7 @@ function quickAttack(t: TacticalView, p: TacticalTurnPreview) {
 /**
  * Quick: the command a plain fighter would give a member now: strike if someone is in reach, else
  * close in (unless they `hold`), else end the turn. The party sees every foe that isn't invisible, in the
- * light or not, so there's nobody to go looking for. It plays only what the preview offers, so it never
+ * light or not, so there's nobody to go looking for, but the way there may be dark. It plays only what the preview offers, so it never
  * fakes a rule.
  */
 export function quickCommand(t: TacticalView, p: TacticalTurnPreview, hold = false): AnyCommand {

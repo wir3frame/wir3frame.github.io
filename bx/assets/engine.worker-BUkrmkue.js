@@ -53,7 +53,7 @@ class _RestedSession(GameSession):
         # Credit the night before the adventure without advancing time or consuming supplies.
         # Each caster can prepare once per sleep. Restored games bypass this factory.
         game.sleep_count = 1
-        # Three across, two ranks for a full party. Leave saved marching orders alone.
+        # Three across: two ranks for six characters, three with three hirelings. Leave saved marching orders alone.
         if game.party.columns is None:
             game.party.columns = min(3, len(game.party.members))
         return game
@@ -67,20 +67,28 @@ reach this server. The editor and debug tools use the referee role; play uses th
 _app = None
 
 
-MAX_PARTY = 6
-"""BX keeps parties to six members, NPCs included, so the roster and battle screens stay readable."""
+MAX_CHARACTERS = 6
+"""A BX game starts with at most six characters."""
+MAX_PARTY = 9
+"""With at most three hirelings beside them: three ranks of three, which the roster and battle screens can show."""
 
 
-def start(database: str = ":memory:", client: str = "bx", max_party: int = MAX_PARTY) -> dict[str, Any]:
+def start(database: str = ":memory:", client: str = "bx", max_party: int | None = None) -> dict[str, Any]:
     """Build the bxapi app over \`database\` (a file path, or ":memory:"). \`client\` is the API client name
     bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with.
 
-    \`max_party\` replaces bxapi's own limit of 20 members, so a bigger party gets bxapi's own
-    422 \`party_invalid\`: at session creation and for an \`add_member\` command alike."""
+    BX's limits replace bxapi's own 20 members, so a bigger party gets bxapi's own 422 \`party_invalid\`:
+    MAX_CHARACTERS when a session is created, MAX_PARTY when a command adds a member. bxapi can't tell a
+    hireling from a character until after they join, so the client keeps the two counts apart
+    (src/game/company.ts). \`max_party\` sets both limits instead, for the conformance test."""
     global _app
+    import bxapi.routers.meta
+    import bxapi.routers.sessions
     import bxapi.session_manager
 
-    bxapi.session_manager.MAX_PARTY_SIZE = max_party
+    # Each module has its own copy of the constant: the sessions router checks new sessions with its own.
+    bxapi.session_manager.MAX_PARTY_SIZE = bxapi.routers.meta.MAX_PARTY_SIZE = max_party or MAX_PARTY
+    bxapi.routers.sessions.MAX_PARTY_SIZE = max_party or MAX_CHARACTERS
     bxapi.session_manager.GameSession = _RestedSession if client == "bx" else GameSession
     keys = (
         ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),

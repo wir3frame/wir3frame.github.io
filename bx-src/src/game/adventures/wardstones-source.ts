@@ -485,14 +485,14 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     };
     const pieces: Site["pieces"] = {
       A: ["The wet ledge inside the outfall arch, a rat's tail nailed over it.", [",..%", "....", "@...", "..M,"]],
-      B: ["The cistern's ring of ledges round black water; the rats swarm out of the middle.", ["@.....;.", "..~~~~..", ".~~~~~~.", ".~~M~~~.", "..~~~~..", "%.;....%"]],
+      B: ["The cistern's ring of ledges round black water; the rats swarm out of the middle.", ["..@...;.", "..~~~~..", ".~~~~~~.", ".~~M~~~.", "..~~~~..", "%.;....%"]],
       C: ["The plank gate across the guardroom; the kobolds behind it bang their pot.", ["......", "XX.XX.", "..M...", "......", "...@..", "......"]],
-      D: ["Giant mushrooms in rows, the shrieker among them; the dead adventurer under the biggest.", ["F....F", "..M...", "......", "...%..", ".F....", "...@.."]],
-      E: ["Stepping stones across the waist-deep pool; the toads squat in the middle.", ["~,~~,~~@", "~~M~~,~.", "~,~~,~~.", ",~~~,~~~"]],
+      D: ["Giant mushrooms in rows, the shrieker among them; the dead adventurer under the biggest.", ["F....F", "..M...", "......", "...%..", ".F.@..", "......"]],
+      E: ["Stepping stones across the waist-deep pool; the toads squat in the middle.", ["~,~~,~@~", "~~M~~,~.", "~,~~,~~.", ",~~~,~~~"]],
       F: ["Kobold nests of rags and straw down the cellar; their hoard heaped by the east wall.", [";=;..;=X", "=;.M.;;X", "@.....;=", ";=;.=;;;", "=;..;;=;", ";;=..=;;"]],
       G: ["Stacked casks and the smugglers' table.", ["OO.X", "O...", "..T@", "M.T."]],
-      H: ["The brick altar heaped with ash under the black hand; alcoves either side where the skeletons stood.", ["..AA..", "B.M..B", "......", "%....%", "......", "..@..."]],
-      I: ["Skrit's throne of broken chairs on the north wall, candles all round, and the four drains' mouths.", ["B..XX..B", "...M....", "%.,...,.", "...,...@", ".,....,.", "B......B"]],
+      H: ["The brick altar heaped with ash under the black hand; alcoves either side where the skeletons stood.", ["..AA..", "B.M..B", "......", "%....%", "..@...", "......"]],
+      I: ["Skrit's throne of broken chairs on the north wall, candles all round, and the four drains' mouths.", ["B..XX..B", "...M....", "%.,...,.", "...,..@.", ".,....,.", "B......B"]],
       J: ["The guild's chests and Skrit's plunder.", ["XX.X", "....", "M...", "..@."]],
     };
     site(d, l, { id: d.id, map, rooms, links, pieces, entrance: [11, 20], exit: "south" });
@@ -730,15 +730,15 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     };
     const pieces: Site["pieces"] = {
       A: ["The end of the woodcutters' road: great oak trunks and the gnolls' totem.", ["P....P", "..,...", ".M..;.", "...,..", "P..@.P", "..;..."]],
-      B: ["The dead oak in the middle of the clearing, its gibbet chains on the ground below.", ["..;..;..", ".P.PP.M.", "..~PP~..", "@..;...."]],
-      C: ["Leaves and bones under the fallen oak.", [";%;.%.", "%;M;..", ";;...@", ";%;...", "%;;.;.", ";.%;;%"]],
-      D: ["The gnolls' fire pit and spit in the middle, hide shelters round the edge, their loot by the fire.", ["=;.=..;=..", "..T..H....", ";..M..H.=.", "@........;", "..=.XX..=.", ";=..XX...."]],
-      E: ["The web-hung tunnel through the brambles.", ["*,*,,*", ",*M*.,", "@..,*.", "*,,*,*"]],
+      B: ["The dead oak in the middle of the clearing, its gibbet chains on the ground below.", ["..;..;..", ".P.PP.M.", "..~PP~..", ".@.;...."]],
+      C: ["Leaves and bones under the fallen oak.", [";%M.%.", "%;;;..", ";;...@", ";%;...", "%;;.;.", ";.%;;%"]],
+      D: ["The gnolls' fire pit and spit in the middle, hide shelters round the edge, their loot by the fire.", ["=;.=..;=..", "..T.MH....", ";.....H.=.", ".@.......;", "..=.XX..=.", ";=..XX...."]],
+      E: ["The web-hung tunnel through the brambles.", ["*M*,,*", ",*,*.,", ".@.,*.", "*,,*,*"]],
       F: ["The great hollow oak on the north side, braziers of the gnolls' fires beside it.", ["..PPPP...B", "..PPPP....", "%...M....%", "..........", "B..;...@..", "...;.....,"]],
       G: ["Nettle's crooked hut, her hearth and table, and the hives along the hedge.", ["TT..H..O", "......OO", "..M.....", "*......*", "...@....", "O.,..,.."]],
-      H: ["Ferns and leaf mould in the dell, the beech roots on the north side.", ["%;;.P.", ";M;...", ";;...@", "P..,.."]],
+      H: ["Ferns and leaf mould in the dell, the beech roots on the north side.", ["%;;.P.", ";M;...", ";;..@.", "P..,.."]],
       I: ["Toadstools as tall as children, in rows.", ["F.F..F.F", "........", ".F.M..F.", "........", "F..@..F.", "..F...F."]],
-      J: ["The smoking clamps and the prisoners' pen of stakes.", ["~.;;.~", "....M.", "XX....", "......", ".@..XX", "~....."]],
+      J: ["The smoking clamps and the prisoners' pen of stakes.", ["~.;;.~", "....M.", "XX....", ".@....", "....XX", "~....."]],
     };
     site(d, l, { id: d.id, map, rooms, links, pieces, entrance: [15, 18], exit: "south" });
     l.wandering = wandering("thornwood", "Thornwood wanderers", [
@@ -1030,10 +1030,10 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     const pieces: Site["pieces"] = {
       A: ["The standing stones of the barrow's mouth.", ["S....S", "..%...", ".M....", "..@..."]],
       B: ["Shields on the walls, skeletons' niches, and two rows of pillars down the hall.", ["S.S.S.S.S.", "..........", "P...M...P.", "..........", "P...@...P.", "%........%"]],
-      C: ["The embalmers' stone tables.", ["TT..TT", "......", "..M...", "T....T", "......", "..@..."]],
-      D: ["Bones tumbled across the floor into the pit.", ["%%,%%.", "%.M..%", ",%...,", "%..%..", ".,...@", "%%...."]],
-      E: ["Bones heaped against the skull walls.", ["%%%%%%", "%.M..%", "%....@", "%%,%%%"]],
-      F: ["The veiled stone mourners along both walls.", ["S.S.S.", "......", "..M...", "......", "...@..", "S.S.S."]],
+      C: ["The embalmers' stone tables.", ["TT..TT", ".M....", "......", "T....T", "..@...", "......"]],
+      D: ["Bones tumbled across the floor into the pit.", ["%%,%%.", "%.M..%", ",%...,", "%..%..", ".,.@..", "%%...."]],
+      E: ["Bones heaped against the skull walls.", ["%%%%%%", "%M...%", "%...@.", "%%,%%%"]],
+      F: ["The veiled stone mourners along both walls.", ["S.S.S.", "......", "..M...", "......", "..@...", "S.S.S."]],
       G: ["The old altar under the black hand, braziers of grey candles, and the chapel benches.", ["B.AA..B.", "...M....", "%.....%.", "........", "...@....", "TT....TT"]],
       H: ["The knights' biers in two rows.", ["AA..AA", "......", "..M...", "......", "AA.@AA", "......"]],
       I: ["The great sarcophagus under its canopy, braziers in the corners, statues of the king either side.", ["B...AA...B", "....AA....", "S...M....S", "..........", "P...@....P", ".........."]],
@@ -1286,10 +1286,10 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       A: ["Icicles over the cave mouth, snow drifted in.", [",....,", "..M...", "....,.", "..@..."]],
       B: ["The frozen waterfall's wall of ice at the north-west, broken ice on the floor.", ["PPPP...,....", "..........,.", "...M........", "............", ",.....@.....", "..,........."]],
       C: ["The wreck of the dwarves' camp: crates, a table, a barrel of supplies.", ["XX..T.", "......", "%.M..%", "......", "..@..X", "O....."]],
-      D: ["Frost-stiff webs across the crevasse.", ["**,.**", "*.M.,*", "....*@", "*,**.*"]],
+      D: ["Frost-stiff webs across the crevasse.", ["**,.**", "*M..,*", "....@*", "*,**.*"]],
       E: ["The narrow bridge of ice over the chasm; rock edges drop away either side.", ["##........", "#...M....#", "@.........", "........##"]],
-      F: ["Fish bones and old snow in the den.", ["%%.%..", ".M..,.", "%....@", "..%..."]],
-      G: ["The wolves' warm, low cave.", ["%..%..", ".M....", "....,@", "%.,..."]],
+      F: ["Fish bones and old snow in the den.", ["M%.%..", ".%..,.", "%..@..", "..%..."]],
+      G: ["The wolves' warm, low cave.", ["%..%..", ".M....", "....@,", "%.,..."]],
       H: ["Crystal spires growing from the floor.", ["S..S..", "...M..", ".S..S.", "......", "S..@.S", "......"]],
       I: ["Meat on hooks of ice, chains hanging, bones underfoot.", ["~%~..%~.", "%...%...", "..M.....", "....%..%", "...@....", "%~....~%"]],
       J: ["Ulvar's fire, bedrolls round it, crates of supplies.", ["=.=.H.=.", "........", "X..M...X", "........", "...@..==", "XX......"]],
@@ -1605,18 +1605,18 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     const pieces: Site["pieces"] = {
       A: ["The gate's vault, pillars either side.", ["P....P", "..M...", "......", "P.@..P"]],
       B: ["Barrels and crates in the castle yard; the ogres' cart by the north wall.", ["O.O....X.X...O", "..............", "...M.....,....", "..............", "X.....@......O", "OO..........XX"]],
-      C: ["Smouldering straw and bones in the kennels.", ["%;;%;;", ";;;M;;", "@..;;%", ";;%;;;"]],
+      C: ["Smouldering straw and bones in the kennels.", ["%;;%;;", ";;;;M;", ".@.;;%", ";;%;;;"]],
       D: [
         "The long feasting table down the middle, braziers in the corners, pillars along the walls.",
         ["B..TTTTTTTT..B", "..............", "P....M.......P", "..............", "P......@.....P", "B............B"],
       ],
-      E: ["The overturned altar, braziers, statues of saints.", ["..AA..", "B.M..B", "......", "S....S", "......", "..@..."]],
+      E: ["The overturned altar, braziers, statues of saints.", ["..AA..", "B.M..B", "......", "S....S", "..@...", "......"]],
       F: ["Statues of the medusa's victims among the wild yews.", ["S..S..S.", "........", ".S..M.S.", "........", "S..@..S.", "...S...."]],
-      G: ["Weapon racks and armour stands.", ["XX..XX", "......", "S.M..S", "......", "TT.@TT", "......"]],
+      G: ["Weapon racks and armour stands.", ["XX..XX", ".M....", "S....S", "...@..", "TT..TT", "......"]],
       H: ["The merlons along the wall-walk.", ["P...P...P...P...P...P.", "......................", "...M..........@.......", "P...P...P...P...P...P."]],
       I: ["Varn's table, his war chest and braziers in the solar, statues of the old lords.", ["B..TT....B", "..........", "S...M....S", "..........", "....@.....", "B..XX....B"]],
       J: ["The coffers.", ["XXOO.X", "......", "M....@", "XX..OO"]],
-      K: ["Chains on the cell walls.", ["~.~.~.", ".M....", "....,@", "~.~.~."]],
+      K: ["Chains on the cell walls.", ["~.~.~.", ".M....", "....@,", "~.~.~."]],
     };
     site(d, l, { id: d.id, map, rooms, links, pieces, entrance: [11, 20], exit: "south" });
     l.wandering = wandering("varnholt", "Varnholt wanderers", [
@@ -1885,9 +1885,9 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     const pieces: Site["pieces"] = {
       A: ["Ash and glassy rubble in the lava tube.", [",..,..", "..M..,", ",.....", "..@..,"]],
       B: ["The black glass bridge across the lava river; the river's banks are impassable rock.", ["##......##", "#........#", "....M.....", "..........", "#...@....#", "##......##"]],
-      C: ["The fire pools.", ["~~..~~", "~~M.~~", "~~...@", "~~..~~"]],
+      C: ["The fire pools.", ["~~..~~", "~M~.~~", "~~..@.", "~~..~~"]],
       D: ["Anvils and the lava-fed hearths; crates of blackened swords.", ["N.HH.N.OO.", "...M......", "....@.....", "XX....N.XX"]],
-      E: ["The kneeling statues along both walls.", ["S.S.S.S.", "...M....", "@.......", "........", "..,.....", "S.S.S.S."]],
+      E: ["The kneeling statues along both walls.", ["S.SMS.S.", "........", "@.......", "........", "..,.....", "S.S.S.S."]],
       F: ["The brass altar and its great chains, pillars down the hall.", ["~..AA..~..", "..........", "P...M....P", "..........", "P...@....P", "~........~"]],
       G: ["The heroes' biers.", ["AA..AA..", "........", "%..M...%", "........", "AA.@..AA", "%......%"]],
       H: ["Fenwright's table and bench, and his statue.", ["T..TT.", "M.....", ".....@", "S....S"]],

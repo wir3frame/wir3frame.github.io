@@ -15,7 +15,7 @@ export interface HostResponse {
   body: string;
 }
 
-/** `maxParty` overrides BX's six-member limit: the conformance test checks bxapi as published, with its 20. */
+/** `maxParty` overrides BX's limits of six characters and nine members: the conformance test checks bxapi as published, with its 20. */
 export async function bootNodeEngine(database = ":memory:", client = "bx", maxParty?: number) {
   const manifest = JSON.parse(await readFile(join(ENGINE, "manifest.json"), "utf8")) as EngineManifest;
   const py = await loadPyodide({ indexURL: join(ENGINE, manifest.pyodideDir) + "/" });

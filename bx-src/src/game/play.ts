@@ -19,6 +19,7 @@ import { prepareForm } from "./preparation";
 import { characterSheet } from "./sheet";
 import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
+import { characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { roomShell } from "../iso/room";
@@ -340,32 +341,38 @@ export class PlayScreen {
   private drawRoster() {
     const battle = this.grid.active && this.menu !== "view";
     const sel = battle ? this.grid.actor : this.member?.id;
-    $("roster").replaceChildren(
-      ...this.view.party.map((m) => {
-        const available = !battle || this.grid.canSelect(m.id);
-        const hp = Math.max(0, m.current_hp);
-        const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
-        const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
-        const conds = m.conditions.filter((x) => x !== "alive");
-        return h(
-          "tr",
-          {
-            class: m.id === sel ? "selected" : "",
-            "aria-current": this.grid.active && m.id === this.grid.actor ? "step" : undefined,
-            title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
-            "aria-disabled": String(!available),
-            onclick: () => {
-              if (battle) return this.grid.select(m.id);
-              this.selected = m.id;
-              this.render(null);
-            },
+    const row = (m: MemberView) => {
+      const small = isHireling(m);
+      const available = !battle || this.grid.canSelect(m.id);
+      const hp = Math.max(0, m.current_hp);
+      const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
+      const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
+      const conds = m.conditions.filter((x) => x !== "alive");
+      return h(
+        "tr",
+        {
+          class: [small ? "hireling" : "", m.id === sel ? "selected" : ""].filter(Boolean).join(" "),
+          "aria-current": this.grid.active && m.id === this.grid.actor ? "step" : undefined,
+          title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
+          "aria-disabled": String(!available),
+          onclick: () => {
+            if (battle) return this.grid.select(m.id);
+            this.selected = m.id;
+            this.render(null);
           },
-          h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), 34, m.class_id)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
-          h("td", { textContent: String(m.armour_class) }),
-          h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
-        );
-      }),
+        },
+        h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), small ? 24 : 34, m.class_id)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
+        h("td", { textContent: String(m.armour_class) }),
+        h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
+      );
+    };
+    const hired = hirelings(this.view);
+    $("roster").replaceChildren(
+      ...characters(this.view).map(row),
+      ...(hired.length ? [h("tr", { class: "roster-head" }, h("th", { colSpan: 3, scope: "rowgroup", textContent: "Hirelings" })), ...hired.map(row)] : []),
     );
+    // More than six members need shorter rows, to leave room for the battle's panel.
+    $("roster").classList.toggle("crowded", this.view.party.length > MAX_CHARACTERS);
   }
 
   private drawStatus() {

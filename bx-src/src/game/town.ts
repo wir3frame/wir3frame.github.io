@@ -4,6 +4,7 @@
 // are checked against the member's purse first and the engine's word is final.
 import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
+import { isHireling } from "./company";
 import { act, h } from "./dom";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
 import type { Rumour } from "../module/sidecar";
@@ -223,7 +224,7 @@ export function innSheet(game: Game): HTMLElement[] {
   ];
 }
 
-const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast (3 × 2 with six)", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
+const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
 
 export function partySheet(game: Game, acting: MemberView | null): HTMLElement[] {
   const v = game.view!;
@@ -253,7 +254,7 @@ export function partySheet(game: Game, acting: MemberView | null): HTMLElement[]
       "li",
       {},
       h("span", { class: "order", textContent: String(i + 1) }),
-      h("div", { class: "grow" }, m.name, h("small", { textContent: `${m.class_name} ${m.level}${m.conditions.includes("dead") ? " · dead" : ""}` })),
+      h("div", { class: "grow" }, m.name, h("small", { textContent: `${isHireling(m) ? "Hireling · " : ""}${m.class_name} ${m.level}${m.conditions.includes("dead") ? " · dead" : ""}` })),
       h(
         "div",
         { class: "acts" },
