@@ -207,6 +207,9 @@ select:hover, input[type="text"]:hover { border-color: #4a4468; }
 .roster .hireling .who { font-size: 14px; }
 .roster .hireling .who small, .roster #roster.crowded .who small { display: inline; margin-left: 6px; }
 .roster #roster.crowded .cond { margin-left: 6px; }
+.hand { display: flex; align-items: center; gap: 10px; }
+.notice .hand { font-family: var(--read); font-size: 17px; }
+.hand small { display: block; font-family: var(--ui); color: var(--dim); font-size: 13px; }
 .hpbar { height: 5px; border-radius: 3px; background: #0f171e; margin-top: 4px; overflow: hidden; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5); }
 .hpbar > i { display: block; height: 100%; background: var(--good); border-radius: 3px; transition: width 0.3s ease-out; }
 .status { margin: 0; display: grid; align-content: start; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 13px; }

@@ -4,8 +4,10 @@
 // are checked against the member's purse first and the engine's word is final.
 import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
-import { isHireling } from "./company";
+import { calling, hirelings, isHireling, MAX_HIRELINGS } from "./company";
 import { act, h } from "./dom";
+import { employer, money, type Offer, owed, type Terms, termsText, unsettled } from "./hiring";
+import { lookFor, portraitSvg, svgEl } from "./looks";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
 import type { Rumour } from "../module/sidecar";
 import type { ShopFeedback } from "./shop-feedback";
@@ -215,6 +217,44 @@ export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
   ].filter(Boolean) as HTMLElement[];
 }
 
+/** The Hiring Hall: who's in the party's pay and what they're owed, then the notices on the board. */
+export function hallSheet(game: Game, offers: Offer[] | null, on: { hire: (o: Offer) => unknown; pay: () => unknown; dismiss: (m: MemberView) => unknown; bury: (m: MemberView) => unknown }): HTMLElement[] {
+  const v = game.view!;
+  const names = game.names;
+  const face = (name: string, classId: string) => svgEl(portraitSvg(lookFor(name), 48, classId));
+  const hired = hirelings(v).map((m) => {
+    const dead = m.conditions.includes("dead");
+    const due = m.retainer!.owed_cp;
+    return h(
+      "li",
+      { class: "hand" },
+      face(m.name, m.class_id),
+      h("div", { class: "grow" }, m.name, h("small", { textContent: `${calling(m)} · ${dead ? "dead" : termsText(m.retainer as Terms)}${!dead && due ? ` · owed ${money(due)}` : ""}` })),
+      dead ? act("Bury", null, () => on.bury(m)) : act("Dismiss", firstReason(v.town_dismiss_rejections[m.id], names), () => on.dismiss(m)),
+    );
+  });
+  const full = hired.length >= MAX_HIRELINGS;
+  const boss = employer(v);
+  const why = full ? `The party has its ${MAX_HIRELINGS} hirelings.` : boss ? null : "Nobody is fit to hire.";
+  const notices = (offers ?? []).map((o) =>
+    h(
+      "div",
+      { class: "item notice" },
+      h("strong", { textContent: o.trade.title }),
+      h("div", { class: "hand" }, face(o.doc.name, o.doc.class_id), h("div", { class: "grow" }, o.doc.name, h("small", { textContent: `${o.level ? `Level ${o.level}` : "Not an adventurer"} · ${o.hp} HP` }))),
+      h("p", { textContent: o.trade.does }),
+      h("p", { class: "hint", textContent: termsText(o.terms) }),
+      h("div", { class: "acts" }, act("Hire", why, () => on.hire(o))),
+    ),
+  );
+  const due = owed(v);
+  return [
+    h("p", { class: "hint", textContent: `Take on up to ${MAX_HIRELINGS}. The party's purses pay wages each day, and shares of treasure back in town.` }),
+    hired.length ? h("div", { class: "item wide" }, h("strong", { textContent: "In your pay" }), h("ul", { class: "choices inv" }, ...hired), unsettled(v) && due ? h("div", { class: "acts" }, act(`Pay what they're owed · ${money(due)}`, null, on.pay)) : null) : null,
+    offers ? (notices.length ? h("div", { class: "grid" }, ...notices) : h("p", { class: "hint", textContent: "Nobody is looking for work." })) : h("p", { class: "hint", textContent: "Reading the notices…" }),
+  ].filter(Boolean) as HTMLElement[];
+}
+
 export function innSheet(game: Game): HTMLElement[] {
   const can = game.can("rest");
   const rest = (kind: "night" | "day") => () => game.send({ command_type: "rest", kind } as AnyCommand);
@@ -254,7 +294,7 @@ export function partySheet(game: Game, acting: MemberView | null): HTMLElement[]
       "li",
       {},
       h("span", { class: "order", textContent: String(i + 1) }),
-      h("div", { class: "grow" }, m.name, h("small", { textContent: `${isHireling(m) ? "Hireling · " : ""}${m.class_name} ${m.level}${m.conditions.includes("dead") ? " · dead" : ""}` })),
+      h("div", { class: "grow" }, m.name, h("small", { textContent: `${isHireling(m) ? "Hireling · " : ""}${calling(m)}${m.conditions.includes("dead") ? " · dead" : ""}` })),
       h(
         "div",
         { class: "acts" },

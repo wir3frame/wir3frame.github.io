@@ -154,7 +154,7 @@ export function characterSheet(game: Game, m: MemberView, select: (id: string) =
       "div",
       {},
       h("strong", { class: "record-name", textContent: m.name }),
-      h("p", { class: "read", textContent: `${m.race && m.race !== "human" ? "" : "human "}${m.class_name} of level ${m.level}${m.title ? ` (${m.title})` : ""}, ${m.alignment}.` }),
+      h("p", { class: "read", textContent: `${m.class_id === "normal_human" ? "human porter" : `${m.race && m.race !== "human" ? "" : "human "}${m.class_name} of level ${m.level}`}${m.title ? ` (${m.title})` : ""}, ${m.alignment}.` }),
       h("p", { class: "hint", textContent: `XP ${m.xp}${m.xp_next_level ? ` · next level at ${m.xp_next_level}` : ""} · moves ${m.movement_rate_feet}′ a turn · speaks ${m.languages.map((l) => l.replace(/^alignment_/, "").replace(/_/g, " ")).join(", ")}` }),
       h("div", { class: "acts" }, ...v.party.map((p) => act(p.name, null, () => select(p.id), p.id === m.id ? "small primary" : "small"))),
     ),

@@ -30,6 +30,8 @@ function plain(text: string, names: Map<string, string>): string {
   // osrlib tags a group with its id in brackets, "3 goblins (group-0001)": the name is already there.
   return text
     .replace(/ \((?:group|monster)-\d{4}\)/g, "")
+    // The game calls osrlib's retainers hirelings.
+    .replace(/\bretainer(s?)\b/g, "hireling$1")
     .replace(/\b(monster-\d{4}) \([a-z_]+\)/g, "$1")
     .replace(/ searches \((secret_doors|room_traps|construction)\)/g, (_, k: string) => ` searches for ${SEARCH_WORDS[k]}`)
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)

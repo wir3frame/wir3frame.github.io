@@ -4,6 +4,7 @@
 // turning, striking, missiles, wounds and falls. Move, Attack, Quick and Done for the member whose turn
 // it is; every choice comes from bxapi's turn preview: the squares a member can reach, the foes they can
 // strike. The full Gold Box command bar (T4) comes later.
+import { calling } from "./company";
 import { spriteUse } from "../art/sprites";
 import { type Figure, type Gear, armourLook, defaultGear, monsterFigure, pcFigure, weaponLook } from "../art/figures";
 import { FLASK, castFlare, impact, lingerMark, projectile, spellFx } from "../art/fx";
@@ -998,7 +999,7 @@ export class TacticalScreen {
     const tags: string[] = [];
     if (m) {
       pic = svgBox(iconSvg(lookFor(m.name), m.class_id, 44));
-      sub = `${m.class_name} ${m.level} · AC ${m.armour_class}`;
+      sub = `${calling(m)} · AC ${m.armour_class}`;
       const gear = carriedBy(m, v).filter((x) => x.where === "wielded" || x.where === "shield" || x.where === "armour");
       rows.push(["HP", `${m.current_hp} / ${m.max_hp}`]);
       if (gear.length) rows.push(["Gear", gear.map((x) => x.name).join(" · ")]);

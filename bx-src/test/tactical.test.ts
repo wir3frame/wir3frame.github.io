@@ -112,9 +112,9 @@ describe("tactical helpers", () => {
   });
 
   it("starts every game with its battles on the grid, keeping the module's other rules", () => {
-    expect(rulesetFor(null)).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
-    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
-    expect(rulesetFor({ combat_mode: "abstract", encumbrance: "basic" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants", encumbrance: "basic" });
+    expect(rulesetFor(null)).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "combatants" });
+    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" })).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "phases" });
+    expect(rulesetFor({ combat_mode: "abstract", encumbrance: "basic" })).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "combatants", encumbrance: "basic" });
   });
 
   it("finds the squares behind a combatant, and every creature an attack can name", () => {

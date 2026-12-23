@@ -395,9 +395,10 @@ let lastQuickMove: string | null = null;
 /**
  * The ruleset a new game starts with: the module's, with every battle on the grid (BX has no other
  * battle screen). Each member takes a whole turn, Gold Box style, unless the module says otherwise.
+ * Hirelings make no loyalty check after an adventure, though they may still desert in peril.
  */
 export function rulesetFor(module: RulesetInput | null | undefined): RulesetInput {
-  return { ...(module ?? {}), combat_mode: "tactical", tactical_side_turns: module?.tactical_side_turns ?? "combatants" };
+  return { retainer_adventure_checks: false, ...(module ?? {}), combat_mode: "tactical", tactical_side_turns: module?.tactical_side_turns ?? "combatants" };
 }
 
 // The Gold Box controls (T4) -------------------------------------------------------------------------

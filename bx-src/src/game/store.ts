@@ -244,6 +244,22 @@ export class Game {
     return outcome;
   }
 
+  /** Read the view again, after changes made without `send` or `referee`. */
+  async refresh() {
+    if (!this.session) return;
+    const before = this.view ? here(this.view) : null;
+    const sid = { session_id: this.session.id };
+    const [view, legal, session] = await Promise.all([
+      this.api.call("get_player_view", { path: sid }),
+      this.api.call("list_session_commands", { path: sid }),
+      this.api.call("get_session", { path: sid }),
+    ]);
+    this.view = view;
+    this.legal = new Set(legal.commands.map((c) => c.command_type));
+    this.session = session;
+    this.emit({ before, cmd: null, outcome: null });
+  }
+
   /** The area the party stands in, if it has walked into one. */
   areaHere() {
     const v = this.view;
