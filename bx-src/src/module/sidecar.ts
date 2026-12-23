@@ -38,6 +38,8 @@ export interface Sidecar {
   ruleset?: RulesetInput;
   /** What the tavern's tables talk about. A rumour may set a flag when the party hears it. */
   rumours?: Rumour[];
+  /** Who looks for work in the town's Hiring Hall. Left out: three hirelings at most, of every trade, at the characters' level. */
+  hirelings?: HiringRules;
   /**
    * The module's art choices. Monsters by family, items by id: a BX drawing id or "svg:<id>".
    * Areas, keyed "dungeon_id:level_number:area_id": "monster:<family>", "item:<id>" or "svg:<id>".
@@ -77,6 +79,19 @@ export interface LevelDressing {
   doors?: Record<string, string>;
   /** Fixtures by wall side, "x,y:dir": the wall on that side of the cell, seen from the cell. */
   fixtures?: Record<string, string>;
+}
+
+export const TRADE_IDS = ["fighter", "cleric", "thief", "porter"] as const;
+export type TradeId = (typeof TRADE_IDS)[number];
+/** The most hirelings a party may have, in any module. */
+export const MAX_HIRELINGS = 3;
+export interface HiringRules {
+  /** The most the party may hire, 0 to 3. With 0 the town has no Hiring Hall. */
+  most?: number;
+  /** The trades on the notice board. Left out: all of them. */
+  trades?: TradeId[];
+  /** How many levels below the characters' average the skilled ones are, 0 to 5. */
+  levels_below?: number;
 }
 
 export interface Rumour {
@@ -466,6 +481,17 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     if (adv && !adv.dungeons.some((d) => d.id === id)) err(`dungeons.${id}`, `No dungeon "${id}".`);
     checkConds(`dungeons.${id}.opens_when`, g?.opens_when);
     checkConds(`dungeons.${id}.done_when`, g?.done_when);
+  }
+  const hr = s.hirelings as unknown;
+  if (hr !== undefined) {
+    if (typeof hr !== "object" || hr === null || Array.isArray(hr)) err("hirelings", "Must be an object of hiring settings.");
+    else {
+      const { most, trades, levels_below } = hr as Record<string, unknown>;
+      const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
+      if (most !== undefined && !whole(most, MAX_HIRELINGS)) err("hirelings.most", `Must be a whole number from 0 to ${MAX_HIRELINGS}.`);
+      if (levels_below !== undefined && !whole(levels_below, 5)) err("hirelings.levels_below", "Must be a whole number from 0 to 5.");
+      if (trades !== undefined && !(Array.isArray(trades) && trades.every((t) => (TRADE_IDS as readonly unknown[]).includes(t)))) err("hirelings.trades", `Must be a list of ${TRADE_IDS.join(", ")}.`);
+    }
   }
   if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
   for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {

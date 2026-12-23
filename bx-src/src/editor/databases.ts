@@ -93,7 +93,7 @@ function stats(t: Record<string, unknown>): [string, string][] {
   } else {
     for (const k of ["item_type", "category", "cost_gp", "weight_coins", "damage", "ac", "ac_bonus", "qualities", "attack_bonus", "damage_bonus", "charges_dice", "usable_by"]) add(k.replace(/_/g, " "), t[k]);
   }
-  add("Description", t.intro);
+  add("Description", t.player_intro || t.intro);
   return out;
 }
 
@@ -199,7 +199,7 @@ function customPanel(ctx: Ctx, t: Record<string, unknown>, list: Record<string, 
       h("p", { class: "dim small", textContent: "Duration and range here are the words players read; duration_spec, range_spec and the modes below are what osrlib runs." }),
     );
   }
-  if ("intro" in t) fields.push(field("Description", area(String(t.intro ?? ""), (v) => set("intro", v), 3)));
+  if ("intro" in t) fields.push(field("Description", area(String(t.player_intro || t.intro || ""), (v) => ctx.change(() => void Object.assign(t, tab === "monsters" ? { intro: v, player_intro: v } : { intro: v })), 3)));
   const json = { ...t };
   return h(
     "div",

@@ -48,7 +48,7 @@ export function summarize(events: GameEvent[]): BattleSummary | null {
     if (e.event_type === "leveled_up") {
       const id = String(e.character_id);
       const was = xp.get(id) ?? { id, gained: 0, level: null };
-      xp.set(id, { ...was, level: Number((e as { level?: number }).level) || null });
+      xp.set(id, { ...was, level: Number(e.level_after) || null });
     }
     if (e.event_type === "loot_dropped") {
       const names = (e.item_names ?? {}) as Record<string, string>;

@@ -5,6 +5,7 @@
 // keep them and the rules engine's own triggers and quests react to them.
 import type { AnyCommand, BxApi, CommandOutcome, MemberView, PlayerView } from "../engine/api";
 import type { Ability, BxEvent, Condition, FlagValue, Pic, Sidecar, Step, Trigger } from "./sidecar";
+import { characters, MAX_CHARACTERS } from "../game/company";
 import { firedFlag } from "./sidecar";
 
 /** One page an event shows: text, who says it, a picture, and the buttons under it. */
@@ -323,6 +324,8 @@ export class EventRuntime {
           await this.referee({ command_type: "add_journal_entry", text: st.text, speaker: st.npc ? this.npcName(st.npc) : null });
           break;
         case "referee":
+          // The engine leaves room for hirelings, but a module's own people are characters: at most six.
+          if (st.command.command_type === "add_member" && characters(this.host.view()).length >= MAX_CHARACTERS) throw new Error(`The party already has ${MAX_CHARACTERS} characters.`);
           await this.referee(st.command, ctx.chosen);
           break;
         case "end":

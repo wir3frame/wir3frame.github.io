@@ -26,6 +26,7 @@ import { adventureChoices, createSampleParty, installBundledAdventures, isBundle
 import { TOP_LEVEL } from "./premades/levels";
 import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool";
 import { CLASS_NAMES } from "./premades/spec";
+import { characters, MAX_CHARACTERS } from "./company";
 import { Game } from "./store";
 
 import { archiveModule, ModuleError, exportModule, importModule, sidecarFor } from "../module/bxmod";
@@ -37,7 +38,7 @@ const referee = new BxApi(transport, "referee");
 const game = new Game(player);
 const play = new PlayScreen(game, () => void showTitle(), chooseJourney);
 const create = new CreateScreen(player, (id) => {
-  if (id && partyOrder.length < 6) partyOrder = [...partyOrder, id];
+  if (id && partyOrder.length < MAX_CHARACTERS) partyOrder = [...partyOrder, id];
   void showTitle();
 });
 
@@ -201,9 +202,9 @@ function chooseJourney(sessionId: string) {
     const from = view.adventure_name;
     const destinations = all.items.filter((a): a is typeof a & { id: string } => !!a.id && !a.id.startsWith("builtin-") && a.name !== from)
       .sort((a, b) => recommendedLevel(a.name) - recommendedLevel(b.name));
-    info.replaceChildren(h("strong", { textContent: from }), h("br"), view.party.map(m => m.name + " Lv " + m.level).join("   /   "));
+    info.replaceChildren(h("strong", { textContent: from }), h("br"), characters(view).map(m => m.name + " Lv " + m.level).join("   /   "));
     for (const a of destinations) options.add(new Option((isBundled(a.name) ? "Level " + recommendedLevel(a.name) + " — " : "") + a.name, a.id));
-    const partyLevel = Math.round(view.party.reduce((sum, member) => sum + member.level, 0) / view.party.length);
+    const partyLevel = Math.round(characters(view).reduce((sum, member) => sum + member.level, 0) / characters(view).length);
     const suggested = Math.max(partyLevel, recommendedLevel(from) + 1);
     const next = destinations.find(a => isBundled(a.name) && recommendedLevel(a.name) === suggested);
     if (next) options.value = next.id;
@@ -339,7 +340,7 @@ async function drawRoster() {
         const box = h("input", {
           type: "checkbox",
           checked: pos >= 0,
-          disabled: pos < 0 && partyOrder.length >= 6,
+          disabled: pos < 0 && partyOrder.length >= MAX_CHARACTERS,
           "aria-label": `Take ${c.name}`,
           onchange: () => {
             partyOrder = pos >= 0 ? partyOrder.filter((id) => id !== c.id) : [...partyOrder, c.id];
@@ -507,7 +508,7 @@ function drawParties(existing: string[]) {
         title: "Tick this party",
         disabled: !ids.length,
         onclick: () => {
-          partyOrder = ids.slice(0, 6);
+          partyOrder = ids.slice(0, MAX_CHARACTERS);
           void drawRoster();
         },
       }),

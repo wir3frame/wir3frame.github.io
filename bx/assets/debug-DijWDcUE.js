@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./main-CHTD2Tel.js","./local-engine-CcmoV-3J.js","./boot-bar-BPynityL.js"])))=>i.map(i=>d[i]);
+import{n as e,r as t}from"./developer-Bv_fY7Xd.js";/* empty css              */e(()=>t(()=>import(`./main-CHTD2Tel.js`),__vite__mapDeps([0,1,2]),import.meta.url));

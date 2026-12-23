@@ -28,10 +28,21 @@ export function emptySidecar(adventure: string): Sidecar {
 
 /**
  * The sidecar for a copy of an adventure saved under a new name: everything BX adds to the original
- * (events, people, level dressing, set pieces, art, rumours, rules), copied, and pointed at the copy.
+ * (events, people, level dressing, set pieces, art, rumours, hirelings, rules), copied, and pointed at the copy.
  */
 export function copySidecar(original: Sidecar | null, name: string): Sidecar {
   return original ? { ...structuredClone(original), adventure: name } : emptySidecar(name);
+}
+
+/**
+ * Before osrlib 2.36 the players read a custom monster's `intro`; now they read `player_intro`, and
+ * `intro` is the referee's. Give an older document's monsters the text their authors wrote for players.
+ */
+export function describeMonsters(doc: AdventureDocument) {
+  const [major = 0, minor = 0] = String(doc.engine_version ?? "").split(".").map(Number);
+  if (major > 2 || (major === 2 && minor >= 36)) return;
+  // The engine leaves an empty `player_intro` out of a document, so only a missing one is filled in.
+  for (const m of doc.payload.monsters ?? []) if (m.intro && (m as { player_intro?: string }).player_intro === undefined) m.player_intro = m.intro;
 }
 
 /** A file's contents as a module: a .bxmod bundle, or a plain adventure document with no sidecar. */
@@ -49,10 +60,12 @@ export function unpack(text: string): { adventure: AdventureDocument; bx: Sideca
     if (o.format_version !== BXMOD_VERSION) throw new Error(`This .bxmod is format ${String(o.format_version)}; BX reads format ${BXMOD_VERSION}.`);
     if (!o.adventure || o.adventure.kind !== "adventure") throw new Error("The .bxmod has no adventure document.");
     checkMaps(o.adventure);
+    describeMonsters(o.adventure);
     return { adventure: o.adventure, bx: o.bx ? cleanSidecar(o.bx) : null };
   }
   if (o.kind === "adventure" && o.payload) {
     checkMaps(o as AdventureDocument);
+    describeMonsters(o as AdventureDocument);
     return { adventure: o as AdventureDocument, bx: null };
   }
   throw new Error("The file is neither a .bxmod nor an osrlib adventure document.");

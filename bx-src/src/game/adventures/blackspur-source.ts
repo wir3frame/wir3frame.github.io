@@ -48,13 +48,14 @@ const journal = (t: string, npc?: string): Step => ({ do: "journal", text: t, ..
 const referee = (command: Record<string, unknown> & { command_type: string }): Step => ({ do: "referee", command });
 const notSet = (f: string) => ({ flag: f, set: true as const, not: true });
 const isSet = (f: string) => ({ flag: f, set: true as const });
-const narrative = (n: Partial<Record<"refusal" | "success" | "fired" | "offer" | "progress" | "completion" | "journal" | "guidance" | "speaker", string>>) => ({
+const narrative = (n: Partial<Record<"refusal" | "success" | "fired" | "offer" | "progress" | "completion" | "failure" | "journal" | "guidance" | "speaker", string>>) => ({
   refusal: "",
   success: "",
   fired: "",
   offer: "",
   progress: "",
   completion: "",
+  failure: "",
   journal: "",
   guidance: "",
   speaker: "",
@@ -100,6 +101,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
     m.display_name_plural = plural;
     m.xp = xp;
     m.intro = intro;
+    m.player_intro = intro;
     if (hd) {
       // Bigger than the template: its hit dice, and the attack roll that goes with them (B/X: THAC0 20 less the hit dice, from 2 HD up).
       const thac0 = 20 - hd[0];
@@ -416,6 +418,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
       id: "teeth",
       name: "Break the Iron Teeth",
       activation: { pattern: { pattern_type: "flag_set", key: "quest.teeth", value: true }, conditions: [] },
+      failure: null,
       objectives: [
         {
           id: "hold",
@@ -455,6 +458,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
       id: "hulda",
       name: "The Lost Caravan",
       activation: { pattern: { pattern_type: "flag_set", key: "hulda.sought", value: true }, conditions: [] },
+      failure: null,
       objectives: [
         {
           id: "free",
@@ -499,11 +503,11 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
     [`${D}:1:gate-watch`]: {
       notes:
         "A barricade cuts the gatehouse in two: broken wagon boards across the middle, low enough to climb, and crates stacked at either end. The goblins hold it with their long spears; the hobgoblin stands behind them, by the watch table in the north-east corner.",
-      rows: ["#>>#########", "#........TT#", "#.......M..#", "#XX,,,,,,XX#", "#......,...#", "#..,.......>", "#..@.......>", "###>>#######"],
+      rows: ["#>>#########", "#........TT#", "#.......M..#", "#XX,,,,,,XX#", "#......,...#", "#..@.......>", "#..,.......>", "###>>#######"],
     },
     [`${D}:1:kennel`]: {
       notes: "Straw, chains and gnawed bones; the water barrels in the north-east corner and a crate of feed in the south-west. The wolves come straight at the door.",
-      rows: ["##########", ">.;;.~;;O#", ">@.;%..;O#", "#;.~...;;#", "#.;..M.;.#", "#;%.;;~.;#", "#X;;..;%.#", "##########"],
+      rows: ["##########", ">.;;.~;;O#", ">..;%..;O#", "#;@~...;;#", "#.;..M.;.#", "#;%.;;~.;#", "#X;;..;%.#", "##########"],
     },
     [`${D}:1:muster-hall`]: {
       notes: "Two rows of sleeping mats, north and south, and the pay chest and the silk under the war-banner on the west wall. The hobgoblins form up in the middle, between the rows.",
@@ -526,7 +530,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
     },
     [`${D}:1:larder`]: {
       notes: "Sacks of grain by the door and barrels along the east wall, meat on hooks, spilt straw. The rats are everywhere.",
-      rows: ["###>>#####", "#XX@.~.OO#", "#X.....OO#", "#;.%.M..O#", "#;;.,...O#", "##########"],
+      rows: ["###>>#####", "#XX.@~.OO#", "#X.....OO#", "#;.%.M..O#", "#;;.,...O#", "##########"],
     },
     [`${D}:1:forge`]: {
       notes:
@@ -535,7 +539,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
     },
     [`${D}:1:pens`]: {
       notes: "Pens along the north and south walls, straw and chains in each; a water barrel in the corner. The jailer gets up from the middle of the room.",
-      rows: ["##########", "#~;;~;;~;#", "#;;.;;.;;#", ">@......~#", ">....M..;#", "#;;.;;.;;#", "#~;;~;;~O#", "##########"],
+      rows: ["##########", "#~;;~;;~;#", "#;;.;;.;;#", ">.@.....~#", ">....M..;#", "#;;.;;.;;#", "#~;;~;;~O#", "##########"],
     },
     [`${D}:1:war-shrine`]: {
       notes:

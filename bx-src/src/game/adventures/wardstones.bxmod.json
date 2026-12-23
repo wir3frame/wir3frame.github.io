@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "The Six Wardstones of Brackenford",
    "description": "For two hundred years six wardstones in the standing stones on Brackenford green have kept the Ashen King asleep under Mount Cinder. On the dark of the moon a cult called the Ashen Hand stole all six, and gave each one to a keeper of its own to hide. Find them, one after another, and bring them home.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Brackenford",
     "description": "A river town of mills and tanneries where the Bracken bends under the hills. On the green stands the Wardring, six grey standing stones around a burnt patch of grass, and in the side of every stone is an empty socket the size of a fist.",
@@ -39,7 +40,8 @@
      "varnholt": 5,
      "ember-deep": 8
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -12733,6 +12735,7 @@
      "appears_as": null,
      "page": "Kobold.md",
      "intro": "A kobold in a cloak of stitched rat-skins, a crown of rat skulls on his head and a rusty sabre in his fist.",
+     "player_intro": "A kobold in a cloak of stitched rat-skins, a crown of rat skulls on his head and a rusty sabre in his fist.",
      "ac": 7,
      "ac_ascending": 12,
      "ac_alternates": [],
@@ -12893,6 +12896,7 @@
      "appears_as": null,
      "page": "Acolyte.md",
      "intro": "The town's old bell-ringer, in a grey robe smeared with ash, a soot-black hand painted across his face.",
+     "player_intro": "The town's old bell-ringer, in a grey robe smeared with ash, a soot-black hand painted across his face.",
      "ac": 2,
      "ac_ascending": 17,
      "ac_alternates": [],
@@ -13011,6 +13015,7 @@
      "appears_as": null,
      "page": "Gnoll.md",
      "intro": "A huge gnoll with one ear bitten off, a war-flail in his paws and a necklace of human teeth.",
+     "player_intro": "A huge gnoll with one ear bitten off, a war-flail in his paws and a necklace of human teeth.",
      "ac": 5,
      "ac_ascending": 14,
      "ac_alternates": [],
@@ -13132,6 +13137,7 @@
      "appears_as": null,
      "page": "Medium.md",
      "intro": "A bent old woman in a cloak of dead leaves, eyes like wet stones, a staff of twisted blackthorn in her hand.",
+     "player_intro": "A bent old woman in a cloak of dead leaves, eyes like wet stones, a staff of twisted blackthorn in her hand.",
      "ac": 9,
      "ac_ascending": 10,
      "ac_alternates": [],
@@ -13276,6 +13282,7 @@
      "appears_as": null,
      "page": "Medium.md",
      "intro": "A pale woman in the grey of the Ashen Hand, a necklace of finger bones about her throat and a candle of human fat in her hand.",
+     "player_intro": "A pale woman in the grey of the Ashen Hand, a necklace of finger bones about her throat and a candle of human fat in her hand.",
      "ac": 9,
      "ac_ascending": 10,
      "ac_alternates": [],
@@ -13551,7 +13558,8 @@
      "intelligent": null,
      "always_attacks": false,
      "large": false,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "A tall wight in a rusted crown and rotted royal robes, a bronze sword in his hand and cold blue light where his eyes were."
     },
     {
      "id": "graak-the-rime-troll",
@@ -13713,7 +13721,8 @@
      "intelligent": true,
      "always_attacks": false,
      "large": true,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "A troll gone blue-white with frost, icicles in his matted hair, his claws long as daggers."
     },
     {
      "id": "rimefang",
@@ -13944,7 +13953,8 @@
      "intelligent": null,
      "always_attacks": false,
      "large": true,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "A white dragon, her scales like old ice, frost smoking from her jaws."
     },
     {
      "id": "frost-priest-ulvar",
@@ -13955,6 +13965,7 @@
      "appears_as": null,
      "page": "Acolyte.md",
      "intro": "A tall man in white furs and the grey of the Ashen Hand, his beard frozen stiff, a mace of black iron in his hand.",
+     "player_intro": "A tall man in white furs and the grey of the Ashen Hand, his beard frozen stiff, a mace of black iron in his hand.",
      "ac": 2,
      "ac_ascending": 17,
      "ac_alternates": [],
@@ -14073,6 +14084,7 @@
      "appears_as": null,
      "page": "Veteran.md",
      "intro": "A knight in black plate scorched grey, a burnt hand blazoned on his shield and a great sword glowing dull red.",
+     "player_intro": "A knight in black plate scorched grey, a burnt hand blazoned on his shield and a great sword glowing dull red.",
      "ac": 2,
      "ac_ascending": 17,
      "ac_alternates": [],
@@ -14191,6 +14203,7 @@
      "appears_as": null,
      "page": "Ogre.md",
      "intro": "An ogre in a mail coat and the burnt-hand tabard of Varnholt, a great club over its shoulder.",
+     "player_intro": "An ogre in a mail coat and the burnt-hand tabard of Varnholt, a great club over its shoulder.",
      "ac": 5,
      "ac_ascending": 14,
      "ac_alternates": [],
@@ -14314,6 +14327,7 @@
      "appears_as": null,
      "page": "Veteran.md",
      "intro": "A cultist in grey mail and an ash-white mask, a black hand on its breast and a flame-blackened sword.",
+     "player_intro": "A cultist in grey mail and an ash-white mask, a black hand on its breast and a flame-blackened sword.",
      "ac": 2,
      "ac_ascending": 17,
      "ac_alternates": [],
@@ -14432,6 +14446,7 @@
      "appears_as": null,
      "page": "Medium.md",
      "intro": "A tall woman wrapped in smoke, her skin cracked like a cooling lava flow, red light leaking from the cracks, and a staff of black glass in her hand.",
+     "player_intro": "A tall woman wrapped in smoke, her skin cracked like a cooling lava flow, red light leaking from the cracks, and a staff of black glass in her hand.",
      "ac": 9,
      "ac_ascending": 10,
      "ac_alternates": [],
@@ -14805,6 +14820,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The first wardstone: smooth and grey, warm, with a blue light deep inside it.",
       "guidance": "",
       "speaker": ""
@@ -14841,6 +14857,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -14871,6 +14888,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "A letter on Brother Malk's altar, sealed with a black hand: 'Malk. The first stone stays under the town with the Rat-King; let the town look for it in the sky. The second goes to Old Nettle in the Thornwood. Ring the bell twice when it is done. — M.'",
       "guidance": "",
       "speaker": ""
@@ -14901,6 +14919,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The second wardstone, smelling of herbs and smoke, its blue light a little greener than the first's.",
       "guidance": "",
       "speaker": ""
@@ -14937,6 +14956,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -14967,6 +14987,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "A charm of knuckle-bones on a cord, with a strip of bark tied to it in Nettle's spidery hand: 'The third goes to Sister Vey at the barrow. She will wake the old king to keep it. Burn this.'",
       "guidance": "",
       "speaker": ""
@@ -14997,6 +15018,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The third wardstone, prised from the pommel of a dead king's sword. It is cold to the touch, but its light is steady.",
       "guidance": "",
       "speaker": ""
@@ -15033,6 +15055,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -15063,6 +15086,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Sister Vey's journal, in a tidy hand: '...the fourth stone went north into the Rimefangs with Brother Ulvar, to the white wyrm's caves. Ulvar says the wyrm will lie on it like a hen on an egg, and no one will think to look under a dragon. The Ash-Seer is pleased with us.'",
       "guidance": "",
       "speaker": ""
@@ -15093,6 +15117,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The fourth wardstone, warm from the dragon's breast, frost still smoking off it.",
       "guidance": "",
       "speaker": ""
@@ -15129,6 +15154,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -15159,6 +15185,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Ulvar's map of the vale, with Castle Varnholt ringed in charcoal and a note beside it: 'Fifth to Sir Varn. He holds the castle for us now; his ogres will keep it. When all is ready, he marches on Brackenford.'",
       "guidance": "",
       "speaker": ""
@@ -15189,6 +15216,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The fifth wardstone, prised from the hilt of the Ashen Knight's sword. Its light is fierce, almost white.",
       "guidance": "",
       "speaker": ""
@@ -15225,6 +15253,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -15255,6 +15284,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Orders in a sharp hand, signed with a black hand print: 'Varn. When the sixth stone is laid on the altar under Mount Cinder, the King wakes. Hold the castle until the mountain smokes, then march. I keep the last stone myself, in the Ember Deep. — Morwen.'",
       "guidance": "",
       "speaker": ""
@@ -15285,6 +15315,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "The sixth wardstone, the last. It is hot in the hand, and it hums.",
       "guidance": "",
       "speaker": ""
@@ -15321,6 +15352,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -15339,6 +15371,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "ward1",
@@ -15483,6 +15516,7 @@
       "offer": "Warden Elspeth asked us to bring the six wardstones home to the Wardring.",
       "progress": "",
       "completion": "All six wardstones burn in the Wardring, and far away under Mount Cinder something vast settles back into sleep.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -15499,6 +15533,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -15578,6 +15613,7 @@
       "offer": "Warden Elspeth says the first stone went down into the Undercroft, under the tannery quarter.",
       "progress": "",
       "completion": "The first stone sits in its socket, and the ash stops falling on Brackenford.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -15594,6 +15630,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -15673,6 +15710,7 @@
       "offer": "The first stone's light pointed west, into the Thornwood, where Malk's letter said a hedge-witch called Old Nettle has the second.",
       "progress": "",
       "completion": "The second stone sits beside the first, and the river runs clear again.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -15689,6 +15727,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "free",
@@ -15738,6 +15777,7 @@
       "offer": "Wynn the charcoal burner and his family were slaves of the gnolls in the Thornwood.",
       "progress": "",
       "completion": "Wynn's children run all the way across the green.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -15754,6 +15794,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -15833,6 +15874,7 @@
       "offer": "The second stone's light pointed north, to the Barrow of Aldermere on the downs, where Nettle's charm said Sister Vey has the third.",
       "progress": "",
       "completion": "The third stone sits in its socket, and the town's dogs stop howling at night.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -15849,6 +15891,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -15928,6 +15971,7 @@
       "offer": "The third stone's light pointed to the Rimefang mountains, where Vey's journal says the fourth lies under a white dragon.",
       "progress": "",
       "completion": "The fourth stone burns in the Wardring, and the snow on the Rimefangs turns pink at sunset again.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -15944,6 +15988,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "free",
@@ -15993,6 +16038,7 @@
       "offer": "Durga Stonebrow, a dwarf prospector, was trapped in her expedition's wrecked camp in the Rimefang caves.",
       "progress": "",
       "completion": "Durga drinks the Bent Oar dry in your honour.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -16009,6 +16055,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -16088,6 +16135,7 @@
       "offer": "The fourth stone's light pointed east, to Castle Varnholt, where Ulvar's map says Sir Varn holds the fifth.",
       "progress": "",
       "completion": "The fifth stone burns in the Wardring, and the east road is open again.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -16104,6 +16152,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "free",
@@ -16153,6 +16202,7 @@
       "offer": "Sir Kell, the last loyal knight of Varnholt, was a prisoner in its cells.",
       "progress": "",
       "completion": "Sir Kell kneels on the green and swears his sword to Brackenford.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": ""
@@ -16169,6 +16219,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "find",
@@ -16248,6 +16299,7 @@
       "offer": "The fifth stone's light pointed at Mount Cinder, where Morwen the Ash-Seer keeps the last stone over the Ashen King's sleep.",
       "progress": "",
       "completion": "The sixth stone is home.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Warden Elspeth"
@@ -18286,7 +18338,7 @@
     "notes": "The cistern's ring of ledges round black water; the rats swarm out of the middle.",
     "rows": [
      "#>>#######",
-     "#@.....;.>",
+     "#..@...;.>",
      "#..~~~~..>",
      "#.~~~~~~.#",
      "#.~~M~~~.#",
@@ -18316,8 +18368,8 @@
      "#..M...#",
      "#......#",
      "#...%..#",
-     "#.F....#",
-     "#...@..#",
+     "#.F.@..#",
+     "#......#",
      "###>>###"
     ]
    },
@@ -18325,7 +18377,7 @@
     "notes": "Stepping stones across the waist-deep pool; the toads squat in the middle.",
     "rows": [
      "##########",
-     "#~,~~,~~@#",
+     "#~,~~,~@~#",
      "#~~M~~,~.#",
      "#~,~~,~~.>",
      "#,~~~,~~~>",
@@ -18364,8 +18416,8 @@
      "#B.M..B#",
      ">......#",
      ">%....%#",
-     "#......#",
      "#..@...#",
+     "#......#",
      "#####>>#"
     ]
    },
@@ -18376,7 +18428,7 @@
      "#B..XX..B#",
      "#...M....#",
      ">%.,...,.>",
-     ">...,...@>",
+     ">...,..@.>",
      "#.,....,.#",
      "#B......B#",
      "##########"
@@ -18413,7 +18465,7 @@
      ">..;..;..#",
      ">.P.PP.M.#",
      "#..~PP~..#",
-     "#@..;....#",
+     "#.@.;....#",
      "###>>#####"
     ]
    },
@@ -18421,8 +18473,8 @@
     "notes": "Leaves and bones under the fallen oak.",
     "rows": [
      "########",
-     "#;%;.%.#",
-     "#%;M;..#",
+     "#;%M.%.#",
+     "#%;;;..#",
      "#;;...@>",
      "#;%;...>",
      "#%;;.;.#",
@@ -18435,9 +18487,9 @@
     "rows": [
      "############",
      ">=;.=..;=..>",
-     ">..T..H....>",
-     "#;..M..H.=.#",
-     "#@........;#",
+     ">..T.MH....>",
+     "#;.....H.=.#",
+     "#.@.......;#",
      "#..=.XX..=.>",
      "#;=..XX....>",
      "#####>>#####"
@@ -18447,9 +18499,9 @@
     "notes": "The web-hung tunnel through the brambles.",
     "rows": [
      "########",
-     ">*,*,,*#",
-     ">,*M*.,#",
-     "#@..,*.#",
+     ">*M*,,*#",
+     ">,*,*.,#",
+     "#.@.,*.#",
      "#*,,*,*#",
      "########"
     ]
@@ -18486,7 +18538,7 @@
      "########",
      "#%;;.P.>",
      "#;M;...>",
-     "#;;...@#",
+     "#;;..@.#",
      "#P..,..#",
      "########"
     ]
@@ -18511,8 +18563,8 @@
      "#~.;;.~#",
      "#....M.#",
      "#XX....>",
-     "#......>",
-     "#.@..XX#",
+     "#.@....>",
+     "#....XX#",
      "#~.....#",
      "########"
     ]
@@ -18546,11 +18598,11 @@
     "rows": [
      "#>>#####",
      ">TT..TT#",
-     ">......#",
-     "#..M...#",
-     "#T....T#",
+     ">.M....#",
      "#......#",
+     "#T....T#",
      "#..@...#",
+     "#......#",
      "###>>###"
     ]
    },
@@ -18562,7 +18614,7 @@
      "#%.M..%#",
      "#,%...,#",
      "#%..%..#",
-     "#.,...@#",
+     "#.,.@..#",
      "#%%....#",
      "###>>###"
     ]
@@ -18572,8 +18624,8 @@
     "rows": [
      "########",
      "#%%%%%%#",
-     "#%.M..%#",
-     "#%....@>",
+     "#%M...%#",
+     "#%...@.>",
      "#%%,%%%>",
      "########"
     ]
@@ -18586,7 +18638,7 @@
      "#......#",
      ">..M...#",
      ">......#",
-     "#...@..#",
+     "#..@...#",
      "#S.S.S.#",
      "########"
     ]
@@ -18683,8 +18735,8 @@
     "rows": [
      "########",
      "#**,.**#",
-     "#*.M.,*#",
-     "#....*@>",
+     "#*M..,*#",
+     "#....@*>",
      "#*,**.*>",
      "########"
     ]
@@ -18704,9 +18756,9 @@
     "notes": "Fish bones and old snow in the den.",
     "rows": [
      "########",
-     "#%%.%..#",
-     "#.M..,.#",
-     ">%....@#",
+     "#M%.%..#",
+     "#.%..,.#",
+     ">%..@..#",
      ">..%...#",
      "########"
     ]
@@ -18717,7 +18769,7 @@
      "########",
      "#%..%..>",
      "#.M....>",
-     "#....,@#",
+     "#....@,#",
      "#%.,...#",
      "########"
     ]
@@ -18803,8 +18855,8 @@
     "rows": [
      "########",
      "#%;;%;;#",
-     "#;;;M;;#",
-     ">@..;;%#",
+     "#;;;;M;#",
+     ">.@.;;%#",
      ">;;%;;;#",
      "########"
     ]
@@ -18830,8 +18882,8 @@
      "#B.M..B#",
      "#......>",
      "#S....S>",
-     "#......#",
      "#..@...#",
+     "#......#",
      "########"
     ]
    },
@@ -18853,10 +18905,10 @@
     "rows": [
      "########",
      "#XX..XX#",
-     "#......#",
-     ">S.M..S#",
-     ">......#",
-     "#TT.@TT#",
+     "#.M....#",
+     ">S....S#",
+     ">...@..#",
+     "#TT..TT#",
      "#......#",
      "########"
     ]
@@ -18902,7 +18954,7 @@
      "########",
      "#~.~.~.#",
      "#.M....#",
-     "#....,@>",
+     "#....@,>",
      "#~.~.~.>",
      "########"
     ]
@@ -18936,8 +18988,8 @@
     "rows": [
      "########",
      "#~~..~~#",
-     "#~~M.~~#",
-     "#~~...@>",
+     "#~M~.~~#",
+     "#~~..@.>",
      "#~~..~~>",
      "########"
     ]
@@ -18957,8 +19009,8 @@
     "notes": "The kneeling statues along both walls.",
     "rows": [
      "##########",
-     "#S.S.S.S.#",
-     "#...M....#",
+     "#S.SMS.S.#",
+     "#........#",
      ">@.......#",
      ">........#",
      "#..,.....#",

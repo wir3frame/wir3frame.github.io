@@ -4,6 +4,7 @@
 // turning, striking, missiles, wounds and falls. Move, Attack, Quick and Done for the member whose turn
 // it is; every choice comes from bxapi's turn preview: the squares a member can reach, the foes they can
 // strike. The full Gold Box command bar (T4) comes later.
+import { calling, isHireling } from "./company";
 import { spriteUse } from "../art/sprites";
 import { type Figure, type Gear, armourLook, defaultGear, monsterFigure, pcFigure, weaponLook } from "../art/figures";
 import { FLASK, castFlare, impact, lingerMark, projectile, spellFx } from "../art/fx";
@@ -25,6 +26,7 @@ import {
   bestAttack,
   bounds,
   fieldSquares,
+  healingOffer,
   individualInitiative,
   key,
   magicCommand,
@@ -106,6 +108,11 @@ export class TacticalScreen {
   private previewSeq = 0;
   private hover: Square | null = null;
   private sending = false;
+  /** Whether hirelings take their own turns, as Quick would play them, once the characters have acted. */
+  private handsFight = localStorage.getItem("bx.game.hirelings") !== "player";
+  private handsBusy = false;
+  /** A hireling whose turn Quick couldn't play this round: left to the player. */
+  private handsStuck = "";
   private svg: SVGSVGElement | null = null;
   private iso: IsoView | null = null;
   private isoHost: HTMLElement | null = null;
@@ -228,9 +235,70 @@ export class TacticalScreen {
       this.previewKey = "";
       return;
     }
-    if (!this.selected || !t.acting.includes(this.selected)) this.selected = t.acting[0] ?? null;
+    // The characters come first: the hirelings follow by themselves.
+    if (!this.selected || !t.acting.includes(this.selected)) this.selected = t.acting.find((id) => !this.selfActing(id)) ?? t.acting[0] ?? null;
     void this.refreshPreview();
     void this.refreshDeclarations();
+    void this.handsTurn();
+  }
+
+  private selfActing(id: string) {
+    return this.handsFight && !!this.game.view?.party.some((m) => m.id === id && isHireling(m));
+  }
+
+  /** Once no character is left to act, the hirelings take their turns, one after another. */
+  private async handsTurn() {
+    if (this.handsBusy) return;
+    this.handsBusy = true;
+    try {
+      for (let i = 0; i < 60; i++) {
+        // The change that called this may still be on its way out: let it finish, and its playback.
+        do {
+          await new Promise((r) => setTimeout(r, 20));
+          await this.played();
+        } while (this.t && (this.sending || this.game.busy));
+        const v = this.game.view;
+        const t = tacticalOf(v);
+        const sid = this.game.session?.id;
+        if (!t?.round_open || !sid || !t.acting.length || !t.acting.every((id) => this.selfActing(id))) break;
+        const id = t.acting[0]!;
+        const turn = `${sid}|${t.round}|${id}`;
+        if (this.handsStuck === turn) break;
+        this.sending = true;
+        let accepted = false;
+        try {
+          const cmd = await quickPartyCommand(this.game.api, sid, v!, id);
+          if (cmd) accepted = !!(await this.game.send(cmd))?.accepted;
+          // One who flees takes few orders: let their turn go.
+          if (!accepted) accepted = !!(await this.game.send({ command_type: "end_tactical_turn", character_id: id } as AnyCommand))?.accepted;
+        } finally {
+          this.sending = false;
+        }
+        if (!accepted) {
+          this.handsStuck = turn;
+          break;
+        }
+      }
+    } finally {
+      this.handsBusy = false;
+      this.redraw();
+    }
+  }
+
+  /** Who gives the hirelings their orders in battle: themselves, or the player. */
+  private toggleHands() {
+    this.handsFight = !this.handsFight;
+    localStorage.setItem("bx.game.hirelings", this.handsFight ? "quick" : "player");
+    this.handsStuck = "";
+    this.redraw();
+    void this.handsTurn();
+  }
+
+  /** A member's declaration before the player touches it: nothing, or a healing spell from a hired healer who's needed. */
+  private newDeclaring(o: TacticalDeclarationPreview["members"][number]): Declaring {
+    const t = this.t;
+    const spell = t && this.selfActing(o.character_id) ? healingOffer(t, o.character_id, o.spells, this.game.view!.party) : null;
+    return { move: "", weapon: "", magic: spell ? `spell:${spell}|0` : "", gaze: "" };
   }
 
   /** Between rounds, fetch what each member may declare. */
@@ -249,7 +317,7 @@ export class TacticalScreen {
     } catch {
       this.declPreview = null;
     }
-    for (const m of this.declPreview?.members ?? []) if (!this.declaring.has(m.character_id)) this.declaring.set(m.character_id, { move: "", weapon: "", magic: "", gaze: "" });
+    for (const m of this.declPreview?.members ?? []) if (!this.declaring.has(m.character_id)) this.declaring.set(m.character_id, this.newDeclaring(m));
     this.redraw();
   }
 
@@ -998,7 +1066,7 @@ export class TacticalScreen {
     const tags: string[] = [];
     if (m) {
       pic = svgBox(iconSvg(lookFor(m.name), m.class_id, 44));
-      sub = `${m.class_name} ${m.level} · AC ${m.armour_class}`;
+      sub = `${calling(m)} · AC ${m.armour_class}`;
       const gear = carriedBy(m, v).filter((x) => x.where === "wielded" || x.where === "shield" || x.where === "armour");
       rows.push(["HP", `${m.current_hp} / ${m.max_hp}`]);
       if (gear.length) rows.push(["Gear", gear.map((x) => x.name).join(" · ")]);
@@ -1072,8 +1140,9 @@ export class TacticalScreen {
         h("span", { textContent: label }),
         h("select", { onchange: (e: Event) => set((e.target as HTMLSelectElement).value) }, ...opts.map(([val, text]) => h("option", { value: val, textContent: text, selected: val === value }))),
       );
-    const rows = pv.members.map((o) => {
-      const d = this.declaring.get(o.character_id) ?? { move: "", weapon: "", magic: "", gaze: "" };
+    const idle: string[] = [];
+    const rows = pv.members.map((o): HTMLElement | null => {
+      const d = this.declaring.get(o.character_id) ?? this.newDeclaring(o);
       this.declaring.set(o.character_id, d);
       const fields: HTMLElement[] = [];
       if (o.moves.length) fields.push(select("Move", d.move, [["", "stand and fight"], ...o.moves.map((x): [string, string] => [x, x.replace(/_/g, " ")])], (x) => (d.move = x)));
@@ -1086,19 +1155,22 @@ export class TacticalScreen {
       if (magic.length) fields.push(select("Magic", d.magic, [["", "none"], ...magic], (x) => (d.magic = x)));
       if (o.gaze_defenses.length && v.encounter?.groups.some((g) => /basilisk|medusa|gorgon|cockatrice/.test(g.family_id ?? g.label)))
         fields.push(select("Gaze", d.gaze, [["", "no guard"], ...o.gaze_defenses.map((x): [string, string] => [x, x.replace(/_/g, " ")])], (x) => (d.gaze = x)));
-      return h(
-        "div",
-        { class: "tg-decl-row" },
-        h("strong", { textContent: names.get(o.character_id) ?? o.character_id }),
-        ...(fields.length ? fields : [h("span", { class: "dim", textContent: "nothing to declare" })]),
-      );
+      // Nine rows are a lot to read: those with nothing to choose share a line, and so do hirelings who
+      // fight on their own, unless they have magic to offer.
+      const name = names.get(o.character_id) ?? o.character_id;
+      if (!fields.length || (this.selfActing(o.character_id) && !magic.length)) {
+        idle.push(name);
+        return null;
+      }
+      return h("div", { class: "tg-decl-row" }, h("strong", { textContent: name }), ...fields);
     });
+    if (idle.length) rows.push(h("div", { class: "tg-decl-row dim", textContent: `Nothing to declare: ${idle.join(", ")}` }));
     return h(
       "div",
       { class: "tg-decl" },
       h("strong", { textContent: "Declarations" }),
       h("small", {class:"hint"}, "Choose magic before Fight. On the caster’s turn, cast or read it here."),
-      ...rows,
+      ...rows.filter((r) => !!r),
     );
   }
 
@@ -1526,11 +1598,21 @@ export class TacticalScreen {
     const btn = (label: string, hint: string, title: string, fn: () => unknown, cls = "", disabled = false) =>
       h("button", { type: "button", class: cls, title, disabled: busy || disabled, onclick: () => void fn() }, label, hint ? h("kbd", { textContent: hint }) : null);
     const speed = h("button", { type: "button", title: "How fast the monsters' turns play back", onclick: () => this.cycleSpeed() }, `Speed ${SPEED_NAMES[this.speed]}`);
+    const party = this.game.view!.party;
+    const hands = party.some((m) => isHireling(m) && t.combatants.some((c) => c.id === m.id && c.able))
+      ? btn(
+          this.handsFight ? "Hirelings: on their own" : "Hirelings: your orders",
+          "",
+          this.handsFight ? "Hirelings act by themselves after your characters. Click to give their orders yourself." : "You give the hirelings their orders. Click to let them act by themselves.",
+          () => this.toggleHands(),
+        )
+      : null;
+    const more = hands ? [hands, speed] : [speed];
     if (!t.round_open)
       return [
         btn(t.round ? "Fight!" : "Fight!", "↵", "Declare and begin the round", () => this.fight()),
         btn("Quick round", "R", "Every member fights as Quick would, for a whole round", () => this.quickRound()),
-        speed,
+        ...more,
       ];
     const p = this.preview;
     const m = this.mode;
@@ -1605,11 +1687,11 @@ export class TacticalScreen {
         btn("Cancel", "Esc", "", () => this.cancel()),
       );
     out.push(h("span", { class: "sep" }));
-    out.push(btn("Quick", "K", "Cast or attack if possible. Magic-users hold position, others close in.", () => this.quick()));
+    out.push(btn("Quick", "K", "Cast or attack if possible. Others close in; magic-users hold position while anyone else can fight.", () => this.quick()));
     out.push(btn("Done", "␣", "End this member's turn", () => id && this.send({ command_type: "end_tactical_turn", character_id: id } as AnyCommand)));
     out.push(btn("End round", "", "End the turn of every member who may still act", () => this.send({ command_type: "end_tactical_turn" } as AnyCommand)));
     out.push(btn("Quick round", "R", "Every member fights as Quick would, for the rest of the round", () => this.quickRound()));
-    out.push(speed);
+    out.push(...more);
     return out;
   }
 
@@ -1639,7 +1721,7 @@ export class TacticalScreen {
     }
     if (k === "enter") return (void this.confirm(), true);
     if (k === "escape") return (this.cancel(), true);
-    if (/^[1-6]$/.test(k) && !e.code.startsWith("Numpad")) {
+    if (/^[1-9]$/.test(k) && !e.code.startsWith("Numpad")) {
       const id = t.acting[Number(k) - 1];
       if (id) this.select(id);
       return !!id;

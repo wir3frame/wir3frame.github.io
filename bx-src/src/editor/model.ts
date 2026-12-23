@@ -14,7 +14,7 @@ export type EdgePaint = "wall" | "open" | "door" | "secret" | "locked" | "stuck"
 
 export const MAX_SIZE = 40;
 export const SCHEMA_VERSION = 4;
-export const ENGINE_VERSION = "2.4.0";
+export const ENGINE_VERSION = "2.36.0";
 
 /** The size of a new level, in cells. */
 export const DEFAULT_SIZE = 21;
@@ -51,7 +51,8 @@ export function blankAdventure(name: string): AdventureDocument {
     party: { min_level: 1, max_level: 3, min_size: 1, max_size: 6 },
     referee_sections: [],
     roster: [],
-    town: { name: "Town", description: "", description_when: [], referee_notes: "", services: ["equipment", "temple healing", "treasure buyers"], travel_turns: { dungeon: 1 }, healing_prices: {} },
+    characters: [],
+    town: { name: "Town", description: "", description_when: [], referee_notes: "", services: ["equipment", "temple healing", "treasure buyers"], travel_turns: { dungeon: 1 }, healing_prices: {}, retainers: null },
     dungeons: [blankDungeon("dungeon", "The Dungeon")],
     monsters: [],
     items: [],

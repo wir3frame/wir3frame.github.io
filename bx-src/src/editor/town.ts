@@ -2,7 +2,8 @@
 // charges, how far each dungeon is, and what the tavern talks about. Services and prices are
 // osrlib's (they travel with the adventure); rumours are BX's, in the sidecar.
 import { h } from "../game/dom";
-import type { Rumour } from "../module/sidecar";
+import { TRADES } from "../game/hiring";
+import { type HiringRules, MAX_HIRELINGS, type Rumour, TRADE_IDS } from "../module/sidecar";
 import { type Ctx, parseValue } from "./commands";
 import { addEvent, openEvent, triggerText } from "./events";
 import { area, button, check, field, num, row, section, text } from "./form";
@@ -34,6 +35,20 @@ export function townPage(ctx: Ctx, show: () => void): HTMLElement[] {
     ctx.change(() => {
       if (next.length) b.rumours = next;
       else delete b.rumours;
+    });
+  const hiring = b.hirelings ?? {};
+  const most = hiring.most ?? MAX_HIRELINGS;
+  const trades = hiring.trades ?? [...TRADE_IDS];
+  // Only what differs from BX's own choice is kept, so an untouched module says nothing about hirelings.
+  const setHiring = (next: HiringRules) =>
+    ctx.change(() => {
+      const kept: HiringRules = {
+        ...(next.most !== undefined && next.most !== MAX_HIRELINGS ? { most: next.most } : {}),
+        ...(next.trades && next.trades.length < TRADE_IDS.length ? { trades: next.trades } : {}),
+        ...(next.levels_below ? { levels_below: next.levels_below } : {}),
+      };
+      if (Object.keys(kept).length) b.hirelings = kept;
+      else delete b.hirelings;
     });
   const townEvents = (b.events ?? []).filter((e) => e.trigger.on === "town" || (e.trigger.on === "action" && e.trigger.where === "town"));
   return [
@@ -77,6 +92,18 @@ export function townPage(ctx: Ctx, show: () => void): HTMLElement[] {
             }), { min: 0, blank: true }),
         ),
       ),
+    ),
+    section(
+      "Hiring Hall",
+      true,
+      h("p", { class: "dim small", textContent: "Players can hire help for wages and a share of the treasure. In BX's own adventures, three hirelings about halve the characters lost in a fight." }),
+      field("Most hirelings", num(most, (v) => setHiring({ ...hiring, most: v ?? MAX_HIRELINGS }), { min: 0, max: MAX_HIRELINGS }), "0 closes the Hiring Hall."),
+      ...(most
+        ? [
+            ...TRADES.map((x) => check(x.title, trades.includes(x.id), (on) => setHiring({ ...hiring, trades: TRADE_IDS.filter((id) => (id === x.id ? on : trades.includes(id))) }), x.does)),
+            field("Levels below the characters", num(hiring.levels_below ?? 0, (v) => setHiring({ ...hiring, levels_below: v ?? 0 }), { min: 0, max: 5 }), "Hirelings match the characters' average level, less this. A healer is always at least level 2, to have a spell."),
+          ]
+        : []),
     ),
     section(
       "Travel",

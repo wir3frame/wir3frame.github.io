@@ -11,11 +11,11 @@ const adventures = import.meta.glob<{ bx: Sidecar }>(
   { eager: true },
 );
 
-it("draws the six services and all bundled town conversations with local SVG paints", () => {
+it("draws the seven services and all bundled town conversations with local SVG paints", () => {
   const scenes = Object.keys(hosts).map((place) =>
     townVisit(place, null, 12, []),
   );
-  expect(scenes).toHaveLength(6);
+  expect(scenes).toHaveLength(7);
   for (const { bx } of Object.values(adventures)) {
     for (const { trigger, id } of bx.events ?? []) {
       if (trigger.on !== "action" || trigger.where !== "town") continue;
@@ -25,7 +25,7 @@ it("draws the six services and all bundled town conversations with local SVG pai
       scenes.push(townVisit(id, guest, 12, []));
     }
   }
-  expect(scenes).toHaveLength(28);
+  expect(scenes).toHaveLength(29);
   for (const town of places) {
     scenes.push(townScene(town, 12), townScene(town, 22));
     for (const service of Object.keys(hosts))

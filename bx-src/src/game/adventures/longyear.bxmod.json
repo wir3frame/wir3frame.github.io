@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "The Thirteenth Midnight",
    "description": "Inside an old glacial observatory, frost giants cut the coming year into days. Ogres pack the blocks in snow and bear teams haul them to the dragon’s nest. Her eggs will hatch in a hundred summers. She means to have them by breakfast.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Lastlight",
     "description": "The clock strikes twelve. A cork pops, a goose bites the mayor and the year fails to turn. For the thirteenth night running. Above the roofs a white dragon flies home with a small, bright sunrise between her teeth.",
@@ -34,7 +35,8 @@
     "travel_turns": {
      "longyear": 1
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -4513,7 +4515,8 @@
      "intelligent": null,
      "always_attacks": false,
      "large": true,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "A white dragon curls around a clutch of translucent eggs. Tiny shadows turn inside them whenever the great brass clock ticks."
     }
    ],
    "items": [
@@ -4564,6 +4567,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Deliver The first sunrise to Keeper Sella when ready to finish.",
       "guidance": "",
       "speaker": ""
@@ -4582,6 +4586,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "recover",
@@ -4631,6 +4636,7 @@
       "offer": "My clock isn’t slow. She’s taken tomorrow! Fetch the first sunrise from the great calendar at the head of the glacier. Bring a bag. It’s very early and terribly bright.",
       "progress": "",
       "completion": "One minute past midnight. Listen to that lovely silence. Oh, there’s the goose again.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Keeper Sella"
@@ -4647,6 +4653,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -4681,6 +4688,7 @@
       "offer": "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
       "progress": "",
       "completion": "I arrived just in time to do my own rounds. I’ve given myself the day off.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Postmaster Penn"
@@ -4697,6 +4705,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -4731,6 +4740,7 @@
       "offer": "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?",
       "progress": "",
       "completion": "I heard it. For a whole minute the snow stopped falling.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Bellringer Orra"

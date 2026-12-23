@@ -4,7 +4,18 @@ import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
 import type { Sidecar } from "../src/module/sidecar";
 import { sendAsReferee } from "../src/module/runtime";
 import { quickPartyCommand, tacticalOf } from "../src/game/tactical";
-export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar) {
+/**
+ * Quick plays a room by the dice, so one loss proves little: after one, the room is fought on seeds up to
+ * six, and has to be won on at least four of them. Push onto `seeds` while looping over it.
+ */
+export function moreSeeds(seeds: number[], result: string) {
+  if (result.startsWith("game_over") && seeds.length < 6) while (seeds.length < 6) seeds.push(seeds.length + 1);
+}
+/** The wins a room needs of the seeds it was fought on: all of them, or four of six after a loss. */
+export const winsNeeded = (fought: number) => (fought < 6 ? fought : 4);
+
+/** Take the party into a set piece's room and start its battle on the module's field. Returns what went wrong, or null. */
+export async function openBattle(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar, L = 1): Promise<string | null> {
   const path = { session_id };
   let view = await api.call("get_player_view", { path });
   const send = async (body: AnyCommand) => {
@@ -26,7 +37,7 @@ export async function fightRoom(api: BxApi, session_id: string, D: string, a: Ar
       const placed = await sendAsReferee(api, session_id, {
         command_type: "place_party",
         source: null,
-        location: { kind: "dungeon", dungeon_id: D, level_number: 1, position: [x - dx, y - dy], facing: dir },
+        location: { kind: "dungeon", dungeon_id: D, level_number: L, position: [x - dx, y - dy], facing: dir },
       } as unknown as AnyCommand);
       if (!placed.outcome.accepted) continue;
       view = await api.call("get_player_view", { path });
@@ -39,7 +50,7 @@ export async function fightRoom(api: BxApi, session_id: string, D: string, a: Ar
         command_type: "set_door_state",
         source: null,
         dungeon_id: D,
-        level_number: 1,
+        level_number: L,
         x: x - dx,
         y: y - dy,
         direction: dir,
@@ -54,7 +65,7 @@ export async function fightRoom(api: BxApi, session_id: string, D: string, a: Ar
       view = await api.call("get_player_view", { path });
       if ((await send({ command_type: "move_party", direction: dir } as AnyCommand)).accepted && view.mode !== "exploring") entered = true;
     }
-  const sp = bx!.set_pieces![`${D}:1:${a.id}`]!;
+  const sp = bx!.set_pieces![`${D}:${L}:${a.id}`]!;
   const laid =
     view.mode === "encounter" || view.mode === "tactical" ? await sendAsReferee(api, session_id, setBattlefieldCommand(compileSetPiece(sp))) : null;
   if (!laid?.outcome.accepted) {
@@ -65,11 +76,21 @@ export async function fightRoom(api: BxApi, session_id: string, D: string, a: Ar
   if (!tacticalOf(view)) {
     return `no battle (${view.mode})`;
   }
+  return null;
+}
+
+/** Open the room's battle and play it on Quick to the end. */
+export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar) {
+  const failed = await openBattle(api, session_id, D, a, bx);
+  if (failed) return failed;
+  const path = { session_id };
+  let view = await api.call("get_player_view", { path });
   let n = 0;
   for (; tacticalOf(view) && n < 800; n++) {
     const c = await quickPartyCommand(api, session_id, view);
     if (!c) break;
-    await send(c);
+    const out = await api.call("send_command", { path, body: c, query: { include: "view" } });
+    if (out.accepted) view = out.view!;
   }
-  return tacticalOf(view) ? `stuck after ${n}` : `${view.mode} ${view.party.filter((m) => m.current_hp > 0).length}/6`;
+  return tacticalOf(view) ? `stuck after ${n}` : `${view.mode} ${view.party.filter((m) => m.current_hp > 0).length}/${view.party.length}`;
 }

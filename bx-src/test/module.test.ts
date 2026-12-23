@@ -57,6 +57,14 @@ describe("module format", () => {
     expect(text).toMatch(/ability: Must be one of/);
     expect(text).toMatch(/warning .*Nothing in the module sets flag "never.set"/);
   });
+
+  it("checks a module's hiring settings", () => {
+    const { adventure, bx } = unpack(TEXT);
+    const paths = (hirelings: unknown) => validateSidecar({ ...bx!, hirelings } as Sidecar, adventure).filter((i) => i.path.startsWith("hirelings")).map((i) => i.path);
+    for (const good of [undefined, {}, { most: 0 }, { most: 3, trades: ["thief", "porter"], levels_below: 5 }, { trades: [] }]) expect(paths(good)).toEqual([]);
+    expect(paths([])).toEqual(["hirelings"]);
+    expect(paths({ most: 4, trades: ["wizard"], levels_below: 1.5 }).sort()).toEqual(["hirelings.levels_below", "hirelings.most", "hirelings.trades"]);
+  });
 });
 
 /** A player who answers from a list of preferred buttons, picks the strongest member, and knows the password. */

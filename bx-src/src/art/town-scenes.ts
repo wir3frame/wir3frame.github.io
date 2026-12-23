@@ -13,6 +13,7 @@ export const hosts = {
   sell: "merchant",
   tavern: "barmaid",
   inn: "halfling_cook",
+  hiring: "captain",
 };
 export type Service = keyof typeof hosts;
 const oak = "#603923",
@@ -227,6 +228,7 @@ const keepers: Record<Place, Record<Service, string>> = {
     sell: "fence",
     tavern: "barmaid",
     inn: "innkeeper",
+    hiring: "mercenary",
   },
   "Pippin End": {
     shop: "huntsman",
@@ -235,6 +237,7 @@ const keepers: Record<Place, Record<Service, string>> = {
     sell: "farmer",
     tavern: "halfling_cook",
     inn: "lady",
+    hiring: "elf_scout",
   },
   "Vesper Cross": {
     shop: "knight",
@@ -243,8 +246,9 @@ const keepers: Record<Place, Record<Service, string>> = {
     sell: "merchant",
     tavern: "minstrel",
     inn: "lord",
+    hiring: "captain",
   },
-  Lastlight: { shop: "smith", magic: "elf_mage", temple: "acolyte", sell: "dwarf_lord", tavern: "halfling_cook", inn: "minstrel" },
+  Lastlight: { shop: "smith", magic: "elf_mage", temple: "acolyte", sell: "dwarf_lord", tavern: "halfling_cook", inn: "minstrel", hiring: "guard" },
   Drymere: {
     shop: "dwarf_smith",
     magic: "alchemist",
@@ -252,6 +256,7 @@ const keepers: Record<Place, Record<Service, string>> = {
     sell: "dwarf_lord",
     tavern: "mercenary",
     inn: "apprentice",
+    hiring: "captain",
   },
 };
 function shopWindow(town: Place, hour: number) {
@@ -616,6 +621,25 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
             oval(0, -15, 75, 30, paint("wood"), oak) +
             many(3, (i) => g(i * 33 - 30, -40, 1, line("M0 0L-10 23", gold, 6))),
         );
+      break;
+    case "hiring":
+      // The notice board, over a bench with someone's pack left on it.
+      wall +=
+        r(24, 40, 282, 196, oak, ink) +
+        r(37, 53, 256, 170, "#a8794a", "#794127") +
+        many(7, (i) => {
+          const col = i % 4;
+          return g(
+            73 + col * 62,
+            i < 4 ? 70 : 148,
+            1,
+            turn(((i * 5) % 9) - 4, r(-24, 0, 48, 62, paper, "#aba893") + line("M-16 16H16M-16 25H12M-16 34H15M-16 43H6", slate, 2) + (i % 3 ? "" : diamond(12, 50, 7, "#9a3b3b")) + oval(0, 4, 4, 4, "#9a3b3b", ink)),
+          );
+        }) +
+        r(18, 292, 294, 17, "#794127", ink) +
+        r(39, 308, 15, 42, oak, ink) +
+        r(276, 308, 15, 42, oak, ink);
+      front = g(92, 292, 1, path("M-34 0V-43Q0 -68 34 -43V0Z", "#7b5b36", ink, 3) + r(-24, -29, 48, 22, "#94704a", ink) + r(-8, -34, 16, 12, brass, ink)) + line("M208 291L262 176", slate, 6) + path("M258 184L272 156L268 188Z", "#aba893", ink, 2) + candle(36, 374, 1.4);
       break;
     case "inn":
       wall +=

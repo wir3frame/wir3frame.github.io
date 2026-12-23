@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "The Iron Teeth of Blackspur",
    "description": "A hobgoblin war-band, the Iron Teeth, has taken Blackspur Hold, the dwarves' old toll-hall in the cliff above the Kingsroad. Every caravan for a month has been robbed or has vanished, and the last one took Hulda Marr, the caravan master, with it.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Ferrow's Crossing",
     "description": "A toll-bridge town where the Kingsroad crosses the Ferrow. The inn's yard is full of wagons that won't go any further, and their drivers drink and wait.",
@@ -34,7 +35,8 @@
     "travel_turns": {
      "blackspur": 1
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -3377,6 +3379,7 @@
      "appears_as": null,
      "page": "Hobgoblin.md",
      "intro": "A hobgoblin as big as an ogre's son, in blackened mail, a tusked iron helm on his head and a great axe across his knees.",
+     "player_intro": "A hobgoblin as big as an ogre's son, in blackened mail, a tusked iron helm on his head and a great axe across his knees.",
      "ac": 6,
      "ac_ascending": 13,
      "ac_alternates": [],
@@ -3507,6 +3510,7 @@
      "appears_as": null,
      "page": "Hobgoblin.md",
      "intro": "A hobgoblin veteran in heavy mail, his teeth filed and capped with iron.",
+     "player_intro": "A hobgoblin veteran in heavy mail, his teeth filed and capped with iron.",
      "ac": 6,
      "ac_ascending": 13,
      "ac_alternates": [],
@@ -3637,6 +3641,7 @@
      "appears_as": null,
      "page": "Medium.md",
      "intro": "A stooped old hobgoblin in a cloak of finger bones, with a dwarf's skull for a lantern.",
+     "player_intro": "A stooped old hobgoblin in a cloak of finger bones, with a dwarf's skull for a lantern.",
      "ac": 9,
      "ac_ascending": 10,
      "ac_alternates": [],
@@ -3828,6 +3833,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Gharak's tusked helm, heavy and black. Reeve Marta wanted proof; this is it.",
       "guidance": "",
       "speaker": ""
@@ -3846,6 +3852,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "hold",
@@ -3916,6 +3923,7 @@
       "offer": "Reeve Marta asked us to break the Iron Teeth and bring back their warlord's helm.",
       "progress": "",
       "completion": "Reeve Marta hangs the tusked helm over the toll-house door, and by noon the first wagons are rolling out of the inn yard and up the Kingsroad.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Reeve Marta"
@@ -3932,6 +3940,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "free",
@@ -3981,6 +3990,7 @@
       "offer": "Brannoc the drover asked us to find his wife Hulda, taken with the last caravan.",
       "progress": "",
       "completion": "Brannoc lifts Hulda clean off her feet.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Brannoc"
@@ -4498,8 +4508,8 @@
      "#.......M..#",
      "#XX,,,,,,XX#",
      "#......,...#",
-     "#..,.......>",
      "#..@.......>",
+     "#..,.......>",
      "###>>#######"
     ]
    },
@@ -4508,8 +4518,8 @@
     "rows": [
      "##########",
      ">.;;.~;;O#",
-     ">@.;%..;O#",
-     "#;.~...;;#",
+     ">..;%..;O#",
+     "#;@~...;;#",
      "#.;..M.;.#",
      "#;%.;;~.;#",
      "#X;;..;%.#",
@@ -4548,7 +4558,7 @@
     "notes": "Sacks of grain by the door and barrels along the east wall, meat on hooks, spilt straw. The rats are everywhere.",
     "rows": [
      "###>>#####",
-     "#XX@.~.OO#",
+     "#XX.@~.OO#",
      "#X.....OO#",
      "#;.%.M..O#",
      "#;;.,...O#",
@@ -4576,7 +4586,7 @@
      "##########",
      "#~;;~;;~;#",
      "#;;.;;.;;#",
-     ">@......~#",
+     ">.@.....~#",
      ">....M..;#",
      "#;;.;;.;;#",
      "#~;;~;;~O#",

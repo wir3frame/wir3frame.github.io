@@ -18,7 +18,10 @@ import { ShopFeedback } from "./shop-feedback";
 import { prepareForm } from "./preparation";
 import { characterSheet } from "./sheet";
 import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
-import { type CatalogItem, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
+import { type CatalogItem, hallSheet, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
+import { calling, characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
+import { type Homecoming, homecoming, homecomingPanel, makeUpXp } from "./homecoming";
+import { board, bury, employer, hire, inLine, mostHired, type Offer, owed, settle, termsText, unsettled } from "./hiring";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { roomShell } from "../iso/room";
@@ -29,7 +32,7 @@ import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { wallsetForLevel } from "../view3d/wallset";
-import { DIR_WORD, firstReason, timeOfDay } from "./words";
+import { DIR_WORD, firstReason, money, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
 import { EventRuntime, holds } from "../module/runtime";
 import { DialogUI } from "./events";
@@ -37,7 +40,7 @@ import { SetPieces } from "./setpieces";
 import { FloorItems, floorItemsOn } from "./floor-items";
 import { areaArtMarkup, useModuleArt, speakerLook, npcPortrait } from "./pictures";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "magic" | "temple" | "sell" | "tavern" | "inn";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "magic" | "temple" | "sell" | "tavern" | "inn" | "hiring";
 /** Town services: opened from the town scene, not the menu bar. */
 const SERVICES = Object.keys(hosts) as Menu[];
 const DIRS: Dir[] = ["north", "east", "south", "west"];
@@ -53,9 +56,14 @@ export class PlayScreen {
   private dungeonNames = new Map<string, string>();
   private adventureDungeons: { id: string; name: string }[] = [];
   /** Each level's set pieces, by "dungeon:level": their things, and the cells they close (module/setpiece-place.ts). */
+  private foeText = new Map<string, string>();
   private setPieceLevels = new Map<string, { pieces: LevelSetPieces; level: LevelSpec }>();
   private catalog: CatalogItem[] | null = null;
   private shopSpells: ShopSpell[] | null = null;
+  /** What the last adventure came to, shown over the town until the player goes on. */
+  private home: Homecoming | null = null;
+  /** The Hiring Hall's notices, read afresh on each visit and after each hiring. */
+  private offers: Offer[] | null = null;
   /** The battle screen: every fight is on the grid. */
   private grid: TacticalScreen;
   /** What the last battle came to, shown once its blows have played out, until the player goes on. */
@@ -130,7 +138,7 @@ export class PlayScreen {
    * in turn (Sidecar.dungeons) gets a track instead: each dungeon done, open, or sealed with its reason.
    */
   private dungeonList(dungeons: { id: string; name: string }[], goWhy: string | null): HTMLElement {
-    const send = (dungeon_id: string) => () => void this.game.send({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
+    const send = (dungeon_id: string) => () => void this.setOut(dungeon_id);
     const gates = this.dialog.sidecar?.dungeons;
     if (!gates || !Object.keys(gates).length) return h("div", { class: "actions" }, ...dungeons.map((d) => act(`Go to ${d.name}`, goWhy, send(d.id), "")));
     const flags = (c: Condition[] | undefined) => holds(c, Object.fromEntries((c ?? []).map((x) => [x.flag, this.events?.flag(x.flag)]).filter(([, v]) => v !== undefined)));
@@ -154,6 +162,7 @@ export class PlayScreen {
   async opened() {
     this.townAction = null;
     this.after = null;
+    this.home = null;
     this.shopFeedback.reset();
     this.dungeonNames.clear();
     this.adventureDungeons = [];
@@ -173,6 +182,7 @@ export class PlayScreen {
     const session = this.game.session!;
     const bx = useModuleArt(await edition(session.adventure_id ?? session.id, () => sidecarFor(session.adventure_name)));
     await this.learnSetPieces(bx);
+    await this.learnFoes(bx);
     this.dialog.sidecar = bx;
     this.events = bx?.events?.length || bx?.start_text
       ? new EventRuntime(
@@ -269,6 +279,23 @@ export class PlayScreen {
     }
   }
 
+  /**
+   * How the module describes its own monsters, by the name a group of them has. A game begun before
+   * osrlib 2.36 keeps a copy of the adventure whose monsters have only an `intro`, which players no longer see.
+   */
+  private async learnFoes(bx: Sidecar | null) {
+    this.foeText.clear();
+    if (!bx) return;
+    try {
+      const id = await this.adventureId();
+      if (!id) return;
+      const doc = (await this.game.api.call("get_adventure_document", { path: { adventure_id: id }, role: "referee" })) as unknown as AdventureDocument;
+      for (const m of doc.payload.monsters ?? []) this.foeText.set(m.display_name, m.player_intro || m.intro);
+    } catch {
+      // Without the adventure, its monsters go undescribed.
+    }
+  }
+
   /** Lay out each level's set pieces from the adventure. */
   private async learnSetPieces(bx: Sidecar | null) {
     this.setPieceLevels.clear();
@@ -321,32 +348,38 @@ export class PlayScreen {
   private drawRoster() {
     const battle = this.grid.active && this.menu !== "view";
     const sel = battle ? this.grid.actor : this.member?.id;
-    $("roster").replaceChildren(
-      ...this.view.party.map((m) => {
-        const available = !battle || this.grid.canSelect(m.id);
-        const hp = Math.max(0, m.current_hp);
-        const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
-        const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
-        const conds = m.conditions.filter((x) => x !== "alive");
-        return h(
-          "tr",
-          {
-            class: m.id === sel ? "selected" : "",
-            "aria-current": this.grid.active && m.id === this.grid.actor ? "step" : undefined,
-            title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
-            "aria-disabled": String(!available),
-            onclick: () => {
-              if (battle) return this.grid.select(m.id);
-              this.selected = m.id;
-              this.render(null);
-            },
+    const row = (m: MemberView) => {
+      const small = isHireling(m);
+      const available = !battle || this.grid.canSelect(m.id);
+      const hp = Math.max(0, m.current_hp);
+      const pct = m.max_hp ? Math.round((hp / m.max_hp) * 100) : 0;
+      const cls = hp <= 0 ? "down" : hp < m.max_hp ? "hurt" : "";
+      const conds = m.conditions.filter((x) => x !== "alive");
+      return h(
+        "tr",
+        {
+          class: [small ? "hireling" : "", m.id === sel ? "selected" : ""].filter(Boolean).join(" "),
+          "aria-current": this.grid.active && m.id === this.grid.actor ? "step" : undefined,
+          title: battle ? (available ? `Give ${m.name} orders` : "Waiting for their turn") : "Select: the member who acts in menus",
+          "aria-disabled": String(!available),
+          onclick: () => {
+            if (battle) return this.grid.select(m.id);
+            this.selected = m.id;
+            this.render(null);
           },
-          h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), 34, m.class_id)), m.name, h("small", { textContent: `${m.class_name} ${m.level}` }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
-          h("td", { textContent: String(m.armour_class) }),
-          h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
-        );
-      }),
+        },
+        h("td", { class: "who" }, svgEl(portraitSvg(lookFor(m.name), small ? 24 : 34, m.class_id)), m.name, h("small", { textContent: calling(m) }), conds.length ? h("span", { class: "cond", textContent: conds.join(", ") }) : null),
+        h("td", { textContent: String(m.armour_class) }),
+        h("td", { class: cls }, `${hp}/${m.max_hp}`, h("div", { class: "hpbar" }, h("i", { style: `width:${pct}%` }))),
+      );
+    };
+    const hired = hirelings(this.view);
+    $("roster").replaceChildren(
+      ...characters(this.view).map(row),
+      ...(hired.length ? [h("tr", { class: "roster-head" }, h("th", { colSpan: 3, scope: "rowgroup", textContent: "Hirelings" })), ...hired.map(row)] : []),
     );
+    // More than six members need shorter rows, to leave room for the battle's panel.
+    $("roster").classList.toggle("crowded", this.view.party.length > MAX_CHARACTERS);
   }
 
   private drawStatus() {
@@ -433,6 +466,15 @@ export class PlayScreen {
         }
       } }),
     );
+    if (this.home && v.mode === "town") {
+      el.className = "scene center after-battle homecoming";
+      const done = () => {
+        this.home = null;
+        this.render(null);
+      };
+      el.replaceChildren(...homecomingPanel(this.home, v, { pay: async () => (await this.payHirelings(), done()), done }));
+      return;
+    }
     switch (v.mode) {
       case "town": {
         const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
@@ -450,6 +492,7 @@ export class PlayScreen {
           ["sell", "Sell treasure", offered.has("treasure buyers")],
           ["tavern", "Tavern", true],
           ["inn", "Inn", true],
+          ["hiring", "Hiring Hall", mostHired(this.dialog.sidecar?.hirelings) > 0 || hirelings(v).length > 0],
         ];
         el.className = "scene top";
         el.replaceChildren(
@@ -476,7 +519,7 @@ export class PlayScreen {
         const lines: HTMLElement[] = [h("h2", { textContent: "Encounter!" })];
         lines.push(h("div", { class: "smallpics" }, ...groups.slice(0, 3).map((g) => pic(monsterSmallpic(g.family_id ?? g.label, g.count === 1 ? g.label : g.label_plural, 150, 112), "smallpic"))));
         lines.push(h("p", { textContent: `${capital(who)}, ${near} feet away.` }));
-        for (const intro of new Set(groups.map((g) => g.intro).filter(Boolean))) lines.push(h("p", { class: "read", textContent: intro }));
+        for (const intro of new Set(groups.map((g) => g.intro || this.foeText.get(g.label)).filter(Boolean))) lines.push(h("p", { class: "read", textContent: intro }));
         const sur = this.game.surprise;
         if (sur?.party) lines.push(h("p", { textContent: "The party is caught off guard." }));
         if (sur?.monsters) lines.push(h("p", { textContent: "They haven't noticed the party yet." }));
@@ -531,7 +574,10 @@ export class PlayScreen {
         el.replaceChildren(
           h("h2", { textContent: v.mode === "victory" ? "Victory!" : wiped ? "The party has fallen" : "The adventure is over" }),
           h("p", { textContent: last }),
-          ...(wiped ? [h("p", { class: "hint", textContent: `Here lie ${listOf(v.party.map((m) => `${m.name} the ${m.class_name.toLowerCase()}`))}.` })] : []),
+          ...(wiped ? [h("p", { class: "hint", textContent: `Here lie ${listOf(v.party.map((m) => `${m.name} the ${m.class_id === "normal_human" ? "porter" : m.class_name.toLowerCase()}`))}.` })] : []),
+          ...(v.mode === "victory" && hirelings(v).length
+            ? [h("p", { class: "hint", textContent: `The hirelings go no further. They hand over any treasure they carry${owed(v) ? `, and take the ${money(owed(v))} they're owed` : ""}, when the party travels on.` })]
+            : []),
           h("div", { class: "actions" },
             v.mode === "victory" ? act("Next adventure", null, () => this.onJourney(this.game.session!.id), "primary") : null,
             act("Back to the title", null, () => this.onQuit(), ""),
@@ -593,6 +639,7 @@ export class PlayScreen {
       sell: ["Sell", ""],
       tavern: ["Tavern", ""],
       inn: ["Inn", ""],
+      hiring: ["Hiring Hall", ""],
     };
     const items: HTMLElement[] = this.menusFor().filter((m) => !SERVICES.includes(m)).map((m) =>
       h(
@@ -620,6 +667,84 @@ export class PlayScreen {
     $("menubar").replaceChildren(...items);
   }
 
+  // The Hiring Hall -------------------------------------------------------------------------------
+
+  private async readBoard() {
+    const s = this.game.session!.id;
+    try {
+      const offers = await board(this.game.api, s, this.view, this.dialog.sidecar?.hirelings);
+      if (this.game.session?.id !== s) return;
+      this.offers = offers;
+      this.drawSheet();
+    } catch (e) {
+      this.game.say(`The Hiring Hall is shut: ${e instanceof Error ? e.message : String(e)}`, "bad");
+    }
+  }
+
+  /** One piece of business at the hall at a time: a second click waits for the first to finish. */
+  private hallBusy = false;
+  private async atHall(work: (session_id: string) => Promise<unknown>) {
+    if (this.hallBusy || this.game.busy) return;
+    this.hallBusy = true;
+    try {
+      await work(this.game.session!.id);
+    } catch (e) {
+      this.game.say(e instanceof Error ? e.message : String(e), "bad");
+    } finally {
+      this.hallBusy = false;
+    }
+    await this.game.refresh();
+    if (this.menu === "hiring") await this.readBoard();
+  }
+
+  private takeOn(o: Offer) {
+    return this.atHall(async (s) => {
+      const boss = employer(this.view);
+      if (!boss) throw new Error("Nobody is fit to hire.");
+      const id = await hire(this.game.api, s, o.doc, boss.id, o.terms);
+      const order = inLine(await this.game.api.call("get_player_view", { path: { session_id: s } }), id);
+      if (order) await this.game.api.call("send_command", { path: { session_id: s }, body: { command_type: "reorder_party", order } as AnyCommand });
+      this.game.say(`${o.doc.name} joins the party for ${termsText(o.terms)}.`);
+    });
+  }
+
+  private payHirelings() {
+    return this.atHall((s) => settle(this.game.api, s, () => this.game.send({ command_type: "settle_retainers", bonuses: [] } as unknown as AnyCommand)));
+  }
+
+  private dismiss(m: MemberView) {
+    if (!confirm(`Dismiss ${m.name}? They leave with their gear, once they're paid what they're owed.`)) return;
+    return this.atHall(() => this.game.send({ command_type: "dismiss_retainer", member_id: m.id } as AnyCommand));
+  }
+
+  private bury(m: MemberView) {
+    if (!confirm(`Bury ${m.name}? The temple can no longer raise them. Their belongings go to the party.`)) return;
+    return this.atHall(async (s) => {
+      if (!(await bury(this.game.api, s, this.view, m))) throw new Error(`${m.name} can't be buried now.`);
+      this.game.say(`The party buries ${m.name}.`);
+    });
+  }
+
+  /** Back to town: make up the experience the hirelings' shares cost, then sum up the adventure. */
+  private async goHome() {
+    const out = await this.game.send({ command_type: "travel_to_town" } as AnyCommand);
+    if (!out?.accepted) return;
+    const events = out.events as Parameters<typeof homecoming>[0];
+    const home = homecoming(events);
+    if (!home) return;
+    await makeUpXp(this.game.api, this.game.session!.id, this.view, events, home);
+    if (home.madeUp) this.game.say(`The hirelings' shares of the experience are made up: ${home.madeUp} more for each character.`);
+    this.home = home;
+    await this.game.refresh();
+  }
+
+  /** Set out for a dungeon. Hirelings back from an adventure are paid first: the engine keeps the party in town until they are. */
+  private async setOut(dungeon_id: string) {
+    this.home = null;
+    if (unsettled(this.view)) await this.payHirelings();
+    await this.game.send({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
+  }
+
   private toggle(m: Menu) {
     if (m === "shop" || m === "magic") this.shopFeedback.reset();
     this.menu = this.menu === m || m === "move" ? null : m;
@@ -633,6 +758,7 @@ export class PlayScreen {
         },
         (e: unknown) => this.game.say(`The shop is shut: ${e instanceof Error ? e.message : String(e)}`, "bad"),
       );
+    if (this.menu === "hiring") void this.readBoard();
     if (this.menu === "magic" && !this.shopSpells)
       void loadShopSpells(this.game.api).then(
         (s) => {
@@ -755,9 +881,10 @@ export class PlayScreen {
       sell: () => sellSheet(this.game),
       tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
       inn: () => innSheet(this.game),
+      hiring: () => hallSheet(this.game, this.offers, mostHired(this.dialog.sidecar?.hirelings), { hire: (o) => this.takeOn(o), pay: () => this.payHirelings(), dismiss: (x) => this.dismiss(x), bury: (x) => this.bury(x) }),
       move: () => [],
     }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn" };
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn", hiring: "Hiring Hall" };
     sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
   }
 
@@ -766,11 +893,12 @@ export class PlayScreen {
     const v = this.view;
     const done = (s: string) => s === "completed" || s === "done";
     const quests = v.quests.map((q) => {
-      const allDone = q.objectives.length > 0 && q.objectives.every((o) => done(o.state));
+      const failed = q.status === "failed";
+      const allDone = !failed && q.objectives.length > 0 && q.objectives.every((o) => done(o.state));
       return h(
         "div",
-        { class: `item quest${allDone ? " done" : ""}` },
-        h("strong", { textContent: `${q.name}${allDone ? " ✓" : ""}` }),
+        { class: `item quest${failed ? " failed" : allDone ? " done" : ""}` },
+        h("strong", { textContent: `${q.name}${failed ? " (failed)" : allDone ? " ✓" : ""}` }),
         q.narrative ? h("p", { class: "read" }, q.speaker ? h("em", { textContent: `${q.speaker}: ` }) : null, q.narrative) : null,
         h("ul", { class: "objectives" }, ...q.objectives.map((o) => h("li", { class: o.state, textContent: `${done(o.state) ? "✓ " : "○ "}${o.name}` }))),
       );
@@ -802,6 +930,13 @@ export class PlayScreen {
     const area = this.game.areaHere();
     out.push(h("p", { class: "read", textContent: area ? `${area.name}. ${area.description}` : "A passage of bare stone." }));
 
+    // Locks and traps go to the party's best thief who may try, whoever is selected.
+    const hand = (rejections: Record<string, unknown[] | undefined>) => {
+      const thieves = v.party.filter((x) => x.class_id === "thief" && x.current_hp > 0 && !rejections[x.id]?.length).sort((a, b) => b.level - a.level);
+      return m?.class_id === "thief" && !rejections[m.id]?.length ? m : (thieves[0] ?? m);
+    };
+    const by = (label: string, who: MemberView) => (who.id === m?.id ? label : `${label} (${who.name})`);
+
     // Doors on the sides of the cell.
     const doors = DIRS.map((d) => ({ d, e: sideOf(ex, h0.x, h0.y, d) })).filter((x) => x.e?.kind === "door");
     if (doors.length) {
@@ -817,7 +952,8 @@ export class PlayScreen {
           acts.push(act("Open", this.game.can("open_door") ? null : "Not now", send({ command_type: "open_door", direction: dir })));
           if (m) {
             acts.push(act("Force", look.stuck ? null : look.locked ? "It's locked." : "Try opening it first.", send({ command_type: "force_door", direction: dir, character_id: m.id })));
-            acts.push(act("Pick lock", firstReason(e!.pick_lock_rejections[m.id], names), send({ command_type: "pick_lock", direction: dir, character_id: m.id })));
+            const pick = hand(e!.pick_lock_rejections) ?? m;
+            acts.push(act(by("Pick lock", pick), firstReason(e!.pick_lock_rejections[pick.id], names), send({ command_type: "pick_lock", direction: dir, character_id: pick.id })));
             acts.push(act("Listen", firstReason(e!.listen_rejections[m.id], names), send({ command_type: "listen_at_door", direction: dir, character_id: m.id })));
           }
           acts.push(act("Wedge shut", this.game.can("wedge_door") ? null : "Not now", send({ command_type: "wedge_door", direction: dir })));
@@ -858,8 +994,10 @@ export class PlayScreen {
         const acts: HTMLElement[] = [];
         if (f.kind === "treasure_cache" || f.kind === "generated_cache") {
           if (m) {
-            acts.push(act("Inspect for traps", firstReason(f.inspect_rejections[m.id], names), send({ command_type: "inspect_treasure", character_id: m.id, feature_id: f.id })));
-            if (f.trap_state === "found") acts.push(act("Remove trap", firstReason(f.remove_trap_rejections[m.id], names), send({ command_type: "remove_treasure_trap", character_id: m.id, feature_id: f.id })));
+            const eyes = hand(f.inspect_rejections) ?? m;
+            const hands = hand(f.remove_trap_rejections) ?? m;
+            acts.push(act(by("Inspect for traps", eyes), firstReason(f.inspect_rejections[eyes.id], names), send({ command_type: "inspect_treasure", character_id: eyes.id, feature_id: f.id })));
+            if (f.trap_state === "found") acts.push(act(by("Remove trap", hands), firstReason(f.remove_trap_rejections[hands.id], names), send({ command_type: "remove_treasure_trap", character_id: hands.id, feature_id: f.id })));
           }
           acts.push(act("Take", f.emptied ? "It's empty." : f.guarded ? "Monsters guard it." : null, send({ command_type: "take_treasure", feature_id: f.id })));
         }
@@ -886,7 +1024,7 @@ export class PlayScreen {
       const word = { stairs_up: "Climb the stairs up", stairs_down: "Take the stairs down", trapdoor: "Drop through the trapdoor", chute: "Slide down the chute", passage: "Take the passage" }[t.kind];
       ways.push(act(word, this.game.can("use_stairs") ? null : "Not now", send({ command_type: "use_stairs" })));
     }
-    if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, send({ command_type: "travel_to_town" })));
+    if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, () => this.goHome()));
     if (ways.length) out.push(h("h3", { textContent: "Ways out" }), h("div", { class: "acts" }, ...ways));
     if (!doors.length && !feats.length && !ways.length) out.push(h("p", { class: "hint", textContent: "Nothing else here. Search to look for what's hidden." }));
     return out;
@@ -930,7 +1068,9 @@ export class PlayScreen {
       out.push(h("h3", { textContent: "Light" }));
       const grid = h("div", { class: "grid" });
       const burning = new Set(v.effects.filter((e) => e.kind === "light").map((e) => e.character_id));
-      for (const m of v.party.filter((x) => x.current_hp > 0)) {
+      // The porter was hired to hold the light, so they come first.
+      const bearer = (x: MemberView) => isHireling(x) && x.class_id === "normal_human";
+      for (const m of v.party.filter((x) => x.current_hp > 0).sort((a, b) => Number(bearer(b)) - Number(bearer(a)))) {
         const items = carried(m);
         // A light needs a tinder box, or a flame already burning in the party.
         const why = items.includes("tinder_box") || burning.size ? null : "Needs a tinder box.";

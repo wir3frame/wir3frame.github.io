@@ -10,7 +10,7 @@ import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import type { Adventure } from "../src/engine/bxapi";
 import { unpack } from "../src/module/bxmod";
 import { sendAsReferee } from "../src/module/runtime";
-import { attackTargets, bestAttack, bounds, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, tacticalOf } from "../src/game/tactical";
+import { attackTargets, bestAttack, bounds, holdsBack, key, parseEdge, pathTo, quickCommand, quickPartyCommand, rearArc, rulesetFor, stepsTo, tacticalOf } from "../src/game/tactical";
 import { beatsFor, runAll, sceneFrom, settle } from "../src/game/playback";
 import { bootNodeEngine } from "./node-engine";
 import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
@@ -67,18 +67,42 @@ describe("tactical helpers", () => {
     expect(pathTo(preview, [0, 0], [5, 5])).toBeNull();
   });
 
-  it("keeps a Quick magic-user in position while a fighter advances", () => {
-    const t = { combatants: [
-      { id: "pc", side: "party", square: [0, 0], able: true },
-      { id: "foe", side: "monsters", square: [2, 0], able: true },
-    ] } as Parameters<typeof quickCommand>[0];
-    const p = { character_id: "pc", magic: [], attacks: [], pass_through: [],
-      moves: [{ square: [1, 0], via: [0, 0], hazards: [], cost: 2 }] } as Parameters<typeof quickCommand>[1];
-    expect(quickCommand(t, p, "magic_user")).toEqual({ command_type: "end_tactical_turn", character_id: "pc" });
-    expect(quickCommand(t, p, "fighter").command_type).toBe("move_combatant");
-    expect(quickCommand(t, { ...p, attacks: [{ kind: "melee", target_id: "foe" } as never] }, "magic_user")).toMatchObject({
+  const at = (id: string, side: "party" | "monsters", square: [number, number], able = true) => ({ id, side, square, able });
+  const field = (combatants: ReturnType<typeof at>[], blocked: [number, number][] = []) =>
+    ({ combatants, blocked, walls: [], exits: [], bodies: [], seen: null, origin: [0, 0], width: 6, height: 6 }) as unknown as Parameters<typeof quickCommand>[0];
+  const turn = (id: string, moves: [number, number][], from: [number, number], attacks: unknown[] = []) =>
+    ({ character_id: id, magic: [], attacks, pass_through: [], moves: moves.map((square) => ({ square, via: from, hazards: [], cost: 2 })) }) as unknown as Parameters<typeof quickCommand>[1];
+
+  it("keeps a Quick magic-user in position while a fighter advances, until nobody else can fight", () => {
+    const party = [{ id: "mage", class_id: "magic_user" }, { id: "pc", class_id: "fighter" }];
+    const p = turn("mage", [[1, 0]], [0, 0]);
+    const both = field([at("mage", "party", [0, 0]), at("pc", "party", [0, 1]), at("foe", "monsters", [3, 0])]);
+    expect(holdsBack(both, "mage", party)).toBe(true);
+    expect(holdsBack(both, "pc", party)).toBe(false);
+    expect(quickCommand(both, p, true)).toEqual({ command_type: "end_tactical_turn", character_id: "mage" });
+    expect(quickCommand(both, p, false).command_type).toBe("move_combatant");
+    expect(quickCommand(both, turn("mage", [[1, 0]], [0, 0], [{ kind: "melee", target_id: "foe", weapon_id: null }]), true)).toMatchObject({
       command_type: "take_tactical_action", action: { action: "attack" },
     });
+    const alone = field([at("mage", "party", [0, 0]), at("pc", "party", [0, 1], false), at("foe", "monsters", [3, 0])]);
+    expect(holdsBack(alone, "mage", party)).toBe(false);
+  });
+
+  it("has Quick walk round a pillar to a foe it touches only across the corner", () => {
+    // The pillar at (1,0) stands between (0,0) and (1,1): the squares touch, but no blow gets round it.
+    const t = field([at("pc", "party", [0, 0]), at("foe", "monsters", [1, 1])], [[1, 0]]);
+    expect(stepsTo(t, [t.combatants[1]!]).get("0,0")).toBe(2);
+    expect(quickCommand(t, turn("pc", [[0, 1]], [0, 0]))).toMatchObject({ command_type: "move_combatant", path: [[0, 0], [0, 1]] });
+  });
+
+  it("has Quick join the fight on one foe, and stand where the fewest foes can strike", () => {
+    const foes = [at("a", "monsters", [2, 0]), at("b", "monsters", [2, 2])];
+    const t = field([at("pc", "party", [1, 1]), at("ally", "party", [3, 3]), ...foes]);
+    const strike = (target_id: string) => ({ kind: "melee", target_id, weapon_id: "sword" });
+    expect(quickCommand(t, turn("pc", [], [1, 1], [strike("a"), strike("b")]))).toMatchObject({ action: { targets: ["b"] } });
+    const far = field([at("pc", "party", [0, 1]), ...foes]);
+    // (1,1) touches both foes, (1,0) only one.
+    expect(quickCommand(far, turn("pc", [[1, 1], [1, 0]], [0, 1]))).toMatchObject({ path: [[0, 1], [1, 0]] });
   });
 
   it("reads edge keys", () => {
@@ -88,9 +112,9 @@ describe("tactical helpers", () => {
   });
 
   it("starts every game with its battles on the grid, keeping the module's other rules", () => {
-    expect(rulesetFor(null)).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants" });
-    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "phases" });
-    expect(rulesetFor({ combat_mode: "abstract", encumbrance: "basic" })).toEqual({ combat_mode: "tactical", tactical_side_turns: "combatants", encumbrance: "basic" });
+    expect(rulesetFor(null)).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "combatants" });
+    expect(rulesetFor({ combat_mode: "tactical", tactical_side_turns: "phases" })).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "phases" });
+    expect(rulesetFor({ combat_mode: "abstract", encumbrance: "basic" })).toEqual({ retainer_adventure_checks: false, combat_mode: "tactical", tactical_side_turns: "combatants", encumbrance: "basic" });
   });
 
   it("finds the squares behind a combatant, and every creature an attack can name", () => {

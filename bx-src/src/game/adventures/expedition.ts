@@ -54,6 +54,7 @@ const narrative = (n: Record<string, string>) => ({
   offer: "",
   progress: "",
   completion: "",
+  failure: "",
   journal: "",
   guidance: "",
   speaker: "",
@@ -177,7 +178,7 @@ export function buildExpedition(s: Expedition, gear: Template, base: Template, v
   bx.start_text = s.intro + " " + s.patron[1] + " is waiting at " + s.patron[3] + ".";
   bx.rumours = s.gossip.map((text) => ({ text }));
   const boss = customCopy("monsters", doc, base, s.boss[1]);
-  Object.assign(boss, { display_name: s.boss[1], display_name_plural: s.boss[1], intro: s.boss[2], family_id: base.family_id });
+  Object.assign(boss, { display_name: s.boss[1], display_name_plural: s.boss[1], intro: s.boss[2], player_intro: s.boss[2], family_id: base.family_id });
   const proof = customCopy("items", doc, gear, s.proof);
   Object.assign(proof, { display_name: s.proof, display_name_plural: s.proof, cost_gp: 0, lot_size: 1, capacity_coins: null, params: {} });
   const item_id = String(proof.id);
@@ -234,6 +235,7 @@ export function buildExpedition(s: Expedition, gear: Template, base: Template, v
       id,
       name: title,
       activation: onFlag(id + ".accepted"),
+      failure: null,
       objectives,
       completion: "all",
       concludes_adventure: id === "charter",
