@@ -146,6 +146,31 @@ export async function hire(api: BxApi, session_id: string, character: object, em
   return member_id;
 }
 
+/** How well a member stands in front: fighters first, then clerics, then the rest, with mages and porters behind. */
+const standing = (m: Pick<MemberView, "class_id">) =>
+  /^(fighter|dwarf|elf|halfling)$/.test(m.class_id ?? "") ? 0 : m.class_id === "cleric" ? 1 : m.class_id === "magic_user" ? 3 : m.class_id === "normal_human" ? 4 : 2;
+
+/**
+ * The marching order with a new hireling in their place, ahead of the first who stands worse, or null
+ * when they're in it. A porter doesn't bring up the rear if a hired thief or healer can: where a battle
+ * has no room for everyone, the last in line comes in late, beside the front rank. The characters keep
+ * their order.
+ */
+export function inLine(v: { party: Pick<MemberView, "id" | "class_id" | "kind">[] }, id: string): string[] | null {
+  const me = v.party.find((m) => m.id === id);
+  if (!me) return null;
+  const others = v.party.filter((m) => m.id !== id);
+  const at = others.findIndex((m) => standing(m) > standing(me));
+  const order = others.map((m) => m.id);
+  order.splice(at < 0 ? order.length : at, 0, id);
+  const who = (x: string | undefined) => v.party.find((m) => m.id === x);
+  if (who(order.at(-1))?.class_id === "normal_human") {
+    const guard = ["thief", "cleric"].flatMap((c) => v.party.filter((m) => m.kind === "retainer" && m.class_id === c))[0];
+    if (guard) order.push(...order.splice(order.indexOf(guard.id), 1));
+  }
+  return order.every((x, i) => x === v.party[i]!.id) ? null : order;
+}
+
 /** What the party owes its hirelings, in copper pieces. */
 export const owed = (v: { party: MemberView[] }) => hirelings(v).reduce((n, m) => n + (m.current_hp > 0 ? (m.retainer?.owed_cp ?? 0) : 0), 0);
 /** Whether a hireling waits to be paid off after an adventure: the engine keeps the party in town until then. */

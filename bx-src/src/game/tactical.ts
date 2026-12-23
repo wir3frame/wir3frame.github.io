@@ -244,13 +244,63 @@ function feelOnward(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombata
   return null;
 }
 
+type Fighter = { id: string; class_id: string | null; kind?: string };
+/** A hired porter is no fighter: they were taken on to carry things. */
+const isPorter = (m: Fighter) => m.class_id === "normal_human" && m.kind === "retainer";
+
 /**
  * Whether Quick keeps a member where they are: a magic-user leaves the melee to the others. With
  * nobody else left to fight, holding back would only leave both sides waiting for ever.
  */
-export function holdsBack(t: TacticalView, id: string, party: { id: string; class_id: string | null }[]): boolean {
-  const mage = new Set(party.filter((m) => m.class_id === "magic_user").map((m) => m.id));
-  return mage.has(id) && t.combatants.some((c) => c.side === "party" && c.able && !mage.has(c.id));
+export function holdsBack(t: TacticalView, id: string, party: Fighter[]): boolean {
+  const reserve = new Set(party.filter((m) => m.class_id === "magic_user" || isPorter(m)).map((m) => m.id));
+  return reserve.has(id) && !shelters(t, id, party) && t.combatants.some((c) => c.side === "party" && c.able && !reserve.has(c.id));
+}
+
+/** Whether Quick keeps a member out of the fight altogether: a hired porter, while anyone else can fight. */
+export function shelters(t: TacticalView, id: string, party: Fighter[]): boolean {
+  const porters = new Set(party.filter(isPorter).map((m) => m.id));
+  return porters.has(id) && t.combatants.some((c) => c.side === "party" && c.able && !porters.has(c.id));
+}
+
+/** A porter's turn: out of every foe's reach if there's a way, else a blow at whoever has them cornered. */
+function shelterCommand(t: TacticalView, p: TacticalTurnPreview): AnyCommand {
+  const id = p.character_id;
+  const me = t.combatants.find((c) => c.id === id);
+  const foes = enemiesOf(t);
+  const touch = strikes(t);
+  const inReach = (s: Square) => foes.some((f) => touch(s, f.square));
+  if (me && inReach(me.square)) {
+    const away = p.moves.filter((m) => !m.hazards.length && !inReach(m.square)).sort((a, b) => a.cost - b.cost);
+    for (const m of away) {
+      const path = pathTo(p, me.square, m.square);
+      if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
+    }
+    const attack = quickAttack(t, p);
+    if (attack) return attackCommand(id, attack);
+  }
+  return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
+}
+
+const HEALING = /^cure_(light|serious|critical)_wounds$/;
+
+/** A declared healing spell, cast on whoever in reach has lost the most of their hit points. */
+export function quickHeal(t: TacticalView, p: TacticalTurnPreview, party: { id: string; current_hp: number; max_hp: number }[]): AnyCommand | null {
+  const o = p.magic.find((x) => x.action === "cast" && !x.rejection && !x.reversed && HEALING.test(x.spell_id ?? ""));
+  const able = new Set(t.combatants.filter((c) => c.side === "party" && c.able).map((c) => c.id));
+  const hurt = party.filter((m) => able.has(m.id) && m.current_hp < m.max_hp && o?.targets.includes(m.id));
+  const worst = hurt.sort((a, b) => a.current_hp / a.max_hp - b.current_hp / b.max_hp)[0];
+  return o && worst ? magicCommand(p.character_id, o, { target: worst.id }) : null;
+}
+
+/** The healing spell a hired healer offers to declare: when they, or someone beside them, are down to half their hit points. */
+export function healingOffer(t: TacticalView, id: string, spells: { spell_id: string; reversed?: boolean }[], party: { id: string; current_hp: number; max_hp: number }[]): string | null {
+  const spell = spells.find((s) => !s.reversed && HEALING.test(s.spell_id));
+  const me = t.combatants.find((c) => c.id === id);
+  if (!spell || !me) return null;
+  const touch = strikes(t);
+  const beside = new Set(t.combatants.filter((c) => c.side === "party" && c.able && (c.id === id || touch(me.square, c.square))).map((c) => c.id));
+  return party.some((m) => beside.has(m.id) && m.current_hp > 0 && m.current_hp * 2 <= m.max_hp) ? spell.spell_id : null;
 }
 
 /** Quick's attack: the best kind the preview offers, on the foe most of the party is already fighting. */
@@ -338,10 +388,11 @@ export async function quickAimedCast(api: BxApi, sessionId: string, t: TacticalV
 
 /** Quick for one member: a declared spell (aimed ones need the area preview), else strike, close in or end the turn. */
 export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, p: TacticalTurnPreview, party: PlayerView["party"] = []): Promise<{ command: AnyCommand; area: Square[] | null }> {
-  const cast = quickCast(t, p);
+  const cast = quickHeal(t, p, party) ?? quickCast(t, p);
   if (cast) return { command: cast, area: null };
   const aimed = await quickAimedCast(api, sessionId, t, p).catch(() => null);
   if (aimed) return aimed;
+  if (shelters(t, p.character_id, party)) return { command: shelterCommand(t, p), area: null };
   return { command: quickCommand(t, p, holdsBack(t, p.character_id, party)), area: null };
 }
 
@@ -373,12 +424,12 @@ export async function turnPreview(api: BxApi, sessionId: string, characterId: st
   return preview;
 }
 
-/** The next command for the whole party under Quick: open the round, then each member in turn. */
-export async function quickPartyCommand(api: BxApi, sessionId: string, v: PlayerView): Promise<AnyCommand | null> {
+/** The next command for the whole party under Quick: open the round, then each member in turn, or the one named. */
+export async function quickPartyCommand(api: BxApi, sessionId: string, v: PlayerView, member?: string): Promise<AnyCommand | null> {
   const t = tacticalOf(v);
   if (!t) return null;
   if (!t.round_open) return { command_type: "declare_tactical_round", declarations: [] } as AnyCommand;
-  const id = t.acting[0];
+  const id = member ?? t.acting[0];
   if (!id) return { command_type: "end_tactical_turn" } as AnyCommand;
   const cmd = (await quickTurn(api, sessionId, t, await turnPreview(api, sessionId, id, t), v.party)).command;
   // A move the engine took but that left the member where they were, with the movement they had

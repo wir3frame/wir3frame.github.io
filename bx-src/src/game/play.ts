@@ -21,7 +21,7 @@ import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, hallSheet, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { calling, characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
 import { type Homecoming, homecoming, homecomingPanel, makeUpXp } from "./homecoming";
-import { board, bury, employer, hire, type Offer, owed, settle, termsText, unsettled } from "./hiring";
+import { board, bury, employer, hire, inLine, type Offer, owed, settle, termsText, unsettled } from "./hiring";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { roomShell } from "../iso/room";
@@ -701,7 +701,9 @@ export class PlayScreen {
     return this.atHall(async (s) => {
       const boss = employer(this.view);
       if (!boss) throw new Error("Nobody is fit to hire.");
-      await hire(this.game.api, s, o.doc, boss.id, o.terms);
+      const id = await hire(this.game.api, s, o.doc, boss.id, o.terms);
+      const order = inLine(await this.game.api.call("get_player_view", { path: { session_id: s } }), id);
+      if (order) await this.game.api.call("send_command", { path: { session_id: s }, body: { command_type: "reorder_party", order } as AnyCommand });
       this.game.say(`${o.doc.name} joins the party for ${termsText(o.terms)}.`);
     });
   }
@@ -928,6 +930,13 @@ export class PlayScreen {
     const area = this.game.areaHere();
     out.push(h("p", { class: "read", textContent: area ? `${area.name}. ${area.description}` : "A passage of bare stone." }));
 
+    // Locks and traps go to the party's best thief who may try, whoever is selected.
+    const hand = (rejections: Record<string, unknown[] | undefined>) => {
+      const thieves = v.party.filter((x) => x.class_id === "thief" && x.current_hp > 0 && !rejections[x.id]?.length).sort((a, b) => b.level - a.level);
+      return m?.class_id === "thief" && !rejections[m.id]?.length ? m : (thieves[0] ?? m);
+    };
+    const by = (label: string, who: MemberView) => (who.id === m?.id ? label : `${label} (${who.name})`);
+
     // Doors on the sides of the cell.
     const doors = DIRS.map((d) => ({ d, e: sideOf(ex, h0.x, h0.y, d) })).filter((x) => x.e?.kind === "door");
     if (doors.length) {
@@ -943,7 +952,8 @@ export class PlayScreen {
           acts.push(act("Open", this.game.can("open_door") ? null : "Not now", send({ command_type: "open_door", direction: dir })));
           if (m) {
             acts.push(act("Force", look.stuck ? null : look.locked ? "It's locked." : "Try opening it first.", send({ command_type: "force_door", direction: dir, character_id: m.id })));
-            acts.push(act("Pick lock", firstReason(e!.pick_lock_rejections[m.id], names), send({ command_type: "pick_lock", direction: dir, character_id: m.id })));
+            const pick = hand(e!.pick_lock_rejections) ?? m;
+            acts.push(act(by("Pick lock", pick), firstReason(e!.pick_lock_rejections[pick.id], names), send({ command_type: "pick_lock", direction: dir, character_id: pick.id })));
             acts.push(act("Listen", firstReason(e!.listen_rejections[m.id], names), send({ command_type: "listen_at_door", direction: dir, character_id: m.id })));
           }
           acts.push(act("Wedge shut", this.game.can("wedge_door") ? null : "Not now", send({ command_type: "wedge_door", direction: dir })));
@@ -984,8 +994,10 @@ export class PlayScreen {
         const acts: HTMLElement[] = [];
         if (f.kind === "treasure_cache" || f.kind === "generated_cache") {
           if (m) {
-            acts.push(act("Inspect for traps", firstReason(f.inspect_rejections[m.id], names), send({ command_type: "inspect_treasure", character_id: m.id, feature_id: f.id })));
-            if (f.trap_state === "found") acts.push(act("Remove trap", firstReason(f.remove_trap_rejections[m.id], names), send({ command_type: "remove_treasure_trap", character_id: m.id, feature_id: f.id })));
+            const eyes = hand(f.inspect_rejections) ?? m;
+            const hands = hand(f.remove_trap_rejections) ?? m;
+            acts.push(act(by("Inspect for traps", eyes), firstReason(f.inspect_rejections[eyes.id], names), send({ command_type: "inspect_treasure", character_id: eyes.id, feature_id: f.id })));
+            if (f.trap_state === "found") acts.push(act(by("Remove trap", hands), firstReason(f.remove_trap_rejections[hands.id], names), send({ command_type: "remove_treasure_trap", character_id: hands.id, feature_id: f.id })));
           }
           acts.push(act("Take", f.emptied ? "It's empty." : f.guarded ? "Monsters guard it." : null, send({ command_type: "take_treasure", feature_id: f.id })));
         }
@@ -1056,7 +1068,9 @@ export class PlayScreen {
       out.push(h("h3", { textContent: "Light" }));
       const grid = h("div", { class: "grid" });
       const burning = new Set(v.effects.filter((e) => e.kind === "light").map((e) => e.character_id));
-      for (const m of v.party.filter((x) => x.current_hp > 0)) {
+      // The porter was hired to hold the light, so they come first.
+      const bearer = (x: MemberView) => isHireling(x) && x.class_id === "normal_human";
+      for (const m of v.party.filter((x) => x.current_hp > 0).sort((a, b) => Number(bearer(b)) - Number(bearer(a)))) {
         const items = carried(m);
         // A light needs a tinder box, or a flame already burning in the party.
         const why = items.includes("tinder_box") || burning.size ? null : "Needs a tinder box.";

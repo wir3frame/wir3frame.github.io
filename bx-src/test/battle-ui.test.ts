@@ -11,7 +11,7 @@ it("selects only available actors without duplicating the roster in the command 
   vi.stubGlobal("localStorage", { getItem: () => null });
   vi.stubGlobal("document", { createElement: () => ({ title: "", append() {}, setAttribute() {}, addEventListener() {} }) });
   const tactical = { round_open: true, acting: ["Bram", "Ithil"], order: [] };
-  const game = { view: { mode: "tactical", encounter: { tactical } }, names: new Map() } as unknown as Game;
+  const game = { view: { mode: "tactical", party: [], encounter: { tactical } }, names: new Map() } as unknown as Game;
   const host = {} as HTMLElement;
   const screen = new TacticalScreen(game, host, vi.fn(), () => ({ wallset: GREY_STONE, lit: true }), host, host);
   vi.spyOn(screen, "draw").mockImplementation(() => {});
