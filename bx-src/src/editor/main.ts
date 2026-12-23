@@ -75,6 +75,7 @@ import {
   unassign,
 } from "./model";
 import { MAX_CHARACTERS } from "../game/company";
+import { rulesetFor } from "../game/tactical";
 import { type Project, deleteProject, getProject, listProjects, newProjectId, putProject } from "./projects";
 
 // The engine's files sit beside the game, one folder up.
@@ -395,7 +396,7 @@ $("export-adventure").addEventListener("click", () => {
   const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(doc(), null, 2)], { type: "application/json" })), download: `${freshId(name, [])}.adventure.json` }) as HTMLAnchorElement;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  status("Exported the adventure alone: no BX events, NPCs, art or rumours. Use .bxmod to keep those.", "ok");
+  status("Exported the adventure alone: no BX events, NPCs, art, rumours or hiring settings. Use .bxmod to keep those.", "ok");
 });
 $("export").addEventListener("click", () => {
   if (!project) return;
@@ -439,7 +440,7 @@ async function testPlay() {
       party = await createSampleParty(api);
       localStorage.setItem("bx.game.party", JSON.stringify(party));
     }
-    const s = await api.call("create_session", { body: { adventure_id: r.adventureId, character_ids: party.slice(0, MAX_CHARACTERS), name: `Test: ${r.name}`, ruleset: bx().ruleset ?? null } });
+    const s = await api.call("create_session", { body: { adventure_id: r.adventureId, character_ids: party.slice(0, MAX_CHARACTERS), name: `Test: ${r.name}`, ruleset: rulesetFor(bx().ruleset) } });
     if (view === "level" && selected) {
       const placed = await api.call("send_command", {
         path: { session_id: s.id },
@@ -937,7 +938,7 @@ function drawInspector() {
   if (view !== "level") {
     const notes: Partial<Record<View, string>> = {
       settings: "Settings for the whole adventure and its presentation.",
-      town: "The town's services, temple prices, travel and tavern rumours.",
+      town: "The town's services, temple prices, Hiring Hall, travel and tavern rumours.",
       events: "BX events: text, pictures, dialog and choices. Steps are nodes; choices and rolls branch. Fold a node with ▾.",
       quests: "osrlib's own triggers and quests, run by the rules engine. They travel with the adventure to osr-editor and bxapi.",
       databases: "Built-in monsters, equipment, spells and magic items, and this adventure's custom ones.",
@@ -1764,7 +1765,7 @@ function drawSettings() {
       field("Name", text(p.town.name, (v) => change(() => void (p.town.name = v)))),
       field("Description", area(p.town.description, (v) => change(() => void (p.town.description = v)))),
       descriptionVariants(ctx, p.town),
-      button("Services, temple prices, travel and rumours…", () => show("town"), "quiet small"),
+      button("Services, temple prices, hirelings, travel and rumours…", () => show("town"), "quiet small"),
     ),
     section(
       "Presentation (BX)",

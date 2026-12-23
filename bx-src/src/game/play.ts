@@ -21,7 +21,7 @@ import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, hallSheet, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { calling, characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
 import { type Homecoming, homecoming, homecomingPanel, makeUpXp } from "./homecoming";
-import { board, bury, employer, hire, inLine, type Offer, owed, settle, termsText, unsettled } from "./hiring";
+import { board, bury, employer, hire, inLine, mostHired, type Offer, owed, settle, termsText, unsettled } from "./hiring";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { roomShell } from "../iso/room";
@@ -492,7 +492,7 @@ export class PlayScreen {
           ["sell", "Sell treasure", offered.has("treasure buyers")],
           ["tavern", "Tavern", true],
           ["inn", "Inn", true],
-          ["hiring", "Hiring Hall", true],
+          ["hiring", "Hiring Hall", mostHired(this.dialog.sidecar?.hirelings) > 0 || hirelings(v).length > 0],
         ];
         el.className = "scene top";
         el.replaceChildren(
@@ -672,7 +672,7 @@ export class PlayScreen {
   private async readBoard() {
     const s = this.game.session!.id;
     try {
-      const offers = await board(this.game.api, s, this.view);
+      const offers = await board(this.game.api, s, this.view, this.dialog.sidecar?.hirelings);
       if (this.game.session?.id !== s) return;
       this.offers = offers;
       this.drawSheet();
@@ -881,7 +881,7 @@ export class PlayScreen {
       sell: () => sellSheet(this.game),
       tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
       inn: () => innSheet(this.game),
-      hiring: () => hallSheet(this.game, this.offers, { hire: (o) => this.takeOn(o), pay: () => this.payHirelings(), dismiss: (x) => this.dismiss(x), bury: (x) => this.bury(x) }),
+      hiring: () => hallSheet(this.game, this.offers, mostHired(this.dialog.sidecar?.hirelings), { hire: (o) => this.takeOn(o), pay: () => this.payHirelings(), dismiss: (x) => this.dismiss(x), bury: (x) => this.bury(x) }),
       move: () => [],
     }[this.menu]();
     const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn", hiring: "Hiring Hall" };

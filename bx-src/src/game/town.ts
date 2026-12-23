@@ -4,7 +4,7 @@
 // are checked against the member's purse first and the engine's word is final.
 import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
-import { calling, hirelings, isHireling, MAX_HIRELINGS } from "./company";
+import { calling, hirelings, isHireling } from "./company";
 import { act, h } from "./dom";
 import { employer, type Offer, owed, type Terms, termsText, unsettled } from "./hiring";
 import { lookFor, portraitSvg, svgEl } from "./looks";
@@ -218,7 +218,7 @@ export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
 }
 
 /** The Hiring Hall: who's in the party's pay and what they're owed, then the notices on the board. */
-export function hallSheet(game: Game, offers: Offer[] | null, on: { hire: (o: Offer) => unknown; pay: () => unknown; dismiss: (m: MemberView) => unknown; bury: (m: MemberView) => unknown }): HTMLElement[] {
+export function hallSheet(game: Game, offers: Offer[] | null, most: number, on: { hire: (o: Offer) => unknown; pay: () => unknown; dismiss: (m: MemberView) => unknown; bury: (m: MemberView) => unknown }): HTMLElement[] {
   const v = game.view!;
   const names = game.names;
   const face = (name: string, classId: string) => svgEl(portraitSvg(lookFor(name), 48, classId));
@@ -233,9 +233,9 @@ export function hallSheet(game: Game, offers: Offer[] | null, on: { hire: (o: Of
       dead ? act("Bury", null, () => on.bury(m)) : act("Dismiss", firstReason(v.town_dismiss_rejections[m.id], names), () => on.dismiss(m)),
     );
   });
-  const full = hired.length >= MAX_HIRELINGS;
+  const full = hired.length >= most;
   const boss = employer(v);
-  const why = full ? `The party has its ${MAX_HIRELINGS} hirelings.` : boss ? null : "Nobody is fit to hire.";
+  const why = full ? (most === 1 ? "The party has its hireling." : `The party has its ${most} hirelings.`) : boss ? null : "Nobody is fit to hire.";
   const notices = (offers ?? []).map((o) =>
     h(
       "div",
@@ -249,9 +249,9 @@ export function hallSheet(game: Game, offers: Offer[] | null, on: { hire: (o: Of
   );
   const due = owed(v);
   return [
-    h("p", { class: "hint", textContent: `Take on up to ${MAX_HIRELINGS}. The party's purses pay wages each day, and shares of treasure back in town.` }),
+    h("p", { class: "hint", textContent: `${most ? `Take on up to ${most}.` : "Nobody here is looking for work."} The party's purses pay wages each day, and shares of treasure back in town.` }),
     hired.length ? h("div", { class: "item wide" }, h("strong", { textContent: "In your pay" }), h("ul", { class: "choices inv" }, ...hired), unsettled(v) && due ? h("div", { class: "acts" }, act(`Pay what they're owed · ${money(due)}`, null, on.pay)) : null) : null,
-    offers ? (notices.length ? h("div", { class: "grid" }, ...notices) : h("p", { class: "hint", textContent: "Nobody is looking for work." })) : h("p", { class: "hint", textContent: "Reading the notices…" }),
+    !most ? null : offers ? (notices.length ? h("div", { class: "grid" }, ...notices) : h("p", { class: "hint", textContent: "Nobody is looking for work." })) : h("p", { class: "hint", textContent: "Reading the notices…" }),
   ].filter(Boolean) as HTMLElement[];
 }
 

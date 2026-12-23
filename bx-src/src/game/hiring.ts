@@ -3,6 +3,7 @@
 // rolls an offer: the referee adds the hireling as a member, then makes them a retainer.
 import type { AnyCommand, BxApi, MemberView, PlayerView } from "../engine/api";
 import { sendAsReferee } from "../module/runtime";
+import { type HiringRules, type TradeId } from "../module/sidecar";
 import { characters, hirelings, MAX_HIRELINGS } from "./company";
 import { TOP_LEVEL } from "./premades/levels";
 import { loadPool, type PremadeDoc, premadeAt } from "./premades/pool";
@@ -14,7 +15,6 @@ export interface Terms {
   treasure_share_pct: number;
 }
 
-export type TradeId = "fighter" | "cleric" | "thief" | "porter";
 export interface Trade {
   id: TradeId;
   title: string;
@@ -45,12 +45,15 @@ export function termsFor(trade: TradeId, level: number): Terms {
   return trade === "porter" ? { wage_cp_per_day: 50, treasure_share_pct: 0 } : { wage_cp_per_day: 100 * level, treasure_share_pct: 50 };
 }
 
-/** The level on offer: the characters' average, but a healer is never too green to cast. */
-export function offeredLevel(trade: TradeId, v: { party: MemberView[] }): number {
+/** The most a module lets the party hire. */
+export const mostHired = (rules?: HiringRules) => Math.min(MAX_HIRELINGS, rules?.most ?? MAX_HIRELINGS);
+
+/** The level on offer: the characters' average, less what the module takes off, but a healer is never too green to cast. */
+export function offeredLevel(trade: TradeId, v: { party: MemberView[] }, below = 0): number {
   if (trade === "porter") return 0;
   const levels = characters(v).map((m) => m.level);
   const average = Math.floor(levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length));
-  return Math.min(TOP_LEVEL, Math.max(trade === "cleric" ? 2 : 1, average));
+  return Math.min(TOP_LEVEL, Math.max(trade === "cleric" ? 2 : 1, average - below));
 }
 
 type Kit = { purse: Record<string, number>; items: { instance_type: string; template?: { id: string } }[]; [k: string]: unknown };
@@ -85,8 +88,8 @@ function porter(name: string, pool: PremadeDoc[]): PremadeDoc {
 
 const fallenKey = (name: string) => `bx.fallen.${name.toLowerCase()}`;
 
-/** The hall's board: one person for each trade, the same each visit to this game, and nobody who has died in it. */
-export async function board(api: BxApi, session_id: string, v: PlayerView): Promise<Offer[]> {
+/** The hall's board: one person for each trade the module allows, the same each visit to this game, and nobody who has died in it. */
+export async function board(api: BxApi, session_id: string, v: PlayerView, rules?: HiringRules): Promise<Offer[]> {
   const rv = await api.call("get_referee_view", { path: { session_id }, role: "referee" });
   const flags = (rv.flags ?? {}) as Record<string, unknown>;
   const pool = await loadPool();
@@ -95,11 +98,12 @@ export async function board(api: BxApi, session_id: string, v: PlayerView): Prom
   const seed = [...session_id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   const offers: Offer[] = [];
   for (const trade of TRADES) {
+    if (rules?.trades && !rules.trades.includes(trade.id)) continue;
     const names = trade.id === "porter" ? PORTERS : pool.filter((p) => p.class_id === trade.id).map((p) => p.name);
     const turn = seed % names.length;
     const name = [...names.slice(turn), ...names.slice(0, turn)].find((n) => !here.has(n) && !flags[fallenKey(n)]);
     if (!name) continue;
-    const level = offeredLevel(trade.id, v);
+    const level = offeredLevel(trade.id, v, rules?.levels_below);
     let doc: PremadeDoc;
     if (trade.id === "porter") doc = porter(name, pool);
     else {

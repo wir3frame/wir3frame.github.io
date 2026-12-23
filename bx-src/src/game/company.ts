@@ -3,7 +3,7 @@
 import type { MemberView } from "../engine/bxapi";
 
 export const MAX_CHARACTERS = 6;
-export const MAX_HIRELINGS = 3;
+export { MAX_HIRELINGS } from "../module/sidecar";
 
 type Members = { party: MemberView[] };
 /** What a member is, in a few words: "Fighter 2", or "Porter" for a hireling with no class. */

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import { hirelings } from "../src/game/company";
-import { board, bury, employer, hire, type Offer, offeredLevel, owed, settle, TRADES, termsText, unsettled } from "../src/game/hiring";
+import { board, bury, employer, hire, mostHired, type Offer, offeredLevel, owed, settle, TRADES, termsText, unsettled } from "../src/game/hiring";
 import { money } from "../src/game/words";
 import { importPremade, premadeAt } from "../src/game/premades/pool";
 import { rulesetFor } from "../src/game/tactical";
@@ -69,9 +69,17 @@ describe("the hall's board", () => {
       const hired = hirelings(await viewOf(api, id));
       expect(hired.map((m) => [m.name, m.level])).toEqual(offers.slice(0, 3).map((o) => [o.doc.name, level]));
       expect(hired[1]!.memorized_spells.map((s) => s.spell_id)).toEqual(["cure_light_wounds", "cure_light_wounds"]);
+      // A module may keep hirelings behind the characters, and leave trades out.
+      const rules = { trades: ["cleric" as const, "thief" as const], levels_below: 2 };
+      const fewer = await board(api, id, await viewOf(api, id), rules);
+      expect(fewer.map((o) => [o.trade.id, o.level])).toEqual([["cleric", Math.max(2, level - 2)], ["thief", level - 2]]); // prettier-ignore
     },
     120_000,
   );
+
+  it("allows three hirelings unless the module says fewer", () => {
+    expect([undefined, {}, { most: 1 }, { most: 0 }, { most: 9 }].map((r) => mostHired(r))).toEqual([3, 3, 1, 0, 3]);
+  });
 });
 
 describe("working for the party", () => {

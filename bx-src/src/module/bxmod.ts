@@ -28,7 +28,7 @@ export function emptySidecar(adventure: string): Sidecar {
 
 /**
  * The sidecar for a copy of an adventure saved under a new name: everything BX adds to the original
- * (events, people, level dressing, set pieces, art, rumours, rules), copied, and pointed at the copy.
+ * (events, people, level dressing, set pieces, art, rumours, hirelings, rules), copied, and pointed at the copy.
  */
 export function copySidecar(original: Sidecar | null, name: string): Sidecar {
   return original ? { ...structuredClone(original), adventure: name } : emptySidecar(name);
