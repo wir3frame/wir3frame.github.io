@@ -16,7 +16,7 @@
 ## 1. What the research found
 
 ### bxapi (mmacy/bxapi, v0.13, osrlib 2.22)
-*This is what the research found at the start. BX now runs bxapi 0.22.0 on osrlib 2.33.0 (see §2.1 and Phase 13), which added tactical battles on a grid.*
+*This is what the research found at the start. BX now runs bxapi 0.24.0 on osrlib 2.36.0 (see §2.1 and Phase 13), which added tactical battles on a grid.*
 - bxapi is a thin FastAPI server over **osrlib**, a pure-Python rules engine. osrlib's only dependency is pydantic, and its wheel is about 6 MB including its data. Design rule #1 in bxapi: *osrlib applies every rule*. bxapi adds auth, SQLite storage, locking and error handling around it.
 - **The game loop is driven by the server.** The client reads `GET /sessions/{id}/commands` for the legal commands, sends `POST /commands?include=view`, and redraws from the returned **PlayerView** and **events**. The view lists the rejections for every per-member action (listen, pick lock, search, remove trap, wake, and others), so the UI can grey out a button and show the reason without asking the server first.
 - **Map model:** levels are grids of cells with typed **edges** (walls and doors). They hold areas, features (treasure caches), transitions (stairs) and an entrance. The party has a `position` and a `facing`. This is the same grid-and-facing model as UA's first-person view.
@@ -81,7 +81,7 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
          └─ RemoteTransport : fetch → a hosted bxapi (an API key per role)                  (optional)
 ```
 
-- **LocalTransport (default).** The worker runs **bxapi 0.22.0 itself**: its FastAPI app, on osrlib 2.33.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 72 operations (sessions, commands, views, battle and tactical previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
+- **LocalTransport (default).** The worker runs **bxapi 0.24.0 itself**: its FastAPI app, on osrlib 2.36.0, called in-process with no network (`engine/bxhost.py` passes each request straight into the ASGI app). So BX gets all of bxapi's 73 operations (sessions, commands, views, battle and tactical previews, saves, characters, adventures, rules, generators and dice) with exactly bxapi's behaviour, and nothing to keep in step by hand.
   - Storage is bxapi's own SQLite database, kept in IndexedDB (an IDBFS folder written back after every request that changes data). It survives reloads.
   - It needs no server, so it suits GitHub Pages, and it works offline.
   - BX holds both roles' keys locally, so the editor and scripted events can act as the **referee**. Only one tab runs the engine at a time (a Web Lock), because each tab's worker keeps its own copy of the database.
@@ -98,6 +98,12 @@ UI ──► BxApi (typed: call("send_command", {path, query, body}))
     - Paths in the dark go round the walls osrlib now lists, and don't cut corners.
     - Quick no longer searches for foes in the dark, because osrlib now shows the party every foe that isn't invisible.
     - A game finds its adventure by name when a newer bundled copy has replaced the one it was begun with.
+  - **Upgrade (2026-12-23):** 0.22.0 and 2.33.0 were replaced by 0.24.0 and 2.36.0, which add the rules for retainers and companions (hirelings phase 1; nothing in BX uses them yet). No new dependencies; all 236 recorded exchanges replay, and a battle saved on 2.33 plays on. What BX took up:
+    - A quest can fail. It stays in the journal and the tavern, marked as failed, and the editor has "Fails" and its text.
+    - Players no longer see a custom monster's `intro`, only its `player_intro`. The bundled adventures have both, the editor's Description writes both, and documents from before 2.36 get theirs copied when they are opened or imported.
+    - Triggers and quests can react to a member who joins, leaves or dies.
+    - Character creation leaves out the new level 0 class, the normal human.
+  - **Quick (2026-12-23):** no battle stalls any more. Quick measures how near a foe is by walking, round pillars and walls, since a foe touched only across a pillar's corner can't be struck. A magic-user holds position only while someone else can still fight. Members gang up on one foe and step where the fewest foes can strike them.
   - Save documents hold 128-bit integers (the dice generator's state), so the client parses and writes JSON losslessly (`parseJson`, `stringifyJson`): a save exported through a plain `JSON.parse` would no longer import.
 
 ### 2.2 Module format: the rules document plus a presentation sidecar
@@ -508,6 +514,8 @@ Gold Box-style battles on osrlib's grid: an isometric battlefield, figures, a co
 1. **Engine hosting:** LocalEngine, with osrlib running in the browser through Pyodide.
 2. **Build and deploy:** a committed build in `bx/`, built from `bx-src/`.
 3. **Party size:** at most 6 members, NPCs included, because of UI space. BX enforces it on top of osrlib's limit of 20.
+   - **Changed 2026-12-23:** 6 characters plus at most 3 hirelings for the whole party (9 members, three ranks of three). The code still allows 6 until hirelings phase 2.
 4. **Outdoors:** `open_sky` levels.
 5. **Art style:** modern SVG (open palette, rounded shapes, lighting and effects), with UA's layout but not its VGA look.
 6. **Dungeon Craft reference:** GaidamakUA/DungeonCraft, GPL-2.0, used for design reference only.
+7. **Hirelings (2026-12-23):** ease of use over authenticity. They are osrlib retainers, hired in a town Hiring Hall at posted terms that are always accepted, and fight on Quick unless the player takes over. Skilled ones (fighter, cleric, thief) ask 1 gp a day per level and a half share of treasure; a porter (normal human) asks 5 sp a day and no share. No loyalty check after an adventure, but they can desert in peril. BX makes up the experience they cost the characters. Phases: 1 engine upgrade (✅), 2 party of nine, 3 Hiring Hall, 4 pay and loot, 5 battle and exploring behaviour, 6 balance and editor.

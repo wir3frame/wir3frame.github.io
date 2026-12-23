@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "One Last Bow",
    "description": "The playhouse was built into a family vault. The ushers seat the audience, the chorus steals their breath and the stagehands sew it into the leading lady’s shroud. As long as she wears the final mask, the play starts over at midnight.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Vesper Cross",
     "description": "The dead have been performing a mystery play under the churchyard for sixty years. Yesterday the box office started selling tickets to the living. This morning every buyer was missing, except for a neat pair of shoes.",
@@ -34,7 +35,8 @@
     "travel_turns": {
      "encore": 1
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -3748,7 +3750,8 @@
      "intelligent": null,
      "always_attacks": false,
      "large": false,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "The curtain rises on a duchess swathed in ancient playbills. A silver mask applauds with teeth of its own."
     }
    ],
    "items": [
@@ -3799,6 +3802,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Deliver The final mask to Lucan Vale when ready to finish.",
       "guidance": "",
       "speaker": ""
@@ -3817,6 +3821,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "recover",
@@ -3866,6 +3871,7 @@
       "offer": "I wrote the last verse. Arabel refuses to sing it. Get the final mask out of her hoard and we can give those poor souls a proper ending.",
       "progress": "",
       "completion": "Listen. That’s the end of the song. I’ve spent sixty years trying to imagine the sound of the silence after it.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Lucan Vale"
@@ -3882,6 +3888,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -3916,6 +3923,7 @@
       "offer": "My brother took my place in the orchestra pit. We’re twins. Please make sure you save the one with the violin.",
       "progress": "",
       "completion": "My brother’s home. He’s promised me the next sixty years off.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Ivo the violist"
@@ -3932,6 +3940,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -3966,6 +3975,7 @@
       "offer": "Arabel was my grandmother. Let her look in the dressing room mirror once without her mask. I want to remember her face.",
       "progress": "",
       "completion": "She had my nose. I’d wondered where it came from.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Sister Linen"

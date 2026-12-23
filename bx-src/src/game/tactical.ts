@@ -165,32 +165,100 @@ export function attackCommand(characterId: string, a: TacticalTurnPreview["attac
   } as AnyCommand;
 }
 
-/** The offered move that brings a member nearest an enemy, if it's nearer than where they stand. */
-export function approach(p: TacticalTurnPreview, me: TacticalCombatantView, enemies: TacticalCombatantView[]): Square[] | null {
+/**
+ * How many steps each square is from the nearest of these enemies, walking: round pillars and walls,
+ * through anyone standing in the way. One step away is close enough to strike. A foe just past a
+ * pillar's corner touches the square but can't be struck from it, so it counts as two or more.
+ */
+export function stepsTo(t: TacticalView, enemies: TacticalCombatantView[]): Map<string, number> {
+  const open = stepTest(t);
+  const { x0, y0, x1, y1 } = bounds(t);
+  const steps = new Map(enemies.map((e) => [key(e.square), 0]));
+  let edge = enemies.map((e) => e.square as Square);
+  for (let n = 1; edge.length; n++) {
+    const next: Square[] = [];
+    for (const from of edge)
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) {
+          const to: Square = [from[0] + dx, from[1] + dy];
+          // One square beyond the field in view, for ground the party hasn't seen.
+          if (to[0] < x0 - 1 || to[0] > x1 + 1 || to[1] < y0 - 1 || to[1] > y1 + 1 || steps.has(key(to)) || !open(to, from) || !open(from, to)) continue;
+          steps.set(key(to), n);
+          next.push(to);
+        }
+    edge = next;
+  }
+  return steps;
+}
+
+/** Whether a creature on one square can strike one on the other: they touch, and no wall or pillar corner is between. */
+function strikes(t: TacticalView): (a: Square, b: Square) => boolean {
+  const open = stepTest(t);
+  return (a, b) => reach(a, b) <= 1 && open(a, b);
+}
+
+/** How many of the party, besides this member, are close enough to strike each foe. */
+function engaged(t: TacticalView, id: string): Map<string, number> {
+  const touch = strikes(t);
+  const friends = t.combatants.filter((c) => c.side === "party" && c.able && c.id !== id);
+  return new Map(enemiesOf(t).map((e) => [e.id, friends.filter((c) => touch(c.square, e.square)).length]));
+}
+
+/**
+ * The offered move that brings a member nearest an enemy on foot, if it's nearer than where they
+ * stand. Of the squares as near, the one the fewest foes can strike, then beside a foe the others are fighting.
+ */
+export function approach(t: TacticalView, p: TacticalTurnPreview, me: TacticalCombatantView): Square[] | null {
+  const enemies = enemiesOf(t);
   if (!enemies.length || !p.moves.length) return null;
-  const near = (s: Square) => Math.min(...enemies.map((e) => reach(s, e.square)));
+  const steps = stepsTo(t, enemies);
+  const near = (s: Square) => steps.get(key(s)) ?? Infinity;
   const safe = p.moves.filter((m) => !m.hazards.length);
-  const best = [...safe].sort((a, b) => near(a.square) - near(b.square) || a.cost - b.cost)[0];
+  const touch = strikes(t);
+  const helped = engaged(t, me.id);
+  const ranked = safe.map((move) => {
+    const foes = enemies.filter((e) => touch(move.square, e.square));
+    return { move, near: near(move.square), foes: foes.length, friends: Math.max(0, ...foes.map((e) => helped.get(e.id)!)) };
+  });
+  const best = ranked.sort((a, b) => a.near - b.near || a.foes - b.foes || b.friends - a.friends || a.move.cost - b.move.cost)[0]?.move;
   if (!best || near(best.square) >= near(me.square)) return null;
   return pathTo(p, me.square, best.square);
 }
 
 /**
- * Quick: the command a plain fighter would give a member now: strike if someone is in reach, else
- * close in, else end the turn. The party sees every foe that isn't invisible, in the light or not,
- * so there's nobody to go looking for. It plays only what the preview offers, so it never fakes a rule.
+ * Whether Quick keeps a member where they are: a magic-user leaves the melee to the others. With
+ * nobody else left to fight, holding back would only leave both sides waiting for ever.
  */
-export function quickCommand(t: TacticalView, p: TacticalTurnPreview, classId?: string): AnyCommand {
+export function holdsBack(t: TacticalView, id: string, party: { id: string; class_id: string | null }[]): boolean {
+  const mage = new Set(party.filter((m) => m.class_id === "magic_user").map((m) => m.id));
+  return mage.has(id) && t.combatants.some((c) => c.side === "party" && c.able && !mage.has(c.id));
+}
+
+/** Quick's attack: the best kind the preview offers, on the foe most of the party is already fighting. */
+function quickAttack(t: TacticalView, p: TacticalTurnPreview) {
+  const best = bestAttack(p);
+  if (!best || best.back_stab) return best;
+  const others = engaged(t, p.character_id);
+  const same = p.attacks.filter((a) => a.kind === best.kind && a.weapon_id === best.weapon_id && !a.back_stab);
+  // Ties go to the first by id, so members who can reach the same foes choose the same one.
+  return same.sort((a, b) => (others.get(b.target_id) ?? 0) - (others.get(a.target_id) ?? 0) || (a.target_id < b.target_id ? -1 : 1))[0]!;
+}
+
+/**
+ * Quick: the command a plain fighter would give a member now: strike if someone is in reach, else
+ * close in (unless they `hold`), else end the turn. The party sees every foe that isn't invisible, in the
+ * light or not, so there's nobody to go looking for. It plays only what the preview offers, so it never
+ * fakes a rule.
+ */
+export function quickCommand(t: TacticalView, p: TacticalTurnPreview, hold = false): AnyCommand {
   const id = p.character_id;
   // A member who declared a spell can't strike this round: Quick casts it.
   const cast = quickCast(t, p);
   if (cast) return cast;
-  const attack = bestAttack(p);
+  const attack = quickAttack(t, p);
   if (attack) return attackCommand(id, attack);
-  // Magic-users defend their position. Never chase a foe into melee.
-  if (classId === "magic_user") return { command_type: "end_tactical_turn", character_id: id };
   const me = t.combatants.find((c) => c.id === id);
-  const path = me ? approach(p, me, enemiesOf(t)) : null;
+  const path = me && !hold ? approach(t, p, me) : null;
   if (path && path.length > 1) return { command_type: "move_combatant", character_id: id, path } as AnyCommand;
   return { command_type: "end_tactical_turn", character_id: id } as AnyCommand;
 }
@@ -255,7 +323,7 @@ export async function quickTurn(api: BxApi, sessionId: string, t: TacticalView, 
   if (cast) return { command: cast, area: null };
   const aimed = await quickAimedCast(api, sessionId, t, p).catch(() => null);
   if (aimed) return aimed;
-  return { command: quickCommand(t, p, party.find(m => m.id === p.character_id)?.class_id), area: null };
+  return { command: quickCommand(t, p, holdsBack(t, p.character_id, party)), area: null };
 }
 
 export async function turnPreview(api: BxApi, sessionId: string, characterId: string, battle?: TacticalView) {

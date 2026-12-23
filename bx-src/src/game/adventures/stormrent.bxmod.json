@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "Rent for the Rain",
    "description": "A mountain toll castle has become a mint for bottled weather. Hounds drive the furnace wheels. Ogres strike the dies, bronze servants stack the coins and a giant locks the rain in a press under the tallest lightning rod.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Drymere",
     "description": "The village well contains a single damp invoice. Overhead a cloud giant is minting the monsoon into silver coins. For a modest fee the village may buy back its own rain, one cup at a time.",
@@ -34,7 +35,8 @@
     "travel_turns": {
      "stormrent": 1
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -4188,7 +4190,8 @@
      "intelligent": null,
      "always_attacks": false,
      "large": true,
-     "overrides_applied": []
+     "overrides_applied": [],
+     "player_intro": "A cloud giant in a powdered wig weighs a summer storm in one palm. His waistcoat pockets rumble."
     }
    ],
    "items": [
@@ -4239,6 +4242,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Deliver The monsoon die to Mayor Ada Flint when ready to finish.",
       "guidance": "",
       "speaker": ""
@@ -4257,6 +4261,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "recover",
@@ -4306,6 +4311,7 @@
       "offer": "We sold our last umbrella to buy the first bucket. Bring the monsoon die out of Bront’s royal press. Our smith can unstamp the rain.",
       "progress": "",
       "completion": "There goes the first drop. And there goes my roof. You know, I missed that leak.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Mayor Ada Flint"
@@ -4322,6 +4328,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -4356,6 +4363,7 @@
       "offer": "A north wind foaled in my stable. The collectors filed her colt under hail. Would you check the bins?",
       "progress": "",
       "completion": "That’s him galloping on the roof. He’s already grown a whole octave.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Kit Farrier"
@@ -4372,6 +4380,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -4406,6 +4415,7 @@
       "offer": "The saint in the earthing chapel used to power our well. Bront’s wired it to his accounts. Put the pump back on line.",
       "progress": "",
       "completion": "The pump works! A little too well. There’s a trout in my tea.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Engineer Volt"

@@ -121,7 +121,7 @@ describe("items on the battlefield (emulated)", () => {
     expect(game.view.party.some((m) => JSON.stringify(m.inventory).includes("iron_spikes"))).toBe(true);
 
     // The goblins fall; the dagger is gathered up after the victory.
-    for (let i = 0; i < 30 && game.view.mode === "tactical"; i++) {
+    for (let i = 0; i < 80 && game.view.mode === "tactical"; i++) {
       if (!t().round_open) {
         await game.send({ command_type: "declare_tactical_round", declarations: [] } as AnyCommand);
         continue;

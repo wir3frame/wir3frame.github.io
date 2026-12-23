@@ -68,13 +68,14 @@ const notSet = (f: string): Condition => ({ flag: f, set: true, not: true });
 const isSet = (f: string): Condition => ({ flag: f, set: true });
 /** Steps that depend on how far the quest has come: the first case whose conditions hold, or the last steps. */
 const byProgress = (cases: [Condition[], Step[]][], otherwise: Step[]): Step[] => cases.reduceRight<Step[]>((rest, [when, then]) => [{ do: "if", when, then, else: rest }], otherwise);
-const narrative = (n: Partial<Record<"refusal" | "success" | "fired" | "offer" | "progress" | "completion" | "journal" | "guidance" | "speaker", string>>) => ({
+const narrative = (n: Partial<Record<"refusal" | "success" | "fired" | "offer" | "progress" | "completion" | "failure" | "journal" | "guidance" | "speaker", string>>) => ({
   refusal: "",
   success: "",
   fired: "",
   offer: "",
   progress: "",
   completion: "",
+  failure: "",
   journal: "",
   guidance: "",
   speaker: "",
@@ -146,6 +147,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     m.display_name_plural = plural;
     m.xp = xp;
     m.intro = intro;
+    m.player_intro = intro;
     if (hd) {
       const thac0 = Math.max(2, 20 - hd[0]);
       m.hit_dice = { ...(m.hit_dice as object), count: hd[0], modifier: 0, average_hp: hd[1] };
@@ -284,6 +286,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       id: `chapter-${n}`,
       name: o.name,
       activation: { pattern: { pattern_type: "flag_set", key: `ch${n}.open`, value: true }, conditions: [] },
+      failure: null,
       objectives: [
         {
           id: "find",
@@ -763,6 +766,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       id: "side-2-wynn",
       name: "The Charcoal Burners",
       activation: { pattern: { pattern_type: "flag_set", key: "wynn.met", value: true }, conditions: [] },
+      failure: null,
       objectives: [
         {
           id: "free",
@@ -1317,6 +1321,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       id: "side-4-durga",
       name: "The Last Prospector",
       activation: { pattern: { pattern_type: "flag_set", key: "durga.met", value: true }, conditions: [] },
+      failure: null,
       objectives: [
         {
           id: "free",
@@ -1640,6 +1645,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       id: "side-5-kell",
       name: "The Last Knight of Varnholt",
       activation: { pattern: { pattern_type: "flag_set", key: "kell.met", value: true }, conditions: [] },
+      failure: null,
       objectives: [
         { id: "free", name: "Free Sir Kell", when: { pattern: { pattern_type: "flag_set", key: "kell.freed", value: true }, conditions: [] }, hidden: false, reveal_when: null, narrative: null },
         {
@@ -1982,6 +1988,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     id: "wardring",
     name: "The Six Wardstones",
     activation: { pattern: { pattern_type: "flag_set", key: "quest.wardring", value: true }, conditions: [] },
+    failure: null,
     objectives: STONE_NAMES.map((n, i) => ({
       id: `ward${i + 1}`,
       name: `Bring home the ${n.toLowerCase()}`,

@@ -193,8 +193,8 @@ export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
   const quests = v.quests.map((q) =>
     h(
       "div",
-      { class: "item" },
-      h("strong", { textContent: q.name }),
+      { class: `item quest${q.status === "failed" ? " failed" : ""}` },
+      h("strong", { textContent: `${q.name}${q.status === "failed" ? " (failed)" : ""}` }),
       q.narrative ? h("p", { textContent: q.narrative }) : null,
       h("ul", { class: "objectives" }, ...q.objectives.map((o) => h("li", { class: o.state, textContent: `${o.name}${o.state === "completed" || o.state === "done" ? " ✓" : ""}` }))),
     ),

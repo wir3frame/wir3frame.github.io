@@ -53,6 +53,7 @@ export class PlayScreen {
   private dungeonNames = new Map<string, string>();
   private adventureDungeons: { id: string; name: string }[] = [];
   /** Each level's set pieces, by "dungeon:level": their things, and the cells they close (module/setpiece-place.ts). */
+  private foeText = new Map<string, string>();
   private setPieceLevels = new Map<string, { pieces: LevelSetPieces; level: LevelSpec }>();
   private catalog: CatalogItem[] | null = null;
   private shopSpells: ShopSpell[] | null = null;
@@ -173,6 +174,7 @@ export class PlayScreen {
     const session = this.game.session!;
     const bx = useModuleArt(await edition(session.adventure_id ?? session.id, () => sidecarFor(session.adventure_name)));
     await this.learnSetPieces(bx);
+    await this.learnFoes(bx);
     this.dialog.sidecar = bx;
     this.events = bx?.events?.length || bx?.start_text
       ? new EventRuntime(
@@ -266,6 +268,23 @@ export class PlayScreen {
       return adventureOf(items, this.game.session?.adventure_id, this.game.view?.adventure_name);
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * How the module describes its own monsters, by the name a group of them has. A game begun before
+   * osrlib 2.36 keeps a copy of the adventure whose monsters have only an `intro`, which players no longer see.
+   */
+  private async learnFoes(bx: Sidecar | null) {
+    this.foeText.clear();
+    if (!bx) return;
+    try {
+      const id = await this.adventureId();
+      if (!id) return;
+      const doc = (await this.game.api.call("get_adventure_document", { path: { adventure_id: id }, role: "referee" })) as unknown as AdventureDocument;
+      for (const m of doc.payload.monsters ?? []) this.foeText.set(m.display_name, m.player_intro || m.intro);
+    } catch {
+      // Without the adventure, its monsters go undescribed.
     }
   }
 
@@ -476,7 +495,7 @@ export class PlayScreen {
         const lines: HTMLElement[] = [h("h2", { textContent: "Encounter!" })];
         lines.push(h("div", { class: "smallpics" }, ...groups.slice(0, 3).map((g) => pic(monsterSmallpic(g.family_id ?? g.label, g.count === 1 ? g.label : g.label_plural, 150, 112), "smallpic"))));
         lines.push(h("p", { textContent: `${capital(who)}, ${near} feet away.` }));
-        for (const intro of new Set(groups.map((g) => g.intro).filter(Boolean))) lines.push(h("p", { class: "read", textContent: intro }));
+        for (const intro of new Set(groups.map((g) => g.intro || this.foeText.get(g.label)).filter(Boolean))) lines.push(h("p", { class: "read", textContent: intro }));
         const sur = this.game.surprise;
         if (sur?.party) lines.push(h("p", { textContent: "The party is caught off guard." }));
         if (sur?.monsters) lines.push(h("p", { textContent: "They haven't noticed the party yet." }));
@@ -766,11 +785,12 @@ export class PlayScreen {
     const v = this.view;
     const done = (s: string) => s === "completed" || s === "done";
     const quests = v.quests.map((q) => {
-      const allDone = q.objectives.length > 0 && q.objectives.every((o) => done(o.state));
+      const failed = q.status === "failed";
+      const allDone = !failed && q.objectives.length > 0 && q.objectives.every((o) => done(o.state));
       return h(
         "div",
-        { class: `item quest${allDone ? " done" : ""}` },
-        h("strong", { textContent: `${q.name}${allDone ? " ✓" : ""}` }),
+        { class: `item quest${failed ? " failed" : allDone ? " done" : ""}` },
+        h("strong", { textContent: `${q.name}${failed ? " (failed)" : allDone ? " ✓" : ""}` }),
         q.narrative ? h("p", { class: "read" }, q.speaker ? h("em", { textContent: `${q.speaker}: ` }) : null, q.narrative) : null,
         h("ul", { class: "objectives" }, ...q.objectives.map((o) => h("li", { class: o.state, textContent: `${done(o.state) ? "✓ " : "○ "}${o.name}` }))),
       );

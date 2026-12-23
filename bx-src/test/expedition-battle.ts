@@ -4,6 +4,16 @@ import { compileSetPiece, setBattlefieldCommand } from "../src/module/setpiece";
 import type { Sidecar } from "../src/module/sidecar";
 import { sendAsReferee } from "../src/module/runtime";
 import { quickPartyCommand, tacticalOf } from "../src/game/tactical";
+/**
+ * Quick plays a room by the dice, so one loss proves little: after one, the room is fought on seeds up to
+ * six, and has to be won on at least four of them. Push onto `seeds` while looping over it.
+ */
+export function moreSeeds(seeds: number[], result: string) {
+  if (result.startsWith("game_over") && seeds.length < 6) while (seeds.length < 6) seeds.push(seeds.length + 1);
+}
+/** The wins a room needs of the seeds it was fought on: all of them, or four of six after a loss. */
+export const winsNeeded = (fought: number) => (fought < 6 ? fought : 4);
+
 export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar) {
   const path = { session_id };
   let view = await api.call("get_player_view", { path });

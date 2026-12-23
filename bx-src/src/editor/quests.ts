@@ -26,6 +26,9 @@ const PATTERNS: [Pattern["pattern_type"], string][] = [
   ["stance_changed", "monsters' mood is set or changes"],
   ["encounter_ended", "a meeting or battle ends"],
   ["time_elapsed", "time passes"],
+  ["member_joined", "someone joins the party"],
+  ["member_left", "someone leaves the party"],
+  ["member_died", "a member of the party dies"],
 ];
 const STANCES: [string, string][] = [["", "any"], ["attacks", "attacks"], ["hostile", "hostile"], ["uncertain", "uncertain"], ["indifferent", "indifferent"], ["friendly", "friendly"]];
 /** The features of a level the party can use, loose and in its areas. */
@@ -65,6 +68,12 @@ function blankPattern(ctx: Ctx, type: Pattern["pattern_type"]): Pattern {
       return { pattern_type: type, template_id: null, outcome: null };
     case "time_elapsed":
       return { pattern_type: type, turns: 6, since_flag: null, repeats: false };
+    case "member_joined":
+      return { pattern_type: type, character_ref: null, kind: null };
+    case "member_left":
+      return { pattern_type: type, character_ref: null, reason: null };
+    case "member_died":
+      return { pattern_type: type, character_ref: null };
   }
 }
 
@@ -118,6 +127,11 @@ export function patternForm(ctx: Ctx, pat: Pattern, set: (p: Pattern) => void): 
       ),
     );
   if (pat.pattern_type === "flag_set") out.push(row(field("Flag", text(pat.key, (x) => put({ key: x.trim() }))), field("Value", text(pat.value === null ? "" : String(pat.value), (x) => put({ value: x.trim() === "" ? null : parseValue(x) }), "any value"))));
+  if ("character_ref" in pat) {
+    // The adventure's own characters. BX has no form that writes them yet, but an imported module can have some.
+    const people = (p.characters ?? []).map((c) => [c.id, c.name || c.id] as [string, string]);
+    if (people.length) out.push(field("Who", select<string>([["", "anyone"], ...people], pat.character_ref ?? "", (x) => put({ character_ref: x || null }))));
+  }
   if (pat.pattern_type === "dawn_dusk") out.push(field("When", select<"dawn" | "dusk">(["dawn", "dusk"], pat.moment, (x) => put({ moment: x }))));
   return h("div", { class: "ed-pattern" }, ...out);
 }
@@ -197,11 +211,11 @@ const NARRATIVE_FIELDS: Record<string, [keyof NarrativeBlock, string][]> = {
   // What osrlib reads on each (NarrativeBlock's docs): a trigger's journal line is what players
   // see, and its fired line is the referee's alone.
   trigger: [["journal", "Journal line (the players see it when it fires)"], ["speaker", "Speaker"], ["fired", "Referee note (only the referee sees it)"]],
-  quest: [["offer", "Offered (shown and journaled when it starts)"], ["completion", "Completed (shown and journaled)"], ["speaker", "Speaker"]],
+  quest: [["offer", "Offered (shown and journaled when it starts)"], ["completion", "Completed (shown and journaled)"], ["failure", "Failed (shown and journaled)"], ["speaker", "Speaker"]],
   objective: [["offer", "Revealed (for a hidden objective)"], ["progress", "Completed (shown and journaled)"], ["speaker", "Speaker"]],
 };
 
-export const blankNarrative = (): NarrativeBlock => ({ refusal: "", success: "", fired: "", offer: "", progress: "", completion: "", journal: "", guidance: "", speaker: "" });
+export const blankNarrative = (): NarrativeBlock => ({ refusal: "", success: "", fired: "", offer: "", progress: "", completion: "", failure: "", journal: "", guidance: "", speaker: "" });
 
 function narrativeForm(ctx: Ctx, owner: { narrative: NarrativeBlock | null }, kind: keyof typeof NARRATIVE_FIELDS): HTMLElement {
   const n = owner.narrative ?? blankNarrative();
@@ -281,6 +295,11 @@ function questPanel(ctx: Ctx, q: QuestSpec, list: QuestSpec[]): HTMLElement {
       field("Complete when", select<QuestSpec["completion"]>([["all", "all objectives are done"], ["any", "any objective is done"]], q.completion, (v) => ctx.change(() => void (q.completion = v)))),
       check("Ends the adventure", q.concludes_adventure, (v) => ctx.change(() => void (q.concludes_adventure = v)), "The game is won when this quest is complete."),
     ),
+    h("h4", { textContent: "Fails" }),
+    select<string>([["never", "never"], ["when", "when something happens"]], q.failure ? "when" : "never", (v) =>
+      ctx.change(() => void (q.failure = v === "never" ? null : { pattern: blankPattern(ctx, "member_died"), conditions: [] })),
+    ),
+    q.failure ? clause(q.failure as unknown as { pattern: Pattern; conditions: Cond[] }) : null,
     h("h4", { textContent: "Rewards" }),
     commandList(ctx, q.rewards as unknown as Record<string, unknown>[], ["@first", "@party", "@carrier"], CONSEQUENCES, "+ Reward"),
     narrativeForm(ctx, q, "quest"),
@@ -319,7 +338,7 @@ export function questsPage(ctx: Ctx): HTMLElement[] {
         button("+ Quest", () =>
           ctx.change(() => {
             const id = freshId("quest", p.quests.map((x) => x.id));
-            p.quests.push({ id, name: "A new quest", activation: null, objectives: [{ id: "objective", name: "The first objective", when: { pattern: blankPattern(ctx, "flag_set"), conditions: [] }, hidden: false, reveal_when: null, narrative: null }], rewards: [], completion: "all", concludes_adventure: false, narrative: null });
+            p.quests.push({ id, name: "A new quest", activation: null, failure: null, objectives: [{ id: "objective", name: "The first objective", when: { pattern: blankPattern(ctx, "flag_set"), conditions: [] }, hidden: false, reveal_when: null, narrative: null }], rewards: [], completion: "all", concludes_adventure: false, narrative: null });
             picked = { kind: "quest", id };
           }),
         ),

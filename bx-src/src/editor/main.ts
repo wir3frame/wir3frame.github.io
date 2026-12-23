@@ -19,7 +19,7 @@ import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
 import { $, h } from "../game/dom";
 import { isBundled, createSampleParty, installBundledAdventures, registerBundledSidecars } from "../game/setup";
-import { ModuleError, copySidecar, emptySidecar, importModule, pack, sidecarFor, unpack } from "../module/bxmod";
+import { describeMonsters, ModuleError, copySidecar, emptySidecar, importModule, pack, sidecarFor, unpack } from "../module/bxmod";
 import { type BxEvent, type Issue, type LevelDressing, type Sidecar, WALLSET_IDS, type WallsetId, validateSidecar } from "../module/sidecar";
 import { type Dir, edgeKey } from "../view3d/map";
 import { applyArt, areaArtPicker, artPage } from "./art";
@@ -299,6 +299,7 @@ async function openProject(p: Project) {
   adventure.monsters ??= [];
   adventure.items ??= [];
   adventure.spells ??= [];
+  describeMonsters(p.doc);
   for (const dungeon of adventure.dungeons) {
     for (const level of dungeon.levels) {
       level.transitions ??= [];

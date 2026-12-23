@@ -1605,7 +1605,7 @@ export class TacticalScreen {
         btn("Cancel", "Esc", "", () => this.cancel()),
       );
     out.push(h("span", { class: "sep" }));
-    out.push(btn("Quick", "K", "Cast or attack if possible. Magic-users hold position, others close in.", () => this.quick()));
+    out.push(btn("Quick", "K", "Cast or attack if possible. Others close in; magic-users hold position while anyone else can fight.", () => this.quick()));
     out.push(btn("Done", "␣", "End this member's turn", () => id && this.send({ command_type: "end_tactical_turn", character_id: id } as AnyCommand)));
     out.push(btn("End round", "", "End the turn of every member who may still act", () => this.send({ command_type: "end_tactical_turn" } as AnyCommand)));
     out.push(btn("Quick round", "R", "Every member fights as Quick would, for the rest of the round", () => this.quickRound()));

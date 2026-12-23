@@ -44,7 +44,9 @@ export class CreateScreen {
     this.s = this.fresh();
     if (!this.classes.length) {
       const list = await this.api.call("list_classes", { query: { limit: 100 } });
-      this.classes = await Promise.all(list.items.map((c) => this.api.call("get_class", { path: { class_id: c.id } })));
+      // A normal human (level 0) has no class to adventure in: that's someone to hire, not to play.
+      const playable = list.items.filter((c) => c.max_level > 0);
+      this.classes = await Promise.all(playable.map((c) => this.api.call("get_class", { path: { class_id: c.id } })));
     }
     $("title").hidden = true;
     $("create").hidden = false;

@@ -12,7 +12,7 @@ export async function carryParty(api: BxApi, session_id: string, destination: { 
     role: "referee",
     body: {
       adventure_id: destination.id,
-      party_document: { kind: "party", schema_version: 1, engine_version: "2.33.0", payload: { characters: source.party.members } },
+      party_document: { kind: "party", schema_version: 1, engine_version: "2.36.0", payload: { characters: source.party.members } },
       ruleset: rulesetFor(sidecarFor(destination.name)?.ruleset),
     },
   });

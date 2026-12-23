@@ -4,7 +4,7 @@
  "adventure": {
   "kind": "adventure",
   "schema_version": 4,
-  "engine_version": "2.4.0",
+  "engine_version": "2.36.0",
   "payload": {
    "name": "The Ferry That Stole a Street",
    "description": "The Red Eels have cut the floating street loose and moored it over an abandoned dry dock. Their ogre turns the capstan. Pirates sort the cargo and feed scraps to the creatures under the walkways. The tide is coming in.",
@@ -21,6 +21,7 @@
    },
    "referee_sections": [],
    "roster": [],
+   "characters": [],
    "town": {
     "name": "Siltwick",
     "description": "At first light the tax collector came for Wharf Street. All twelve houses had sailed away. From the last chimney on the river a woman waved her frying pan and shouted that breakfast would be late.",
@@ -34,7 +35,8 @@
     "travel_turns": {
      "lowwater": 1
     },
-    "healing_prices": {}
+    "healing_prices": {},
+    "retainers": null
    },
    "dungeons": [
     {
@@ -3199,6 +3201,7 @@
      "appears_as": null,
      "page": "Ogre.md",
      "intro": "A dock ogre in a sailcloth coat braces a bare foot against the winch. A whole street tugs at her belt.",
+     "player_intro": "A dock ogre in a sailcloth coat braces a bare foot against the winch. A whole street tugs at her belt.",
      "ac": 5,
      "ac_ascending": 14,
      "ac_alternates": [],
@@ -3362,6 +3365,7 @@
       "offer": "",
       "progress": "",
       "completion": "",
+      "failure": "",
       "journal": "Deliver Wharf Street’s mooring chain to Harbourmaster Quill when ready to finish.",
       "guidance": "",
       "speaker": ""
@@ -3380,6 +3384,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "recover",
@@ -3429,6 +3434,7 @@
       "offer": "They want twelve ransoms. I have eleven taxpayers and a public convenience. Bring back the mooring chain from Moll’s capstan so we can tow our street home.",
       "progress": "",
       "completion": "We had a little trouble putting the houses back in order. The privy has a sea view now. Nobody has complained.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Harbourmaster Quill"
@@ -3445,6 +3451,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -3479,6 +3486,7 @@
       "offer": "My duck is the elected mayor. We held the vote on market day and he had the best speech. Get him out of the duck pens.",
       "progress": "",
       "completion": "He’s back! First order of business was a ban on orange sauce.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Peggy Pike"
@@ -3495,6 +3503,7 @@
       },
       "conditions": []
      },
+     "failure": null,
      "objectives": [
       {
        "id": "return",
@@ -3529,6 +3538,7 @@
       "offer": "My patrol’s been circling for two tides. Send the home signal from the signal loft.",
       "progress": "",
       "completion": "All hands safe. My wife says the next patrol can take a picnic.",
+      "failure": "",
       "journal": "",
       "guidance": "",
       "speaker": "Pilot Fenn"
