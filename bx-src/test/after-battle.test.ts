@@ -20,7 +20,7 @@ describe("the summary after a battle", () => {
     ev({ event_type: "battle_ended", code: "battle.ended.victory" }),
     ev({ event_type: "xp_awarded", character_id: "a", modified_award: 20, gained: 20 }),
     ev({ event_type: "xp_awarded", character_id: "b", modified_award: 0, gained: 0 }),
-    ev({ event_type: "leveled_up", character_id: "a", level: 2 }),
+    ev({ event_type: "leveled_up", character_id: "a", level_before: 1, level_after: 2 }),
     ev({ event_type: "loot_dropped", item_ids: ["i1", "i2", "i3"], item_names: { i1: "sword", i2: "sword", i3: "shield" }, coins_gp_value: 12 }),
     ev({ event_type: "encounter_ended", outcome: "victory" }),
   ];

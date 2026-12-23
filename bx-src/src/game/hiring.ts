@@ -6,6 +6,7 @@ import { sendAsReferee } from "../module/runtime";
 import { characters, hirelings, MAX_HIRELINGS } from "./company";
 import { TOP_LEVEL } from "./premades/levels";
 import { loadPool, type PremadeDoc, premadeAt } from "./premades/pool";
+import { money } from "./words";
 
 /** What a hireling is promised: a wage each day, and a share of treasure, where a character's is 100. */
 export interface Terms {
@@ -171,19 +172,5 @@ export async function bury(api: BxApi, session_id: string, v: PlayerView, m: Mem
   return out.accepted;
 }
 
-/** Copper pieces in words: "2 gp", "5 sp", "3 gp 4 sp". */
-export function money(cp: number): string {
-  const parts = [
-    [Math.floor(cp / 100), "gp"],
-    [Math.floor((cp % 100) / 10), "sp"],
-    [cp % 10, "cp"],
-  ] as const;
-  return (
-    parts
-      .filter(([n]) => n)
-      .map(([n, c]) => `${n} ${c}`)
-      .join(" ") || "nothing"
-  );
-}
 export const termsText = (t: Terms) =>
   `${money(t.wage_cp_per_day)} a day${t.treasure_share_pct ? ` and ${t.treasure_share_pct === 50 ? "a half share" : `${t.treasure_share_pct}% of a share`} of treasure` : ", no share of treasure"}`;

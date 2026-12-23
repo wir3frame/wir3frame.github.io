@@ -16,6 +16,21 @@ export function namesOf(view: PlayerView | null): Map<string, string> {
   return names;
 }
 
+/** Copper pieces in words: "2 gp", "5 sp", "3 gp 4 sp". */
+export function money(cp: number): string {
+  const parts = [
+    [Math.floor(cp / 100), "gp"],
+    [Math.floor((cp % 100) / 10), "sp"],
+    [cp % 10, "cp"],
+  ] as const;
+  return (
+    parts
+      .filter(([n]) => n)
+      .map(([n, c]) => `${n} ${c}`)
+      .join(" ") || "nothing"
+  );
+}
+
 const ID = /\b(?:character|monster|group|npc)-\d{4}\b/g;
 const SEARCH_WORDS: Record<string, string> = { secret_doors: "secret doors", room_traps: "traps", construction: "unusual construction" };
 
@@ -32,6 +47,8 @@ function plain(text: string, names: Map<string, string>): string {
     .replace(/ \((?:group|monster)-\d{4}\)/g, "")
     // The game calls osrlib's retainers hirelings.
     .replace(/\bretainer(s?)\b/g, "hireling$1")
+    // Pay and shares come in copper pieces, "64285 cp".
+    .replace(/\b(\d{2,}) cp\b/g, (_, cp: string) => money(Number(cp)))
     .replace(/\b(monster-\d{4}) \([a-z_]+\)/g, "$1")
     .replace(/ searches \((secret_doors|room_traps|construction)\)/g, (_, k: string) => ` searches for ${SEARCH_WORDS[k]}`)
     .replace(/ finds: ([^.]+)\./g, (_, list: string) => ` finds ${list.split(/,\s*/).map(found).join(" and ")}.`)

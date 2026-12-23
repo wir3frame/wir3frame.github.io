@@ -20,7 +20,8 @@ import { characterSheet } from "./sheet";
 import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
 import { type CatalogItem, hallSheet, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { calling, characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
-import { board, bury, employer, hire, type Offer, settle, termsText, unsettled } from "./hiring";
+import { type Homecoming, homecoming, homecomingPanel, makeUpXp } from "./homecoming";
+import { board, bury, employer, hire, type Offer, owed, settle, termsText, unsettled } from "./hiring";
 import { $, act, h } from "./dom";
 import { adventureOf, currentLevel, doorLook, doorRef, here, levelFromView, sideOf, usableHere, withSetPieces } from "./map";
 import { roomShell } from "../iso/room";
@@ -31,7 +32,7 @@ import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { wallsetForLevel } from "../view3d/wallset";
-import { DIR_WORD, firstReason, timeOfDay } from "./words";
+import { DIR_WORD, firstReason, money, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
 import { EventRuntime, holds } from "../module/runtime";
 import { DialogUI } from "./events";
@@ -59,6 +60,8 @@ export class PlayScreen {
   private setPieceLevels = new Map<string, { pieces: LevelSetPieces; level: LevelSpec }>();
   private catalog: CatalogItem[] | null = null;
   private shopSpells: ShopSpell[] | null = null;
+  /** What the last adventure came to, shown over the town until the player goes on. */
+  private home: Homecoming | null = null;
   /** The Hiring Hall's notices, read afresh on each visit and after each hiring. */
   private offers: Offer[] | null = null;
   /** The battle screen: every fight is on the grid. */
@@ -159,6 +162,7 @@ export class PlayScreen {
   async opened() {
     this.townAction = null;
     this.after = null;
+    this.home = null;
     this.shopFeedback.reset();
     this.dungeonNames.clear();
     this.adventureDungeons = [];
@@ -462,6 +466,15 @@ export class PlayScreen {
         }
       } }),
     );
+    if (this.home && v.mode === "town") {
+      el.className = "scene center after-battle homecoming";
+      const done = () => {
+        this.home = null;
+        this.render(null);
+      };
+      el.replaceChildren(...homecomingPanel(this.home, v, { pay: async () => (await this.payHirelings(), done()), done }));
+      return;
+    }
     switch (v.mode) {
       case "town": {
         const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
@@ -562,6 +575,9 @@ export class PlayScreen {
           h("h2", { textContent: v.mode === "victory" ? "Victory!" : wiped ? "The party has fallen" : "The adventure is over" }),
           h("p", { textContent: last }),
           ...(wiped ? [h("p", { class: "hint", textContent: `Here lie ${listOf(v.party.map((m) => `${m.name} the ${m.class_id === "normal_human" ? "porter" : m.class_name.toLowerCase()}`))}.` })] : []),
+          ...(v.mode === "victory" && hirelings(v).length
+            ? [h("p", { class: "hint", textContent: `The hirelings go no further. They hand over any treasure they carry${owed(v) ? `, and take the ${money(owed(v))} they're owed` : ""}, when the party travels on.` })]
+            : []),
           h("div", { class: "actions" },
             v.mode === "victory" ? act("Next adventure", null, () => this.onJourney(this.game.session!.id), "primary") : null,
             act("Back to the title", null, () => this.onQuit(), ""),
@@ -707,8 +723,22 @@ export class PlayScreen {
     });
   }
 
+  /** Back to town: make up the experience the hirelings' shares cost, then sum up the adventure. */
+  private async goHome() {
+    const out = await this.game.send({ command_type: "travel_to_town" } as AnyCommand);
+    if (!out?.accepted) return;
+    const events = out.events as Parameters<typeof homecoming>[0];
+    const home = homecoming(events);
+    if (!home) return;
+    await makeUpXp(this.game.api, this.game.session!.id, this.view, events, home);
+    if (home.madeUp) this.game.say(`The hirelings' shares of the experience are made up: ${home.madeUp} more for each character.`);
+    this.home = home;
+    await this.game.refresh();
+  }
+
   /** Set out for a dungeon. Hirelings back from an adventure are paid first: the engine keeps the party in town until they are. */
   private async setOut(dungeon_id: string) {
+    this.home = null;
     if (unsettled(this.view)) await this.payHirelings();
     await this.game.send({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
   }
@@ -982,7 +1012,7 @@ export class PlayScreen {
       const word = { stairs_up: "Climb the stairs up", stairs_down: "Take the stairs down", trapdoor: "Drop through the trapdoor", chute: "Slide down the chute", passage: "Take the passage" }[t.kind];
       ways.push(act(word, this.game.can("use_stairs") ? null : "Not now", send({ command_type: "use_stairs" })));
     }
-    if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, send({ command_type: "travel_to_town" })));
+    if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, () => this.goHome()));
     if (ways.length) out.push(h("h3", { textContent: "Ways out" }), h("div", { class: "acts" }, ...ways));
     if (!doors.length && !feats.length && !ways.length) out.push(h("p", { class: "hint", textContent: "Nothing else here. Search to look for what's hidden." }));
     return out;

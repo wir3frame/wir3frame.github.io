@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { AnyCommand, BxApi, PlayerView } from "../src/engine/api";
 import { hirelings } from "../src/game/company";
-import { board, bury, employer, hire, money, type Offer, offeredLevel, owed, settle, TRADES, termsText, unsettled } from "../src/game/hiring";
+import { board, bury, employer, hire, type Offer, offeredLevel, owed, settle, TRADES, termsText, unsettled } from "../src/game/hiring";
+import { money } from "../src/game/words";
 import { importPremade, premadeAt } from "../src/game/premades/pool";
 import { rulesetFor } from "../src/game/tactical";
 import { sendAsReferee } from "../src/module/runtime";

@@ -446,6 +446,13 @@ select:hover, input[type="text"]:hover { border-color: #4a4468; }
 .after-battle .ab-level { font-size: 12px; padding: 1px 8px; border-radius: 3px; background: var(--accent-2); color: #121d25; font-weight: 700; white-space: nowrap; }
 .after-battle .ab-loot { font-size: 14px; }
 .after-battle .actions { justify-content: center; }
+/* Back in town (game/homecoming.ts): nine rows, so they sit close and the buttons stay in sight. */
+.after-battle .ab-hired { display: block; font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.after-battle .ab-share { font-size: 12px; white-space: nowrap; }
+.after-battle.homecoming .ab-xp { margin: 0; }
+.after-battle.homecoming .ab-xp td { padding: 0 4px; }
+.after-battle.homecoming .ab-loot { margin: 6px 0; }
+.in-town .view .after-battle.homecoming .actions { position: sticky; bottom: -16px; margin: 0; padding: 8px 0 12px; background: inherit; }
 .scene.wiped { border-color: var(--bad); }
 .scene.wiped h2 { color: var(--bad); }
 .fighting .hud { bottom: 10px; align-items: flex-start; }

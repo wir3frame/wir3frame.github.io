@@ -6,13 +6,13 @@ import { itemIcon } from "../art/items";
 import type { AnyCommand, BxApi, MemberView, Rejection } from "../engine/api";
 import { calling, hirelings, isHireling, MAX_HIRELINGS } from "./company";
 import { act, h } from "./dom";
-import { employer, money, type Offer, owed, type Terms, termsText, unsettled } from "./hiring";
+import { employer, type Offer, owed, type Terms, termsText, unsettled } from "./hiring";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
 import type { Rumour } from "../module/sidecar";
 import type { ShopFeedback } from "./shop-feedback";
 import type { Game } from "./store";
-import { firstReason } from "./words";
+import { firstReason, money } from "./words";
 
 export interface CatalogItem {
   id: string;

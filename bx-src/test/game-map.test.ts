@@ -84,6 +84,7 @@ describe("words", () => {
   it("puts names in for session ids", () => {
     const names = new Map([["character-0001", "Brenna"]]);
     expect(named("character-0001 lights a torch.", names)).toBe("Brenna lights a torch.");
+    expect(named("character-0001 is owed 64285 cp, and a retainer 50 cp.", names)).toBe("Brenna is owed 642 gp 8 sp 5 cp, and a hireling 5 sp.");
     expect(named("The 3 giant rats (group-0001) are now 5' away.", names)).toBe("The 3 giant rats are now 5' away.");
     expect(named("monster-0001 (giant_rat) is slain.", new Map([["monster-0001", "giant rat 1"]]))).toBe("Giant rat 1 is slain.");
     expect(named("The goblin monster-0003 stands at (14, 14), facing south.", new Map([["monster-0003", "goblin 3"]]))).toBe("The goblin 3 stands at (14, 14), facing south.");
