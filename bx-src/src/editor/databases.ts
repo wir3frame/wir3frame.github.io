@@ -46,6 +46,18 @@ function catalog(ctx: Ctx): Entry[] | null {
   return lists[key]!;
 }
 
+/** The built-in magic items, once they've been fetched; the page is drawn again when they have. */
+export function magicItems(ctx: Ctx): Entry[] {
+  if (!lists.magic) {
+    lists.magic = [];
+    void listAll(ctx, "list_magic_items").then((l) => {
+      lists.magic = l;
+      ctx.render();
+    });
+  }
+  return lists.magic;
+}
+
 async function fetchTemplate(ctx: Ctx, id: string): Promise<Record<string, unknown>> {
   switch (tab) {
     case "monsters":

@@ -239,6 +239,7 @@ export function buildExpedition(s: Expedition, gear: Template, base: Template, v
       objectives,
       completion: "all",
       concludes_adventure: id === "charter",
+      wins_on: "completion",
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: Math.round(budget * fraction) }],
       narrative: narrative({ speaker: patron[1], offer: patron[4], completion: patron[6] }),
     });
@@ -255,7 +256,7 @@ export function buildExpedition(s: Expedition, gear: Template, base: Template, v
   p.triggers.push({
     id: "deposit",
     name: s.proof,
-    when: { pattern_type: "town_entered" },
+    when: { pattern_type: "town_entered", town_id: null },
     conditions: [{ condition_type: "has_item", item_id, consumes: false, negate: false }],
     repeatable: false,
     chance_in_six: null,

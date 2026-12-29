@@ -11,7 +11,7 @@ import {
 } from "../engine/api";
 import { sendAsReferee } from "../module/runtime";
 import { type Here, type LoreBook, currentLevel, here, learnDoors } from "./map";
-import { named, namesOf, reason, worthSaying } from "./words";
+import { condense, named, namesOf, reason, worthSaying } from "./words";
 
 export type LineKind = "msg" | "bad" | "info" | "title";
 export interface Line {
@@ -170,7 +170,7 @@ export class Game {
       let described = false;
       const inventory = inventoryAction(cmd) ||
         (cmd.command_type === "use_feature" && outcome.events.some(e => e.event_type === "item_acquired"));
-      const told = outcome.messages.filter(worthSaying);
+      const told = condense(outcome.messages.filter(worthSaying), (this.view?.party ?? []).filter((m) => m.current_hp > 0).map((m) => m.id));
       if (cmd.command_type === "use_item" && outcome.accepted && this.view) {
         describePotion(told, outcome, viewBefore, this.view);
       }

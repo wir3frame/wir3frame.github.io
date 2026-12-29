@@ -2,6 +2,8 @@
 // BX's service, not osrlib's, so it works as the referee would: take the coins, write the scroll, and
 // tell the buyer what's on it (identify it), so it can be read at once.
 import type { AnyCommand, BxApi, MemberView } from "../engine/api";
+import { itemIcon } from "../art/items";
+import { type MagicGood, soldFlag } from "../module/settlement";
 import { bookStatus } from "./preparation";
 import { act, h } from "./dom";
 import { gpWorth, purseOf } from "./sheet";
@@ -67,7 +69,87 @@ export async function buyScroll(game: Game, m: MemberView, s: ShopSpell): Promis
   return true;
 }
 
-export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | null, feedback: ShopFeedback): HTMLElement[] {
+/** A magic item a town's shop has, as the counter shows it. */
+export interface MagicWare extends MagicGood {
+  name: string;
+  /** How many are left; null when they never run out. */
+  left: number | null;
+}
+
+/** A town's magic goods, named, less what this game's party has bought. */
+export async function loadWares(api: BxApi, session_id: string, town_id: string | null | undefined, goods: MagicGood[]): Promise<MagicWare[]> {
+  if (!goods.length) return [];
+  const rv = await api.call("get_referee_view", { path: { session_id }, role: "referee" });
+  const flags = (rv.flags ?? {}) as Record<string, unknown>;
+  return Promise.all(
+    goods.map(async (g) => {
+      const item = await api.call("get_magic_item", { path: { item_id: g.item } });
+      return { ...g, name: (item as { name: string }).name, left: g.count === undefined ? null : Math.max(0, g.count - Number(flags[soldFlag(town_id, g.item)] ?? 0)) };
+    }),
+  );
+}
+
+/** Buy a magic item: pay, take it, know what it is, and cross it off the shelf. Returns whether it was bought. */
+export async function buyWare(game: Game, m: MemberView, w: MagicWare, town_id: string | null | undefined): Promise<boolean> {
+  const source = "bx:magic-shop";
+  if (w.left === 0) return false;
+  if (w.price_gp) {
+    const paid = await game.referee({ command_type: "remove_coins", source, character_id: m.id, coins: null, value_cp: w.price_gp * 100 } as AnyCommand);
+    if (!paid?.accepted) return false;
+  }
+  const had = new Set(instances(game.view?.party.find((x) => x.id === m.id)));
+  const made = await game.referee({ command_type: "grant_item", source, character_id: m.id, item_id: w.item, quantity: 1 } as AnyCommand);
+  if (!made?.accepted) {
+    if (w.price_gp) await game.referee({ command_type: "grant_coins", source, character_id: m.id, coins: { gp: w.price_gp } } as AnyCommand);
+    return false;
+  }
+  if (w.left !== null) {
+    await game.referee({ command_type: "increment_flag", source, key: soldFlag(town_id, w.item), by: 1 } as AnyCommand, { quiet: true });
+    w.left--;
+  }
+  const bought = instances(game.view?.party.find((x) => x.id === m.id)).find((id) => !had.has(id));
+  if (bought) await game.referee({ command_type: "identify_item", source, character_id: m.id, item_id: bought } as AnyCommand, { quiet: true });
+  game.say(`${m.name} buys ${w.name} for ${w.price_gp} gp.`);
+  return true;
+}
+
+/** What a town's magic shop has besides scrolls, and how far its scrolls go. */
+export interface MagicStock {
+  town_id?: string | null;
+  wares: MagicWare[] | null;
+  scrolls?: number;
+}
+
+function wareCards(game: Game, m: MemberView, stock: MagicStock, feedback: ShopFeedback): HTMLElement[] {
+  if (!stock.wares?.length) return [];
+  const worth = gpWorth(purseOf(m));
+  return [
+    h(
+      "div",
+      { class: "item" },
+      h("strong", { textContent: "Behind the counter" }),
+      h(
+        "ul",
+        { class: "choices inv" },
+        ...stock.wares.map((w) => {
+          const why = w.left === 0 ? "Sold out." : w.price_gp > worth ? `Costs ${w.price_gp} gp.` : null;
+          const pic = h("span", { class: "item-pic" });
+          pic.innerHTML = itemIcon(w.item, { size: 32, title: w.name });
+          return h(
+            "li",
+            { class: why ? "dear" : "" },
+            pic,
+            h("div", { class: "grow" }, w.name, h("small", { textContent: w.left === 0 ? "sold out" : `${w.price_gp} gp${w.left === null ? "" : ` · ${w.left} left`}${why ? " · can't afford" : ""}` })),
+            act("Buy", why, () => void feedback.buy(game, m, w.name, async () => ((await buyWare(game, m, w, stock.town_id)) ? "bought" : false)), "small"),
+          );
+        }),
+      ),
+    ),
+  ];
+}
+
+export function magicShopSheet(game: Game, m: MemberView, all: ShopSpell[] | null, feedback: ShopFeedback, stock: MagicStock = { wares: [] }): HTMLElement[] {
+  const list = all && stock.wares ? all.filter((s) => s.level <= (stock.scrolls ?? 9)) : null;
   if (!list) return [h("p", { class: "hint", textContent: "Opening the magic shop…" })];
   const worth = gpWorth(purseOf(m));
   const groups = SPELL_LISTS.flatMap(({ list: id, title, readers }) =>
@@ -79,10 +161,11 @@ export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | nu
   );
   return [
     feedback.status(m),
-    h("p", { class: "read", textContent: "A scroll can be read once. In battle, declare it and choose Read on your turn. To learn an eligible arcane spell, open View and choose Record in your pack. Recording a spell consumes the scroll." }),
+    !list.length ? null : h("p", { class: "read", textContent: "A scroll can be read once. In battle, declare it and choose Read on your turn. To learn an eligible arcane spell, open View and choose Record in your pack. Recording a spell consumes the scroll." }),
     h(
       "div",
       { class: "grid shop" },
+      ...wareCards(game, m, stock, feedback),
       ...groups.map((g) =>
         h(
           "div",
@@ -109,5 +192,5 @@ export function magicShopSheet(game: Game, m: MemberView, list: ShopSpell[] | nu
         ),
       ),
     ),
-  ];
+  ].filter(Boolean) as HTMLElement[];
 }

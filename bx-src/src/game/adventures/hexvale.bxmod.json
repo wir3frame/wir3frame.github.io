@@ -1,0 +1,2384 @@
+{
+ "kind": "bxmod",
+ "format_version": 1,
+ "adventure": {
+  "kind": "adventure",
+  "schema_version": 7,
+  "engine_version": "4.0.0",
+  "payload": {
+   "name": "The Vale of Fernhallow (map test)",
+   "description": "A small country for trying out travel on the hex map: a village, a port, the road between them, and what lies off it.",
+   "hooks": [],
+   "author": "",
+   "based_on": "",
+   "license_notice": "",
+   "document_version": "",
+   "cover": "",
+   "party": {
+    "min_level": 1,
+    "max_level": 3,
+    "min_size": 1,
+    "max_size": 6
+   },
+   "referee_sections": [],
+   "roster": [],
+   "characters": [],
+   "town": {
+    "name": "Town",
+    "description": "",
+    "description_when": [],
+    "referee_notes": "",
+    "services": [
+     "equipment",
+     "temple healing",
+     "treasure buyers"
+    ],
+    "offered_services": [],
+    "features": [],
+    "travel_turns": {
+     "dungeon": 1
+    },
+    "healing_prices": {},
+    "retainers": null
+   },
+   "dungeons": [
+    {
+     "id": "tor-cellars",
+     "name": "The Tor Cellars",
+     "description": "The cellars of a watch-house that stood under Crow Tor until its roof fell in.",
+     "referee_notes": "",
+     "levels": [
+      {
+       "number": 1,
+       "width": 8,
+       "height": 10,
+       "edges": {
+        "2,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "6,3:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,4:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,5:north": {
+         "kind": "open",
+         "door": null
+        },
+        "6,4:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,6:north": {
+         "kind": "open",
+         "door": null
+        },
+        "4,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,5:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,7:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,8:west": {
+         "kind": "open",
+         "door": null
+        },
+        "2,7:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,4:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        },
+        "5,5:north": {
+         "kind": "door",
+         "door": {
+          "kind": "normal",
+          "stuck": false,
+          "locked": false,
+          "starts_open": false,
+          "requires": null,
+          "key_item_id": null,
+          "wizard_lock_level": null
+         }
+        }
+       },
+       "areas": [
+        {
+         "id": "steps",
+         "name": "Foot of the steps",
+         "description": "Daylight falls down the broken stair. Somebody has swept the floor, and not long ago.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           7
+          ],
+          [
+           2,
+           7
+          ],
+          [
+           3,
+           7
+          ],
+          [
+           1,
+           8
+          ],
+          [
+           2,
+           8
+          ],
+          [
+           3,
+           8
+          ]
+         ],
+         "encounter": null,
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "store",
+         "name": "Barrel store",
+         "description": "Burst barrels line the walls. A nest of rags fills the far corner.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "encounter": {
+          "monsters": [
+           {
+            "template_id": "kobold",
+            "count_fixed": 4,
+            "count_dice": null,
+            "hit_points": null,
+            "leader_line": null
+           }
+          ],
+          "description": "",
+          "description_when": [],
+          "alignment": null,
+          "aware": false,
+          "stance": null,
+          "hoard": false,
+          "carried_treasure": false,
+          "requires": null,
+          "party_aware": true,
+          "stance_fixed": false,
+          "distance_feet": null,
+          "in_lair": true
+         },
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "locker",
+         "name": "The watch's locker",
+         "description": "A cold little room with a stone shelf.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           5,
+           3
+          ],
+          [
+           6,
+           3
+          ],
+          [
+           5,
+           4
+          ],
+          [
+           6,
+           4
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "strongbox",
+           "kind": "treasure_cache",
+           "description": "An iron strongbox, with the watch's pay still in it.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "uses": [],
+           "shown_when": [],
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 180,
+            "ep": 0,
+            "sp": 60,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        }
+       ],
+       "features": [],
+       "transitions": [],
+       "wandering": {
+        "chance_in_six": 1,
+        "interval_turns": 2,
+        "table": null,
+        "enabled": false
+       },
+       "entrance": [
+        2,
+        8
+       ],
+       "name": "The cellars",
+       "description": "Stone steps lead down out of the wind, into the smell of old barrels.",
+       "referee_notes": "",
+       "guidance": "",
+       "light": "dark"
+      }
+     ]
+    },
+    {
+     "id": "eel-hole",
+     "name": "The Eel Hole",
+     "description": "A dry cave on an island in the Sallow Fen.",
+     "referee_notes": "",
+     "levels": [
+      {
+       "number": 1,
+       "width": 7,
+       "height": 4,
+       "edges": {
+        "2,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "1,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:north": {
+         "kind": "open",
+         "door": null
+        },
+        "2,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "5,2:west": {
+         "kind": "open",
+         "door": null
+        },
+        "3,1:west": {
+         "kind": "open",
+         "door": null
+        },
+        "4,1:west": {
+         "kind": "open",
+         "door": null
+        }
+       },
+       "areas": [
+        {
+         "id": "mouth",
+         "name": "Cave mouth",
+         "description": "Reeds hang over the way in. The ashes of a fire lie in a ring of stones.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "encounter": null,
+         "features": [],
+         "trap": null,
+         "treasure": null
+        },
+        {
+         "id": "bed",
+         "name": "The hermit's bed",
+         "description": "A bed of dry reeds, and a clay pot with a lid.",
+         "description_when": [],
+         "referee_notes": "",
+         "cells": [
+          [
+           4,
+           1
+          ],
+          [
+           5,
+           1
+          ],
+          [
+           4,
+           2
+          ],
+          [
+           5,
+           2
+          ]
+         ],
+         "encounter": null,
+         "features": [
+          {
+           "id": "pot",
+           "kind": "treasure_cache",
+           "description": "A clay pot, full of old silver.",
+           "description_when": [],
+           "description_emptied": "",
+           "use": null,
+           "uses": [],
+           "shown_when": [],
+           "referee_notes": "",
+           "cell": null,
+           "item_ids": [],
+           "magic_item_ids": [],
+           "magic_items": [],
+           "coins": {
+            "pp": 0,
+            "gp": 40,
+            "ep": 0,
+            "sp": 400,
+            "cp": 0
+           },
+           "valuables": [],
+           "trap": null,
+           "hidden": false,
+           "guarded": true
+          }
+         ],
+         "trap": null,
+         "treasure": null
+        }
+       ],
+       "features": [],
+       "transitions": [],
+       "wandering": {
+        "chance_in_six": 1,
+        "interval_turns": 2,
+        "table": null,
+        "enabled": false
+       },
+       "entrance": [
+        1,
+        1
+       ],
+       "name": "The Eel Hole",
+       "description": "The cave is dry, and somebody once lived in it.",
+       "referee_notes": "",
+       "guidance": "",
+       "light": "dark"
+      }
+     ]
+    }
+   ],
+   "monsters": [],
+   "items": [],
+   "spells": [],
+   "triggers": [],
+   "quests": [],
+   "start_hour": 8,
+   "dawn_hour": 6,
+   "dusk_hour": 18,
+   "setting": {
+    "id": "fernhallow-vale",
+    "name": "The Vale of Fernhallow",
+    "region": {
+     "rows": [
+      "mmmhfffhhmmm",
+      "mhhfffgghhmm",
+      "hhfffggcghhm",
+      "fffgssgccghb",
+      "ffgsssgcffg~",
+      "gfggsggfffg~",
+      "wwggggcffgs~",
+      "wwwggccggss~",
+      "wwwwgg~~~~~~"
+     ],
+     "legend": {
+      "g": "grassland",
+      "c": "clear",
+      "s": "settled",
+      "f": "forest",
+      "h": "hills",
+      "m": "mountains",
+      "w": "swamp",
+      "b": "barren",
+      "~": "water"
+     },
+     "routes": [
+      {
+       "kind": "road",
+       "name": "The Salt Road",
+       "path": [
+        "0505",
+        "0605",
+        "0706",
+        "0806",
+        "0907",
+        "1007",
+        "1108"
+       ]
+      },
+      {
+       "kind": "trail",
+       "name": "The Watch Path",
+       "path": [
+        "0505",
+        "0404",
+        "0304",
+        "0203"
+       ]
+      },
+      {
+       "kind": "river",
+       "name": "The Sallow",
+       "path": [
+        "0902",
+        "0802",
+        "0803",
+        "0704",
+        "0705",
+        "0706",
+        "0707",
+        "0708"
+       ]
+      }
+     ],
+     "places": [
+      {
+       "at": "0302",
+       "name": "Crow Tor",
+       "description": "A finger of bare rock, black with crows. It can be seen from half the vale.",
+       "referee_notes": "",
+       "landmark_range": 4
+      },
+      {
+       "at": "1108",
+       "name": "Saltmere Light",
+       "description": "",
+       "referee_notes": "",
+       "landmark_range": 3
+      },
+      {
+       "at": "0706",
+       "name": "Mill Bridge",
+       "description": "Three stone arches carry the Salt Road over the Sallow. The mill beside it has lost its wheel.",
+       "referee_notes": "",
+       "landmark_range": null
+      },
+      {
+       "at": "0407",
+       "name": "The Leaning Stones",
+       "description": "Nine stones lean together on a low rise, like old men sharing a secret.",
+       "referee_notes": "",
+       "landmark_range": 1
+      },
+      {
+       "at": "0903",
+       "name": "Drovers' Camp",
+       "description": "A ring of blackened stones and a wall against the wind. Drovers sleep here in summer.",
+       "referee_notes": "",
+       "landmark_range": null
+      }
+     ],
+     "zones": [
+      {
+       "id": "vale",
+       "hexes": [
+        "0702",
+        "0802",
+        "0603",
+        "0703",
+        "0803",
+        "0903",
+        "0404",
+        "0504",
+        "0604",
+        "0704",
+        "0804",
+        "0904",
+        "1004",
+        "0305",
+        "0405",
+        "0505",
+        "0605",
+        "0705",
+        "0805",
+        "1105",
+        "0106",
+        "0306",
+        "0406",
+        "0506",
+        "0606",
+        "0706",
+        "1106",
+        "0307",
+        "0407",
+        "0507",
+        "0607",
+        "0707",
+        "1007",
+        "1107",
+        "0408",
+        "0508",
+        "0608",
+        "0708",
+        "0808",
+        "0908",
+        "1008",
+        "1108",
+        "0509",
+        "0609"
+       ],
+       "chance_in_six": 2,
+       "table": {
+        "id": "vale",
+        "label": "The open vale",
+        "min_level": 1,
+        "max_level": 1,
+        "dice": "1d6",
+        "rows": [
+         {
+          "roll": 1,
+          "roll_max": null,
+          "name": "Pilgrims",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "acolyte"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d4",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 2,
+          "roll_max": null,
+          "name": "Merchants",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "trader"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d4",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 3,
+          "roll_max": null,
+          "name": "Gnomes",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "gnome"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 4,
+          "roll_max": null,
+          "name": "Bandits",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "bandit"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 5,
+          "roll_max": null,
+          "name": "Goblins",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "goblin"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 6,
+          "roll_max": null,
+          "name": "Wolves",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "normal_wolf"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d3",
+          "count_fixed": null,
+          "requires": null
+         }
+        ],
+        "overrides_applied": []
+       }
+      },
+      {
+       "id": "wilds",
+       "hexes": [
+        "0101",
+        "0201",
+        "0301",
+        "0401",
+        "0501",
+        "0601",
+        "0701",
+        "0801",
+        "0901",
+        "1001",
+        "1101",
+        "1201",
+        "0102",
+        "0202",
+        "0302",
+        "0402",
+        "0502",
+        "0602",
+        "0902",
+        "1002",
+        "1102",
+        "1202",
+        "0103",
+        "0203",
+        "0303",
+        "0403",
+        "0503",
+        "1003",
+        "1103",
+        "1203",
+        "0104",
+        "0204",
+        "0304",
+        "1104",
+        "1204",
+        "0105",
+        "0205",
+        "0905",
+        "1005",
+        "0206",
+        "0806",
+        "0906",
+        "1006",
+        "0807",
+        "0907"
+       ],
+       "chance_in_six": 3,
+       "table": {
+        "id": "wilds",
+        "label": "Woods and heights",
+        "min_level": 1,
+        "max_level": 1,
+        "dice": "1d6",
+        "rows": [
+         {
+          "roll": 1,
+          "roll_max": null,
+          "name": "Wolves",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "normal_wolf"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d3",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 2,
+          "roll_max": null,
+          "name": "Goblins",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "goblin"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 3,
+          "roll_max": null,
+          "name": "Orcs",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "orc"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d4",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 4,
+          "roll_max": null,
+          "name": "Boars",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "boar"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d2",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 5,
+          "roll_max": null,
+          "name": "Pixies",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "pixie"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d4",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 6,
+          "roll_max": null,
+          "name": "Kobolds",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "kobold"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "2d4",
+          "count_fixed": null,
+          "requires": null
+         }
+        ],
+        "overrides_applied": []
+       }
+      },
+      {
+       "id": "fen",
+       "hexes": [
+        "0107",
+        "0207",
+        "0108",
+        "0208",
+        "0308",
+        "0109",
+        "0209",
+        "0309",
+        "0409"
+       ],
+       "chance_in_six": 4,
+       "table": {
+        "id": "fen",
+        "label": "The Sallow Fen",
+        "min_level": 1,
+        "max_level": 1,
+        "dice": "1d6",
+        "rows": [
+         {
+          "roll": 1,
+          "roll_max": null,
+          "name": "Giant toads",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "toad_giant"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d2",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 2,
+          "roll_max": null,
+          "name": "Stirges",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "stirge"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 3,
+          "roll_max": null,
+          "name": "Lizard men",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "lizard_man"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d2",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 4,
+          "roll_max": null,
+          "name": "Kobolds",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "kobold"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "2d4",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 5,
+          "roll_max": null,
+          "name": "Bandits",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "bandit"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d6",
+          "count_fixed": null,
+          "requires": null
+         },
+         {
+          "roll": 6,
+          "roll_max": null,
+          "name": "Giant toads",
+          "entry": {
+           "kind": "monster",
+           "monster_ids": [
+            "toad_giant"
+           ],
+           "variant_dice": null
+          },
+          "count_dice": "1d2",
+          "count_fixed": null,
+          "requires": null
+         }
+        ],
+        "overrides_applied": []
+       }
+      }
+     ],
+     "charted": [
+      "0505",
+      "0504",
+      "0604",
+      "0605",
+      "0506",
+      "0405",
+      "0404",
+      "0706",
+      "0806",
+      "0907",
+      "1007",
+      "1108",
+      "0304",
+      "0203"
+     ]
+    },
+    "towns": [
+     {
+      "id": "fernhallow",
+      "at": "0505",
+      "town": {
+       "name": "Fernhallow",
+       "description": "Forty thatched houses round a duck pond, where the Salt Road begins. The Watch Path climbs away to the northwest.",
+       "description_when": [],
+       "referee_notes": "",
+       "services": [
+        "equipment",
+        "temple healing",
+        "treasure buyers"
+       ],
+       "offered_services": [],
+       "features": [],
+       "healing_prices": {},
+       "retainers": null
+      }
+     },
+     {
+      "id": "saltmere",
+      "at": "1108",
+      "town": {
+       "name": "Saltmere",
+       "description": "A fishing port under a white lighthouse. Nets dry on every wall, and gulls walk the streets as if they owned them.",
+       "description_when": [],
+       "referee_notes": "",
+       "services": [
+        "equipment",
+        "temple healing",
+        "treasure buyers"
+       ],
+       "offered_services": [],
+       "features": [],
+       "healing_prices": {},
+       "retainers": null
+      }
+     }
+    ],
+    "monsters": [],
+    "dawn_hour": 6,
+    "dusk_hour": 18
+   },
+   "placement": {
+    "town": "fernhallow",
+    "dungeons": {
+     "tor-cellars": {
+      "at": "0203",
+      "charted": true,
+      "shown_when": null
+     },
+     "eel-hole": {
+      "at": "0208",
+      "charted": false,
+      "shown_when": null
+     }
+    },
+    "flags": {},
+    "guided_when": []
+   }
+  }
+ },
+ "bx": {
+  "kind": "bx-sidecar",
+  "schema_version": 1,
+  "adventure": "The Vale of Fernhallow (map test)",
+  "events": [
+   {
+    "id": "trouble",
+    "name": "Trouble on demand",
+    "trigger": {
+     "on": "action",
+     "label": "Look for trouble (map test)",
+     "where": {
+      "hex": "0505"
+     }
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "This button is here to try out meetings in the open. Who does the party see?",
+      "choices": [
+       {
+        "label": "Pilgrims, friendly",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "acolyte",
+           "count_fixed": 3,
+           "distance_feet": 300,
+           "stance": "friendly",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Goblins, unsure of the party",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 4,
+           "distance_feet": 360,
+           "stance": "uncertain",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Wolves, hunting",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "normal_wolf",
+           "count_fixed": 5,
+           "distance_feet": 420,
+           "stance": "hostile",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Bandits who haven't seen the party",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "bandit",
+           "count_fixed": 4,
+           "distance_feet": 330,
+           "stance": "hostile",
+           "aware": false,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Orcs, attacking from far off",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "orc",
+           "count_fixed": 4,
+           "distance_feet": 540,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "One goblin, attacking from far off",
+        "steps": [
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 1,
+           "distance_feet": 480,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Nobody",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "grounds",
+    "name": "Any battlefield on demand",
+    "trigger": {
+     "on": "action",
+     "label": "Try a battlefield (map test)",
+     "where": {
+      "hex": "0505"
+     }
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "ask",
+      "text": "This button is here to try out battlefields. Six goblins wait on each. Where is the fight?",
+      "choices": [
+       {
+        "label": "Grassland",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "grassland"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Forest",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "forest"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Hills",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "hills"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Mountain pass",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "pass"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Swamp",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "swamp"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Desert",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "desert"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Barren land",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "barren"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Jungle",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "jungle"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Farmland",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "farmland"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Streets",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "street"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Road",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "road"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "River ford",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "ford"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Bridge",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "bridge"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Coast",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "coast"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Camp",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "camp"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Ruins",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "ruins"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       },
+       {
+        "label": "Standing stones",
+        "steps": [
+         {
+          "do": "battlefield",
+          "field": "stones"
+         },
+         {
+          "do": "referee",
+          "command": {
+           "command_type": "spawn_monsters",
+           "template_id": "goblin",
+           "count_fixed": 6,
+           "distance_feet": 90,
+           "stance": "attacks",
+           "aware": true,
+           "party_aware": true
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "marn",
+    "name": "Goodwife Marn at the pond",
+    "trigger": {
+     "on": "action",
+     "label": "Talk to Goodwife Marn at the pond",
+     "where": {
+      "town": "fernhallow"
+     }
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "say",
+      "npc": "marn",
+      "text": "“Going far? Eat first, and sleep dry. Four hexes of good road is a day's walk for anybody carrying a mail coat, and the woods are slower.”"
+     }
+    ]
+   },
+   {
+    "id": "pell",
+    "name": "Pell at the lighthouse",
+    "trigger": {
+     "on": "action",
+     "label": "Climb to the lighthouse",
+     "where": {
+      "town": "saltmere"
+     }
+    },
+    "repeatable": true,
+    "steps": [
+     {
+      "do": "say",
+      "npc": "pell",
+      "text": "“On a clear day you'll see my light from three hexes off. Walk toward it and you'll not stray.”"
+     }
+    ]
+   },
+   {
+    "id": "saltmere-arrival",
+    "name": "First sight of Saltmere",
+    "trigger": {
+     "on": "town",
+     "town": "saltmere"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "title": "Saltmere",
+      "text": "The road drops through the last of the fields, and there is the sea, all at once, and wider than you remembered."
+     }
+    ]
+   },
+   {
+    "id": "stones",
+    "name": "The Leaning Stones",
+    "trigger": {
+     "on": "hex",
+     "at": "0407"
+    },
+    "steps": [
+     {
+      "do": "ask",
+      "text": "The wind drops as you come up to the stones. In the quiet you can hear them humming, very low, like a hive in winter.",
+      "choices": [
+       {
+        "label": "Listen",
+        "steps": [
+         {
+          "do": "text",
+          "text": "There's a tune in it. For the rest of the day none of you can stop whistling it."
+         },
+         {
+          "do": "journal",
+          "text": "The Leaning Stones hum. There's a tune in it."
+         }
+        ]
+       },
+       {
+        "label": "Leave them be",
+        "steps": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "fen",
+    "name": "Into the Sallow Fen",
+    "trigger": {
+     "on": "hex",
+     "at": "0308"
+    },
+    "steps": [
+     {
+      "do": "text",
+      "title": "The Sallow Fen",
+      "text": "The path, such as it was, gives up. Ahead there are only reeds and black water, and the reeds are taller than you are."
+     }
+    ]
+   }
+  ],
+  "levels": {
+   "tor-cellars:1": {
+    "wallset": "grey-stone",
+    "doors": {}
+   },
+   "eel-hole:1": {
+    "wallset": "cave",
+    "doors": {}
+   }
+  },
+  "title": {
+   "subtitle": "Two towns, a road, and the country off it",
+   "credits": "A test world for BX's hex map.",
+   "icon": "mountain"
+  },
+  "start_text": "Fernhallow is behind you as soon as you like. The Salt Road runs southeast to Saltmere, a long day's walk. The Watch Path climbs northwest to a ruin under Crow Tor. Past those, nobody has drawn you a map.",
+  "world": {
+   "towns": {
+    "fernhallow": "village",
+    "saltmere": "port"
+   },
+   "sites": {
+    "tor-cellars": "ruin",
+    "eel-hole": "cave"
+   },
+   "places": {
+    "Crow Tor": "landmark",
+    "Mill Bridge": "bridge",
+    "The Leaning Stones": "stones",
+    "Drovers' Camp": "camp"
+   },
+   "battlefields": {
+    "place:Mill Bridge": {
+     "ground": "clear",
+     "rows": [
+      "t..t......\"\"..rwwwwwwr....t...t..t..",
+      "..........\"\"..rwwwwww......t........",
+      "....WWWWW.....rwwwwwwrr........\"\"...",
+      "....W,,,W......wwwwwwr.........\"\"\"t.",
+      "....W,,,......r_wwwww...............",
+      "....WW.WW..cc.._wwwwwr....hhhhhhh...",
+      "...........cc.._wwww_.....huuuuuh...",
+      "..y........o..r__ww__......uuuuuh...",
+      "..............r______r...o.......f..",
+      ":::::::::::::::||||||:::::::::::::::",
+      ":::@:::::::::::||||||::::::M::::::::",
+      ":::::::::::::::||||||:::::::::::::::",
+      "...o..........r______r..............",
+      "..............r__ww__r....o.........",
+      "....ff........._wwww_r........t.....",
+      ".t..f....t....r_wwwwwrr......t......",
+      "..............rwwwwwwr............t.",
+      ".......t......rwwwwwwr....\"\"........",
+      "t.............rwwwwwwr...\"\"\"...t....",
+      "..t.......\"\"..rwwwwwwr............t.",
+      ".....t...\"\"...rwwwwwwr..t..........t"
+     ],
+     "notes": "The road over the Sallow, with the mill on the west bank."
+    },
+    "place:Drovers' Camp": {
+     "ground": "grassland",
+     "rows": [
+      "......\"\"..........................o..",
+      ".t....\"\"\".........................\"\".",
+      "........................t.........\"\"\"",
+      "...........WWWWWWW...................",
+      ".........WW,......WW.................",
+      "........W,...ee.....W......o.........",
+      ".......W.....ee.......=..............",
+      ".......W...........=.................",
+      ".......W..=....k..............f......",
+      "...........=.......=........M.ff.....",
+      ".....................................",
+      ".........................t...........",
+      ".......@.............................",
+      ".....................................",
+      "......................cc.............",
+      "......................cc......o......",
+      "..........O.O........................",
+      "...........O......yy.................",
+      "..................yy...........\"\"....",
+      "...o..........................\"\"\"\"...",
+      "..........................t....\"\"....",
+      "......t..............................",
+      "..t...............o..............t..."
+     ],
+     "notes": "The wall keeps the wind off, and an ambush in."
+    },
+    "event:grassland": {
+     "ground": "grassland",
+     "rows": [
+      "......t...........................o\".",
+      "......ttt.........t.t.............\".\"",
+      "......t.tt.........t....\".\".......\"\"\"",
+      "...................tt.\"\".\"\".......\"..",
+      "..\"..f.\"..........t..\"..\"\"t..........",
+      ".\"\"\"..\"\"\".............\"\"\"..ott.......",
+      "......\".........t..........ttt\"......",
+      ".......\"\".\"..............\"\"..\"...ff..",
+      "........................\"\"..\".\"...f..",
+      "............................\"\"\"......",
+      "..........\"..................\".......",
+      "..........\".....t.t..................",
+      "........f...............M............",
+      "........................fff..........",
+      "......@.ff............\"...f..........",
+      "..................t.\"\"\".....o......o.",
+      "..\"..................................",
+      ".\"\"\".................................",
+      "..\"..................................",
+      ".....................................",
+      ".....................................",
+      "......t........\"\".......o........o...",
+      "..............\"\"\"\"\"..................",
+      "................\"...........\".\"......",
+      "............................\"\"......."
+     ]
+    },
+    "event:forest": {
+     "ground": "forest",
+     "rows": [
+      "..t.t..................ttt...t.t\"\"\".t",
+      ".........tt...t.....t...t......t.\"..t",
+      "tt...........t..t........t.....tt.\"..",
+      "ttt....t.....t...t..t...o......\"\".t..",
+      "ttt..t....t.......t...........t\"\"\"...",
+      ".t................t........t..\"\"ttt..",
+      "..t........t..ttt...tt.t.t......t...t",
+      "............t...t.t.\"\".t.t.....t.....",
+      "...............t.\".\"\"\"..t.t.t......t.",
+      "................\"\".\"\"t.......t...t...",
+      ".............\"\"\"..\"\"..........\"\"\"\"...",
+      "......@......\"\"\"........t.....\"..\"\"t.",
+      ".............\"\"........\"......\".\"\"\"..",
+      ".............tt\".......\"M............",
+      ".........t....\"......................",
+      "..........t.....t...tt..tt..t....t...",
+      "......tt..........o..t..t...\"\"..t..t.",
+      "......t...t.t......t.........\"\"o.....",
+      ".......t.......t...........t\".\"......",
+      "..t..t.....\"\"......t.t....tt.t.t.t...",
+      ".....tt...\".\"........................",
+      ".....t.....t.\".......t.............t.",
+      "........t..tt.....tt.................",
+      ".t..t...t..............t.....t...t...",
+      ".t..t.t.t.t......t.....t.....t..ttt.."
+     ]
+    },
+    "event:hills": {
+     "ground": "hills",
+     "rows": [
+      "..................#####........\".\"o..",
+      ".......o.....###..#####.........\"....",
+      "............#####.#####\"\".......\"....",
+      "...........#######..######......t.o..",
+      "...........#######..#######..........",
+      "......\".\"..######...#######..........",
+      ".....\".\".\"...###....#######..........",
+      ".....\"\"..............#####...........",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      "..\"..................................",
+      ".\"\"\"\"\"................o..............",
+      "..\"\"\".@..............................",
+      ".\"\"\"\"\"..................M..........o.",
+      "...\"\"...............................t",
+      ".................\".\".................",
+      "o......o.........\"\"\".t...............",
+      ".........#####.......................",
+      "......\".#######...................o..",
+      ".........#####..............o........",
+      "....o..\".......................\"\"\"...",
+      "...#####.........t...................",
+      "...#####......o............t....\"....",
+      "...#####o............................"
+     ]
+    },
+    "event:pass": {
+     "ground": "mountains",
+     "rows": [
+      "#####################################",
+      "#####################################",
+      "#####################################",
+      "#######.#....###############........#",
+      "######.........#.#########..o........",
+      "####..............######.,...........",
+      "##...................##,.............",
+      "....................,,...............",
+      ".o...................................",
+      ".....................................",
+      "....................................:",
+      "...............................:::::.",
+      "..............o...........:::::......",
+      "::::.................:::M:...........",
+      "....::@::::::::::::::......o.........",
+      ".....................o...o...........",
+      "..........,,....................o....",
+      ".....................................",
+      ",#...............o...o,.o.#..........",
+      "#####......o....o.....#######.#..o...",
+      "#######..............############....",
+      "##########,#,....#################.#.",
+      "##############.######################",
+      "#####################################",
+      "#####################################"
+     ]
+    },
+    "event:swamp": {
+     "ground": "swamp",
+     "rows": [
+      "...........................r......_ww",
+      "......................mmm.rrr...._www",
+      "................rrr..rm.m........_www",
+      "................rrt.rrr.m........_www",
+      "..........rrrmmmm.r.trrm.r...t...._ww",
+      ".....rrr..r.r.mmm....r...r.........__",
+      ".......r..r.___mm..._______..........",
+      "........._______m.._________.........",
+      ".........________.._________.........",
+      "........._______...__________t.......",
+      "............___...._____M_____.......",
+      "...................____________......",
+      "..mm.m@.............___________mmm...",
+      "...mm.m.....t........._________mmmm..",
+      "..m.mmm..___..........._______.m_____",
+      "......._______.........._____..______",
+      "......._______r.............mm.______",
+      "......._______..............m..______",
+      "__.......___r..............mmm.______",
+      "ww__......................mm...______",
+      "www__..............t......mmm..._____",
+      "wwww____...................mm.......m",
+      "wwwwwwww_.................rmr......mm",
+      "wwwwwwwww_...............rrrrrr......",
+      "wwwwwwwww_................r..r.r....."
+     ]
+    },
+    "event:desert": {
+     "ground": "desert",
+     "rows": [
+      ".....................ddddddd...%.....",
+      ".............q......ddddddddd....o...",
+      "................q....ddddddd........d",
+      "..................................ddd",
+      "....................................d",
+      "...............................q.....",
+      "...ddddddd........................ddd",
+      ".................................dddd",
+      "..................................ddd",
+      ".........d.......................q...",
+      "........................M............",
+      "......@..............................",
+      "..............ddddd..................",
+      ".............ddddddd.................",
+      "...........q..ddddd..................",
+      "...................o.................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....o...............................",
+      "............................q.o......",
+      ".....................................",
+      "...........%.........o%.....q........",
+      "......ddd............................"
+     ]
+    },
+    "event:barren": {
+     "ground": "barren",
+     "rows": [
+      ".....o.......###.....................",
+      ".............###.....................",
+      ".....,...............................",
+      ".....................................",
+      ".....................................",
+      "...........................#.........",
+      "...................o......###........",
+      "...........................##........",
+      "..##.....................,###........",
+      "..o###......o....o,...,,,.,..........",
+      "o.###......o.......,..,.M............",
+      "...................,...,..,..........",
+      "...................%....,............",
+      "......@..............................",
+      ".%...................................",
+      "...................o.......%..o......",
+      "...,,,.....o....#....................",
+      "...............###.o....o............",
+      "................#..o.................",
+      ".....................................",
+      "....................o...............,",
+      ".....................,...o.........o,",
+      "....................,.,.o.........,,,",
+      ".....................,..,,.,.......,,",
+      "..................................,o."
+     ]
+    },
+    "event:jungle": {
+     "ground": "jungle",
+     "rows": [
+      "t...\"\"p.........t....p\"\"...tp.p\"\"\"t.p",
+      "...p.tp.p\"......t.p.pp.t.......\"t\"...",
+      "..t\"\"\"\"\"\"tttp..tt...\"\".\"......p\"\"\"ttt",
+      "p.\"\"p\"\"\"\"t.....tt.\"\".\"...p...p.t...p.",
+      "p\"p\"\"\"\"\".p.......tp\"\"\"\".t.........p..",
+      "..tpt....\".\"p....ttt\"....t..pp.p.....",
+      "..tt\"t..p\"\"..t.t.......t...p....p....",
+      "t......t\"\"p\"t..t...p.t.....pt.t.t....",
+      ".....t..\"\"\"\"....t..tp....t...........",
+      "t........\".\"..........t...........pp.",
+      "..........\"\"\"\"\"........p..tp.........",
+      ".........\"\"\"M\"\"\"\"....................",
+      "..........\"\"..\".\"....................",
+      "..p.............ptp.tp........@......",
+      "p.p......t....\"t\"....p...............",
+      ".p..t......t.pt\"\"......p.....\".\".....",
+      ".........t.....\"\"\"t\"t.t...t.\"\"\"\"\"....",
+      "p..p.....t.t..t\"\"\".\"p\"...p...t\"\"\"p...",
+      "....t.pp...ppt.\"\"\"\"tp\"...t.t\"\"\"\"\".ppp",
+      "..t..\"t\"...p..t\"..t.\"t..ttt..\".\".....",
+      "\"\".\"\".t\".p.....\"\"p.\"\".......t.p...tp.",
+      "...\"\"\".\"\"....t...\"p................t.",
+      "t..\"\"\".\".t..t\".t\"\"\".p\"..t.......t....",
+      "....p\"\"...p\"\"p.p\".\"\"\"t..t.......t.tp.",
+      ".p......tppp\"\"..pp\"p\"\"\"p..t.........."
+     ]
+    },
+    "event:farmland": {
+     "ground": "settled",
+     "rows": [
+      ".........................hh.thhhhhh..",
+      ".........n.nnnnn.n.......huuuuuuuu...",
+      ".........nuuuuuuut.......huuuuuuuuh..",
+      "..f.......uuuuuuun........uuuuuuuu...",
+      "..fff....nuuuuuuun.......hhh..hhhh...",
+      "..f.f....nuuuuuuun.........t.........",
+      ".........nnn..nnnn...................",
+      ".....................................",
+      ".....................yy..............",
+      "...........cc........yy.....f........",
+      "..........fcc.t......................",
+      "::::.................................",
+      "....::::............................:",
+      "........::::M..................:::::.",
+      ".............:::::::::::::::::@......",
+      "................f....................",
+      "................y..t.................",
+      "...yt................................",
+      "...........nn...nnnn......hh....hhhh.",
+      "...........nuuuuuuun.......uuuuuuuuu.",
+      "............uuuuuuun......huuuuuuuuu.",
+      ".......t...nuuuuuuun.ff...huuuuuuuuu.",
+      "...........nuuuuuuun...f..huuuuuuuuu.",
+      "...........nuuuuuuun.f.f..huuuuuuuuuh",
+      "...........nnn.n.nnn......hhhhhh.hhhh"
+     ]
+    },
+    "event:street": {
+     "ground": "city",
+     "rows": [
+      "..WWWWWW......WWWWWWWW....WWWWWWWW...",
+      "..WWWWWW......WWWWWWWW....WWWWWWWW...",
+      "..WWWWWW......WWWWWWWW....WWWWWWWW...",
+      "..WWWWWW......WWWWWWWW...OWWWWWWWW...",
+      "..WWWWWW......WWWWWWWW...............",
+      "..................O..................",
+      ".....................................",
+      "...O..O..............................",
+      ".....................................",
+      "::...................................",
+      "::::::::.............................",
+      "::::::@::::::........................",
+      "..:::::::::::::::::..................",
+      "........:::::::::::::::::::::::::::::",
+      "O............:::::::::::M::::::::::::",
+      "..........X........::::::::::::::::::",
+      "..........................X..........",
+      ".....................................",
+      "...............cc...................X",
+      "...............cc..............X.....",
+      "..WWWWWWW.....WWWWWWWW....WWWWWWWW...",
+      "..WWWWWWW.....WWWWWWWW....WWWWWWWW...",
+      "..WWWWWWW.....WWWWWWWW....WWWWWWWW...",
+      "..WWWWWWW.....WWWWWWWW....WWWWWWWW...",
+      "..WWWWWWW.....WWWWWWWW....WWWWWWWW..."
+     ]
+    },
+    "event:road": {
+     "ground": "grassland",
+     "rows": [
+      "......t................\".............",
+      "....tt.................\".\".\"........o",
+      "...f...t.................\"\"..........",
+      "....f....................\"\"\".........",
+      ".............\"\"\".....................",
+      ".............\"t.....\".\".......f......",
+      "..............tt.....o............\"..",
+      "...........\"..t.................\"\"..\"",
+      ".............\".\"..................\"..",
+      "........................:::........\".",
+      "................::::::::::::::::::::.",
+      "....fff...::::::::::::::::::::@::::::",
+      ".:::::::::::M:::::::::::t.\"::::::::::",
+      "::::::::::::::::................\"\".\":",
+      "::::::::::..............t........\".\".",
+      ":.........t....................\"..\"..",
+      "................................\".\"..",
+      ".......................tt.t......\"\"..",
+      "..........................t.......f..",
+      "........t.....o.........t.t\"......f..",
+      "...........................\"\".....f..",
+      "....................to.....\".........",
+      "................................\"....",
+      "..............................\"\".....",
+      "..............................\".\"...."
+     ]
+    },
+    "event:ford": {
+     "ground": "grassland",
+     "rows": [
+      "..............tt.f.wwwwr.............",
+      "..ff..........tt.frwwwwr.............",
+      "..................rwwww........o.....",
+      "........\".o........wwwwr.............",
+      ".......\".........rwwww...............",
+      ".......\".\".......rwwww.............\".",
+      ".......\"\"\"......orwwwwr......t...\".\".",
+      "..t.....\"........____........\"...\"\"\"\"",
+      "................r____........\"\"...\"\".",
+      "................r____r......\".\"....\".",
+      "....::@:::f.....r____r...............",
+      "::::...\"\".::::::r____................",
+      "......\"\".\"\"......____r::.............",
+      "........\"\".......____r..M:::::::.\".\".",
+      "........t.......r____...........:::::",
+      ".......tt........____.......t........",
+      "......ttttt.....r____......ttt..t\"\"\"\"",
+      ".........t........____r..........\"\"\"\"",
+      "........t.......\"\"wwww\"..............",
+      "...............\".rwwww...........f...",
+      "..........tt.......wwww..\"\"\".o.......",
+      ".........ttt......rwwwwr\"\"\".\".......\"",
+      ".........ttt.......wwww.\"\"\"\"......\"\"\"",
+      ".........ttt.......wwww..\"\"\"......\".\"",
+      ".........ttt.......wwww..\"\"\".......\"."
+     ]
+    },
+    "event:bridge": {
+     "ground": "grassland",
+     "rows": [
+      "...........\".\"..\"rwwww...............",
+      "...........\"...\"\".wwwwr..............",
+      "...........\"..ttt.wwwwr.o............",
+      ".............tt..twwwwr..............",
+      "................t.wwww...............",
+      ".................rwwwwr.........o....",
+      "..................____...f...\"\"\".....",
+      "................\"\"____r.....\"\".\".\"...",
+      "................\".r____r....\"\"\"\"\"..o.",
+      "..........t.....\".r____......\"\".\"\"...",
+      "....:::::::::::::::r||||:::ttt.\"\"....",
+      "::::::@::::::::::::r||||M:::::::::...",
+      "::::::::::::::::::::||||r::::::::::::",
+      "::::...............t____..f::::::::::",
+      "...................r____r..t......:::",
+      "....................____..f........t.",
+      "....................____........f....",
+      "........t...........wwwwr............",
+      "...................twwwwr\"...........",
+      "....................wwww\"o.........\".",
+      "...............\"\".rwwww.\".\".......\"\"\"",
+      "...........\"\".\"\"\"..wwwwr...........\".",
+      "............\"...\"..wwww.\".........\".\"",
+      ".\"........\"\"\".\"..rwwww............\"..",
+      ".\"........\"\"\"....rwwww........t......"
+     ]
+    },
+    "event:coast": {
+     "ground": "clear",
+     "rows": [
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "_________wwwwwwwwwwwwwwwwww__________",
+      "mmmmmmmmm______wwwwww______mmmmmmmmmm",
+      ".......t\"mmmmmm______mmmmmm..........",
+      "........\".t....mmmmmm................",
+      ".....................................",
+      "..........\"..f.......................",
+      ".......\"\"\"\"\"................\"........",
+      ".\"......\".\"................\"\"\".......",
+      "\"\"\"...@\"\"............................",
+      "\"\".\".......f.............\"\"..........",
+      ".\"\"\"......ff........\"\"..M\"\"..........",
+      ".\"........t.........\"...\"\"\"..........",
+      "...t.t..\"\"\"......tt..\"\".\".\"..........",
+      "..ttt.t.\".\".....tttt.....t.\".........",
+      ".tttt....\".......ttt.................",
+      ".ttt.................................",
+      ".tot.........\".......................",
+      "........o...\"\"\"\"...............f.....",
+      ".............\".......................",
+      ".....................................",
+      ".........\"\"\"\"\"......................."
+     ]
+    },
+    "event:camp": {
+     "ground": "grassland",
+     "rows": [
+      "............fff.tt.................\".",
+      "....t.\"......ffttt..................\"",
+      "......\"\".....fftt...........f.....\"..",
+      ".....\"\".......o..............f....\"\"\"",
+      ".....\"\"\".\"........o...............\"\".",
+      ".........\"\"\".......o.................",
+      "..................t..................",
+      "..........\"..f.......................",
+      ".ttt........fff...t..............o\"\".",
+      "...........\"...\"..tt..............\"\"\"",
+      "........\"\"\"....\".................\".\"\"",
+      ".........\".....\"\".......M............",
+      "......@......f.....................\"\"",
+      ".............f.....................\".",
+      "..................\"\"\"................",
+      ".................\"\"\".........cc......",
+      "..................\"eeO.k=Oee.cc...o..",
+      ".....\".............ee.....ee......f..",
+      "......\"..............=...............",
+      "....\".\"...............ee.............",
+      "....\"\"................ee.......o.....",
+      "\"...\"\"t..............................",
+      "\"\"....................\"\".............",
+      "\"....................\"\"..............",
+      ".....................\"\"\"............."
+     ]
+    },
+    "event:ruins": {
+     "ground": "hills",
+     "rows": [
+      "....................#####......,.....",
+      "....................WW##..W......\"...",
+      "..............P\".t..W,..,.W..........",
+      "......\"\".....\".\"\"...W,,..,....,..\"...",
+      ".....\".\"\"\"....\"..\"..W,.,,.W##........",
+      ".....,\"\"\"\"t\"..\"\"\"\"..WWW.,W###........",
+      "........\"\".\"\".\"\"..........###........",
+      "..t......\"\"\"........o..........\".\"...",
+      ",........\".....................\".....",
+      "................,\".............\"\"\"...",
+      "......@...........\".....,.......\"....",
+      ",....................................",
+      "........................M............",
+      ".............o.......................",
+      ".............................P.......",
+      ".....................................",
+      ".....................................",
+      "...o......###..........###,WWW.......",
+      ".........####W..W......###..P.,..W...",
+      "......######WP..W......###.W....,W..\"",
+      ",....#####....,,...........W.o.,,W,\"o",
+      "......###...W...W..........W,,.......",
+      ".......o.o..WWWWW...........WWWWWW...",
+      "....o........###....o................",
+      ".............###....................."
+     ]
+    },
+    "event:stones": {
+     "ground": "grassland",
+     "rows": [
+      "...............\".....ff..............",
+      "............\"\"\"\"t....................",
+      "...........\"\"\".\".....................",
+      "...........\"\"...\"....................",
+      ".............\".\".....................",
+      ".....o..............................\"",
+      ".............\".....................\".",
+      "....t.......\"\"t....................\".",
+      "........fff..\"\".................f.f\"o",
+      ".............\"\".i...i................",
+      ".......................i.........ttt.",
+      "........................f............",
+      "..............i...........\"\".........",
+      "......@.................M\"\"..........",
+      "................\"........\".\".....t.t.",
+      ".................\"........\"..........",
+      "..............i\"\"\"tt..............f..",
+      "............\"\".\".\".t..............ff.",
+      ".......\"\"..\"\".\"\".......io..........tt",
+      ".....ttt\"\"..\"\"\".i...i..o..........ttt",
+      "....tttt\"...\"\"....................ttt",
+      "....ttttt\".\".\"\"................\"\"\"...",
+      ".....tt.\".o\"..\"..................\"...",
+      ".......t..\"....................\"\"....",
+      "...........\"...............t........."
+     ]
+    }
+   }
+  },
+  "rumours": [
+   {
+    "text": "“There's a dry cave out in the Sallow Fen, southwest of here. Old Wat lived there till the eels got him. Or the damp.”"
+   },
+   {
+    "text": "“Keep the Tor in sight and you can't go wrong. It's the ones who cut through the woods in a fog that we never see again.”"
+   }
+  ],
+  "npcs": {
+   "marn": {
+    "name": "Goodwife Marn",
+    "portrait": {
+     "preset": "farmer"
+    }
+   },
+   "pell": {
+    "name": "Pell the lightkeeper",
+    "portrait": {
+     "preset": "hermit"
+    }
+   }
+  }
+ }
+}

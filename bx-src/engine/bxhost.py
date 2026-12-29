@@ -6,7 +6,11 @@ server would send for the same request. BX talks to bxapi only through its HTTP 
 a hosted bxapi a drop-in replacement (RemoteEngine).
 """
 
+import contextlib
+import errno
 import json
+import os
+import sqlite3
 from typing import Any
 
 import anyio.to_thread
@@ -23,6 +27,7 @@ anyio.to_thread.run_sync = _run_inline
 from bxapi.app import create_app  # noqa: E402  (after the thread patch)
 from bxapi.openapi import _FixedSettings  # noqa: E402
 from bxapi.settings import ApiKey  # noqa: E402
+from osrlib.core.ruleset import Ruleset  # noqa: E402
 from osrlib.crawl.session import GameSession  # noqa: E402
 from osrlib.crawl.commands import SessionMode, UseItem  # noqa: E402
 from osrlib.crawl._magic_items import MagicItemCategory, magic_item_template  # noqa: E402
@@ -71,6 +76,53 @@ MAX_PARTY = 9
 """With at most three hirelings beside them: three ranks of three, which the roster and battle screens can show."""
 
 
+def _no_hard_links(*_args, **_kwargs):
+    # Pyodide's `os` has no `link`. The converter renames its finished file when a file system refuses hard links.
+    raise OSError(errno.EPERM, "no hard links here")
+
+
+def bring_up_to_date(path: str) -> bool:
+    """Convert a browser's database to this bxapi's table layout, and say whether it did.
+
+    bxapi refuses a file in an older layout and converts only the one before its own. BX went from bxapi 0.24
+    (layout 4) straight to 0.27 (layout 6), so the first step is done here: layout 5 only added each session's
+    ruleset. The converter does the rest. Everything keeps its id, and the old file is kept beside the new one as
+    `bx-layout-4.db`. The work is on copies, so a failure leaves the player's file as it was."""
+    if path == ":memory:" or not os.path.exists(path):
+        return False
+    with contextlib.closing(sqlite3.connect(path)) as old:
+        layout = old.execute("PRAGMA user_version").fetchone()[0]
+        if layout not in (4, 5):
+            return False  # new, up to date, or a layout only bxapi can speak for
+        folder = os.path.dirname(path)
+        step, new = os.path.join(folder, "bx-step.db"), os.path.join(folder, "bx-new.db")
+        for leftover in (step, new):
+            if os.path.exists(leftover):
+                os.unlink(leftover)
+        with contextlib.closing(sqlite3.connect(step)) as copy:
+            old.backup(copy)  # reads the write-ahead log too
+            copy.execute("PRAGMA journal_mode = DELETE")
+            if layout == 4:
+                copy.execute("ALTER TABLE sessions ADD COLUMN ruleset TEXT NOT NULL DEFAULT '{}'")
+                for row_id, document in copy.execute("SELECT id, document FROM sessions").fetchall():
+                    rules = Ruleset.model_validate(json.loads(document)["payload"]["ruleset"])
+                    copy.execute("UPDATE sessions SET ruleset = ? WHERE id = ?", (rules.model_dump_json(), row_id))
+                copy.execute("PRAGMA user_version = 5")
+            copy.commit()
+    from bxapi.conversion import convert_database
+
+    if not hasattr(os, "link"):
+        os.link = _no_hard_links
+    convert_database(step, new)
+    os.unlink(step)
+    os.replace(path, os.path.join(folder, f"bx-layout-{layout}.db"))
+    for log in (path + "-wal", path + "-shm"):
+        if os.path.exists(log):
+            os.unlink(log)
+    os.replace(new, path)
+    return True
+
+
 def start(database: str = ":memory:", client: str = "bx", max_party: int | None = None) -> dict[str, Any]:
     """Build the bxapi app over `database` (a file path, or ":memory:"). `client` is the API client name
     bxapi stores data under; the conformance test uses the name bxapi's recorded examples were made with.
@@ -80,13 +132,16 @@ def start(database: str = ":memory:", client: str = "bx", max_party: int | None 
     hireling from a character until after they join, so the client keeps the two counts apart
     (src/game/company.ts). `max_party` sets both limits instead, for the conformance test."""
     global _app
+    import bxapi.parties
     import bxapi.routers.meta
-    import bxapi.routers.sessions
     import bxapi.session_manager
+    from bxapi.errors import invalid
 
-    # Each module has its own copy of the constant: the sessions router checks new sessions with its own.
+    # Each module has its own copy of the constant: bxapi.parties checks the party of a new session with its own.
     bxapi.session_manager.MAX_PARTY_SIZE = bxapi.routers.meta.MAX_PARTY_SIZE = max_party or MAX_PARTY
-    bxapi.routers.sessions.MAX_PARTY_SIZE = max_party or MAX_CHARACTERS
+    bxapi.parties.MAX_PARTY_SIZE = new_party = max_party or MAX_CHARACTERS
+    if max_party is None:
+        bxapi.parties.party_too_large = lambda: invalid("party_invalid", f"A new party can have at most {new_party} members.")
     bxapi.session_manager.GameSession = _RestedSession if client == "bx" else GameSession
     keys = (
         ApiKey.model_validate({"client": client, "key": PLAYER_KEY, "role": "player"}),
@@ -94,8 +149,9 @@ def start(database: str = ":memory:", client: str = "bx", max_party: int | None 
     )
     # _FixedSettings ignores BXAPI_ environment variables and .env files, as bxapi's own tests do.
     settings = _FixedSettings(database=database, api_keys=keys, rate_limit_per_minute=0, docs_enabled=False)
+    converted = bring_up_to_date(database)
     _app = create_app(settings)
-    return {"database": database, "client": client}
+    return {"database": database, "client": client, "converted": converted}
 
 
 async def request(method: str, path: str, query: str = "", body: str | None = None, role: str = "player",

@@ -14412,6 +14412,116 @@
       "source": "Spell effects (src/art/fx.ts)"
     },
     {
+      "id": "scene.site_ruin",
+      "category": "scenes",
+      "name": "Ruin",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_lair",
+      "category": "scenes",
+      "name": "Lair",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_fort",
+      "category": "scenes",
+      "name": "Fort",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_keep",
+      "category": "scenes",
+      "name": "Keep",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_temple",
+      "category": "scenes",
+      "name": "Temple",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_tower",
+      "category": "scenes",
+      "name": "Tower",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_cave",
+      "category": "scenes",
+      "name": "Cave",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_mine",
+      "category": "scenes",
+      "name": "Mine",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_barrow",
+      "category": "scenes",
+      "name": "Barrow",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.site_shrine",
+      "category": "scenes",
+      "name": "Wayside shrine",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
       "id": "scene.tavern",
       "category": "scenes",
       "name": "Tavern",
@@ -16225,6 +16335,248 @@
       ],
       "author": "BX (procedural SVG)",
       "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "mark.village",
+      "category": "map marks",
+      "name": "Village",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.town",
+      "category": "map marks",
+      "name": "Town",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.city",
+      "category": "map marks",
+      "name": "City",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.port",
+      "category": "map marks",
+      "name": "Port",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.dungeon",
+      "category": "map marks",
+      "name": "Dungeon",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.ruin",
+      "category": "map marks",
+      "name": "Ruin",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.lair",
+      "category": "map marks",
+      "name": "Lair",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.fort",
+      "category": "map marks",
+      "name": "Fort",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.keep",
+      "category": "map marks",
+      "name": "Keep",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.temple",
+      "category": "map marks",
+      "name": "Temple",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.tower",
+      "category": "map marks",
+      "name": "Tower",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.cave",
+      "category": "map marks",
+      "name": "Cave",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.barrow",
+      "category": "map marks",
+      "name": "Barrow",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.mine",
+      "category": "map marks",
+      "name": "Mine",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.shrine",
+      "category": "map marks",
+      "name": "Shrine",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.camp",
+      "category": "map marks",
+      "name": "Camp",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.bridge",
+      "category": "map marks",
+      "name": "Bridge",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.ford",
+      "category": "map marks",
+      "name": "Ford",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.wreck",
+      "category": "map marks",
+      "name": "Wreck",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.stones",
+      "category": "map marks",
+      "name": "Standing stones",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.landmark",
+      "category": "map marks",
+      "name": "Landmark",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
+    },
+    {
+      "id": "mark.unknown",
+      "category": "map marks",
+      "name": "Unknown",
+      "size": [
+        64,
+        64
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Hex map marks (src/art/map-marks.ts)"
     }
   ]
 }

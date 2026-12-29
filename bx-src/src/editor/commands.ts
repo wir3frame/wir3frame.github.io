@@ -12,6 +12,8 @@ export interface Ctx {
   api: BxApi;
   doc(): AdventureDocument;
   bx(): Sidecar;
+  /** The open module, the same object until another is opened. */
+  project(): object | null;
   /** One undo step, then save, validate and redraw. */
   change(fn: () => void, redraw?: "map" | "all"): void;
   status(msg: string, kind?: "" | "bad" | "ok"): void;

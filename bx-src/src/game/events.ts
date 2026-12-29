@@ -14,6 +14,9 @@ type Pending =
   | { kind: "input"; page: Page; done: (text: string) => void }
   | { kind: "pick"; page: Page; members: MemberView[]; done: (id: string) => void };
 
+/** What a page says. Speech gets its quotation marks here, unless its author mixed it with telling and marked it. */
+export const spoken = (pg: { speaker?: unknown; text: string }) => (!pg.speaker || /^“|[.!?…]”$/.test(pg.text) ? pg.text : `“${pg.text}”`);
+
 export class DialogUI implements EventUI {
   private pending: Pending | null = null;
   sidecar: Sidecar | null = null;
@@ -66,7 +69,7 @@ export class DialogUI implements EventUI {
       { class: "grow" },
       pg.title ? h("h2", { textContent: pg.title }) : null,
       pg.speaker ? h("p", { class: "speaker", textContent: pg.speaker }) : null,
-      h("p", { class: "read", textContent: pg.speaker ? `“${pg.text}”` : pg.text }),
+      h("p", { class: "read", textContent: spoken(pg) }),
     );
     let controls: HTMLElement;
     if (p.kind === "page") {

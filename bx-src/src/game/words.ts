@@ -31,6 +31,36 @@ export function money(cp: number): string {
   );
 }
 
+/** osrlib's terrains, as a traveller would say them. */
+const COUNTRY: Record<string, string> = {
+  clear: "open country",
+  grassland: "grassland",
+  settled: "farmland",
+  city: "city streets",
+  forest: "the woods",
+  hills: "the hills",
+  barren: "barren land",
+  desert: "the desert",
+  jungle: "the jungle",
+  swamp: "the swamp",
+  mountains: "the mountains",
+};
+
+/** How a meeting ended, and the mood of whoever was met. */
+const ENDED: Record<string, string> = {
+  evaded: "The party gets away.",
+  escaped: "The party gets away.",
+  departed: "They go their separate ways.",
+  victory: "The field is the party's.",
+};
+const BEARING: Record<string, string> = {
+  attacks: "They attack!",
+  hostile: "They look hostile.",
+  uncertain: "They hold back, unsure of the party.",
+  indifferent: "They pay the party little heed.",
+  friendly: "They seem friendly.",
+};
+
 const ID = /\b(?:character|monster|group|npc)-\d{4}\b/g;
 const SEARCH_WORDS: Record<string, string> = { secret_doors: "secret doors", room_traps: "traps", construction: "unusual construction" };
 
@@ -45,6 +75,12 @@ function plain(text: string, names: Map<string, string>): string {
   // osrlib tags a group with its id in brackets, "3 goblins (group-0001)": the name is already there.
   return text
     .replace(/ \((?:group|monster)-\d{4}\)/g, "")
+    // The map shows where the party is, so the log leaves out the hex's number.
+    .replace(/^The party reaches hex \d{4}, (?:(.+) \((\w+)\)|(\w+))\.$/, (_, name: string | undefined, on: string, plainly: string) => `The party reaches ${name ? `${name}, in ${COUNTRY[on] ?? on}` : (COUNTRY[plainly] ?? plainly)}.`)
+    .replace(/^The party gets its bearings on hex \d{4}\.$/, "The party gets its bearings.")
+    .replace(/^The party gets its bearings on hex \d{4}\. It thought it was on hex \d{4}\.$/, "The party gets its bearings. It had lost its way, and puts its map right.")
+    .replace(/^The encounter ends \((\w+)\)\.$/, (all, how: string) => ENDED[how] ?? all)
+    .replace(/^The monsters' bearing: (\w+)\.$/, (all, how: string) => BEARING[how] ?? all)
     // The game calls osrlib's retainers hirelings.
     .replace(/\bretainer(s?)\b/g, "hireling$1")
     // Pay and shares come in copper pieces, "64285 cp".
@@ -79,6 +115,40 @@ function found(token: string): string {
   const [kind = token, where] = token.split(":");
   const thing = kind === "secret_door" ? "a secret door" : `a ${kind.replace(/_/g, " ")}`;
   return where && where in DIR_WORD ? `${thing} to the ${where}` : where ? `${thing} (${where.replace(/_/g, " ")})` : thing;
+}
+
+/**
+ * The day's meals, told once: osrlib says for each member that they ate, or had nothing to eat. A day of
+ * flight for six members would otherwise be a dozen lines alike.
+ */
+export function condense(messages: string[], living: readonly string[]): string[] {
+  const out: string[] = [];
+  const at = new Map<string, { index: number; ids: string[] }>();
+  for (const m of messages) {
+    // A meal or a night's rest "heals" the unhurt too.
+    if (/ regains 0 hit points\b/.test(m)) continue;
+    const same = /^(character-\d{4}) (has no (?:food|water) for the day|consumes the day's (?:food|water))\.$/.exec(m);
+    if (!same) {
+      out.push(m);
+      // Another day of the clock starts another tally.
+      if (/^Dawn breaks/.test(m)) at.clear();
+      continue;
+    }
+    const [, id, what] = same as unknown as [string, string, string];
+    const tally = at.get(what) ?? { index: out.length, ids: [] };
+    if (!tally.ids.length) {
+      at.set(what, tally);
+      out.push("");
+    }
+    tally.ids.push(id);
+    const who = tally.ids;
+    const lacks = what.startsWith("has no");
+    const thing = what.includes("water") ? "water" : "food";
+    if (who.length === 1) out[tally.index] = m;
+    else if (living.length && living.every((x) => who.includes(x))) out[tally.index] = lacks ? `Nobody has ${thing} for the day.` : `The party ${thing === "food" ? "eats" : "drinks"} its day's ${thing}.`;
+    else out[tally.index] = `${who.slice(0, -1).join(", ")} and ${who.at(-1)} ${lacks ? `have no ${thing} for the day` : `${thing === "food" ? "eat" : "drink"} the day's ${thing}`}.`;
+  }
+  return out;
 }
 
 /** Whether the log says a message: each member's hit points after every wound are on the party panel. */
@@ -119,6 +189,14 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "exploration.feature.unknown": "There's nothing like that here.",
   "exploration.stairs.none": "There are no stairs here.",
   "exploration.travel.not_at_entrance": "The way out is at the entrance.",
+  // On the hex map
+  "travel.direction.off_map": "The map ends there.",
+  "travel.direction.water": "Water bars the way.",
+  "travel.day.spent": "The day's march is done: make camp.",
+  "travel.day.rest_owed": "The party must rest a full day before it can force another march.",
+  "travel.map.use_road": "Set out and travel there on the map.",
+  "travel.site.none_here": "There's no way in here.",
+  "travel.town.none_here": "There's no town here.",
   // Light
   "exploration.light.already_burning": "A light is already burning.",
   "exploration.light.no_flame": "Lighting it needs a tinder box or a flame.",
@@ -129,6 +207,11 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "encounter.evade.nothing_to_drop": (p) => `The party has no ${String(p.drop ?? "goods")} to drop.`,
   "encounter.evade.cannot_move": "The party can't move.",
   "encounter.evade.already_evading": "The party is already running.",
+  "encounter.evade.caught": "They've caught the party: there's no running now.",
+  "encounter.evade.surprised": "The party is caught off guard, with nowhere to hide.",
+  "encounter.part_ways.not_calm": "They aren't calm enough to be left.",
+  "encounter.part_ways.mid_pursuit": "They're chasing the party.",
+  "combat.attack.out_of_range": "Out of range.",
   "encounter.evade.nobody_able_to_act": "Nobody can act.",
   "encounter.engage.nobody_able_to_act": "Nobody can act.",
   "magic.turning.not_a_turner": "Only a cleric can turn undead.",
@@ -203,7 +286,6 @@ const REASONS: Record<string, string | ((p: Params) => string)> = {
   "battle.declaration.no_mirror": "Needs a mirror.",
   "battle.declaration.replacement_unavailable": "Nobody can step forward to replace them.",
   "battle.declaration.target_count": "Wrong number of targets.",
-  "combat.attack.out_of_range": "Out of range.",
   "combat.attack.out_of_reach": "Out of reach.",
   "combat.attack.wrong_ammunition": "That weapon can't fire this ammunition.",
   "combat.attack.no_launcher": "Needs a bow or sling to shoot it.",

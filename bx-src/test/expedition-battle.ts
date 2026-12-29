@@ -80,8 +80,8 @@ export async function openBattle(api: BxApi, session_id: string, D: string, a: A
 }
 
 /** Open the room's battle and play it on Quick to the end. */
-export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar) {
-  const failed = await openBattle(api, session_id, D, a, bx);
+export async function fightRoom(api: BxApi, session_id: string, D: string, a: AreaSpec, bx: Sidecar, L = 1) {
+  const failed = await openBattle(api, session_id, D, a, bx, L);
   if (failed) return failed;
   const path = { session_id };
   let view = await api.call("get_player_view", { path });

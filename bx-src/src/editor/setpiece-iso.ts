@@ -77,7 +77,7 @@ export function setPiecePicture(sp: SetPiece, partyCount: number, monsterCount: 
   // Exits marked on the square inside each one. osrlib keys a way out by the square's north or west
   // side, so one off the south or east edge is named from the square beyond the field.
   const marks: IsoMark[] = exits.map((e) => ({ square: [Math.min(e.square[0], w - 1), Math.min(e.square[1], hgt - 1)] as Square, cls: "exit" }));
-  return { field: { floor, blocked: c.battlefield.blocked, walls: [], shell: roomShell(c), exits, props: c.props }, party, monsters, marks };
+  return { field: { floor, blocked: c.battlefield.blocked, walls: [], shell: sp.ground ? undefined : roomShell(c), exits, props: c.props }, party, monsters, marks };
 }
 
 /** How many of each monster the encounter has, for the preview: fixed counts as they are, dice as two. */

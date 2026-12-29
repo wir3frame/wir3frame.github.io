@@ -13,6 +13,11 @@
     "Brannoc the drover's wife Hulda was taken with the last caravan. He thinks she's still alive.",
     "Blackspur Hold was a dwarven toll-hall, and dwarves never left a hall without a strongroom."
    ],
+   "author": "",
+   "based_on": "",
+   "license_notice": "",
+   "document_version": "",
+   "cover": "",
    "party": {
     "min_level": 1,
     "max_level": 1,
@@ -32,6 +37,8 @@
      "temple healing",
      "treasure buyers"
     ],
+    "offered_services": [],
+    "features": [],
     "travel_turns": {
      "blackspur": 1
     },
@@ -1620,6 +1627,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -1639,6 +1648,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1733,6 +1744,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -1752,6 +1765,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1793,6 +1808,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": [
             20,
@@ -1947,6 +1964,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -1966,6 +1985,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -1990,6 +2011,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2114,6 +2137,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -2133,6 +2158,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2237,6 +2264,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -2256,6 +2285,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": [
             1,
@@ -2412,6 +2443,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -2431,6 +2464,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2555,6 +2590,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2574,6 +2611,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2702,6 +2741,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": false,
           "stance": null,
@@ -2721,6 +2762,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2959,6 +3002,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": "attacks",
@@ -2978,6 +3023,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -3076,6 +3123,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3100,6 +3149,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3210,6 +3261,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3890,7 +3943,8 @@
        "name": "Bring Gharak's helm to Reeve Marta",
        "when": {
         "pattern": {
-         "pattern_type": "town_entered"
+         "pattern_type": "town_entered",
+         "town_id": null
         },
         "conditions": [
          {
@@ -3916,6 +3970,7 @@
      ],
      "completion": "all",
      "concludes_adventure": true,
+     "wins_on": "completion",
      "narrative": {
       "refusal": "",
       "success": "",
@@ -3983,6 +4038,7 @@
      ],
      "completion": "all",
      "concludes_adventure": false,
+     "wins_on": "completion",
      "narrative": {
       "refusal": "",
       "success": "",
@@ -3999,7 +4055,9 @@
    ],
    "start_hour": 8,
    "dawn_hour": 6,
-   "dusk_hour": 18
+   "dusk_hour": 18,
+   "setting": null,
+   "placement": null
   }
  },
  "bx": {

@@ -48,11 +48,16 @@ export function blankAdventure(name: string): AdventureDocument {
     name,
     description: "",
     hooks: [],
+    author: "",
+    based_on: "",
+    license_notice: "",
+    document_version: "",
+    cover: "",
     party: { min_level: 1, max_level: 3, min_size: 1, max_size: 6 },
     referee_sections: [],
     roster: [],
     characters: [],
-    town: { name: "Town", description: "", description_when: [], referee_notes: "", services: ["equipment", "temple healing", "treasure buyers"], travel_turns: { dungeon: 1 }, healing_prices: {}, retainers: null },
+    town: { name: "Town", description: "", description_when: [], referee_notes: "", services: ["equipment", "temple healing", "treasure buyers"], offered_services: [], features: [], travel_turns: { dungeon: 1 }, healing_prices: {}, retainers: null },
     dungeons: [blankDungeon("dungeon", "The Dungeon")],
     monsters: [],
     items: [],
@@ -62,6 +67,8 @@ export function blankAdventure(name: string): AdventureDocument {
     start_hour: 8,
     dawn_hour: 6,
     dusk_hour: 18,
+    setting: null,
+    placement: null,
   };
   return { kind: "adventure", schema_version: SCHEMA_VERSION, engine_version: ENGINE_VERSION, payload } as unknown as AdventureDocument;
 }
@@ -84,7 +91,8 @@ export function addDungeon(doc: AdventureDocument, name: string): DungeonSpec {
   const p = payloadOf(doc);
   const d = blankDungeon(freshId(name, p.dungeons.map((x) => x.id)), name);
   p.dungeons.push(d);
-  p.town.travel_turns[d.id] = 1;
+  // On a map it's the hexes between that say how far a dungeon is.
+  if (!p.setting) p.town.travel_turns[d.id] = 1;
   return d;
 }
 
@@ -93,6 +101,7 @@ export function removeDungeon(doc: AdventureDocument, id: string) {
   if (p.dungeons.length <= 1) throw new Error("An adventure needs at least one dungeon.");
   p.dungeons = p.dungeons.filter((d) => d.id !== id) as Adventure["dungeons"];
   delete p.town.travel_turns[id];
+  delete p.placement?.dungeons[id];
 }
 
 export function addLevel(dungeon: DungeonSpec, width = DEFAULT_SIZE, height = DEFAULT_SIZE): LevelSpec {

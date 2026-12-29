@@ -22,7 +22,7 @@ import { CreateScreen } from "./create";
 import { $, h } from "./dom";
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { PlayScreen } from "./play";
-import { adventureChoices, createSampleParty, installBundledAdventures, isBundled, recommendedLevel } from "./setup";
+import { adventureChoices, createSampleParty, installBundledAdventures, installTestWorld, isBundled, recommendedLevel } from "./setup";
 import { TOP_LEVEL } from "./premades/levels";
 import { DEFAULT_SLOTS, canLevelUp, hasChanged, levelUp } from "./premades/pool";
 import { CLASS_NAMES } from "./premades/spec";
@@ -65,6 +65,8 @@ async function boot() {
     bar.done();
     status.textContent = "Installing the adventures…";
     await installBundledAdventures(referee);
+    const test = await installTestWorld(referee, new URLSearchParams(location.search).get("test"));
+    if (test) localStorage.setItem("bx.game.adventure", test);
     registerOfflineCache();
     status.textContent = `Ready · bxapi ${info.bxapi} · osrlib ${info.osrlib}`;
     status.className = "engine ok";

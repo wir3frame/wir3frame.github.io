@@ -11,7 +11,8 @@ const living = (m: Character) => m.current_hp > 0;
  * The characters as they travel on, once the party has parted from its hirelings: a party document has
  * no terms of hire, so they'd arrive as characters. What a hireling holds that the engine would hand
  * over on parting (coins, gems, jewellery and magic) goes to their employer, and the party pays what
- * they're owed, the employer first, as far as the coin goes.
+ * they're owed, the employer first, as far as the coin goes. The engine ends passing effects (a curse's
+ * or a hungry day's penalty) when the party starts its next adventure, and puts back what worn magic does.
  */
 export function partFromHirelings(party: Pick<Party, "members" | "retainers">): Character[] {
   // The engine leaves the list out when nobody is hired, whatever its schema says.

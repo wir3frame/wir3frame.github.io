@@ -439,7 +439,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
         {
           id: "helm",
           name: "Bring Gharak's helm to Reeve Marta",
-          when: { pattern: { pattern_type: "town_entered" }, conditions: [{ condition_type: "has_item", item_id: helm, consumes: false, negate: false }] },
+          when: { pattern: { pattern_type: "town_entered", town_id: null }, conditions: [{ condition_type: "has_item", item_id: helm, consumes: false, negate: false }] },
           hidden: false,
           reveal_when: null,
           narrative: null,
@@ -448,6 +448,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 200 }],
       completion: "all",
       concludes_adventure: true,
+      wins_on: "completion",
       narrative: narrative({
         offer: "Reeve Marta asked us to break the Iron Teeth and bring back their warlord's helm.",
         completion: "Reeve Marta hangs the tusked helm over the toll-house door, and by noon the first wagons are rolling out of the inn yard and up the Kingsroad.",
@@ -480,6 +481,7 @@ export function buildBlackspur(t: Templates): { doc: AdventureDocument; bx: Side
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 100 }],
       completion: "all",
       concludes_adventure: false,
+      wins_on: "completion",
       narrative: narrative({ offer: "Brannoc the drover asked us to find his wife Hulda, taken with the last caravan.", completion: "Brannoc lifts Hulda clean off her feet.", speaker: "Brannoc" }),
     },
   ];

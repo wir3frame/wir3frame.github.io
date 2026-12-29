@@ -2,7 +2,7 @@ import { carryEdition, edition } from "../module/revisions";
 // The UA-style play screen: viewport, party roster, text window and menu bar. Every action is a
 // bxapi command sent through the Game store; buttons the rules would refuse are greyed out with
 // osrlib's reason where the view supplies one.
-import { hosts, townVisit } from "../art/town-scenes";
+import { hosts, townVisit, type VisitScene } from "../art/town-scenes";
 import { compass } from "../art/backdrops";
 import { itemIcon } from "../art/items";
 import { monsterSmallpic } from "../art/monsters";
@@ -17,7 +17,9 @@ import { lookFor, portraitSvg, svgEl } from "./looks";
 import { ShopFeedback } from "./shop-feedback";
 import { prepareForm } from "./preparation";
 import { characterSheet } from "./sheet";
-import { type ShopSpell, loadShopSpells, magicShopSheet } from "./magic-shop";
+import { type MagicWare, type ShopSpell, loadShopSpells, loadWares, magicShopSheet } from "./magic-shop";
+import { dangerOf, heardFlag, hiringIn, openServices, rumoursNow, sells, serviceName, type ServiceId, settlementOf } from "../module/settlement";
+import { settlementScene } from "../art/settlement";
 import { type CatalogItem, hallSheet, innSheet, loadCatalog, overloaded, partySheet, sellSheet, shopSheet, tavernSheet, templeSheet } from "./town";
 import { calling, characters, hirelings, isHireling, MAX_CHARACTERS } from "./company";
 import { type Homecoming, homecoming, homecomingPanel, makeUpXp } from "./homecoming";
@@ -32,23 +34,33 @@ import { switchFlag } from "../view3d/wall-looks";
 import type { Change, Game } from "./store";
 import { Viewport, lightKind } from "./viewport";
 import { wallsetForLevel } from "../view3d/wallset";
+import { FieldView } from "./field-view";
+import { Sea } from "./sailing";
+import { meetingPanel } from "./meeting";
+import { TravelScreen, hungry } from "./travel";
 import { DIR_WORD, firstReason, money, timeOfDay } from "./words";
 import { sidecarFor } from "../module/bxmod";
-import { EventRuntime, holds } from "../module/runtime";
+import { EventRuntime, holds, placeOf as standing } from "../module/runtime";
 import { DialogUI } from "./events";
-import { SetPieces } from "./setpieces";
+import { SetPieces, placeOf } from "./setpieces";
+import { groundOf } from "../iso/outdoors";
 import { FloorItems, floorItemsOn } from "./floor-items";
 import { areaArtMarkup, useModuleArt, speakerLook, npcPortrait } from "./pictures";
 
-type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "magic" | "temple" | "sell" | "tavern" | "inn" | "hiring";
+type Menu = "move" | "area" | "cast" | "view" | "encamp" | "search" | "look" | "party" | "journal" | "shop" | "smith" | "magic" | "temple" | "sell" | "tavern" | "inn" | "hiring" | "harbour";
 /** Town services: opened from the town scene, not the menu bar. */
 const SERVICES = Object.keys(hosts) as Menu[];
+/** A round is ten seconds: 8,640 to the day. */
+const ROUNDS_A_WEEK = 7 * 8640;
 const DIRS: Dir[] = ["north", "east", "south", "west"];
 const COMPASS: Record<string, string> = { north: "N", east: "E", south: "S", west: "W" };
 
 export class PlayScreen {
   private viewport: Viewport;
   private townAction: string | null = null;
+  /** The part of a city the party is in, and what its magic shop has on the shelf. */
+  private district: string | null = null;
+  private wares: MagicWare[] | null = null;
   private menu: Menu | null = null;
   private shopFeedback = new ShopFeedback();
   private selected: string | null = null;
@@ -68,8 +80,15 @@ export class PlayScreen {
   private grid: TacticalScreen;
   /** What the last battle came to, shown once its blows have played out, until the player goes on. */
   private after: BattleSummary | null = null;
+  /** The hex map, for an adventure that has one. */
+  private road: TravelScreen;
+  /** The country between the party and whoever it met in the open. */
+  private field: FieldView;
   private setPieces: SetPieces;
+  private sea: Sea;
   private floor: FloorItems;
+  /** The session whose module has been read. */
+  private learnt: string | null = null;
   /** The module's events, when its adventure has a sidecar with any. */
   private events: EventRuntime | null = null;
   private dialog = new DialogUI(() => this.render(null));
@@ -80,14 +99,35 @@ export class PlayScreen {
     private onJourney: (id: string) => void,
   ) {
     this.viewport = new Viewport($("viewport"));
-    this.setPieces = new SetPieces(game, () => this.dialog.sidecar ?? null);
+    this.setPieces = new SetPieces(
+      game,
+      () => this.dialog.sidecar ?? null,
+      () => this.learnt === this.game.session?.id,
+      (seed) => this.sea.deck(seed),
+    );
+    const settled = async () => {
+      while (this.events?.busy && !this.dialog.open) await new Promise((r) => setTimeout(r, 15));
+    };
+    this.sea = new Sea(game, {
+      holds: (when) => this.flagsHold(when),
+      talking: () => this.dialog.open,
+      settled,
+      ready: async () => {
+        this.home = null;
+        if (this.view.mode === "town" && unsettled(this.view)) await this.payHirelings();
+      },
+      goHome: () => this.goHome("enter_town"),
+      redraw: () => this.render(null),
+    });
     this.floor = new FloorItems(game);
     this.grid = new TacticalScreen(game, $("grid"), () => this.render(null), () => {
       // The battle's ground: the level's wallset, and whether it's lit (else the party's torches light it).
       const v = this.game.view;
       const h0 = v ? here(v) : null;
       const ex = v ? currentLevel(v) : null;
-      const light = ex?.light ?? "dark";
+      // Out on the map there is no level: the sky lights the fight, or fails to.
+      const outdoors = v?.location.kind === "wilderness";
+      const light = ex?.light ?? (outdoors && v.daytime !== false ? "open_sky" : "dark");
       // What the party knows lies on the level: stairs and the like, caches not yet emptied, and the
       // module's fixtures on the walls (a switch drawn by its flag).
       const features = [
@@ -104,6 +144,11 @@ export class PlayScreen {
         const m = /^(\d+),(\d+):(north|east|south|west)$/.exec(side);
         return m && h0 ? [{ cell: [Number(m[1]), Number(m[2])] as [number, number], side: m[3] as "north", id, on: this.events?.flag(switchFlag(h0.dungeon, h0.level, side)) === true }] : [];
       });
+      if (outdoors) {
+        // The country the party believes it's in, with what the field put on it.
+        const terrain = setPiece?.ground ?? placeOf(v, this.dialog.sidecar?.world).terrain;
+        return { wallset: groundOf(terrain, light !== "dark"), lit: light !== "dark", props: [...(setPiece?.piece.props ?? []), ...dropped] };
+      }
       const seed = h0 ? `${h0.dungeon}:${h0.level}` : "";
       const dress = { seed, walls: dressing?.walls, doors: dressing?.doors };
       const level = this.setPieceLevels.get(seed);
@@ -129,6 +174,17 @@ export class PlayScreen {
       return { wallset, lit: light !== "dark", dress, features, fixtures, props: [...props, ...dropped] };
     }, $("battle-side"), $("decl-side"));
     this.grid.floor = this.floor;
+    this.road = new TravelScreen(game, $("hexmap"), {
+      dress: () => this.dialog.sidecar?.world,
+      lands: () => this.lands(),
+      talking: () => this.dialog.open,
+      settled,
+      sea: this.sea,
+      goHome: () => this.goHome("enter_town"),
+      enter: (dungeon_id) => this.setOut({ command_type: "enter_dungeon", dungeon_id } as AnyCommand),
+      redraw: () => this.render(null),
+    });
+    this.field = new FieldView(game, $("field"), () => this.render(null), () => this.sea.foe);
     game.onChange((c) => this.update(c));
     document.addEventListener("keydown", (e) => this.key(e));
   }
@@ -138,7 +194,7 @@ export class PlayScreen {
    * in turn (Sidecar.dungeons) gets a track instead: each dungeon done, open, or sealed with its reason.
    */
   private dungeonList(dungeons: { id: string; name: string }[], goWhy: string | null): HTMLElement {
-    const send = (dungeon_id: string) => () => void this.setOut(dungeon_id);
+    const send = (dungeon_id: string) => () => void this.setOut({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
     const gates = this.dialog.sidecar?.dungeons;
     if (!gates || !Object.keys(gates).length) return h("div", { class: "actions" }, ...dungeons.map((d) => act(`Go to ${d.name}`, goWhy, send(d.id), "")));
     const flags = (c: Condition[] | undefined) => holds(c, Object.fromEntries((c ?? []).map((x) => [x.flag, this.events?.flag(x.flag)]).filter(([, v]) => v !== undefined)));
@@ -160,10 +216,14 @@ export class PlayScreen {
 
   /** Called when a session opens: learn the adventure's dungeons for the town screen. */
   async opened() {
+    const stood = standing(this.view);
     this.townAction = null;
+    this.district = null;
     this.after = null;
     this.home = null;
     this.shopFeedback.reset();
+    this.road.reset();
+    this.field.reset();
     this.dungeonNames.clear();
     this.adventureDungeons = [];
     const id = await this.adventureId();
@@ -184,6 +244,10 @@ export class PlayScreen {
     await this.learnSetPieces(bx);
     await this.learnFoes(bx);
     this.dialog.sidecar = bx;
+    await this.learnSea(bx);
+    // A game opened mid-battle waits for this: its ground may be one the module drew.
+    this.learnt = session.id;
+    void this.setPieces.update().then((changed) => changed && this.render(null));
     this.events = bx?.events?.length || bx?.start_text
       ? new EventRuntime(
           {
@@ -191,6 +255,8 @@ export class PlayScreen {
             sessionId: () => this.game.session!.id,
             view: () => this.game.view!,
             referee: (cmd) => this.game.referee(cmd),
+            battlefield: (field) => this.setPieces.call(field),
+            seaHex: () => (this.sea.aboard ? this.sea.voyage!.state.at : null),
             say: (text, kind) => {
               this.game.say(text, kind);
               this.drawText();
@@ -201,13 +267,52 @@ export class PlayScreen {
         )
       : null;
     this.render(null);
-    if (this.events) await this.events.opened().catch((e: unknown) => this.game.say(`The module's events didn't start: ${e instanceof Error ? e.message : String(e)}`, "bad"));
+    if (this.events) await this.events.opened(stood).catch((e: unknown) => this.game.say(`The module's events didn't start: ${e instanceof Error ? e.message : String(e)}`, "bad"));
     this.render(null);
   }
 
   /** The sidecar's wallset for a level, if it names one. */
   private wallsetOf(dungeon: string, level: number) {
     return this.dialog.sidecar?.levels?.[`${dungeon}:${level}`]?.wallset;
+  }
+
+  /** What BX adds to the town the party is in. */
+  private get settlement() {
+    return this.view.mode === "town" ? settlementOf(this.dialog.sidecar, this.view.location.town_id) : null;
+  }
+
+  private goDistrict(id: string | null) {
+    this.district = id;
+    // A counter in another district isn't in front of the party any more.
+    if (this.menu && SERVICES.includes(this.menu)) this.menu = null;
+    this.render(null);
+  }
+
+  /** The characters' average level, without the fallen. */
+  private level() {
+    const levels = characters(this.view).filter((m) => m.current_hp > 0).map((m) => m.level);
+    return levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 1;
+  }
+
+  /** The lands the party has heard of, each with a word for its danger to characters of their level. */
+  private lands() {
+    const known = Object.entries(this.dialog.sidecar?.world?.lands ?? {}).filter(([id]) => this.events?.flag(heardFlag(id)) === true);
+    const now = this.level();
+    return known.map(([, x]) => ({ name: x.name, at: x.at, danger: dangerOf(x.levels[1], now) }));
+  }
+
+  private flagsHold(c: Condition[] | undefined): boolean {
+    return holds(c, Object.fromEntries((c ?? []).map((x) => [x.flag, this.events?.flag(x.flag)]).filter(([, v]) => v !== undefined)));
+  }
+
+  /** What the tables here are saying, this week of the game. */
+  private rumours() {
+    const v = this.view;
+    const flags = (c: Condition[] | undefined) => holds(c, Object.fromEntries((c ?? []).map((x) => [x.flag, this.events?.flag(x.flag)]).filter(([, y]) => y !== undefined)));
+    const said = rumoursNow(this.dialog.sidecar, this.settlement, flags, `${this.game.session?.id}:${v.location.town_id ?? ""}`, Math.floor(v.clock_rounds / ROUNDS_A_WEEK));
+    // A land the map can name has the same word for its danger here as there: to these characters, now.
+    const lands = this.dialog.sidecar?.world?.lands ?? {};
+    return said.map((r) => (r.zone && lands[r.zone] ? { ...r, danger: dangerOf(lands[r.zone]!.levels[1], this.level()) } : r));
   }
 
   private get view(): PlayerView {
@@ -236,11 +341,14 @@ export class PlayScreen {
     if (!this.game.view) return;
     const summary = summarize((c.outcome?.events ?? []) as Parameters<typeof summarize>[0]);
     if (summary) this.after = summary;
-    else if (this.game.view.mode === "tactical" || this.game.view.mode === "encounter") this.after = null;
+    if (["tactical", "encounter", "battle"].includes(this.game.view.mode)) this.after = null;
+    this.road.update(c);
+    this.field.update(c);
     if (c.notice || !c.cmd || c.viewBefore?.mode !== this.view.mode || c.cmd.command_type === "move_party") this.showNotice(c.notice);
     this.grid.update(c);
     this.render(c);
     // A keyed encounter with a hand-made battlefield: send it, then draw the battle on it.
+    if (this.sea.aboard) void this.sea.voyage!.settle().then(() => this.render(null));
     void this.setPieces.update().then((changed) => changed && this.render(null));
     // Items on the floor (emulated): a thrown weapon lands, and a won battle's leavings are gathered.
     if (floorItemsOn()) void this.floor.afterChange(c).then(() => this.render(null));
@@ -256,6 +364,9 @@ export class PlayScreen {
     for (const d of this.adventureDungeons) this.dungeonNames.set(d.id, d.name);
 
     this.drawViewport(c);
+    this.road.draw();
+    this.field.draw();
+    if (this.field.busy) $("hexmap").hidden = true;
     this.drawRoster();
     this.drawStatus();
     this.drawText();
@@ -296,6 +407,19 @@ export class PlayScreen {
     }
   }
 
+  /** The adventure's sea, when it has ports. */
+  private async learnSea(bx: Sidecar | null) {
+    const ports = Object.values(bx?.settlements ?? {}).some((s) => s.port);
+    let doc: AdventureDocument | null = null;
+    try {
+      const id = ports ? await this.adventureId() : null;
+      if (id) doc = (await this.game.api.call("get_adventure_document", { path: { adventure_id: id }, role: "referee" })) as unknown as AdventureDocument;
+    } catch {
+      // Without the adventure there's no telling water from land, so no ship sails.
+    }
+    await this.sea.opened(doc, bx);
+  }
+
   /** Lay out each level's set pieces from the adventure. */
   private async learnSetPieces(bx: Sidecar | null) {
     this.setPieceLevels.clear();
@@ -316,14 +440,24 @@ export class PlayScreen {
     const h0 = here(v);
     const ex = currentLevel(v);
     this.viewport.setMonsters(v.encounter?.groups ?? []);
+    if (v.location.kind === "wilderness") {
+      $("where").textContent = v.travel?.chart.name ?? "";
+      $("compass").textContent = "";
+      return;
+    }
     if (!h0 || !ex) {
       const stones = Array.from({ length: 6 }, (_, i) => this.events?.flag(`ward${i+1}.set`) === true);
       const bx = this.dialog.sidecar;
       const speaker = this.dialog.speakerId ?? (this.townAction && bx?.npcs?.[this.townAction] ? this.townAction : null);
       const service = this.menu && SERVICES.includes(this.menu) ? this.menu : null;
       const place = speaker ?? service;
-      const guest = speaker ? speakerLook(bx, speaker) ?? npcPortrait(bx, speaker, 300) : null;
-      const visit = v.mode === "town" && place ? townVisit(place, guest, v.hour ?? 12, stones, v.town_name) : undefined;
+      const s = this.settlement;
+      const keeper = !speaker && service ? s?.services?.[service as ServiceId]?.keeper : undefined;
+      const look = s?.look;
+      const scene: VisitScene = { room: speaker ? bx?.npcs?.[speaker]?.room : undefined, view: look && ((hour, w, h) => settlementScene(look, s.size ?? "town", hour, w, h)) };
+      const face = speaker ?? keeper;
+      const guest = face ? speakerLook(bx, face) ?? npcPortrait(bx, face, 300) : null;
+      const visit = v.mode === "town" && place ? townVisit(place, guest, v.hour ?? 12, stones, v.town_name, scene) : v.mode === "town" && look ? settlementScene(look, s.size ?? "town", v.hour ?? 12, 640, 400) : undefined;
       this.viewport.showTown(v.town_name, v.hour, stones, visit);
       $("where").textContent = v.town_name;
       $("compass").textContent = "";
@@ -434,8 +568,9 @@ export class PlayScreen {
     el.hidden = false;
     const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
     const names = this.game.names;
+    if (v.mode !== "town") this.district = null;
     // The battle's last blows play out on the grid before the scene comes back.
-    if (this.grid.busy) {
+    if (this.grid.busy || (this.field.busy && !this.field.fighting)) {
       el.hidden = true;
       return;
     }
@@ -445,7 +580,7 @@ export class PlayScreen {
       return;
     }
     // A battle just won (or left): what it came to, until the player goes on.
-    if (this.after && v.mode === "exploring") {
+    if (this.after && (v.mode === "exploring" || v.mode === "traveling")) {
       el.className = "scene center after-battle";
       el.replaceChildren(
         ...summaryPanel(this.after, v, () => {
@@ -456,7 +591,7 @@ export class PlayScreen {
       return;
     }
     const actions = (this.events?.actions() ?? []).map((a) =>
-      h("button", { type: "button", class: "event-action", textContent: a.label, onclick: async () => {
+      h("button", { type: "button", class: "event-action", "data-event": a.id, textContent: a.label, onclick: async () => {
         if (v.mode === "town") this.townAction = a.id;
         try {
           await this.events!.runAction(a.id);
@@ -478,40 +613,58 @@ export class PlayScreen {
     switch (v.mode) {
       case "town": {
         const dungeons = this.adventureDungeons.length ? this.adventureDungeons : v.dungeons;
-        const offered = new Set(v.town_services);
+        const s = this.settlement;
+        const open = openServices(v.town_services, s).filter((x) => x !== "hiring" || mostHired(hiringIn(this.dialog.sidecar, s)) > 0);
+        // Hirelings already in the party's pay can be dismissed in any town.
+        if (!open.includes("hiring") && hirelings(v).length) open.push("hiring");
+        const parts = s?.districts ?? [];
+        const part = parts.find((d) => d.id === this.district) ?? null;
+        // In a district, its own doors; on the front page of a city, only what no district has.
+        const inPart = (x: ServiceId) => (part ? part.services.includes(x) : !parts.some((d) => d.services.includes(x)));
+        const visits = new Set(part ? part.events : actions.map((a) => a.dataset.event!).filter((id) => !parts.some((d) => d.events.includes(id))));
         const heavy = overloaded(this.game);
         const goWhy = !this.game.can("enter_dungeon")
           ? "Not now"
           : heavy.length
             ? `${heavy.map((m) => m.name).join(" and ")} ${heavy.length > 1 ? "carry" : "carries"} too much to move. Change coins at the treasure buyers, or hand some over.`
             : null;
-        const services: [Menu, string, boolean][] = [
-          ["shop", "Shop", offered.has("equipment")],
-          ["magic", "Magic shop", true],
-          ["temple", "Temple", offered.has("temple healing")],
-          ["sell", "Sell treasure", offered.has("treasure buyers")],
-          ["tavern", "Tavern", true],
-          ["inn", "Inn", true],
-          ["hiring", "Hiring Hall", mostHired(this.dialog.sidecar?.hirelings) > 0 || hirelings(v).length > 0],
-        ];
         el.className = "scene top";
         el.replaceChildren(
-          h("h2", { textContent: v.town_name }),
-          h("p", { textContent: v.town_description }),
+          h("h2", { textContent: part ? `${v.town_name}: ${part.name}` : v.town_name }),
+          h("p", { textContent: part?.about || v.town_description }),
+          parts.length
+            ? h(
+                "div",
+                { class: "actions districts", role: "group", "aria-label": "Districts" },
+                ...[null, ...parts].map((d) => h("button", { type: "button", class: d === part ? "primary" : "", "aria-pressed": String(d === part), textContent: d?.name ?? "The whole city", onclick: () => this.goDistrict(d?.id ?? null) })),
+              )
+            : "",
           h(
             "div",
             { class: "actions" },
-            ...services
-              .filter(([, , open]) => open)
+            ...open
+              .filter(inPart)
+              .map((id): [Menu, string] => [id, id === "sell" && !s?.services?.sell?.name ? "Sell treasure" : serviceName(id, s)])
               .map(([menu, label]) => h("button", { type: "button", class: this.menu === menu ? "primary" : "", "aria-pressed": String(this.menu === menu), textContent: label, onclick: () => this.toggle(menu) })),
           ),
-          actions.length ? h("div", { class: "actions" }, ...actions) : "",
-          this.dungeonList(dungeons, goWhy),
+          actions.some((a) => visits.has(a.dataset.event!)) ? h("div", { class: "actions" }, ...actions.filter((a) => visits.has(a.dataset.event!))) : "",
+          v.travel && hungry(v) ? h("p", { class: "bad", textContent: `${hungry(v)} The shop sells rations and waterskins.` }) : "",
+          v.travel
+            ? h("div", { class: "actions" }, act("Set out", heavy.length ? goWhy : firstReason(v.travel.set_out_rejections.filter((r) => !unsettled(v) || r.code !== "town.retainers.unsettled"), names), () => this.setOut({ command_type: "set_out" } as AnyCommand), "primary"))
+            : this.dungeonList(dungeons, goWhy),
         );
         return;
       }
+      case "traveling":
+        el.className = "scene top";
+        el.replaceChildren(...this.road.panel(actions));
+        return;
       case "encounter": {
         el.className = "scene top";
+        if (this.road.active) {
+          el.replaceChildren(...meetingPanel(this.game, this.member, this.road.chaseLines(), (label) => this.foeText.get(label), this.sea.aboard ? this.sea.slip() : null));
+          return;
+        }
         const enc = v.encounter!;
         const groups = enc.groups.filter((g) => !g.fled);
         const who = groups.map((g) => `${g.count} ${g.count === 1 ? g.label : g.label_plural}`).join(" and ");
@@ -558,6 +711,10 @@ export class PlayScreen {
         el.replaceChildren(...lines, h("div", { class: "actions" }, ...acts));
         return;
       }
+      case "battle":
+        el.className = "scene top";
+        el.replaceChildren(...this.field.panel());
+        return;
       case "tactical":
         // The grid is the battle screen.
         el.hidden = true;
@@ -613,8 +770,10 @@ export class PlayScreen {
         return ["move", "area", "cast", "view", "encamp", "search", "look", "party", "journal"];
       case "town":
         return ["cast", "view", "party", "journal", ...SERVICES];
+      case "traveling":
+        return ["cast", "view", "encamp", "party", "journal"];
       case "encounter":
-        return ["area", "view", "journal"];
+        return this.road.active ? ["view", "journal"] : ["area", "view", "journal"];
       case "tactical":
         return ["view"];
       default:
@@ -628,18 +787,20 @@ export class PlayScreen {
       area: ["Area", "M"],
       cast: ["Cast", "C"],
       view: ["View", "V"],
-      encamp: ["Encamp", "E"],
+      encamp: ["Encamp", this.view.mode === "traveling" ? "R" : "E"],
       search: ["Search", "F"],
       look: ["Look", "L"],
       party: ["Party", "P"],
       journal: ["Journal", "J"],
       shop: ["Shop", ""],
+      smith: ["Smith", ""],
       magic: ["Magic shop", ""],
       temple: ["Temple", ""],
       sell: ["Sell", ""],
       tavern: ["Tavern", ""],
       inn: ["Inn", ""],
       hiring: ["Hiring Hall", ""],
+      harbour: ["Harbour", ""],
     };
     const items: HTMLElement[] = this.menusFor().filter((m) => !SERVICES.includes(m)).map((m) =>
       h(
@@ -672,13 +833,33 @@ export class PlayScreen {
   private async readBoard() {
     const s = this.game.session!.id;
     try {
-      const offers = await board(this.game.api, s, this.view, this.dialog.sidecar?.hirelings);
+      const offers = await board(this.game.api, s, this.view, hiringIn(this.dialog.sidecar, this.settlement), this.view.location.town_id ?? "");
       if (this.game.session?.id !== s) return;
       this.offers = offers;
       this.drawSheet();
     } catch (e) {
       this.game.say(`The Hiring Hall is shut: ${e instanceof Error ? e.message : String(e)}`, "bad");
     }
+  }
+
+  /** What the town's magic shop has left. */
+  private async readShelf() {
+    const s = this.game.session!.id;
+    const goods = this.settlement?.magic?.goods ?? [];
+    this.wares = null;
+    try {
+      const wares = await loadWares(this.game.api, s, this.view.location.town_id, goods);
+      if (this.game.session?.id !== s) return;
+      this.wares = wares;
+      this.drawSheet();
+    } catch (e) {
+      this.wares = [];
+      this.game.say(`The magic shop's shelves can't be read: ${e instanceof Error ? e.message : String(e)}`, "bad");
+    }
+  }
+
+  private stock(at: "shop" | "smith") {
+    return { sells: sells(at, openServices(this.view.town_services, this.settlement)), lacks: this.settlement?.lacks };
   }
 
   /** One piece of business at the hall at a time: a second click waits for the first to finish. */
@@ -726,8 +907,8 @@ export class PlayScreen {
   }
 
   /** Back to town: make up the experience the hirelings' shares cost, then sum up the adventure. */
-  private async goHome() {
-    const out = await this.game.send({ command_type: "travel_to_town" } as AnyCommand);
+  private async goHome(command_type: "travel_to_town" | "enter_town" = "travel_to_town") {
+    const out = await this.game.send({ command_type } as AnyCommand);
     if (!out?.accepted) return;
     const events = out.events as Parameters<typeof homecoming>[0];
     const home = homecoming(events);
@@ -738,19 +919,20 @@ export class PlayScreen {
     await this.game.refresh();
   }
 
-  /** Set out for a dungeon. Hirelings back from an adventure are paid first: the engine keeps the party in town until they are. */
-  private async setOut(dungeon_id: string) {
+  /** Set out for a dungeon, or onto the map. Hirelings back from an adventure are paid first: the engine keeps the party in town until they are. */
+  private async setOut(cmd: AnyCommand) {
     this.home = null;
-    if (unsettled(this.view)) await this.payHirelings();
-    await this.game.send({ command_type: "enter_dungeon", dungeon_id } as AnyCommand);
+    if (this.view.mode === "town" && unsettled(this.view)) await this.payHirelings();
+    await this.game.send(cmd);
   }
 
   private toggle(m: Menu) {
-    if (m === "shop" || m === "magic") this.shopFeedback.reset();
+    if (m === "shop" || m === "smith" || m === "magic") this.shopFeedback.reset();
     this.menu = this.menu === m || m === "move" ? null : m;
     if (this.menu === "view" && this.grid.actor) this.selected = this.grid.actor;
     if (this.grid.active) this.drawRoster();
-    if (this.menu === "shop" && !this.catalog)
+    if (this.menu === "magic") void this.readShelf();
+    if ((this.menu === "shop" || this.menu === "smith") && !this.catalog)
       void loadCatalog(this.game.api).then(
         (c) => {
           this.catalog = c;
@@ -815,6 +997,12 @@ export class PlayScreen {
       e.preventDefault();
       return;
     }
+    if (!this.menu && !this.dialog.open && this.field.key(e)) return e.preventDefault();
+    if (this.view.mode === "traveling") {
+      // Q W E A S D are the six ways here, so Encamp moves to R.
+      if (!this.menu && !this.dialog.open && this.road.key(e)) return e.preventDefault();
+      if (KEY_WAYS.includes(k)) return;
+    }
     const exploring = this.view.mode === "exploring";
     const moves: Record<string, () => Promise<void>> = {
       arrowup: () => this.forward(),
@@ -836,7 +1024,7 @@ export class PlayScreen {
     }
     if (this.dialog.open) return;
     const hot: Record<string, Menu> = { m: "area", c: "cast", v: "view", e: "encamp", f: "search", l: "look", p: "party", j: "journal" };
-    const m = hot[k];
+    const m = this.view.mode === "traveling" && k === "r" ? "encamp" : hot[k];
     if (m && this.menusFor().includes(m)) {
       e.preventDefault();
       this.toggle(m);
@@ -850,6 +1038,7 @@ export class PlayScreen {
     // The skyline in town, and the view behind a character sheet, need little room; the panels need more.
     $("play").classList.toggle("roomy", this.game.view?.mode === "town" || this.menu === "view" || this.menu === "party");
     $("play").classList.toggle("in-town", this.game.view?.mode === "town");
+    $("play").classList.toggle("on-road", this.road.active && !this.grid.active);
     $("play").classList.toggle("fighting", this.game.view?.mode === "tactical" || this.grid.busy);
     const mapview = $("mapview");
     mapview.hidden = this.menu !== "area";
@@ -875,17 +1064,21 @@ export class PlayScreen {
       cast: () => this.castSheet(),
       party: () => partySheet(this.game, m),
       journal: () => this.journalSheet(),
-      shop: () => (m ? shopSheet(this.game, m, this.catalog, this.shopFeedback) : []),
-      magic: () => (m ? magicShopSheet(this.game, m, this.shopSpells, this.shopFeedback) : []),
-      temple: () => templeSheet(this.game),
+      shop: () => (m ? shopSheet(this.game, m, this.catalog, this.shopFeedback, this.stock("shop")) : []),
+      smith: () => (m ? shopSheet(this.game, m, this.catalog, this.shopFeedback, this.stock("smith")) : []),
+      magic: () => (m ? magicShopSheet(this.game, m, this.shopSpells, this.shopFeedback, { town_id: this.view.location.town_id, wares: this.settlement?.magic?.goods ? this.wares : [], scrolls: this.settlement?.magic?.scrolls }) : []),
+      temple: () => templeSheet(this.game, this.settlement?.healing),
       sell: () => sellSheet(this.game),
-      tavern: () => tavernSheet(this.game, this.dialog.sidecar?.rumours ?? []),
-      inn: () => innSheet(this.game),
-      hiring: () => hallSheet(this.game, this.offers, mostHired(this.dialog.sidecar?.hirelings), { hire: (o) => this.takeOn(o), pay: () => this.payHirelings(), dismiss: (x) => this.dismiss(x), bury: (x) => this.bury(x) }),
+      tavern: () => tavernSheet(this.game, this.rumours(), !!this.settlement?.services?.tavern?.about),
+      inn: () => innSheet(this.game, openServices(this.view.town_services, this.settlement).includes("tavern") ? [] : this.rumours()),
+      hiring: () => hallSheet(this.game, this.offers, mostHired(hiringIn(this.dialog.sidecar, this.settlement)), { hire: (o) => this.takeOn(o), pay: () => this.payHirelings(), dismiss: (x) => this.dismiss(x), bury: (x) => this.bury(x) }),
+      harbour: () => this.sea.sheet(this.settlement?.port),
       move: () => [],
     }[this.menu]();
-    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn", hiring: "Hiring Hall" };
-    sheet.replaceChildren(title(heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
+    const heads: Record<Menu, string> = { area: "Area", look: "Look", search: "Search", encamp: "Encamp", view: "Character", cast: "Cast", move: "", journal: "Journal", party: "Party", shop: "Shop", smith: "Smith", magic: "Magic shop", temple: "Temple", sell: "Treasure buyers", tavern: "Tavern", inn: "Inn", hiring: "Hiring Hall", harbour: "Harbour" };
+    const spot = SERVICES.includes(this.menu) ? this.settlement?.services?.[this.menu as ServiceId] : undefined;
+    if (spot?.about) body.unshift(h("p", { class: "read", textContent: spot.about }));
+    sheet.replaceChildren(title(spot?.name || heads[this.menu], h("span", { class: "hint", textContent: this.member ? `acting: ${this.member.name}` : "" })), ...body);
   }
 
   /** Quests with their objectives, then the journal, newest first, with who said each line. */
@@ -1024,6 +1217,7 @@ export class PlayScreen {
       const word = { stairs_up: "Climb the stairs up", stairs_down: "Take the stairs down", trapdoor: "Drop through the trapdoor", chute: "Slide down the chute", passage: "Take the passage" }[t.kind];
       ways.push(act(word, this.game.can("use_stairs") ? null : "Not now", send({ command_type: "use_stairs" })));
     }
+    if (v.travel && !v.travel.leave_dungeon_rejections.length) ways.push(act("Go outside", null, send({ command_type: "leave_dungeon" } as AnyCommand)));
     if (v.can_travel_to_town) ways.push(act(`Leave for ${v.town_name}`, null, () => this.goHome()));
     if (ways.length) out.push(h("h3", { textContent: "Ways out" }), h("div", { class: "acts" }, ...ways));
     if (!doors.length && !feats.length && !ways.length) out.push(h("p", { class: "hint", textContent: "Nothing else here. Search to look for what's hidden." }));
@@ -1052,7 +1246,8 @@ export class PlayScreen {
     const v = this.view;
     const send = (cmd: AnyCommand) => () => void this.game.send(cmd);
     const out: HTMLElement[] = [];
-    if (this.game.can("rest")) {
+    // At sea a night is a night at anchor, and that belongs to the ship's panel.
+    if (this.game.can("rest") && !this.sea.aboard) {
       out.push(
         h("h3", { textContent: "Rest" }),
         h(
@@ -1153,6 +1348,7 @@ export class PlayScreen {
   }
 }
 
+const KEY_WAYS = ["q", "w", "e", "a", "s", "d"];
 const STANCE: Record<string, string> = {
   attacks: "They attack!",
   hostile: "They look hostile.",

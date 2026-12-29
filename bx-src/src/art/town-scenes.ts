@@ -8,14 +8,44 @@ import { ink, gold, paper, teal, rust, many, g, path, line, r, oval, url, grad, 
 
 export const hosts = {
   shop: "smith",
+  smith: "dwarf_smith",
   magic: "hedge_witch",
   temple: "acolyte",
   sell: "merchant",
   tavern: "barmaid",
   inn: "halfling_cook",
   hiring: "captain",
+  harbour: "merchant",
 };
 export type Service = keyof typeof hosts;
+/** The rooms a town's people can be met in, for `Npc.room`: the drawings made for BX's own townsfolk. */
+export const ROOMS: Record<string, string> = {
+  reeve: "Clerk's office",
+  halvard: "Guardhouse",
+  ada: "Gaol",
+  nell: "Forge",
+  kit: "Farrier's",
+  odo: "Watermill",
+  pome: "Cider press",
+  hett: "Beehives",
+  moss: "Market stall",
+  brannoc: "Coach yard",
+  quill: "Harbour office",
+  fenn: "Boatyard",
+  marta: "Room by the bridge",
+  tolliver: "Taproom",
+  peggy: "Seamen's tavern",
+  lucan: "Playhouse",
+  ivo: "Fiddle maker's",
+  strike: "Clockmaker's",
+  post: "Letter office",
+  peal: "Bell tower",
+  tobin: "Monastery",
+  linen: "Chapel",
+  maren: "Library",
+  volt: "Alchemist's",
+  elspeth: "Graveyard",
+};
 const oak = "#603923",
   brass = "#ae7539",
   slate = "#465561";
@@ -220,7 +250,7 @@ function costume(place: string, look: PcLook): PcLook {
   }
 }
 
-const keepers: Record<Place, Record<Service, string>> = {
+const keepers: Record<Place, Partial<Record<Service, string>>> = {
   Siltwick: {
     shop: "guard",
     magic: "hedge_witch",
@@ -298,7 +328,13 @@ function shopWindow(town: Place, hour: number) {
       );
   }
 }
-export function townVisit(place: string, guest: PcLook | string | null, hour: number, stones: readonly boolean[], town = "") {
+/** What a built settlement changes about a visit: which room it's in, and the view from a shop's window. */
+export interface VisitScene {
+  room?: string;
+  view?: (hour: number, w: number, h: number) => string;
+}
+export function townVisit(who: string, guest: PcLook | string | null, hour: number, stones: readonly boolean[], town = "", scene: VisitScene = {}) {
+  const place = scene.room && Object.hasOwn(ROOMS, scene.room) ? scene.room : who === "smith" ? "nell" : who === "harbour" ? "quill" : who;
   const id = uid("visit"),
     paint = (key: string) => url(id + key);
   const defs =
@@ -795,10 +831,12 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
         shelf(290);
       front = g(137, 375, 1.2, turn(-7, scroll())) + g(130, 345, 1, turn(6, scroll())) + candle(276, 367, 1.3);
   }
-  const service = Object.hasOwn(hosts, place) ? (place as Service) : null;
+  const service = Object.hasOwn(hosts, who) ? (who as Service) : null;
   const local = service && isPlace(town) ? town : null;
   if (local) wall += shopWindow(local, hour);
-  const look = guest ?? npcLook(service ? (local ? keepers[local] : hosts)[service] : "merchant");
+  else if (service && scene.view)
+    wall += g(326, 0, 1, scene.view(hour, 314, 242)) + line("M330 0V245H640M330 7H640M482 0V245M330 110H640", oak, 10) + line("M325 0V250H640", brass, 2);
+  const look = guest ?? npcLook(service ? ((local && keepers[local][service]) ?? hosts[service]) : "merchant");
   const counter = outdoors
     ? ""
     : r(0, 327, 640, 73, paint("wood"), ink) + many(4, (i) => line(`M0 ${332 + i * 19}h640`, oak, 2)) + line("M0 329H640", gold, 3);
@@ -807,7 +845,7 @@ export function townVisit(place: string, guest: PcLook | string | null, hour: nu
     r(0, 0, 640, 400, ink) +
     wall +
     (outdoors ? `<rect width="640" height="400" opacity="${0.45 * (1 - skyAt(hour).day)}" fill="#101930"/>` : "") +
-    (typeof look === "string" ? g(324, 27, 1, look) : g(262, -9, 4.3, townBust(costume(place, look)))) +
+    (typeof look === "string" ? g(324, 27, 1, look) : g(262, -9, 4.3, townBust(place === who ? costume(place, look) : look))) +
     counter +
     front +
     r(0, 0, 640, 400, paint("shade")) +

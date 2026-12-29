@@ -36,14 +36,18 @@ export interface EventHost {
   /** Send a referee command, tell the players what they'd see, and refresh the game's view. */
   referee(cmd: AnyCommand): Promise<CommandOutcome | null>;
   say(text: string, kind?: "msg" | "info" | "bad"): void;
+  /** Fight the next meeting in the open on this field (`world.battlefields["event:<field>"]`). */
+  battlefield?(field: string): void;
+  /** The hex the party's ship is really on, while it's at sea. The engine has it in port. */
+  seaHex?(): string | null;
 }
 
 type Flags = Record<string, FlagValue>;
 
 const STARTED = "bx.started";
-const RUN_MODES = new Set(["exploring", "town"]);
+const RUN_MODES = new Set(["exploring", "town", "traveling"]);
 /** Events already playing, and flag events, carry on after a quest ends the adventure: its last words still show. */
-const PLAY_MODES = new Set(["exploring", "town", "victory"]);
+const PLAY_MODES = new Set(["exploring", "town", "traveling", "victory"]);
 /** Chains and nested choices stop here: a module that loops can't hang the game. */
 const MAX_STEPS = 500;
 
@@ -60,9 +64,11 @@ export function holds(conds: Condition[] | undefined, flags: Flags): boolean {
 }
 
 /** Where the party is, as the triggers see it. */
-interface Place {
+export interface Place {
   mode: string;
   town: boolean;
+  /** Which of the map's towns, on a map. */
+  townId?: string;
   dungeon?: string;
   level?: number;
   cell?: string;
@@ -71,16 +77,16 @@ interface Place {
   wall?: string;
 }
 
-function placeOf(v: PlayerView): Place {
+export function placeOf(v: PlayerView): Place {
   const loc = v.location;
-  if (loc.kind !== "dungeon" || !loc.position) return { mode: v.mode, town: v.mode === "town" || loc.kind === "town" };
+  if (loc.kind !== "dungeon" || !loc.position) return { mode: v.mode, town: v.mode === "town" || loc.kind === "town", townId: loc.town_id ?? undefined };
   const [x, y] = loc.position;
   const ex = v.explored.find((l) => l.dungeon_id === loc.dungeon_id && l.level_number === loc.level_number);
   const area = ex?.areas.find((a) => a.cells.some(([ax, ay]) => ax === x && ay === y));
   return { mode: v.mode, town: false, dungeon: loc.dungeon_id ?? undefined, level: loc.level_number ?? undefined, cell: `${x},${y}`, area: area?.id, wall: `${x},${y}:${loc.facing ?? "north"}` };
 }
 
-const placeKey = (p: Place) => (p.town ? "town" : `${p.dungeon}:${p.level}:${p.cell}`);
+const placeKey = (p: Place) => (p.town ? `town:${p.townId ?? ""}` : p.mode === "traveling" ? "road" : `${p.dungeon}:${p.level}:${p.cell}`);
 
 /** Send a referee command as the referee. Returns the outcome and the lines the players see. */
 export async function sendAsReferee(api: BxApi, sessionId: string, cmd: AnyCommand): Promise<{ outcome: CommandOutcome; messages: string[] }> {
@@ -91,8 +97,21 @@ export async function sendAsReferee(api: BxApi, sessionId: string, cmd: AnyComma
   return { outcome, messages: after.messages };
 }
 
-/** Roll dice as the referee, on the record. */
+/** The dice osrlib has. */
+const DICE = [2, 3, 4, 6, 8, 10, 12, 20, 100];
+
+/** Roll dice as the referee, on the record. A single die osrlib hasn't got, such as 1d15, is the next one up, rolled again when it's over. */
 export async function rollDice(api: BxApi, sessionId: string, expression: string): Promise<number> {
+  const odd = Number(/^1d(\d+)$/.exec(expression)?.[1] ?? 0);
+  if (odd === 1) return 1;
+  if (odd && !DICE.includes(odd)) {
+    const die = DICE.find((n) => n > odd);
+    if (!die) throw new Error(`There's no way to roll ${expression}.`);
+    for (;;) {
+      const n = await rollDice(api, sessionId, `1d${die}`);
+      if (n <= odd) return n;
+    }
+  }
   const path = { session_id: sessionId };
   await api.call("send_command", { path, body: { command_type: "roll_dice", expression } as AnyCommand, role: "referee" });
   const page = await api.call("list_events", { path, query: { visibility: "referee", limit: 1 }, role: "referee" });
@@ -104,6 +123,9 @@ export async function rollDice(api: BxApi, sessionId: string, expression: string
 
 export class EventRuntime {
   private flags: Flags = {};
+  /** The hex the party is really on, from the referee's view: only for matching triggers, never to show. */
+  private hex: string | undefined;
+  private lastHex: string | undefined;
   private last: Place | null = null;
   private running = false;
   private steps = 0;
@@ -133,15 +155,18 @@ export class EventRuntime {
   async refreshFlags(): Promise<Flags> {
     const rv = await this.host.api.call("get_referee_view", { path: { session_id: this.host.sessionId() }, role: "referee" });
     this.flags = { ...(rv.flags as Flags) };
+    this.hex = this.host.seaHex?.() ?? rv.journey?.at;
     return this.flags;
   }
 
   /**
    * A session opened: remember where the party stands (arriving there already happened), and
-   * start a new game's events.
+   * start a new game's events. `stood` is the party's place when the game began to open: a player quick
+   * enough to have gone on by now has arrived somewhere, and that counts.
    */
-  async opened() {
+  async opened(stood?: Place) {
     this.last = null;
+    this.steps = 0;
     await this.refreshFlags();
     if (this.flags[STARTED] === undefined) {
       await this.guard(async () => {
@@ -150,7 +175,9 @@ export class EventRuntime {
         await this.fire((t) => t.on === "start");
       });
     }
-    this.last = placeOf(this.host.view());
+    // A start event may have put the party where it is, which is no arrival.
+    this.last = stood && !this.steps ? stood : placeOf(this.host.view());
+    this.lastHex = this.hex;
     await this.afterChange();
   }
 
@@ -165,11 +192,16 @@ export class EventRuntime {
     await this.guard(async () => {
       await this.refreshFlags();
       this.last = now;
+      // Coming to a hex, not coming out onto it from its town or a dungeon.
+      const arrived = now.mode === "traveling" && this.hex !== this.lastHex;
+      this.lastHex = this.hex;
       const moved = !prev || placeKey(prev) !== placeKey(now);
       await this.fire((t) => {
         switch (t.on) {
           case "town":
-            return now.town && (!prev || !prev.town);
+            return now.town && (!prev || !prev.town || prev.townId !== now.townId) && (t.town === undefined || t.town === now.townId);
+          case "hex":
+            return arrived && !!this.hex && (typeof t.at === "string" ? t.at === this.hex : t.at.includes(this.hex));
           case "area":
             return moved && !!now.area && now.area !== prev?.area && t.dungeon === now.dungeon && t.level === now.level && t.area === now.area;
           case "cell":
@@ -198,7 +230,7 @@ export class EventRuntime {
         const t = e.trigger;
         if (t.on !== "action") return false;
         const w = t.where;
-        const here = w === "town" ? p.town : w.dungeon === p.dungeon && w.level === p.level && ("wall" in w ? w.wall === p.wall : w.area === p.area);
+        const here = w === "town" ? p.town : "town" in w ? p.town && w.town === p.townId : "hex" in w ? v.mode === "traveling" && w.hex === this.hex : w.dungeon === p.dungeon && w.level === p.level && ("wall" in w ? w.wall === p.wall : w.area === p.area);
         return here && this.ready(e);
       })
       .map((e) => ({ id: e.id, label: (e.trigger as Extract<Trigger, { on: "action" }>).label }));
@@ -327,6 +359,9 @@ export class EventRuntime {
           // The engine leaves room for hirelings, but a module's own people are characters: at most six.
           if (st.command.command_type === "add_member" && characters(this.host.view()).length >= MAX_CHARACTERS) throw new Error(`The party already has ${MAX_CHARACTERS} characters.`);
           await this.referee(st.command, ctx.chosen);
+          break;
+        case "battlefield":
+          this.host.battlefield?.(st.field);
           break;
         case "end":
           return false;

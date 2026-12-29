@@ -192,3 +192,59 @@ textarea.bad { outline: 2px solid var(--bad); }
 .setpiece-iso > svg.iso { width: 100%; height: 100%; display: block; }
 .setpiece-iso-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
 ul.bad { color: #ff8a8a; margin: 4px 0; padding-left: 18px; }
+
+/* ---- The world map (WILDERNESS-PLAN W4) --------------------------------------------------- */
+.wm { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; margin: 10px 0; }
+.wm-map { position: relative; height: min(76vh, 860px); min-height: 420px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: #14212b; }
+.wm-map .hexmap { touch-action: none; cursor: crosshair; }
+.wm-map[data-tool="select"] .hexmap { cursor: pointer; }
+.wm-side { height: min(76vh, 860px); min-height: 420px; overflow: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 6px; }
+.wm-side > * { flex: none; }
+.wm-side .ed-row > .grow { flex: 1; }
+.ed-card > textarea { width: 100%; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; font: 14px/1.4 var(--read); }
+.wm-side p { margin: 4px 0; }
+.wm-tabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 1; padding-bottom: 6px; background: var(--panel); }
+.wm-tabs button.active, .wm-land.active { border-color: var(--accent); color: var(--accent); }
+.wm-bar .ed-tools { padding: 0; }
+.wm-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; min-height: 34px; }
+.wm-options .grow { flex: 1 1 200px; }
+.wm-options .ed-field { flex: 0 0 auto; margin: 0; }
+.wm-lands { display: flex; flex-wrap: wrap; gap: 4px; }
+.wm-land { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; }
+.wm-land i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgb(0 0 0 / .5); }
+.wm-new { max-width: 640px; }
+.wm-marks { display: flex; flex-wrap: wrap; gap: 3px; }
+.wm-marks button { width: 42px; height: 42px; padding: 2px; background: #a9b26c; border: 2px solid transparent; border-radius: 4px; color: #1a1205; }
+.wm-marks button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wm-unknown { fill: #0d1820; fill-opacity: .62; pointer-events: none; }
+.wm-seen { fill: none; stroke: #fff6e0; stroke-width: 1.6; stroke-dasharray: 5 5; opacity: .8; }
+.wm-flag { fill: none; stroke: #ff5b4d; stroke-width: 3; stroke-dasharray: 9 5; }
+.wm-picked { fill: rgb(255 246 224 / .12); stroke: #ffe2a0; stroke-width: 4; }
+.wm-at text { font: 600 9px var(--ui); fill: #17140f; opacity: .62; text-anchor: middle; pointer-events: none; }
+.hexmap.far .wm-at { display: none; }
+.wm-zones text { font: 700 17px var(--display); fill: #fff; text-anchor: middle; paint-order: stroke; stroke: rgb(20 16 12 / .9); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.hexmap.far .wm-zones text { font-size: 30px; stroke-width: 7px; }
+.wm-row { display: grid; grid-template-columns: 40px 40px minmax(0, 1fr) 54px 50px 50px 26px; gap: 4px; align-items: center; margin: 3px 0; }
+.wm-row input, .wm-row select { width: 100%; min-width: 0; padding: 3px 4px; background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 12px; }
+.wm-row button { padding: 2px 6px; }
+.wm-rate { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 700; text-align: center; background: #35523c; color: #d6f3dc; }
+.wm-rate.fair { background: #5a5327; color: #fbeeb4; }
+.wm-rate.hard { background: #71431f; color: #ffdcb8; }
+.wm-rate.deadly { background: #7a2524; color: #ffd4ce; }
+.wm-bar-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px; align-items: center; gap: 8px; font-size: 13px; }
+.wm-bar-row i { height: 10px; border-radius: 2px; background: var(--accent); }
+@media (max-width: 1250px) { .wm { grid-template-columns: minmax(0, 1fr); } .wm-side { height: auto; min-height: 0; overflow: visible; } }
+
+.town-plate { position: relative; max-width: 640px; }
+.town-plate svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.town-plate button { position: absolute; right: 8px; top: 8px; background: var(--panel); }
+.site-plate { max-width: 340px; }
+.town-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 12px; }
+.ed-card > .ed-row > select { width: auto; flex: 1 1 160px; }
+.ed-card > .ed-row > .grow { flex: 0 1 12px; }
+
+/* A phone: the list of pages above the page, with its own scroll, and everything in one column. */
+@media (max-width: 700px) {
+  .ed, .ed.with-view, .ed.no-side { grid-template-columns: minmax(0, 1fr); }
+  .ed-left { position: static; max-height: 45vh; }
+}

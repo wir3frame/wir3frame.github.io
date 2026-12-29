@@ -29,8 +29,9 @@ export async function ontoTheGrid(api: BxApi, sessionId: string): Promise<Moved 
     leftFight = true;
   }
   const save = await api.call("save_session", { path, body: {} as never });
-  const doc = (await api.call("get_save_document", { path: { save_id: save.id } })) as unknown as { payload: { ruleset: Record<string, unknown> } };
-  doc.payload.ruleset = { ...doc.payload.ruleset, ...rulesetFor(doc.payload.ruleset as never) };
+  const doc = (await api.call("get_save_document", { path: { save_id: save.id } })) as unknown as { payload: { run: { ruleset: Record<string, unknown> } } };
+  const run = doc.payload.run; // saving writes the engine's own layout, whatever layout the game was stored in
+  run.ruleset = { ...run.ruleset, ...rulesetFor(run.ruleset as never) };
   const imported = await api.call("import_save", { body: doc as never });
   const restored = await api.call("restore_save", { path: { save_id: imported.id }, body: {} as never });
   // The new session takes the old one's name, and the old one and the two saves made on the way go.

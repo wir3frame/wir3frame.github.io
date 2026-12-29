@@ -123,7 +123,7 @@ export function summaryPanel(s: BattleSummary, v: PlayerView, done: () => void):
     h("div", { class: "ab-head" }, h("h2", { textContent: title }), h("p", { class: "dim", textContent: sub })),
     foes,
     xp,
-    s.loot.length ? h("p", { class: "ab-loot" }, h("strong", { textContent: "Left on the floor: " }), `${s.loot.join(", ")}. Look to take it.`) : null,
+    s.loot.length ? h("p", { class: "ab-loot" }, h("strong", { textContent: v.location.kind === "wilderness" ? "Left on the ground: " : "Left on the floor: " }), `${s.loot.join(", ")}.${v.location.kind === "wilderness" ? "" : " Look to take it."}`) : null,
     ...s.notes.map((n) => h("p", { textContent: n })),
     h("div", { class: "actions" }, act("Continue", null, done, "")),
   ];

@@ -10,6 +10,7 @@ import { employer, type Offer, owed, type Terms, termsText, unsettled } from "./
 import { lookFor, portraitSvg, svgEl } from "./looks";
 import { carriedBy, gpWorth, purseOf, purseText } from "./sheet";
 import type { Rumour } from "../module/sidecar";
+import { HEALING, heardFlag } from "../module/settlement";
 import type { ShopFeedback } from "./shop-feedback";
 import type { Game } from "./store";
 import { firstReason, money } from "./words";
@@ -35,9 +36,19 @@ export async function loadCatalog(api: BxApi): Promise<CatalogItem[]> {
   return catalog;
 }
 
+const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`);
+
 const TYPE_NAMES: Record<string, string> = { weapon: "Weapons", armour: "Armour and shields", gear: "Gear", ammunition: "Ammunition" };
 
-export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null, feedback: ShopFeedback): HTMLElement[] {
+/** What a counter sells of the catalog: everything, unless the town says otherwise. */
+export interface Stock {
+  sells?: (item_type: string) => boolean;
+  lacks?: string[];
+}
+
+export function shopSheet(game: Game, m: MemberView, catalog: CatalogItem[] | null, feedback: ShopFeedback, stock: Stock = {}): HTMLElement[] {
+  const missing = new Set(stock.lacks);
+  const items = catalog?.filter((i) => !missing.has(i.id) && (stock.sells?.(i.item_type) ?? true));
   if (!items) return [h("p", { class: "hint", textContent: "Opening the shop…" })];
   const purse = purseOf(m);
   const worth = gpWorth(purse);
@@ -53,6 +64,7 @@ export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null
   });
   return [
     feedback.status(m),
+    ...(items.length ? [] : [h("p", { class: "hint", textContent: "The shelves are bare." })]),
     h(
       "div",
       { class: "grid shop" },
@@ -88,7 +100,8 @@ export function shopSheet(game: Game, m: MemberView, items: CatalogItem[] | null
   ];
 }
 
-export function templeSheet(game: Game): HTMLElement[] {
+/** `offers`: what this temple can do, when it can't do everything. */
+export function templeSheet(game: Game, offers?: readonly string[]): HTMLElement[] {
   const v = game.view!;
   const names = game.names;
   const prices = v.town_healing_prices as Record<string, number>;
@@ -97,7 +110,7 @@ export function templeSheet(game: Game): HTMLElement[] {
   const can = game.can("purchase_healing");
   const label = (id: string) => v.spell_names[id] ?? id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
   const rows = v.party.map((m) => {
-    const acts = Object.entries(prices).flatMap(([service, cost]) => {
+    const acts = Object.entries(prices).filter(([service]) => !offers || offers.includes(service)).flatMap(([service, cost]) => {
       // A service that would do nothing for this member isn't worth a button.
       if (rej[m.id]?.[service]?.some((r) => r.code === "town.healing.no_effect")) return [];
       const why = can ? firstReason(rej[m.id]?.[service], names) : "Not now.";
@@ -114,8 +127,10 @@ export function templeSheet(game: Game): HTMLElement[] {
       acts.length ? h("div", { class: "acts" }, ...acts) : h("p", { class: "hint", textContent: "Needs nothing from the temple." }),
     );
   });
+  const beyond = offers ? HEALING.filter(([id]) => !offers.includes(id)).map(([, name]) => name.toLowerCase()) : [];
   return [
     h("p", { class: "read", textContent: "The temple's priests cast healing for a donation. Each member pays from their own purse." }),
+    beyond.length ? h("p", { class: "hint", textContent: `Nobody here can ${list(beyond)}. A bigger temple might.` }) : null,
     v.town_healing_funds_gp != null ? h("p", { class: "hint", textContent: `The party holds ${v.town_healing_funds_gp} gp between them.` }) : null,
     h("div", { class: "grid" }, ...rows),
   ].filter(Boolean) as HTMLElement[];
@@ -169,29 +184,40 @@ export function overloaded(game: Game): MemberView[] {
 }
 
 /** Rumours the party has heard this game, by session, so the tables don't repeat themselves at once. */
-const heard = new Map<string, Set<number>>();
-/** The rumour just told, by session: the sheet redraws when its flag is set, and keeps showing it. */
-const lastTold = new Map<string, string>();
+const heard = new Map<string, Set<string>>();
+/** The rumour just told, by session and town: the sheet redraws when its flag is set, and keeps showing it. */
+const lastTold = new Map<string, Rumour>();
+const tableKey = (game: Game) => `${game.session?.id ?? ""}:${game.view?.town_name ?? ""}`;
+
+const told = (r: Rumour) => [h("p", { class: "read rumour", textContent: /^[“"]/.test(r.text) ? r.text : `“${r.text}”` }), ...(r.danger ? [h("p", { class: `hint danger-word ${r.danger}`, textContent: `By this account: ${r.danger}.` })] : [])];
 
 /** Hear a rumour: one the party hasn't heard lately, at random. Setting its flag is the referee's. */
 async function hearRumour(game: Game, rumours: Rumour[], out: HTMLElement) {
   const sid = game.session?.id ?? "";
-  const seen = heard.get(sid) ?? new Set<number>();
+  const seen = heard.get(sid) ?? new Set<string>();
   heard.set(sid, seen);
-  let fresh = rumours.map((_, i) => i).filter((i) => !seen.has(i));
+  let fresh = rumours.filter((r) => !seen.has(r.text));
   if (!fresh.length) {
-    seen.clear();
-    fresh = rumours.map((_, i) => i);
+    for (const r of rumours) seen.delete(r.text);
+    fresh = rumours;
   }
-  const i = fresh[Math.floor(Math.random() * fresh.length)]!;
-  seen.add(i);
-  const r = rumours[i]!;
-  lastTold.set(sid, r.text);
-  out.replaceChildren(h("p", { class: "read rumour", textContent: `“${r.text}”` }));
+  const r = fresh[Math.floor(Math.random() * fresh.length)]!;
+  seen.add(r.text);
+  lastTold.set(tableKey(game), r);
+  out.replaceChildren(...told(r));
   if (r.flag) await game.referee({ command_type: "set_flag", source: null, key: r.flag.key, value: r.flag.value } as AnyCommand);
+  if (r.zone) await game.referee({ command_type: "set_flag", source: null, key: heardFlag(r.zone), value: true } as AnyCommand, { quiet: true });
 }
 
-export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
+/** Listening at the tables: the button, and what was last heard here. */
+function listening(game: Game, rumours: Rumour[]): (HTMLElement | null)[] {
+  if (!rumours.length) return [];
+  const last = lastTold.get(tableKey(game));
+  const said = h("div", { class: "item wide rumours" }, ...(last ? told(last) : []));
+  return [h("div", { class: "acts" }, act("Listen for rumours", null, () => hearRumour(game, rumours, said), "small")), said];
+}
+
+export function tavernSheet(game: Game, rumours: Rumour[] = [], described = false): HTMLElement[] {
   const v = game.view!;
   const quests = v.quests.map((q) =>
     h(
@@ -203,15 +229,9 @@ export function tavernSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
     ),
   );
   const journal = v.journal.slice(-8).map((j) => h("p", { class: "read" }, j.speaker ? h("strong", { textContent: `${j.speaker}: ` }) : null, j.text));
-  const told = lastTold.get(game.session?.id ?? "");
-  const said = h("div", { class: "item wide rumours" }, told ? h("p", { class: "read rumour", textContent: `“${told}”` }) : null);
-  const listen = rumours.length
-    ? h("div", { class: "acts" }, act("Listen for rumours", null, () => hearRumour(game, rumours, said), "small"))
-    : null;
   return [
-    h("p", { class: "read", textContent: "Smoke, noise and cheap ale. Talk at the tables turns to the party's business." }),
-    listen,
-    rumours.length ? said : null,
+    described ? null : h("p", { class: "read", textContent: "Smoke, noise and cheap ale. Talk at the tables turns to the party's business." }),
+    ...listening(game, rumours),
     quests.length ? h("div", { class: "grid" }, ...quests) : h("p", { class: "hint", textContent: "Nobody has work for the party." }),
     journal.length ? h("div", { class: "item wide" }, h("strong", { textContent: "The party's journal" }), ...journal) : null,
   ].filter(Boolean) as HTMLElement[];
@@ -255,13 +275,15 @@ export function hallSheet(game: Game, offers: Offer[] | null, most: number, on: 
   ].filter(Boolean) as HTMLElement[];
 }
 
-export function innSheet(game: Game): HTMLElement[] {
+/** Where there's no tavern, the news is told at the inn. */
+export function innSheet(game: Game, rumours: Rumour[] = []): HTMLElement[] {
   const can = game.can("rest");
   const rest = (kind: "night" | "day") => () => game.send({ command_type: "rest", kind } as AnyCommand);
   return [
     h("p", { class: "read", textContent: "Clean beds and a locked door. A night's sleep lets casters prepare their spells; a full day's rest also heals." }),
     h("div", { class: "acts" }, act("Sleep the night", can ? null : "Not now.", rest("night"), "small"), act("Rest a full day", can ? null : "Not now.", rest("day"))),
-  ];
+    ...listening(game, rumours),
+  ].filter(Boolean) as HTMLElement[];
 }
 
 const COLUMN_WORDS: Record<string, string> = { none: "As wide as the way allows", "1": "Single file", "2": "Two abreast", "3": "Three abreast", "4": "Four abreast", "5": "Five abreast", "6": "Six abreast" };
