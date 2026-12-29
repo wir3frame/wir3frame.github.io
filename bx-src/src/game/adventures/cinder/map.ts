@@ -64,7 +64,7 @@ const PARTS = [
 
 export type ZoneId = "hearthlands" | "thornwood" | "downs" | "rimefang" | "marches" | "cinder" | "coast" | "isles" | "gulf" | "deep";
 /** `count` is dice, or a plain number. */
-type Row = [name: string, monster: string, count: string, rolls: number, unless?: string, once?: string];
+export type Row = [name: string, monster: string, count: string, rolls: number, unless?: string, once?: string];
 export interface Land {
   id: ZoneId;
   part: string;
@@ -419,11 +419,11 @@ const partOf = (x: number, y: number): string => (LAND[y]![x] === "~" ? (y + 1 >
 export const hexesOf = (part: string) => LAND.flatMap((row, y) => [...row].flatMap((_, x) => (partOf(x, y) === part ? [hexAt(x + 1, y + 1)] : [])));
 
 /** The zone's table: its rows on a d20, one after another. */
-function table(z: Land): WanderingTable {
+export function table(z: Pick<Land, "name" | "levels" | "rows"> & { id: string }, prefix = "cinder"): WanderingTable {
   let next = 1;
   const flag = (key: string, negate: boolean) => ({ condition_type: "flag_equals", key, value: true, negate });
   return {
-    id: `cinder-${z.id}`,
+    id: `${prefix}-${z.id}`,
     label: z.name,
     min_level: z.levels[0],
     max_level: z.levels[1],

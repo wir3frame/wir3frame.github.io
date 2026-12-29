@@ -3,12 +3,14 @@
 // hoard, a dark altar and so on. Each is drawn in a 160 × 120 box and framed like a smallpic.
 import { esc, frameFinish, radial, svg, uid as uniq } from "./paint";
 import { type Scene, blocks, flame, glow, lin, seq } from "./scene-kit";
+import { LAKE_SCENES } from "./lake-scenes";
 import { POST_SCENES } from "./post-scenes";
 import { SITE_SCENES } from "./site-scenes";
 
 export const SCENES: Record<string, Scene> = {
   ...SITE_SCENES,
   ...POST_SCENES,
+  ...LAKE_SCENES,
   tavern: {
     name: "Tavern",
     about: "A warm common room: the bar, a lantern and a fire",

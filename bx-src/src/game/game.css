@@ -485,7 +485,9 @@ h1, h2, .scene h2, .card h2 { font-family: var(--display); letter-spacing: .5px;
 
 /* Module events: dialog pages over the viewport, and the actions a module offers here. */
 .scene.event { max-width: 560px; }
-.scene.event .event-body { display: flex; gap: 12px; align-items: flex-start; }
+/* Beside a map the panel is too narrow for both, and the words go under the picture. */
+.scene.event .event-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.scene.event .event-body > :not(.event-pic) { flex: 1 1 180px; min-width: 0; }
 .scene.event .event-pic { flex: none; border: 1px solid var(--line, #444); border-radius: 6px; padding: 4px; background: rgba(0, 0, 0, .25); }
 .scene.event .event-pic svg { display: block; }
 /* Scenes, monsters and imported pictures have a shape but no width of their own. */

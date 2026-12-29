@@ -29,7 +29,7 @@ export const CINDER_NAME = "The Road to Mount Cinder";
 type P = ReturnType<typeof payloadOf>;
 const NOTHING = { refusal: "", success: "", fired: "", offer: "", progress: "", completion: "", failure: "", journal: "", guidance: "", speaker: "" };
 const whenFlag = (key: string) => ({ pattern: { pattern_type: "flag_set", key, value: true }, conditions: [] });
-const quest = (id: string, name: string, start: string, goals: [id: string, name: string, flag: string][], amount: number, words: Partial<typeof NOTHING>, ends = false) =>
+export const quest = (id: string, name: string, start: string, goals: [id: string, name: string, flag: string][], amount: number, words: Partial<typeof NOTHING>, ends = false) =>
   ({
     id,
     name,
@@ -43,7 +43,7 @@ const quest = (id: string, name: string, start: string, goals: [id: string, name
     narrative: { ...NOTHING, ...words },
   }) as unknown as QuestSpec;
 
-const shown = (key: string) => ({ condition_type: "flag_equals" as const, key, value: true as const, negate: false });
+export const shown = (key: string) => ({ condition_type: "flag_equals" as const, key, value: true as const, negate: false });
 const known = (site: string) => `${site}.known`;
 
 /** Every step in a list and in the choices and branches under it. */
