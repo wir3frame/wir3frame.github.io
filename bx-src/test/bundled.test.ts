@@ -16,7 +16,7 @@ it("retires the old module, installs each expedition once and creates a party at
   await installBundledAdventures(api);
   const { items } = await api.call("list_adventures", { query: { limit: 200 } });
   expect(items.map((a) => a.name)).not.toContain(old.payload.name);
-  expect(items.filter((a) => isBundled(a.name))).toHaveLength(9);
+  expect(items.filter((a) => isBundled(a.name))).toHaveLength(10);
   expect((await api.call("get_player_view", { path: { session_id: s.id } })).party).toHaveLength(6);
   const levels: number[] = [];
   for (const a of items.filter((a) => isBundled(a.name))) {
@@ -24,13 +24,14 @@ it("retires the old module, installs each expedition once and creates a party at
     if (level < 2) continue;
     levels.push(level);
     if (a.name === "The Last Post of Winter") expect(sidecarFor(a.name)?.sites && Object.keys(sidecarFor(a.name)!.sites!)).toHaveLength(4);
+    else if (a.name === "The Day the Lake Went Out") expect(Object.keys(sidecarFor(a.name)!.sites!)).toHaveLength(12);
     else expect(sidecarFor(a.name)?.events?.filter((e) => e.trigger.on === "action" && e.trigger.where === "town")).toHaveLength(3);
     const ids = await createSampleParty(api, undefined, level);
     const session = await api.call("create_session", { body: { adventure_id: a.id!, seed: 55, character_ids: ids } });
     const v = await api.call("get_player_view", { path: { session_id: session.id } });
     expect(v.party.map((m) => m.level)).toEqual(Array(6).fill(level));
   }
-  expect(levels.sort()).toEqual([2, 3, 3, 4, 5, 6]);
+  expect(levels.sort()).toEqual([2, 3, 3, 3, 4, 5, 6]);
 }, 120000);
 
 it("pins the world and then Wardstones first, while respecting a previous selection", () => {

@@ -6,7 +6,8 @@ import { type SitePlan, buildSite } from "../src/editor/site-generator";
 import { KINDS, TROUPES, troupesFor } from "../src/editor/site-kinds";
 import { type Foe, foeOf } from "../src/editor/world-balance";
 import { paintTerrain, startMap, terrainAt } from "../src/editor/world-model";
-import type { Terrain } from "../src/engine/bxapi";
+import type { AdventureDocument, Terrain } from "../src/engine/bxapi";
+import type { Sidecar } from "../src/module/sidecar";
 import { importPremade, premadeAt } from "../src/game/premades/pool";
 import { rulesetFor } from "../src/game/tactical";
 import { catalogs, emptySidecar } from "../src/module/bxmod";
@@ -44,22 +45,35 @@ export function oneSite(plan: SitePlan, foes: ReadonlyMap<string, Foe>, terrain:
  * A room is fought once, and on up to six seeds after a loss. Gives each room's wins, fights and last result.
  */
 export async function fightSite(api: BxApi, foes: ReadonlyMap<string, Foe>, plan: SitePlan, terrain?: Terrain, bossField?: SetPiece) {
-  const { doc, bx, d } = oneSite(plan, foes, terrain);
+  const { doc, bx } = oneSite(plan, foes, terrain);
   const [boss] = Object.keys(bx.set_pieces!);
   if (boss && bossField) bx.set_pieces![boss] = bossField;
+  return fightDungeon(api, doc, bx, "dungeon", plan.levels[0]);
+}
+
+/**
+ * The same for a site as a module has it, room for room: the builder makes others for a site by another name.
+ * With `leader`, only its last room, on that many seeds.
+ */
+export async function fightDungeon(api: BxApi, doc: AdventureDocument, sidecar: Sidecar, id: string, level: number, leader = 0) {
+  const bx = { ...sidecar, set_pieces: { ...sidecar.set_pieces } };
+  const d = payloadOf(doc).dungeons.find((x) => x.id === id)!;
+  const boss = Object.keys(bx.set_pieces).find((k) => k.startsWith(`${id}:`));
+  const door = payloadOf(doc).placement!.dungeons[id]!;
   // Every fight needs a field: the ordinary rooms are fought on their own bare floors.
-  for (const l of d.levels) for (const a of l.areas) if (a.encounter) bx.set_pieces![`dungeon:${l.number}:${a.id}`] ??= setPieceFromCells(a.cells as [number, number][]);
+  for (const l of d.levels) for (const a of l.areas) if (a.encounter) bx.set_pieces[`${id}:${l.number}:${a.id}`] ??= setPieceFromCells(a.cells as [number, number][]);
   const up = await api.call("upload_adventure", { body: closeSetPieceCells(doc, bx) as never, role: "referee" });
   const character_ids: string[] = [];
-  for (const name of SIX) character_ids.push(await importPremade(api, (await premadeAt(name, Math.min(6, plan.levels[0])))!));
+  for (const name of SIX) character_ids.push(await importPremade(api, (await premadeAt(name, Math.min(6, level)))!));
   // The party at the door with its torches lit, once for each seed: a save keeps its own dice.
   const saves = new Map<number, string>();
   const start = async (seed: number) => {
     const s = await api.call("create_session", { body: { adventure_id: up.id!, character_ids, seed, ruleset: rulesetFor(bx.ruleset) } as never, role: "referee" });
     const path = { session_id: s.id };
-    const at = payloadOf(doc).placement!.dungeons.dungeon!.at;
-    await sendAsReferee(api, s.id, { command_type: "place_party", source: null, location: { kind: "wilderness" }, hex: at } as unknown as AnyCommand);
-    await api.call("send_command", { path, body: { command_type: "enter_dungeon", dungeon_id: "dungeon" } as AnyCommand });
+    const hidden = door.shown_when as { key: string } | null;
+    if (hidden) await sendAsReferee(api, s.id, { command_type: "set_flag", source: null, key: hidden.key, value: true } as unknown as AnyCommand);
+    await sendAsReferee(api, s.id, { command_type: "place_party", source: null, location: { kind: "wilderness" }, hex: door.at } as unknown as AnyCommand);
+    await api.call("send_command", { path, body: { command_type: "enter_dungeon", dungeon_id: id } as AnyCommand });
     const { party } = await api.call("get_player_view", { path });
     for (const m of [party[0]!, party[2]!]) {
       for (const item_id of ["torch", "tinder_box"])
@@ -73,12 +87,12 @@ export async function fightSite(api: BxApi, foes: ReadonlyMap<string, Foe>, plan
   const out: { room: string; boss: boolean; who: string; won: number; fought: number; last: string }[] = [];
   for (const l of d.levels)
     for (const a of l.areas) {
-      if (!a.encounter) continue;
-      const key = `dungeon:${l.number}:${a.id}`;
+      const key = `${id}:${l.number}:${a.id}`;
+      if (!a.encounter || (leader && key !== boss)) continue;
       const r = { room: a.name, boss: key === boss, who: a.encounter.monsters.map((m) => `${m.count_fixed} ${m.template_id}`).join(" + "), won: 0, fought: 0, last: "" };
-      for (let seed = 1; seed <= (r.won === r.fought ? 1 : 6); seed++) {
+      for (let seed = 1; seed <= (leader || (r.won === r.fought ? 1 : 6)); seed++) {
         const game = await api.call("restore_save", { path: { save_id: saves.get(seed) ?? (await start(seed)) }, body: {} });
-        r.last = await fightRoom(api, game.id, "dungeon", a, bx, l.number);
+        r.last = await fightRoom(api, game.id, id, a, bx, l.number);
         r.fought++;
         if (r.last.startsWith("exploring")) r.won++;
         await api.call("delete_session", { path: { session_id: game.id } });

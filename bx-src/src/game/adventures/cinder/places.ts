@@ -10,19 +10,19 @@ export const has = (key: string): Condition => ({ flag: key, set: true });
 export const lacks = (key: string): Condition => ({ flag: key, set: true, not: true });
 export const say = (npc: string, text: string): Step => ({ do: "say", npc, text });
 export const note = (text: string, npc?: string): Step => ({ do: "journal", text, ...(npc ? { npc } : {}) });
-const read = (text: string): Step => ({ do: "text", text });
+export const read = (text: string): Step => ({ do: "text", text });
 export const ask = (text: string, choices: Record<string, Step[]>, npc?: string): Step => ({
   do: "ask",
   text,
   ...(npc ? { npc } : {}),
   choices: Object.entries(choices).map(([label, steps]) => ({ label, steps })),
 });
-const command = (c: Record<string, unknown> & { command_type: string }): Step => ({ do: "referee", command: { source: null, ...c } });
+export const command = (c: Record<string, unknown> & { command_type: string }): Step => ({ do: "referee", command: { source: null, ...c } });
 export const coins = (gp: number): Step => command({ command_type: "grant_coins", character_id: "@first", coins: { pp: 0, gp, ep: 0, sp: 0, cp: 0 }, coins_dice: null });
 export const xp = (amount: number): Step => command({ command_type: "award_xp", character_id: "@party", amount });
-const heal = (amount: number): Step => command({ command_type: "heal_member", character_id: "@party", amount });
-const gift = (item_id: string, quantity = 1): Step => command({ command_type: "grant_item", character_id: "@first", item_id, quantity, spell_ids: [] });
-const foes = (template_id: string, count_fixed: number, distance_feet: number, stance: string): Step =>
+export const heal = (amount: number): Step => command({ command_type: "heal_member", character_id: "@party", amount });
+export const gift = (item_id: string, quantity = 1): Step => command({ command_type: "grant_item", character_id: "@first", item_id, quantity, spell_ids: [] });
+export const foes = (template_id: string, count_fixed: number, distance_feet: number, stance: string): Step =>
   command({ command_type: "spawn_monsters", template_id, count_fixed, distance_feet, stance, aware: true, party_aware: true });
 
 /** The first time the party sets foot in a zone, wherever that is. */

@@ -36,6 +36,13 @@ export const ADVENTURE_ICONS: AdventureIcon[] = [
       `<g transform="translate(48 60)">${postSeal}</g></g>`,
   },
   {
+    id: "lake",
+    name: "The lake that went out",
+    sky: ["#8f8aa8", "#f0c48c"],
+    draw: (u) =>
+      `${glow(u, "#fff0c0", 70, 24, 26)}<circle cx="70" cy="24" r="9" fill="#fff4cc"/><path d="M0 46 L16 32 L30 43 L48 27 L66 44 L82 34 L96 43 V60 H0 Z" fill="#5d6f86"/><path d="M0 54 Q48 46 96 54 V96 H0 Z" fill="#94785a"/><path d="M14 74 Q48 58 84 74 Q74 92 48 92 Q22 92 14 74 Z" fill="#5a463e"/><path d="M26 77 Q48 67 72 77 Q64 88 48 88 Q32 88 26 77 Z" fill="#2c2430"/><ellipse cx="48" cy="80" rx="10" ry="4" fill="${INK}"/><path d="M6 62 q6 -3 12 0 t12 0 M66 60 q6 -3 12 0 t12 0" stroke="#d8b888" stroke-width="1.4" fill="none"/><g transform="rotate(20 32 64)"><path d="M32 60 V22" stroke="#4a2f1e" stroke-width="2.4"/><path d="M34 24 Q52 36 48 54 H34 Z" fill="#fbf0d4"/><path d="M30 28 L18 54 H30 Z" fill="#e8b04a"/><path d="M10 56 H54 L46 68 H18 Z" fill="#b0482f"/></g>`,
+  },
+  {
     id: "keep",
     name: "Ruined keep",
     sky: ["#2a2f5a", "#6a4a6e"],
