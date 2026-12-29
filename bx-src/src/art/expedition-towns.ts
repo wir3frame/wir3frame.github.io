@@ -13,14 +13,14 @@ const wood = "#60392c",
   tile = "#993f30",
   slate = "#364256";
 const tint = (alpha: number, body: string) => `<g opacity="${alpha}">${body}</g>`;
-const glow = (x: number, y: number, s: number) => oval(x, y, s, s, url("lantern"));
-const arch = (x: number, y: number, w: number, h: number, c: string) =>
+export const glow = (x: number, y: number, s: number) => oval(x, y, s, s, url("lantern"));
+export const arch = (x: number, y: number, w: number, h: number, c: string) =>
   path(`M${x - w / 2} ${y}v-${h - w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y}Z`, c, ink, 1.5);
-const pennant = (x: number, y: number, s: number, col = rust) =>
+export const pennant = (x: number, y: number, s: number, col = rust) =>
   g(x, y, s, line("M0 0V-36", ink, 2) + path("M1 -35Q12 -43 31 -32L21 -29L28 -22Q10 -31 1 -24Z", col, ink));
-const birds = (x: number, y: number) =>
+export const birds = (x: number, y: number) =>
   many(7, (i) => g(x + ((i * 43) % 128), y + ((i * 17) % 39), 0.55 + (i % 3) * 0.23, path("M-12 -4Q-6 -7 0 0Q6 -8 15 -6Q5 -4 0 4Z")));
-const cottage = (x: number, y: number, s: number, roof: string, face = cream) =>
+export const cottage = (x: number, y: number, s: number, roof: string, face = cream) =>
   g(
     x,
     y,
@@ -49,7 +49,7 @@ const rope = (x: number, y: number, n: number, w: number, cols: string[]) =>
         return g(w * u, 150 * u * (1 - u), 1, path("M-8 0L0 20L8 0Z", cols[i % cols.length]!, ink), `rotate(${30 - 60 * u})`);
       }),
   );
-const lamp = (x: number, y: number, s: number) =>
+export const lamp = (x: number, y: number, s: number) =>
   g(
     x,
     y,
@@ -62,7 +62,7 @@ const lamp = (x: number, y: number, s: number) =>
 const water = (y: number) =>
   r(0, y, 640, 400 - y, url("water")) +
   many(106, (i) => r((i * 71) % 639, y + ((i * 47) % (400 - y)), 4 + ((i * 13) % 41), i % 3 ? 1 : 2, i % 4 ? "#badac855" : "#ffdc95a6"));
-const sail = (x: number, y: number, s: number, color: string) =>
+export const sail = (x: number, y: number, s: number, color: string) =>
   g(
     x,
     y,
@@ -146,7 +146,7 @@ function harbour() {
   );
 }
 
-function appleTree(x: number, y: number, s: number) {
+export function appleTree(x: number, y: number, s: number) {
   return g(
     x,
     y,
@@ -222,7 +222,7 @@ function fair() {
   );
 }
 
-const cypress = (x: number, y: number, s: number) =>
+export const cypress = (x: number, y: number, s: number) =>
   g(
     x,
     y,
@@ -429,6 +429,9 @@ function winter() {
     many(78, (i) => oval((i * 167) % 640, (i * 71) % 377, 1 + (i % 2), 1 + (i % 2), snow))
   );
 }
+/** The paints every panorama needs: a roof's hatching, lantern light, and the dark at the corners. */
+export const parts =
+  '<pattern id="hatch" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L5 0" stroke="#100e19" opacity=".3"/></pattern><radialGradient id="lantern"><stop stop-color="#ffdf78" stop-opacity=".88"/><stop offset="1" stop-color="#ff8e38" stop-opacity="0"/></radialGradient><radialGradient id="corners" r="68%"><stop offset=".57" stop-color="#101520" stop-opacity="0"/><stop offset="1" stop-color="#0b101c" stop-opacity=".61"/></radialGradient>';
 export function district(name: Place, day: number) {
   const id = uid("district");
   const buildings = {
@@ -442,7 +445,7 @@ export function district(name: Place, day: number) {
     grad("water", "#729da2", "#33637a", "#172f45") +
     grad("grass", "#9ba348", "#5a752f", "#263623") +
     grad("dust", "#f6c47a", "#c5824d", "#754636") +
-    '<pattern id="hatch" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L5 0" stroke="#100e19" opacity=".3"/></pattern><radialGradient id="lantern"><stop stop-color="#ffdf78" stop-opacity=".88"/><stop offset="1" stop-color="#ff8e38" stop-opacity="0"/></radialGradient><radialGradient id="corners" r="68%"><stop offset=".57" stop-color="#101520" stop-opacity="0"/><stop offset="1" stop-color="#0b101c" stop-opacity=".61"/></radialGradient>';
+    parts;
   const lights: Record<Place, number[][]> = {
     Siltwick: [
       [116, 273],

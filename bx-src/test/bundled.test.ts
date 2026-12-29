@@ -16,7 +16,7 @@ it("retires the old module, installs each expedition once and creates a party at
   await installBundledAdventures(api);
   const { items } = await api.call("list_adventures", { query: { limit: 200 } });
   expect(items.map((a) => a.name)).not.toContain(old.payload.name);
-  expect(items.filter((a) => isBundled(a.name))).toHaveLength(7);
+  expect(items.filter((a) => isBundled(a.name))).toHaveLength(8);
   expect((await api.call("get_player_view", { path: { session_id: s.id } })).party).toHaveLength(6);
   const levels: number[] = [];
   for (const a of items.filter((a) => isBundled(a.name))) {
@@ -32,12 +32,13 @@ it("retires the old module, installs each expedition once and creates a party at
   expect(levels.sort()).toEqual([2, 3, 4, 5, 6]);
 }, 120000);
 
-it("pins Wardstones first while respecting a previous selection", () => {
+it("pins the world and then Wardstones first, while respecting a previous selection", () => {
   const campaign = { id: "campaign", name: "The Six Wardstones of Brackenford" };
   const other = { id: "other", name: "Another adventure" };
+  const world = { id: "world", name: "The Road to Mount Cinder" };
   const last = { id: "last", name: "Last adventure" };
-  const all = [{ id: "builtin-barrow", name: "Barrow" }, other, last, campaign];
-  expect(adventureChoices(all, null)).toEqual({ items: [campaign, other, last], pick: campaign });
+  const all = [{ id: "builtin-barrow", name: "Barrow" }, other, last, campaign, world];
+  expect(adventureChoices(all, null)).toEqual({ items: [world, campaign, other, last], pick: world });
   expect(adventureChoices(all, "other").pick).toBe(other);
-  expect(adventureChoices(all, "removed").pick).toBe(campaign);
+  expect(adventureChoices(all, "removed").pick).toBe(world);
 });

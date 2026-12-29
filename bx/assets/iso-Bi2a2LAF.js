@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./iso-main-nIBHZi-r.js","./local-engine-BZX9oNDK.js","./level-iso-B_e9WvQ9.js","./fields-Dw5yWb1a.js","./developer-Bv_fY7Xd.js","./iso-BMTuR18a.js","./furnishings-CJwoUY6O.js"])))=>i.map(i=>d[i]);
+import{n as e,r as t}from"./developer-Bv_fY7Xd.js";/* empty css              *//* empty css            *//* empty css            */e(()=>t(()=>import(`./iso-main-nIBHZi-r.js`),__vite__mapDeps([0,1,2,3,4,5,6]),import.meta.url));

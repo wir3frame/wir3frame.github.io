@@ -6,7 +6,7 @@ import { archive, edition } from "./revisions";
 import type { AdventureDocument, BxApi } from "../engine/api";
 import { checkMaps, checkTree, cleanSidecar, MAX_DOCUMENT } from "./guard";
 import { type Catalogs, type Issue, SIDECAR_KIND, SIDECAR_VERSION, type Sidecar, validateSidecar } from "./sidecar";
-import { closeSetPieceCells, reopenSetPieceCells } from "./setpiece-place";
+import { authored, playable } from "./seaworld";
 
 export const BXMOD_KIND = "bxmod";
 export const BXMOD_VERSION = 1;
@@ -118,6 +118,7 @@ export interface ImportResult {
 export async function catalogs(api: BxApi): Promise<Catalogs> {
   const items = new Set<string>();
   const monsters = new Set<string>();
+  const magic = new Set<string>();
   for (let offset = 0; ; offset += 200) {
     const page = await api.call("list_equipment", { query: { limit: 200, offset } });
     for (const i of page.items) items.add(i.id);
@@ -128,7 +129,12 @@ export async function catalogs(api: BxApi): Promise<Catalogs> {
     for (const m of page.items as { id: string }[]) monsters.add(m.id);
     if (page.items.length < 200) break;
   }
-  return { items, monsters };
+  for (let offset = 0; ; offset += 200) {
+    const page = await api.call("list_magic_items", { query: { limit: 200, offset } });
+    for (const i of page.items as { id: string }[]) magic.add(i.id);
+    if (page.items.length < 200) break;
+  }
+  return { items, monsters, magic };
 }
 
 /**
@@ -180,7 +186,7 @@ async function install(api: BxApi, text: string, approve: (name: string) => bool
   const updated = JSON.stringify(all);
   for (const id of previous) await archiveModule(id, name);
   // Stage a fresh engine record. Commit the shelf atomically before retiring old IDs.
-  const info = await api.call("upload_adventure", { body: closeSetPieceCells(adventure, bx) as unknown as Record<string, unknown> });
+  const info = await api.call("upload_adventure", { body: playable(adventure, bx) as unknown as Record<string, unknown> });
   if (!info.id) throw new Error("Missing adventure ID.");
   try {
     localStorage.setItem(KEY, updated);
@@ -204,7 +210,7 @@ export async function exportModule(api: BxApi, adventureId: string): Promise<{ n
   const played = (await api.call("get_adventure_document", { path: { adventure_id: adventureId } })) as unknown as AdventureDocument;
   const bx = await edition(adventureId, () => sidecarFor(played.payload.name));
   // The author's map, without the walls osrlib plays round set pieces' closed cells.
-  const mod = pack(reopenSetPieceCells(played, bx), bx);
+  const mod = pack(authored(played, bx), bx);
   return { name: played.payload.name, text: `${JSON.stringify(mod, null, 2)}\n` };
 }
 

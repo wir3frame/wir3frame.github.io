@@ -263,7 +263,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       {
         id: `stone-${n}-home`,
         name: `The ${STONE_NAMES[n - 1]} comes home`,
-        when: { pattern_type: "town_entered" },
+        when: { pattern_type: "town_entered", town_id: null },
         conditions: [{ condition_type: "has_item", item_id: stone, consumes: false, negate: false }],
         repeatable: false,
         chance_in_six: null,
@@ -324,6 +324,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: o.xp }],
       completion: "all",
       concludes_adventure: false,
+      wins_on: "completion",
       narrative: narrative({ offer: o.offer, completion: o.done, speaker: "Warden Elspeth" }),
     });
   };
@@ -788,6 +789,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 100 }],
       completion: "all",
       concludes_adventure: false,
+      wins_on: "completion",
       narrative: narrative({ offer: "Wynn the charcoal burner and his family were slaves of the gnolls in the Thornwood.", completion: "Wynn's children run all the way across the green." }),
     });
     events.push(
@@ -1343,6 +1345,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 200 }],
       completion: "all",
       concludes_adventure: false,
+      wins_on: "completion",
       narrative: narrative({
         offer: "Durga Stonebrow, a dwarf prospector, was trapped in her expedition's wrecked camp in the Rimefang caves.",
         completion: "Durga drinks the Bent Oar dry in your honour.",
@@ -1660,6 +1663,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
       rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 300 }],
       completion: "all",
       concludes_adventure: false,
+      wins_on: "completion",
       narrative: narrative({ offer: "Sir Kell, the last loyal knight of Varnholt, was a prisoner in its cells.", completion: "Sir Kell kneels on the green and swears his sword to Brackenford." }),
     });
     events.push(
@@ -2001,6 +2005,7 @@ export function buildWardstones(t: Templates): { doc: AdventureDocument; bx: Sid
     rewards: [{ command_type: "award_xp", source: null, character_id: "@party", amount: 1000 }],
     completion: "all",
     concludes_adventure: true,
+    wins_on: "completion",
     narrative: narrative({
       offer: "Warden Elspeth asked us to bring the six wardstones home to the Wardring.",
       completion: "All six wardstones burn in the Wardring, and far away under Mount Cinder something vast settles back into sleep.",

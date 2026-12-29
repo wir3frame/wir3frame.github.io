@@ -10,10 +10,11 @@ import "@fontsource/nunito/700.css";
 import { ApiError, type AdventureDocument, BxApi } from "../engine/api";
 import type { AreaSpec, DoorSpec, DungeonSpec, FeatureSpec, KeyedEncounter, LevelSpec, RulesetInput, TransitionSpec, TrapSpec } from "../engine/bxapi";
 import { EngineInUseError, LocalTransport } from "../engine/local-engine";
-import { SET_PIECE_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
+import { ROOM_LEGEND, type SetPiece, compileSetPiece, setPieceFromCells, setPieceProblems } from "../module/setpiece";
 import { layoutLevel } from "./layout";
 import { monsterFamilies, setPieceIsoPreview } from "./setpiece-iso";
-import { levelSetPieces, reopenSetPieceCells } from "../module/setpiece-place";
+import { levelSetPieces } from "../module/setpiece-place";
+import { authored } from "../module/seaworld";
 import { LevelIso } from "./level-iso";
 import { showBootProgress } from "../engine/boot-bar";
 import { registerOfflineCache } from "../engine/offline";
@@ -33,7 +34,12 @@ import { EditorView } from "./preview3d";
 import type { Action } from "../view3d/camera";
 import { area, button, check, field, num, row, section, select, text } from "./form";
 import { blankNarrative, descriptionVariants, oneCondition, questsPage } from "./quests";
-import { townPage } from "./town";
+import { pickTown, townPage } from "./town";
+import { allGoods } from "../module/settlement";
+import { flagHexes, pickHex, selectedHex, worldChecks, worldKey, worldPage } from "./world";
+import { sitePanel } from "./site";
+import { deleteDungeon } from "./site-generator";
+import { homeTown } from "./world-model";
 import { drawLevel, hitAt, type Hit, rectCells, sharedSide } from "./grid";
 import {
   type Cell,
@@ -59,7 +65,6 @@ import {
   paintEdge,
   payloadOf,
   removeArea,
-  removeDungeon,
   removeFeature,
   removeLevel,
   resize,
@@ -105,7 +110,7 @@ interface MonsterInfo {
 }
 
 let project: Project | null = null;
-type View = "settings" | "level" | "dungeon" | "town" | "events" | "quests" | "databases" | "art";
+type View = "settings" | "world" | "level" | "dungeon" | "town" | "events" | "quests" | "databases" | "art";
 let view: View = "level";
 /** How the level is shown in the centre: the map to edit, or the whole level in iso. */
 let mapView: "map" | "iso" = localStorage.getItem("bx.editor.mapview") === "iso" ? "iso" : "map";
@@ -122,7 +127,7 @@ let view3d: EditorView | null = null;
 /** The wall side picked on the map: the wall on `dir` of the selected cell. */
 let selectedWall: { cell: Cell; dir: Dir } | null = null;
 let paintArea: string | null = null;
-let issues: (Issue & { loc?: (string | number)[]; spot?: Spot })[] = [];
+let issues: (Issue & { loc?: (string | number)[]; spot?: Spot; hex?: string; zone?: string })[] = [];
 const undo: string[] = [];
 const redo: string[] = [];
 let monsters: MonsterInfo[] = [];
@@ -209,6 +214,20 @@ async function save() {
   await drawProjects();
 }
 
+/** The catalog's magic items, fetched the first time a module sells one. */
+let magic: Promise<Set<string>> | null = null;
+function magicIds(): Promise<Set<string>> | undefined {
+  if (!allGoods(bx()).length) return undefined;
+  return (magic ??= (async () => {
+    const out = new Set<string>();
+    for (let offset = 0; ; offset += 200) {
+      const page = await api.call("list_magic_items", { query: { limit: 200, offset } });
+      for (const i of page.items) out.add(i.id);
+      if (page.items.length < 200) return out;
+    }
+  })());
+}
+
 async function validate() {
   if (!project) return;
   const run = ++checkRun;
@@ -222,7 +241,9 @@ async function validate() {
         const lines = (r.detail ?? r.code).split("\n").slice(1).filter(Boolean);
         for (const line of lines.length ? lines : [r.detail ?? r.code]) {
           const spot = locateText(doc(), line);
-          out.push({ level: "error", path: spot.label, message: line, spot });
+          // What's wrong on the map names its hexes.
+          const hex = payloadOf(doc()).setting && !spot.dungeon ? /\b\d{4}\b/.exec(line)?.[0] : undefined;
+          out.push({ level: "error", path: spot.label, message: line, spot, hex });
         }
       }
     }
@@ -233,10 +254,13 @@ async function validate() {
   } catch (e) {
     out.push({ level: "error", path: "adventure", message: problem(e) });
   }
-  const cats = { monsters: new Set(monsters.map((m) => m.id)), items: new Set(equipment.map((m) => m.id)) };
+  const cats = { monsters: new Set(monsters.map((m) => m.id)), items: new Set(equipment.map((m) => m.id)), magic: await magicIds()?.catch(() => ((magic = null), undefined)) };
   for (const i of validateSidecar(bx(), doc(), cats)) out.push({ ...i, path: `BX: ${i.path}` });
+  const world = await worldChecks(ctx);
+  for (const n of world) out.push({ level: "warning", path: n.path, message: n.message, hex: n.at, zone: n.zone });
   if (run !== checkRun) return;
   issues = out;
+  flagHexes(out.flatMap((i) => (i.hex ? [{ at: i.hex, zone: i.zone, path: i.path, message: i.message }] : [])));
   drawIssues();
   drawMap();
 }
@@ -255,9 +279,13 @@ function drawIssues() {
         h("button", {
           type: "button",
           class: "quiet small",
-          textContent: spot?.cell ? `Go to ${spot.cell[0]},${spot.cell[1]}` : "Show",
-          disabled: !spot?.dungeon,
+          textContent: spot?.cell ? `Go to ${spot.cell[0]},${spot.cell[1]}` : i.hex && !i.zone ? `Go to ${i.hex}` : "Show",
+          disabled: !spot?.dungeon && !i.hex,
           onclick: () => {
+            if (i.hex) {
+              pickHex(i.hex, i.zone);
+              return show("world");
+            }
             if (!spot?.dungeon) return;
             cur = { dungeon: spot.dungeon, level: spot.level ?? 1 };
             view = "level";
@@ -358,7 +386,7 @@ $("new-form").addEventListener("submit", async (e) => {
     // BX's extras live beside the engine's adventure, by its name: copy them along with it. The map
     // comes back as the author drew it, without the walls osrlib plays round set pieces' closed cells.
     const original = sidecarFor(payloadOf(played).name);
-    const d = reopenSetPieceCells(played, original);
+    const d = authored(played, original);
     const extras = copySidecar(original, name);
     payloadOf(d).name = name;
     await createProject(d, extras);
@@ -448,6 +476,15 @@ async function testPlay() {
       });
       if (!placed.accepted) throw new Error(`The party can't stand there: ${placed.rejections.map((x) => x.code).join(", ")}`);
     }
+    const hex = view === "world" ? selectedHex(ctx) : null;
+    if (hex) {
+      const town = payloadOf(doc()).setting!.towns.find((t) => t.at === hex);
+      const placed = await api.call("send_command", {
+        path: { session_id: s.id },
+        body: town ? { command_type: "place_party", source: null, location: { kind: "town", town_id: town.id } } : { command_type: "place_party", source: null, location: { kind: "wilderness" }, hex },
+      });
+      if (!placed.accepted) throw new Error(`The party can't start on hex ${hex}: ${placed.rejections.map((x) => x.code).join(", ")}`);
+    }
     localStorage.setItem("bx.game.session", s.id);
     localStorage.setItem("bx.game.adventure", r.adventureId);
     location.href = "../?continue";
@@ -470,6 +507,7 @@ const ctx: Ctx = {
   api,
   doc,
   bx,
+  project: () => project,
   change,
   status,
   render: () => render(),
@@ -493,6 +531,16 @@ function show(v: View) {
 }
 
 const PAGES: Partial<Record<View, () => HTMLElement[]>> = {
+  world: () =>
+    worldPage(ctx, {
+      events: () => show("events"),
+      town: (id) => (pickTown(id), show("town")),
+      dungeon: (id) => ctx.goTo(id, payloadOf(doc()).dungeons.find((d) => d.id === id)?.levels[0]?.number ?? 1),
+      site: (id) => {
+        cur = { dungeon: id, level: payloadOf(doc()).dungeons.find((d) => d.id === id)?.levels[0]?.number ?? 1 };
+        show("dungeon");
+      },
+    }),
   town: () => townPage(ctx, () => show("events")),
   events: () => eventsPage(ctx),
   quests: () => questsPage(ctx),
@@ -527,7 +575,7 @@ function render() {
     el.scrollTop = top;
   } else drawDungeonForm();
   drawInspector();
-  $<HTMLButtonElement>("testplay").textContent = view === "level" && selected ? `Test play from ${selected[0]},${selected[1]}` : "Test play from town";
+  $<HTMLButtonElement>("testplay").textContent = view === "level" && selected ? `Test play from ${selected[0]},${selected[1]}` : view === "world" && selectedHex(ctx) ? `Test play from hex ${selectedHex(ctx)}` : "Test play from town";
 }
 
 function drawTree() {
@@ -535,7 +583,8 @@ function drawTree() {
   const item = (label: string, active: boolean, onclick: () => void, cls = "") => h("button", { type: "button", class: `tree-item ${cls}${active ? " active" : ""}`, textContent: label, onclick });
   $("tree").replaceChildren(
     item("Adventure settings", view === "settings", () => show("settings")),
-    item("Town", view === "town", () => show("town")),
+    item("World map", view === "world", () => show("world")),
+    item(p.setting && p.setting.towns.length > 1 ? `Towns (${p.setting.towns.length})` : "Town", view === "town", () => show("town")),
     item(`Events & people (${bx().events?.length ?? 0})`, view === "events", () => show("events")),
     item(`Quests & triggers (${p.quests.length + p.triggers.length})`, view === "quests", () => show("quests")),
     item("Databases", view === "databases", () => show("databases")),
@@ -898,6 +947,7 @@ document.addEventListener("keydown", (e) => {
     else restore(undo, redo);
     return;
   }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && view === "world" && worldKey(e.key.toLowerCase())) return e.preventDefault();
   if (e.metaKey || e.ctrlKey || e.altKey || view !== "level") return;
   // W A S D walk the 3D view from anywhere on the map page; G brings the camera to the selected cell.
   const k = e.key.toLowerCase();
@@ -1126,7 +1176,7 @@ function setPiecePanel(l: LevelSpec, a: AreaSpec): HTMLElement {
     );
   }
   const problems = setPieceProblems(sp);
-  const legend = Object.entries(SET_PIECE_LEGEND)
+  const legend = Object.entries(ROOM_LEGEND)
     .map(([c, d]) => `${c} ${d.name}`)
     .join(" · ");
   const editor = area(sp.rows.join("\n"), (v) => store(v.split("\n").map((r) => r.replace(/\s+$/, "")).filter((r) => r.length)), Math.min(24, sp.rows.length + 1));
@@ -1170,6 +1220,8 @@ function setPiecePreview(sp: SetPiece): HTMLElement {
 function blankEncounter(): KeyedEncounter {
   return {
     monsters: [{ template_id: monsters.find((m) => m.id === "giant_rat")?.id ?? monsters[0]?.id ?? "giant_rat", count_dice: "1d4", count_fixed: null, hit_points: null, leader_line: null }],
+    description: "",
+    description_when: [],
     alignment: null,
     aware: false,
     stance: null,
@@ -1187,7 +1239,7 @@ const SAVES = ["", "death", "wands", "paralysis", "breath", "spells"] as const;
 
 function trapPanel(trap: TrapSpec | null, set: (t: TrapSpec | null) => void, kind: TrapSpec["kind"]): HTMLElement {
   if (!trap) {
-    return section("Trap", false, button("Add a trap", () => set({ kind, trigger: kind === "room" ? "enter" : "open", effect: { damage_dice: "1d6", volley_dice: null, save: null, kills: false, poison: false, condition: null, condition_duration_dice: null, condition_duration_amount: null, condition_duration_unit: null, fall_feet: null, transition: null, manual: null }, affects: "triggerer", chance_in_six: 2, resets: false })));
+    return section("Trap", false, button("Add a trap", () => set({ kind, trigger: kind === "room" ? "enter" : "open", effect: { damage_dice: "1d6", volley_dice: null, save: null, kills: false, poison: false, condition: null, condition_duration_dice: null, condition_duration_amount: null, condition_duration_unit: null, fall_feet: null, transition: null, modifier: null, manual: null }, affects: "triggerer", chance_in_six: 2, resets: false, sprung_text: "", found_text: "" })));
   }
   const t = trap;
   const ef = t.effect;
@@ -1266,7 +1318,7 @@ function usePanel(f: FeatureSpec): HTMLElement {
   return h(
     "div",
     {},
-    check("The party can use it", !!use, (v) => change(() => void (f.use = v ? { label: "Pull the lever", requires: null, turns: 0 } : null)), "A lever, a bell, an altar. A trigger on “the party uses a feature” says what happens."),
+    check("The party can use it", !!use, (v) => change(() => void (f.use = v ? { id: "use", label: "Pull the lever", requires: null, turns: 0, shown_when: [], price: null, narrative: null } : null)), "A lever, a bell, an altar. A trigger on “the party uses a feature” says what happens."),
     use
       ? h(
           "div",
@@ -1275,7 +1327,7 @@ function usePanel(f: FeatureSpec): HTMLElement {
             field("Button", text(use.label, (v) => change(() => void (use.label = v.trim() || "Use it")))),
             field("Turns it takes", num(use.turns, (v) => change(() => void (use.turns = v ?? 0)), { min: 0, max: 144 })),
           ),
-          oneCondition(ctx, "Needs", use.requires?.condition ?? null, (c) => (use.requires = c ? { condition: c, narrative: use.requires?.narrative ?? null } : null)),
+          oneCondition(ctx, "Needs", use.requires?.condition ?? null, (c) => (use.requires = c ? { condition: c, conditions: [], narrative: use.requires?.narrative ?? null } : null)),
           use.requires
             ? field("If it doesn't hold, the players read", text(use.requires.narrative?.refusal ?? "", (v) => change(() => void (use.requires!.narrative = v ? { ...blankNarrative(), ...use.requires!.narrative, refusal: v } : null)), "Nothing happens."))
             : null,
@@ -1686,15 +1738,16 @@ function drawDungeonForm() {
   const p = payloadOf(doc());
   $("settings").replaceChildren(
     h("h2", { textContent: d.name || d.id }),
+    sitePanel(ctx, d),
     field("Name", text(d.name, (v) => change(() => void (d.name = v)))),
     field("Description", area(d.description, (v) => change(() => void (d.description = v)))),
     field("Referee notes", area(d.referee_notes, (v) => change(() => void (d.referee_notes = v)))),
-    field("Travel from town (turns)", num(p.town.travel_turns[d.id] ?? 1, (v) => change(() => void (p.town.travel_turns[d.id] = v ?? 1)), { min: 0, max: 144 })),
+    p.setting ? button(p.placement?.dungeons[d.id] ? `On the world map at hex ${p.placement.dungeons[d.id]!.at}` : "Not on the world map yet", () => (pickHex(p.placement?.dungeons[d.id]?.at ?? null), show("world")), "quiet small") : field("Travel from town (turns)", num(p.town.travel_turns[d.id] ?? 1, (v) => change(() => void (p.town.travel_turns[d.id] = v ?? 1)), { min: 0, max: 144 })),
     h("p", { class: "dim small", textContent: `id ${d.id} · ${d.levels.length} level${d.levels.length === 1 ? "" : "s"}` }),
     button("Delete dungeon", () => {
       if (!confirm(`Delete ${d.name} and all its levels?`)) return;
       change(() => {
-        removeDungeon(doc(), d.id);
+        deleteDungeon(doc(), bx(), d.id);
         cur = { dungeon: payloadOf(doc()).dungeons[0]!.id, level: 1 };
         view = "settings";
       });
@@ -1721,6 +1774,9 @@ const RULE_BOOLS: [RuleKey, string][] = [
 function drawSettings() {
   const p = payloadOf(doc());
   const b = bx();
+  const home = homeTown(p);
+  // A map keeps its own hours.
+  const hours = p.setting ?? p;
   const party = (p.party ??= { min_level: 1, max_level: 3, min_size: 1, max_size: 6 });
   const rules = b.ruleset ?? {};
   const setRule = (k: RuleKey, v: unknown) =>
@@ -1743,8 +1799,8 @@ function drawSettings() {
       field("Hooks", area(p.hooks.join("\n"), (v) => change(() => void (p.hooks = v.split("\n").map((x) => x.trim()).filter(Boolean)))), "One rumour or reason to go per line."),
       row(
         field("Start hour", num(p.start_hour, (v) => change(() => void (p.start_hour = v ?? 8)), { min: 0, max: 23 })),
-        field("Dawn", num(p.dawn_hour, (v) => change(() => void (p.dawn_hour = v ?? 6)), { min: 0, max: 23 })),
-        field("Dusk", num(p.dusk_hour, (v) => change(() => void (p.dusk_hour = v ?? 18)), { min: 0, max: 23 })),
+        field("Dawn", num(hours.dawn_hour, (v) => change(() => void (hours.dawn_hour = v ?? 6)), { min: 0, max: 23 })),
+        field("Dusk", num(hours.dusk_hour, (v) => change(() => void (hours.dusk_hour = v ?? 18)), { min: 0, max: 23 })),
       ),
     ),
     section(
@@ -1762,9 +1818,9 @@ function drawSettings() {
     section(
       "Town",
       true,
-      field("Name", text(p.town.name, (v) => change(() => void (p.town.name = v)))),
-      field("Description", area(p.town.description, (v) => change(() => void (p.town.description = v)))),
-      descriptionVariants(ctx, p.town),
+      field("Name", text(home.name, (v) => change(() => void (home.name = v)))),
+      field("Description", area(home.description, (v) => change(() => void (home.description = v)))),
+      descriptionVariants(ctx, home),
       button("Services, temple prices, hirelings, travel and rumours…", () => show("town"), "quiet small"),
     ),
     section(

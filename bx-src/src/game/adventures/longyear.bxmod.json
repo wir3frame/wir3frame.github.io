@@ -13,6 +13,11 @@
     "I’ve been getting letters from myself tomorrow. The last one said HELP. My future self must still be in the dead letter room. Please post him home.",
     "My brother never made it down the pass. Every new year we ring the little bell once for those we lost. Up in the chime loft, will you ring it for him?"
    ],
+   "author": "",
+   "based_on": "",
+   "license_notice": "",
+   "document_version": "",
+   "cover": "",
    "party": {
     "min_level": 6,
     "max_level": 6,
@@ -32,6 +37,8 @@
      "temple healing",
      "treasure buyers"
     ],
+    "offered_services": [],
+    "features": [],
     "travel_turns": {
      "longyear": 1
     },
@@ -2254,6 +2261,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2273,6 +2282,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2482,6 +2493,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2501,6 +2514,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2644,6 +2659,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2827,6 +2844,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2846,6 +2865,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2914,6 +2935,8 @@
             "affects": "triggerer",
             "chance_in_six": 4,
             "resets": false,
+            "sprung_text": "",
+            "found_text": "",
             "effect": {
              "damage_dice": "1d8",
              "volley_dice": null,
@@ -2930,6 +2953,7 @@
              "condition_duration_unit": null,
              "fall_feet": null,
              "transition": null,
+             "modifier": null,
              "manual": null
             }
            },
@@ -3078,6 +3102,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -3097,6 +3123,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3322,6 +3350,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -3341,6 +3371,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3556,6 +3588,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -3575,6 +3609,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3756,6 +3792,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -4023,6 +4061,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -4042,6 +4082,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -4540,7 +4582,8 @@
      "id": "deposit",
      "name": "The first sunrise",
      "when": {
-      "pattern_type": "town_entered"
+      "pattern_type": "town_entered",
+      "town_id": null
      },
      "conditions": [
       {
@@ -4621,6 +4664,7 @@
      ],
      "completion": "all",
      "concludes_adventure": true,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -4673,6 +4717,7 @@
      ],
      "completion": "all",
      "concludes_adventure": false,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -4725,6 +4770,7 @@
      ],
      "completion": "all",
      "concludes_adventure": false,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -4749,7 +4795,9 @@
    ],
    "start_hour": 8,
    "dawn_hour": 6,
-   "dusk_hour": 18
+   "dusk_hour": 18,
+   "setting": null,
+   "placement": null
   }
  },
  "bx": {

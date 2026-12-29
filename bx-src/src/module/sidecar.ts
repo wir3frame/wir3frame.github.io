@@ -3,12 +3,16 @@
 // portraits, title and start text, and BX events (§2.3), scripted sequences that present text and
 // choices and act through referee commands and flags, so the rules engine still decides every
 // outcome and the session's save keeps every result.
+import { type Site, siteProblems } from "./site";
 import { ADVENTURE_ICON_IDS } from "../art/adventure-icons";
 import type { AdventureDocument } from "../engine/api";
 import type { RulesetInput } from "../engine/bxapi";
+import { MARK_IDS, type MarkId } from "../art/map-marks";
 import { NPC_PRESETS } from "../art/npcs";
 import { SCENES, SCENE_IDS } from "../art/scenes";
 import { type SetPiece, setPieceProblems } from "./setpiece";
+import { parseHex } from "../hex/geometry";
+import { DANGERS, type Danger, type Settlement, settlementProblems } from "./settlement";
 import { DOOR_LOOK_IDS, FIXTURE_IDS, WALL_LOOK_IDS, parseSide } from "../view3d/wall-looks";
 
 export const SIDECAR_KIND = "bx-sidecar";
@@ -36,7 +40,7 @@ export interface Sidecar {
   events?: BxEvent[];
   /** osrlib's optional rules for games of this module, sent when a session starts. */
   ruleset?: RulesetInput;
-  /** What the tavern's tables talk about. A rumour may set a flag when the party hears it. */
+  /** What the tables talk about in every town. A rumour may set a flag when the party hears it. */
   rumours?: Rumour[];
   /** Who looks for work in the town's Hiring Hall. Left out: three hirelings at most, of every trade, at the characters' level. */
   hirelings?: HiringRules;
@@ -58,7 +62,50 @@ export interface Sidecar {
    * `done_when` holds is shown done. Dungeons not listed are always open.
    */
   dungeons?: Record<string, DungeonGate>;
+  /** How the adventure's hex map is drawn, when it has one. */
+  world?: WorldDressing;
+  /** What BX adds to each town, by the setting's town id, or "@town" in a module without a map (see module/settlement.ts). */
+  settlements?: Record<string, Settlement>;
+  /** What the site builder made of each dungeon it built, by dungeon id (see module/site.ts). */
+  sites?: Record<string, Site>;
 }
+
+/**
+ * The marks on the hex map. Keyed by what the party finds, never by a hex's address: a lost party puts
+ * what it finds at the wrong address, and a mark waiting at the right one would give the game away.
+ */
+export interface WorldDressing {
+  /** By the setting's town id. */
+  towns?: Record<string, MarkId>;
+  /** By dungeon id. */
+  sites?: Record<string, MarkId>;
+  /** By the place's name (`HexSpec.name`). */
+  places?: Record<string, MarkId>;
+  /**
+   * Zones the players may come to know by name, by zone id. Once the party has heard of one (see `heardFlag`
+   * in module/settlement.ts), its name is on their map, with a word for how dangerous it is to them now.
+   */
+  lands?: Record<string, KnownLand>;
+  /**
+   * Battlefields drawn by hand for fights in the open, each with its `ground`. The key says where:
+   * "place:<name>", "site:<dungeon id>", "town:<town id>" or "hex:<address>" for where the party stands,
+   * or "event:<name>" for one an event calls for. A named place wants the "place" key: a hex's own field
+   * isn't used while the party is lost, since it would show where the party really isn't.
+   */
+  battlefields?: Record<string, SetPiece>;
+}
+
+/** What the players' map says of a zone they've heard of. */
+export interface KnownLand {
+  name: string;
+  /** The character levels it's meant for. */
+  levels: [number, number];
+  /** The hex its name is written across. It says where the land is, never where the party is. */
+  at: string;
+}
+
+/** The kinds of key `world.battlefields` takes. */
+export const FIELD_KEYS = ["place", "site", "town", "hex", "event"] as const;
 
 /** One dungeon's place in a quest of several: when it opens, and when it's done. */
 export interface DungeonGate {
@@ -96,11 +143,21 @@ export interface HiringRules {
 
 export interface Rumour {
   text: string;
+  /** The zone of the hex map it warns of, so the editor can tell which zones nobody talks about. */
+  zone?: string;
+  /** How dangerous it says the place is. The players see the word. */
+  danger?: Danger;
+  /** It isn't so. Only the editor says it: the players have to find out. */
+  untrue?: true;
+  /** Told only while these hold. */
+  when?: Condition[];
   flag?: { key: string; value: FlagValue };
 }
 
 export interface Npc {
   name: string;
+  /** The room they're met in, in town: one of art/town-scenes' ROOMS. */
+  room?: string;
   /** Portrait: a class picture with these looks, or a monster family's picture. */
   portrait?: { class_id?: string; female?: boolean; skin?: string; hair?: string; garb?: string; style?: string } | { monster: string } | { svg: string } | { preset: string; skin?: string; hair?: string; garb?: string };
 }
@@ -109,8 +166,10 @@ export interface Npc {
 export type Trigger =
   /** A new game, once, before the party does anything. */
   | { on: "start" }
-  /** The party arrives in town. */
-  | { on: "town" }
+  /** The party arrives in town: in this one, when the map has several. */
+  | { on: "town"; town?: string }
+  /** The party comes to a hex of the map, or to any of several, whatever hex it believes it's on. A list of a zone's hexes is its border. */
+  | { on: "hex"; at: string | string[] }
   /** The party walks into an area of the adventure. */
   | { on: "area"; dungeon: string; level: number; area: string }
   /** The party steps onto a cell. */
@@ -118,10 +177,10 @@ export type Trigger =
   /** A flag takes a value (any value when `value` is left out). */
   | { on: "flag"; key: string; value?: FlagValue }
   /**
-   * A button the player presses: in town, in an area, or facing one side of a wall ("x,y:dir"):
+   * A button the player presses: in town (any, or one of the map's), on a hex, in an area, or facing one side of a wall ("x,y:dir"):
    * a lever, a push stone, something hidden in an alcove. Talking to people works this way too.
    */
-  | { on: "action"; label: string; where: "town" | { dungeon: string; level: number; area: string } | { dungeon: string; level: number; wall: string } };
+  | { on: "action"; label: string; where: "town" | { town: string } | { hex: string } | { dungeon: string; level: number; area: string } | { dungeon: string; level: number; wall: string } };
 
 export type Condition =
   | { flag: string; equals: FlagValue; not?: boolean }
@@ -195,6 +254,8 @@ export type Step =
   | { do: "journal"; text: string; npc?: string }
   /** Any of EVENT_COMMANDS, sent as the referee. */
   | { do: "referee"; command: RefereeCommand }
+  /** Fight the next meeting in the open on this field, from `world.battlefields`. Goes before the monsters come. */
+  | { do: "battlefield"; field: string }
   /** Stop the event here. */
   | { do: "end" };
 
@@ -233,6 +294,7 @@ export interface Issue {
 export interface Catalogs {
   items?: Set<string>;
   monsters?: Set<string>;
+  magic?: Set<string>;
 }
 
 /**
@@ -299,6 +361,22 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       if (typeof x !== "number" || typeof y !== "number" || x < 0 || y < 0 || x >= l.width || y >= l.height) err(path, `Cell ${String(x)},${String(y)} is off the ${l.width}×${l.height} level.`);
     }
   };
+  const region = adv?.setting?.region;
+  const towns = new Set((adv?.setting?.towns ?? []).map((t) => t.id));
+  const checkTown = (path: string, id: unknown) => {
+    if (adv && !towns.has(String(id))) err(path, `No town "${String(id)}" on the adventure's map.`);
+  };
+  // With a port the party can sail, so an event may wait on the water.
+  const hasPort = Object.values(s.settlements ?? {}).some((s) => !!s?.port);
+  const checkHex = (path: string, at: unknown) => {
+    const hex = parseHex(String(at));
+    if (!hex) return err(path, 'A hex is four digits, column then row, like "0304".');
+    if (!adv) return;
+    if (!region) return err(path, "The adventure has no hex map.");
+    const letter = region.rows[hex.row - 1]?.[hex.col - 1];
+    if (letter === undefined) err(path, `Hex ${String(at)} is off the map.`);
+    else if (region.legend[letter] === "water" && !hasPort) err(path, `Hex ${String(at)} is water, and no town has a harbour to sail from: the party can't reach it.`);
+  };
   const checkConds = (path: string, conds: unknown) => {
     if (conds === undefined) return;
     if (!Array.isArray(conds)) return err(path, "Conditions must be a list.");
@@ -327,7 +405,7 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     if (!c || typeof c.command_type !== "string") return err(path, "A referee step needs a command with a command_type.");
     if (!EVENT_COMMANDS.has(c.command_type)) return err(path, `Events can't send "${c.command_type}".`);
     if ((c.command_type === "set_flag" || c.command_type === "increment_flag") && typeof c.key === "string") setFlags.add(c.key);
-    if ((c.command_type === "grant_item" || c.command_type === "remove_item") && typeof c.item_id === "string" && (adv || catalogs.items) && !items.has(c.item_id))
+    if ((c.command_type === "grant_item" || c.command_type === "remove_item") && typeof c.item_id === "string" && (adv || catalogs.items) && !items.has(c.item_id) && !catalogs.magic?.has(c.item_id))
       err(path, `No item "${c.item_id}" in the adventure or the catalog.`);
     if (c.command_type === "spawn_monsters" && typeof c.template_id === "string" && (adv?.monsters?.length || catalogs.monsters) && !monsters.has(c.template_id))
       err(path, `No monster "${c.template_id}" in the adventure or the catalog.`);
@@ -402,6 +480,9 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
           break;
         case "referee":
           checkCommand(`${p}.command`, st.command);
+          break;
+        case "battlefield":
+          if (!s.world?.battlefields?.[`event:${String(st.field)}`]) err(`${p}.field`, `No battlefield "event:${String(st.field)}" in world.battlefields.`);
           break;
         case "end":
           break;
@@ -482,25 +563,81 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     checkConds(`dungeons.${id}.opens_when`, g?.opens_when);
     checkConds(`dungeons.${id}.done_when`, g?.done_when);
   }
-  const hr = s.hirelings as unknown;
-  if (hr !== undefined) {
-    if (typeof hr !== "object" || hr === null || Array.isArray(hr)) err("hirelings", "Must be an object of hiring settings.");
+  if (s.world !== undefined) {
+    const w = s.world as unknown;
+    if (typeof w !== "object" || w === null || Array.isArray(w)) err("world", "Must be an object of map marks.");
     else {
-      const { most, trades, levels_below } = hr as Record<string, unknown>;
-      const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
-      if (most !== undefined && !whole(most, MAX_HIRELINGS)) err("hirelings.most", `Must be a whole number from 0 to ${MAX_HIRELINGS}.`);
-      if (levels_below !== undefined && !whole(levels_below, 5)) err("hirelings.levels_below", "Must be a whole number from 0 to 5.");
-      if (trades !== undefined && !(Array.isArray(trades) && trades.every((t) => (TRADE_IDS as readonly unknown[]).includes(t)))) err("hirelings.trades", `Must be a list of ${TRADE_IDS.join(", ")}.`);
+      const places = new Set((region?.places ?? []).map((x) => x.name));
+      for (const [what, has, thing] of [
+        ["towns", towns, "town"],
+        ["sites", new Set((adv?.dungeons ?? []).map((d) => d.id)), "dungeon"],
+        ["places", places, "place"],
+      ] as const)
+        for (const [id, mark] of Object.entries((w as WorldDressing)[what] ?? {})) {
+          if (adv && !has.has(id)) err(`world.${what}.${id}`, `No ${thing} "${id}" on the adventure's map.`);
+          if (!MARK_IDS.has(mark)) err(`world.${what}.${id}`, `No map mark "${String(mark)}". Known: ${[...MARK_IDS].join(", ")}.`);
+        }
+      for (const [id, x] of Object.entries((w as WorldDressing).lands ?? {})) {
+        if (adv && !(region?.zones ?? []).some((z) => z.id === id)) err(`world.lands.${id}`, `No zone "${id}" on the adventure's map.`);
+        if (typeof x?.name !== "string" || !x.name) err(`world.lands.${id}.name`, "The players' map needs a name to show.");
+        if (!Array.isArray(x?.levels) || x.levels.length !== 2 || !x.levels.every((n) => Number.isInteger(n) && n >= 1)) err(`world.lands.${id}.levels`, "Must be the lowest and highest character level.");
+        checkHex(`world.lands.${id}.at`, x?.at);
+      }
+      for (const [key, sp] of Object.entries((w as WorldDressing).battlefields ?? {})) {
+        const at = `world.battlefields.${key}`;
+        const [, kind, id] = /^(\w+):(.+)$/.exec(key) ?? [];
+        if (!(FIELD_KEYS as readonly string[]).includes(kind ?? "")) err(at, `A battlefield is keyed "place:<name>", "site:<dungeon>", "town:<town>", "hex:<address>" or "event:<name>".`);
+        else if (kind === "hex") checkHex(at, id);
+        else if (adv && kind === "place" && !places.has(id!)) err(at, `No place "${id}" on the adventure's map.`);
+        else if (adv && kind === "site" && !adv.dungeons.some((d) => d.id === id)) err(at, `No dungeon "${id}" on the adventure's map.`);
+        else if (adv && kind === "town" && !towns.has(id!)) err(at, `No town "${id}" on the adventure's map.`);
+        if (!sp?.ground) err(at, "A battlefield in the open names its ground.");
+        for (const p of setPieceProblems(sp)) err(at, p);
+      }
     }
   }
-  if (s.rumours !== undefined && !Array.isArray(s.rumours)) err("rumours", "Rumours must be a list.");
-  for (const [i, r] of (Array.isArray(s.rumours) ? s.rumours : []).entries()) {
-    if (!r || typeof r.text !== "string" || !r.text.trim()) err(`rumours[${i}].text`, "A rumour needs text.");
-    if (r?.flag) {
-      if (typeof r.flag.key !== "string" || !r.flag.key) err(`rumours[${i}].flag`, "A rumour's flag needs a key.");
-      else setFlags.add(r.flag.key);
+  const checkHiring = (at: string, hr: unknown) => {
+    if (hr === undefined) return;
+    if (typeof hr !== "object" || hr === null || Array.isArray(hr)) return err(at, "Must be an object of hiring settings.");
+    const { most, trades, levels_below } = hr as Record<string, unknown>;
+    const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
+    if (most !== undefined && !whole(most, MAX_HIRELINGS)) err(`${at}.most`, `Must be a whole number from 0 to ${MAX_HIRELINGS}.`);
+    if (levels_below !== undefined && !whole(levels_below, 5)) err(`${at}.levels_below`, "Must be a whole number from 0 to 5.");
+    if (trades !== undefined && !(Array.isArray(trades) && trades.every((t) => (TRADE_IDS as readonly unknown[]).includes(t)))) err(`${at}.trades`, `Must be a list of ${TRADE_IDS.join(", ")}.`);
+  };
+  const checkRumours = (at: string, list: unknown) => {
+    if (list !== undefined && !Array.isArray(list)) return err(at, "Rumours must be a list.");
+    for (const [i, r] of ((list ?? []) as Rumour[]).entries()) {
+      if (!r || typeof r.text !== "string" || !r.text.trim()) err(`${at}[${i}].text`, "A rumour needs text.");
+      if (r?.zone !== undefined && adv && !(region?.zones ?? []).some((z) => z.id === r.zone)) err(`${at}[${i}].zone`, `No zone "${String(r.zone)}" on the adventure's map.`);
+      if (r?.danger !== undefined && !DANGERS.includes(r.danger)) err(`${at}[${i}].danger`, `Must be one of ${DANGERS.join(", ")}.`);
+      checkConds(`${at}[${i}].when`, r?.when);
+      if (r?.flag) {
+        if (typeof r.flag.key !== "string" || !r.flag.key) err(`${at}[${i}].flag`, "A rumour's flag needs a key.");
+        else setFlags.add(r.flag.key);
+      }
     }
-  }
+  };
+  checkHiring("hirelings", s.hirelings);
+  checkRumours("rumours", s.rumours);
+  const settled = (s.settlements ?? {}) as unknown;
+  if (typeof settled !== "object" || settled === null || Array.isArray(settled)) err("settlements", "Must be an object of settlements by town.");
+  else
+    for (const [id, x] of Object.entries(settled as Record<string, Settlement>)) {
+      const at = `settlements.${id}`;
+      if (adv && (adv.setting ? !towns.has(id) : id !== "@town")) err(at, adv.setting ? `No town "${id}" on the adventure's map.` : 'An adventure without a map has one town, "@town".');
+      for (const [path, message] of settlementProblems(x, { npcs, events: new Set(events.keys()), magic: catalogs.magic, towns: adv ? towns : undefined })) err(path ? `${at}.${path}` : at, message);
+      checkHiring(`${at}.hirelings`, x?.hirelings);
+      checkRumours(`${at}.rumours`, x?.rumours);
+    }
+  const sites = (s.sites ?? {}) as unknown;
+  if (typeof sites !== "object" || sites === null || Array.isArray(sites)) err("sites", "Must be an object of sites by dungeon.");
+  else
+    for (const [id, x] of Object.entries(sites as Record<string, Site>)) {
+      const known = adv ? new Set(adv.dungeons.map((d) => d.id)) : null;
+      if (known && !known.has(id)) err(`sites.${id}`, `No dungeon "${id}".`);
+      for (const [path, message] of siteProblems(x, { dungeons: known })) err(path ? `sites.${id}.${path}` : `sites.${id}`, message);
+    }
   if (!Array.isArray(s.events ?? [])) err("events", "Events must be a list.");
   for (const [i, e] of (s.events ?? []).entries()) {
     const p = `events[${i}]`;
@@ -511,7 +648,15 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
     const t = e.trigger as Trigger & Record<string, unknown>;
     switch (t?.on) {
       case "start":
+        break;
       case "town":
+        if (t.town !== undefined) checkTown(`${p}.trigger.town`, t.town);
+        break;
+      case "hex":
+        if (Array.isArray(t.at)) {
+          if (!t.at.length) warn(`${p}.trigger.at`, "It names no hexes, so it never happens.");
+          for (const at of t.at) checkHex(`${p}.trigger.at`, at);
+        } else checkHex(`${p}.trigger.at`, t.at);
         break;
       case "area":
         checkPlace(`${p}.trigger`, t.dungeon, t.level, t.area);
@@ -526,8 +671,10 @@ export function validateSidecar(raw: unknown, doc: AdventureDocument | null, cat
       case "action":
         if (typeof t.label !== "string" || !t.label) err(`${p}.trigger.label`, "An action needs a label.");
         if (t.where !== "town") {
-          const w = t.where as { dungeon?: string; level?: number; area?: string; wall?: string } | undefined;
-          if (!w || typeof w !== "object") err(`${p}.trigger.where`, 'Must be "town", an area or a wall.');
+          const w = t.where as { dungeon?: string; level?: number; area?: string; wall?: string; town?: string; hex?: string } | undefined;
+          if (!w || typeof w !== "object") err(`${p}.trigger.where`, 'Must be "town", a town or hex of the map, an area or a wall.');
+          else if (w.town !== undefined) checkTown(`${p}.trigger.where.town`, w.town);
+          else if (w.hex !== undefined) checkHex(`${p}.trigger.where.hex`, w.hex);
           else if (w.wall !== undefined) {
             const side = parseSide(String(w.wall));
             if (!side) err(`${p}.trigger.where.wall`, 'A wall is "x,y:north", "x,y:east", "x,y:south" or "x,y:west".');

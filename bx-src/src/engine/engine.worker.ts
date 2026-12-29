@@ -120,6 +120,7 @@ async function boot(engineBase: string) {
   const fetched = (path: string) => wheels.get(path) ?? read(path);
   Object.assign(timings, await installEngine(py, manifest, fetched, bxhostSource, `${DATA}/bx.db`, "bx", undefined, (step) => progress({ step })));
   done();
+  await syncfs(py, false); // a database converted from an older bxapi is stored at once
   timings.total = Math.round(performance.now() - t0);
 
   const versions = JSON.parse(

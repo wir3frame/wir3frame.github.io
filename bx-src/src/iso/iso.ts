@@ -11,6 +11,7 @@ import { coursesFor } from "../art/furnishings";
 // - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
 //   inside a margin changes nothing but the viewBox.
 import { type Block, type RGB, type Wallset, floorLayout, hash, lit, matColour, slabLayout, tone, wallLayout } from "../view3d/wallset";
+import { FLAT_BLOCKED, OUTDOOR_FLOOR, OUTDOOR_STANDING, outdoorFloor, outdoorStanding } from "./outdoors";
 import { doorLookOf, fixtureOf, wallLookOf } from "../view3d/wall-looks";
 
 export type Square = readonly [number, number];
@@ -41,7 +42,10 @@ export interface IsoField {
 }
 
 /** The props that stand up from the floor (on blocked squares), rather than lie on it. */
-export const STANDING_PROPS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth", "mushroom"]);
+export const STANDING_PROPS: ReadonlySet<string> = {
+  has: (kind: string) => INDOORS.has(kind) || OUTDOOR_STANDING.has(kind),
+} as ReadonlySet<string>;
+const INDOORS = new Set(["pillar", "altar", "brazier", "statue", "table", "barrel", "crate", "anvil", "hearth", "mushroom"]);
 
 /**
  * A standing prop on its square (x, y after the view's turn), lit at `light`. `same(dx, dy)` says
@@ -477,6 +481,8 @@ export class IsoView {
   private cx = 0;
   private cy = 0;
   private floors: Drawable[] = [];
+  /** A field in the open: its roads, water and grass, over the ground and under everyone. */
+  private underfoot: Drawable[] = [];
   private seenFloor: Set<string> | null = null;
   private statics: Drawable[] = [];
   private tokens: IsoToken[] = [];
@@ -498,7 +504,7 @@ export class IsoView {
     this.svg = svg;
     new ResizeObserver(() => {
       // A fit asked for while the view had no size (hidden, or not yet laid out) happens now.
-      if (this.pendingFit != null && this.host.getBoundingClientRect().width > 1) this.fit(this.pendingFit);
+      if (this.pendingFit != null && this.host.getBoundingClientRect().width > 1) this.fit(...this.pendingFit);
       else this.place();
     }).observe(host);
     this.bindPan();
@@ -644,16 +650,16 @@ export class IsoView {
     this.place();
   }
 
-  /** Centre the view on the whole field, and zoom so it fits (within limits). */
-  private pendingFit: number | null = null;
+  private pendingFit: [number, Square[] | undefined] | null = null;
 
-  fit(maxZoom = 1.4) {
+  /** Centre the view on the whole field, or on these squares of it, and zoom so it fits (within limits). */
+  fit(maxZoom = 1.4, around?: Square[]) {
     if (this.host.getBoundingClientRect().width <= 1) {
-      this.pendingFit = maxZoom;
+      this.pendingFit = [maxZoom, around];
       return;
     }
     this.pendingFit = null;
-    const pts = this.field.floor.map((s) => rotSquare(s, this.turn)).map(([x, y]) => project(x + 0.5, y + 0.5));
+    const pts = (around?.length ? around : this.field.floor).map((s) => rotSquare(s, this.turn)).map(([x, y]) => project(x + 0.5, y + 0.5));
     if (!pts.length) return;
     const xs = pts.map((p) => p[0]);
     const ys = pts.map((p) => p[1]);
@@ -709,7 +715,7 @@ export class IsoView {
     const q = this.turn;
     const id = ws.id;
     const ambient = this.opts.light ?? (() => 1);
-    const fires = this.field.props?.filter(p=>p.kind==="brazier" || p.kind==="hearth") ?? [];
+    const fires = this.field.props?.filter(p=>p.kind==="brazier" || p.kind==="hearth" || p.kind==="campfire") ?? [];
     const light = (s: Square) => {
       let value = ambient(s);
       if (value < 1) for (const p of fires) {
@@ -724,6 +730,8 @@ export class IsoView {
       floorSet.add(k(t[0], t[1]));
       return { s, t };
     });
+    // The ground runs on under trees and water: a square nobody can stand on is still ground.
+    if (ws.outdoor) for (const p of this.field.props ?? []) if (STANDING_PROPS.has(p.kind) || FLAT_BLOCKED.has(p.kind)) turnedFloor.push({ s: p.square, t: rotSquare(p.square, q) });
     const blockedSet = new Set((this.field.blocked ?? []).map((s) => k(...rotSquare(s, q))));
     const isFloor = (x: number, y: number) => floorSet.has(k(x, y));
     const L = (s: Square) => lightIndex(light(s));
@@ -869,14 +877,29 @@ export class IsoView {
     for (const p of this.field.props ?? []) {
       if (!STANDING_PROPS.has(p.kind)) continue;
       const [x, y] = rotSquare(p.square, q);
-      const markup = propMarkup(p.kind, p.room, x, y, ws, LIGHTS[L(p.square)]!, (dx, dy) => standing.get(k(x + dx, y + dy)) === p.kind);
+      const same = (dx: number, dy: number) => standing.get(k(x + dx, y + dy)) === p.kind;
+      const markup = OUTDOOR_STANDING.has(p.kind) ? outdoorStanding(p.kind, p.square, x, y, ws, LIGHTS[L(p.square)]!, same) : propMarkup(p.kind, p.room, x, y, ws, LIGHTS[L(p.square)]!, same);
       const [sx, sy] = project(x + 0.5, y + 0.5);
       statics.push({ depth: x + y + 1, sx, sy, markup });
     }
+    // Roads, water and what grows underfoot. The way along a road or a bank follows its neighbours.
+    this.underfoot = [];
+    const lies = new Map<string, string>();
+    for (const p of this.field.props ?? []) if (OUTDOOR_FLOOR.has(p.kind)) lies.set(k(...rotSquare(p.square, q)), p.kind);
+    const flat = new Set<string>();
+    for (const p of this.field.props ?? []) {
+      if (!OUTDOOR_FLOOR.has(p.kind)) continue;
+      const [x, y] = rotSquare(p.square, q);
+      if (FLAT_BLOCKED.has(p.kind)) flat.add(k(x, y));
+      const same = (dx: number, dy: number) => (lies.get(k(x + dx, y + dy)) ?? "") === p.kind || (p.kind === "shallows" && lies.get(k(x + dx, y + dy)) === "water");
+      const [sx, sy] = project(x + 0.5, y + 0.5);
+      this.underfoot.push({ depth: x + y, sx, sy, markup: outdoorFloor(p.kind, p.square, x, y, ws, LIGHTS[L(p.square)]!, same, q) });
+    }
+    this.underfoot.sort((a, b) => a.depth - b.depth);
     // Solid rock: its two faces toward the viewer and its top, low unless a room lies in front of it.
     for (const b of this.field.blocked ?? []) {
       const [x, y] = rotSquare(b, q);
-      if (standing.has(k(x, y))) continue;
+      if (standing.has(k(x, y)) || flat.has(k(x, y))) continue;
       const front = isFloor(x + 1, y) || isFloor(x, y + 1);
       const h = front ? FULL : LOW;
       const Lb = L(b);
@@ -927,6 +950,7 @@ export class IsoView {
     // The floor layer: tiles, effects, exits and the caller's marks.
     let floor = "";
     for (const f of this.floors) if (inBox(f.sx, f.sy)) floor += f.markup;
+    for (const f of this.underfoot) if (inBox(f.sx, f.sy)) floor += f.markup;
     // A single stroke path preserves the 5-foot grid over wide flagstones.
     if (this.field.shell || this.opts.light) {
       let grid = "";
@@ -947,7 +971,7 @@ export class IsoView {
     floor += flames;
     // Rubble, chains, bones and dropped items lie on the floor.
     for (const p of this.field.props ?? []) {
-      if (STANDING_PROPS.has(p.kind)) continue;
+      if (STANDING_PROPS.has(p.kind) || OUTDOOR_FLOOR.has(p.kind)) continue;
       const [x, y] = rotSquare(p.square, q);
       if (p.kind === "rubble" && p.room === "rimefang:1:rimefang-lair") {
         for (let i=0;i<5;i++) {

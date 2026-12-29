@@ -8,6 +8,7 @@ import { WALLSETS } from "../view3d/wallset";
 import { compass, skyAt, skyRect, titleBanner, townScene } from "./backdrops";
 import { SPELL_FX, spellIcon } from "./fx";
 import { ITEM_IDS, MAGIC_ART_IDS, itemIcon } from "./items";
+import { MAP_MARKS, markIcon } from "./map-marks";
 import { FAMILIES, monsterIcon, monsterPortrait, monsterSmallpic, monsterSprite, speaks } from "./monsters";
 import { NPC_PRESETS, npcPresetPortrait } from "./npcs";
 import { svg } from "./paint";
@@ -131,12 +132,17 @@ function placeAssets(): Asset[] {
 }
 
 export function assets(): Asset[] {
-  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...figureAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets(), ...adventureIconAssets()];
+  return [...pcAssets(), ...npcAssets(), ...monsterAssets(), ...figureAssets(), ...itemAssets(), ...magicAssets(), ...fxAssets(), ...sceneAssets(), ...placeAssets(), ...adventureIconAssets(), ...mapMarkAssets()];
 }
 
 /** The pictures an adventure can choose for the title screen. */
 function adventureIconAssets(): Asset[] {
   return ADVENTURE_ICONS.map((i) => ({ id: `adventure.${i.id}`, category: "adventure icons", name: i.name, size: [96, 96], author: AUTHOR, source: "Adventure icons (src/art/adventure-icons.ts)", render: () => adventureIcon(i.id, 96) }));
+}
+
+/** What stands on the hex map: settlements, ways into dungeons and named places. */
+function mapMarkAssets(): Asset[] {
+  return MAP_MARKS.map((m) => ({ id: `mark.${m.id}`, category: "map marks", name: m.name, size: [64, 64], author: AUTHOR, source: "Hex map marks (src/art/map-marks.ts)", render: () => markIcon(m.id) }));
 }
 
 /** The manifest as written to art/manifest.json: everything but the drawing. */

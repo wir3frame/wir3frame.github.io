@@ -6,6 +6,7 @@
 import { CLASS_IDS } from "../art/pcs";
 import { FAMILIES } from "../art/monsters";
 import { NPC_PRESETS } from "../art/npcs";
+import { ROOMS } from "../art/town-scenes";
 import { SCENES, SCENE_IDS } from "../art/scenes";
 import { h } from "../game/dom";
 import { npcPortrait, picMarkup } from "../game/pictures";
@@ -38,7 +39,9 @@ export function triggerText(t: Trigger, ctx?: Ctx): string {
     case "start":
       return "When a new game starts";
     case "town":
-      return "When the party reaches town";
+      return t.town ? `When the party reaches the town ${t.town}` : "When the party reaches town";
+    case "hex":
+      return typeof t.at === "string" ? `When the party comes to hex ${t.at}` : `When the party first comes to any of ${t.at.length} hexes`;
     case "area":
       return `On entering ${areaName(t.dungeon, t.level, t.area)} (${t.dungeon} ${t.level})`;
     case "cell":
@@ -46,9 +49,15 @@ export function triggerText(t: Trigger, ctx?: Ctx): string {
     case "flag":
       return `When ${t.key} ${t.value === undefined ? "is set" : `becomes ${String(t.value)}`}`;
     case "action":
-      return `Button “${t.label}” ${t.where === "town" ? "in town" : "wall" in t.where ? `at the ${wallName(t.where.wall)} (${t.where.dungeon} ${t.where.level})` : `in ${areaName(t.where.dungeon, t.where.level, t.where.area)}`}`;
+      return `Button “${t.label}” ${t.where === "town" ? "in town" : "town" in t.where ? `in the town ${t.where.town}` : "hex" in t.where ? `on hex ${t.where.hex}` : "wall" in t.where ? `at the ${wallName(t.where.wall)} (${t.where.dungeon} ${t.where.level})` : `in ${areaName(t.where.dungeon, t.where.level, t.where.area)}`}`;
   }
 }
+
+/** One hex, or a list of them, as typed. */
+const hexList = (v: string): string | string[] => {
+  const all = v.split(/[\s,]+/).filter(Boolean);
+  return all.length > 1 ? all : (all[0] ?? "");
+};
 
 /** "the north wall of 3,1", for a wall side "3,1:north". */
 export function wallName(side: string): string {
@@ -69,6 +78,7 @@ const STEP_KINDS: [Step["do"], string][] = [
   ["add", "Add to flag"],
   ["journal", "Journal"],
   ["referee", "Referee command"],
+  ["battlefield", "Battlefield"],
   ["end", "End event"],
 ];
 
@@ -82,6 +92,12 @@ function ensureNpc(ctx: Ctx): string {
   b.npcs.stranger = { name: "A stranger" };
   return "stranger";
 }
+
+/** The battlefields drawn for events to call for, by name. */
+const eventFields = (ctx: Ctx) =>
+  Object.keys(ctx.bx().world?.battlefields ?? {})
+    .filter((k) => k.startsWith("event:"))
+    .map((k) => k.slice(6));
 
 function blankStep(ctx: Ctx, kind: Step["do"]): Step {
   switch (kind) {
@@ -109,6 +125,8 @@ function blankStep(ctx: Ctx, kind: Step["do"]): Step {
       return { do: "journal", text: "" };
     case "referee":
       return { do: "referee", command: commandTemplate("grant_item", ctx) as Step & { command_type: string } };
+    case "battlefield":
+      return { do: "battlefield", field: eventFields(ctx)[0] ?? "" };
     case "end":
       return { do: "end" };
   }
@@ -203,6 +221,8 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
       case "start":
       case "town":
         return { on };
+      case "hex":
+        return { on, at: p.setting?.towns[0]?.at ?? "0101" };
       case "area":
         return { on, ...place, area: l0.areas[0]?.id ?? "" };
       case "cell":
@@ -215,7 +235,7 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
   };
   const out: (HTMLElement | null)[] = [
     select<Trigger["on"]>(
-      [["cell", "the party steps onto a cell"], ["area", "the party enters an area"], ["action", "the player presses a button"], ["flag", "a flag is set"], ["town", "the party reaches town"], ["start", "a new game starts"]],
+      [["cell", "the party steps onto a cell"], ["area", "the party enters an area"], ["action", "the player presses a button"], ["flag", "a flag is set"], ["town", "the party reaches town"], ...(p.setting ? [["hex", "the party comes to a hex"] as [Trigger["on"], string]] : []), ["start", "a new game starts"]],
       t.on,
       (on) => set(fresh(on)),
     ),
@@ -232,6 +252,9 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
         ),
       );
   }
+  const towns = (p.setting?.towns ?? []).map((x) => [x.id, x.town.name || x.id] as [string, string]);
+  if (t.on === "town" && towns.length > 1) out.push(field("Which town", select<string>([["", "any of them"], ...towns], t.town ?? "", (v) => set({ on: "town", ...(v ? { town: v } : {}) }))));
+  if (t.on === "hex") out.push(field("Hex", text([t.at].flat().join(" "), (v) => set({ on: "hex", at: hexList(v) }), "0304, or several: 0304 0305")));
   if (t.on === "flag") out.push(row(field("Flag", text(t.key, (v) => set({ ...t, key: v.trim() }))), field("Value", text(t.value === undefined ? "" : String(t.value), (v) => set({ on: "flag", key: t.key, ...(v.trim() ? { value: parseValue(v) } : {}) }), "any value"))));
   if (t.on === "action") {
     const w = t.where;
@@ -239,12 +262,16 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
       field("Button", text(t.label, (v) => set({ ...t, label: v.trim() || t.label }))),
       field(
         "Where",
-        select<string>([["town", "in town"], ["area", "in an area"], ["wall", "facing a wall"]], w === "town" ? "town" : "wall" in w ? "wall" : "area", (v) =>
+        select<string>([["town", towns.length > 1 ? "in any town" : "in town"], ...(p.setting ? [["one", "in one town"], ["hex", "on a hex"]] as [string, string][] : []), ["area", "in an area"], ["wall", "facing a wall"]], w === "town" ? "town" : "town" in w ? "one" : "hex" in w ? "hex" : "wall" in w ? "wall" : "area", (v) =>
           set({
             ...t,
             where:
               v === "town"
                 ? "town"
+                : v === "one"
+                ? { town: towns[0]![0] }
+                : v === "hex"
+                ? { hex: p.setting!.towns[0].at }
                 : v === "wall"
                   ? { dungeon: d0.id, level: l0.number, wall: `${l0.entrance?.[0] ?? 0},${l0.entrance?.[1] ?? 0}:north` }
                   : { dungeon: d0.id, level: l0.number, area: l0.areas[0]?.id ?? "" },
@@ -252,6 +279,8 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
         ),
       ),
     );
+    if (w !== "town" && "town" in w) out.push(field("Which town", select<string>(towns, w.town, (v) => set({ ...t, where: { town: v } }))));
+    if (w !== "town" && "hex" in w) out.push(field("Hex", text(w.hex, (v) => set({ ...t, where: { hex: v.trim() } }), "0304")));
     if (w !== "town" && "wall" in w) {
       const at = parseSide(w.wall) ?? { x: 0, y: 0, dir: "north" as Side };
       const put = (patch: Partial<typeof at>) => {
@@ -267,7 +296,7 @@ function triggerForm(ctx: Ctx, e: BxEvent): HTMLElement {
           button("Show on map", () => ctx.goTo(w.dungeon, w.level, [at.x, at.y]), "quiet small"),
         ),
       );
-    } else if (w !== "town") {
+    } else if (w !== "town" && "area" in w) {
       out.push(row(...placeFields(ctx, w, (patch) => set({ ...t, where: { ...w, ...patch, area: areaOptions(ctx, patch.dungeon ?? w.dungeon, patch.level ?? w.level)[0]?.[0] ?? "" } }))));
       out.push(field("Area", select<string>(areaOptions(ctx, w.dungeon, w.level), w.area, (v) => set({ ...t, where: { ...w, area: v } }))));
     }
@@ -306,6 +335,8 @@ function stepSummary(ctx: Ctx, s: Step): string {
       return `${s.key} + ${s.by}`;
     case "referee":
       return String(s.command.command_type).replace(/_/g, " ");
+    case "battlefield":
+      return s.field;
     case "end":
       return "";
   }
@@ -440,6 +471,11 @@ function stepNode(ctx: Ctx, list: Step[], i: number, path: string): HTMLElement 
     case "referee":
       body.push(commandForm(ctx, s.command, (c) => put({ command: c as typeof s.command }), ["@chosen", "@first", "@party"], [...EVENT_COMMANDS]));
       break;
+    case "battlefield":
+      body.push(
+        field("Field", select<string>([...new Set([s.field, ...eventFields(ctx)])].map((f) => [f, f || "none drawn"] as [string, string]), s.field, (v) => put({ field: v })), "The next meeting in the open is fought here. Put this step before the monsters come. Draw fields for events under Adventure settings."),
+      );
+      break;
     case "end":
       body.push(h("p", { class: "dim small", textContent: "The event stops here." }));
       break;
@@ -501,6 +537,7 @@ function npcPanel(ctx: Ctx, id: string, n: Npc): HTMLElement {
           row(...(["skin", "hair", "garb"] as const).map((k) => field(k, colour(p[k], (v) => setPortrait({ ...p, [k]: v }))))),
         )
       : null,
+    field("Met in", select<string>([["", "a room BX picks"], ...Object.entries(ROOMS)], n.room ?? "", (v) => ctx.change(() => (v ? void (n.room = v) : void delete n.room))), "The room behind them when the party calls on them in town."),
     p && "monster" in p ? field("Monster", select<string>(familyNames().map((f) => [f, f.replace(/_/g, " ")] as [string, string]), p.monster, (v) => setPortrait({ monster: v }))) : null,
     p && "svg" in p ? field("Picture", select<string>(Object.keys(b.svgs ?? {}).map((s) => [s, s] as [string, string]), p.svg, (v) => setPortrait({ svg: v })), "Import pictures on the Art page.") : null,
     button("Delete NPC", () => {
@@ -624,7 +661,7 @@ export function eventsAt(ctx: Ctx, dungeon: string, level: number, x: number, y:
     const t = e.trigger;
     if (t.on === "cell") return t.dungeon === dungeon && t.level === level && t.x === x && t.y === y;
     if (t.on === "area") return !!a && t.dungeon === dungeon && t.level === level && t.area === a.id;
-    if (t.on === "action" && t.where !== "town") {
+    if (t.on === "action" && t.where !== "town" && "dungeon" in t.where) {
       const w = t.where;
       if (w.dungeon !== dungeon || w.level !== level) return false;
       return "wall" in w ? w.wall.startsWith(`${x},${y}:`) : !!a && w.area === a.id;

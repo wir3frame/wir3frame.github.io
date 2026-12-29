@@ -485,7 +485,15 @@ export class TacticalScreen {
     const game = `${this.game.session?.id ?? "-"}|${t.width}x${t.height}`;
     if (this.fitted !== game) {
       this.fitted = game;
-      iso.fit(1.5);
+      // An open field is mostly empty ground: open on the two sides, with a few squares to spare.
+      const [w, d] = [t.width!, t.height!];
+      const near = t.combatants.flatMap(({ square: [x, y] }) => [
+        [Math.max(0, x - 3), Math.max(0, y - 3)],
+        [Math.min(w - 1, x + 3), Math.min(d - 1, y + 3)],
+        [Math.max(0, x - 3), Math.min(d - 1, y + 3)],
+        [Math.min(w - 1, x + 3), Math.max(0, y - 3)],
+      ]) as Square[];
+      iso.fit(1.5, this.game.view?.location.kind === "wilderness" ? near : undefined);
     }
     if (this.show) return iso.setDynamic(this.sceneTokens(this.show.scene, t, new Set()), [], null, null);
     const over = this.overlayFor(t);
@@ -1762,7 +1770,7 @@ function svgBox(markup: string): HTMLElement {
 }
 
 /** What a member's figure wears and wields, from their inventory. */
-function gearOf(m: MemberView, names: Record<string, string | undefined>): Gear {
+export function gearOf(m: MemberView, names: Record<string, string | undefined>): Gear {
   type Raw = { template?: { id?: string }; instance_id?: string; name?: string; display?: string } | null | undefined;
   const inv = m.inventory as { wielded?: Raw[]; worn_armour?: Raw; shield?: Raw };
   const text = (i: Raw) => (i ? [i.template?.id, i.name, i.display, names[i.template?.id ?? ""]].filter(Boolean).join(" ") : "");

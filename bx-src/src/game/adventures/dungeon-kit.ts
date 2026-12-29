@@ -25,6 +25,8 @@ export function cache(id: string, description: string, o: CacheOpts = {}): Featu
     description_when: [],
     description_emptied: "",
     use: null,
+    uses: [],
+    shown_when: [],
     referee_notes: o.notes ?? "",
     cell: o.cell ?? null,
     item_ids: o.items ?? [],
@@ -58,6 +60,8 @@ export function enc(lines: Line[], o: EncOpts = {}): KeyedEncounter {
   }));
   return {
     monsters: monsters as KeyedEncounter["monsters"],
+    description: "",
+    description_when: [],
     alignment: null,
     aware: o.aware ?? false,
     stance: o.stance ?? null,
@@ -166,6 +170,8 @@ export function trap(
     affects: o.party ? "party" : "triggerer",
     chance_in_six: o.chance ?? 2,
     resets: false,
+    sprung_text: "",
+    found_text: "",
     effect: {
       damage_dice: e.damage ?? null,
       volley_dice: null,
@@ -178,6 +184,7 @@ export function trap(
       condition_duration_unit: null,
       fall_feet: e.fall ?? null,
       transition: null,
+      modifier: null,
       manual: null,
     },
   };

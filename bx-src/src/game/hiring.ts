@@ -89,13 +89,13 @@ function porter(name: string, pool: PremadeDoc[]): PremadeDoc {
 const fallenKey = (name: string) => `bx.fallen.${name.toLowerCase()}`;
 
 /** The hall's board: one person for each trade the module allows, the same each visit to this game, and nobody who has died in it. */
-export async function board(api: BxApi, session_id: string, v: PlayerView, rules?: HiringRules): Promise<Offer[]> {
+export async function board(api: BxApi, session_id: string, v: PlayerView, rules?: HiringRules, town_id = ""): Promise<Offer[]> {
   const rv = await api.call("get_referee_view", { path: { session_id }, role: "referee" });
   const flags = (rv.flags ?? {}) as Record<string, unknown>;
   const pool = await loadPool();
   const here = new Set(v.party.map((m) => m.name));
-  // A number from the game's id, so that different games meet different people.
-  const seed = [...session_id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+  // A number from the game's id and the town's, so that different games and towns meet different people.
+  const seed = [...session_id, ...town_id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   const offers: Offer[] = [];
   for (const trade of TRADES) {
     if (rules?.trades && !rules.trades.includes(trade.id)) continue;

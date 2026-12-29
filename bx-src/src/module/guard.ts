@@ -35,6 +35,19 @@ export function checkMaps(doc: AdventureDocument) {
           (cells += l.width * l.height) > 524288) throw new Error("Dungeon map exceeds size limits.");
     }
   }
+  checkWorld(doc.payload.setting);
+}
+
+/** The hex map within osrlib's own limits, so nothing walks an endless one before osrlib has checked it. */
+function checkWorld(setting: AdventureDocument["payload"]["setting"]) {
+  if (setting == null) return;
+  const region = setting.region;
+  if (!region || !Array.isArray(region.rows) || !region.rows.length || region.rows.length > 99 || region.rows.some((r) => typeof r !== "string" || !r.length || r.length > 99))
+    throw new Error("The hex map must be 1 to 99 hexes each way.");
+  if (!region.legend || typeof region.legend !== "object" || !Array.isArray(setting.towns)) throw new Error("The hex map is missing its legend or its towns.");
+  const lists = [region.routes, region.places, region.zones, region.charted === "all" ? [] : region.charted];
+  if (lists.some((l) => l != null && !Array.isArray(l)) || lists.some((l) => (l?.length ?? 0) > 9801) || (region.routes ?? []).reduce((n, r) => n + (r?.path?.length ?? 0), 0) > 29403)
+    throw new Error("The hex map has too many routes, places or zones.");
 }
 
 // Both standalone and embedded art must pass the same allowlist. An existing
@@ -72,7 +85,7 @@ export function cleanSidecar(b: Sidecar, existing = false): Sidecar {
   }
   if (!existing) {
     if (b.events && (!Array.isArray(b.events) || b.events.length > 4096)) throw new Error("Invalid or oversized event list.");
-    for (const field of Object.values(b.set_pieces ?? {})) {
+    for (const field of [...Object.values(b.set_pieces ?? {}), ...Object.values(b.world?.battlefields ?? {})]) {
       if (!Array.isArray(field.rows) || field.rows.length > 256 || field.rows.some(r => typeof r !== "string" || r.length > 256))
         throw new Error("Invalid or oversized battlefield.");
     }

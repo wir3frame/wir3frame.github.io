@@ -257,7 +257,8 @@ for (const site of sites)
       const after = await api.call("get_referee_view", { path: { session_id: moved.id }, role: "referee" });
       expect(after.mode).toBe("town");
       expect(after.adventure.name).toBe(next.title);
-      expect(after.party.members).toEqual(before.party.members);
+      // Passing effects, like a hungry day's penalty, end when the next adventure starts.
+      expect(after.party.members).toEqual(before.party.members.map((m) => ({ ...m, stat_modifiers: m.stat_modifiers.filter((s) => s.from_item) })));
       expect((await api.call("get_player_view", { path })).mode).toBe("victory");
       await expect(carryParty(api, moved.id, { id: info.id!, name: site.title })).rejects.toThrow("Finish this adventure");
     },

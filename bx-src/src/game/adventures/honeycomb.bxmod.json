@@ -13,6 +13,11 @@
     "Find my three judges in the judging pit before they award themselves first prize for keeping still.",
     "Ants carried my winter hives to the nursery. Can you turn the bees loose without filling the whole gallery with angry insects?"
    ],
+   "author": "",
+   "based_on": "",
+   "license_notice": "",
+   "document_version": "",
+   "cover": "",
    "party": {
     "min_level": 3,
     "max_level": 3,
@@ -32,6 +37,8 @@
      "temple healing",
      "treasure buyers"
     ],
+    "offered_services": [],
+    "features": [],
     "travel_turns": {
      "honeycomb": 1
     },
@@ -1854,6 +1861,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -1873,6 +1882,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2003,6 +2014,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2022,6 +2035,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2134,6 +2149,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2153,6 +2170,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2280,6 +2299,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2408,6 +2429,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2427,6 +2450,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2577,6 +2602,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2596,6 +2623,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2707,6 +2736,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -2735,6 +2766,8 @@
             "affects": "triggerer",
             "chance_in_six": 4,
             "resets": false,
+            "sprung_text": "",
+            "found_text": "",
             "effect": {
              "damage_dice": "1d4",
              "volley_dice": null,
@@ -2751,6 +2784,7 @@
              "condition_duration_unit": null,
              "fall_feet": null,
              "transition": null,
+             "modifier": null,
              "manual": null
             }
            },
@@ -2906,6 +2940,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -2925,6 +2961,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [],
@@ -3155,6 +3193,8 @@
             "leader_line": null
            }
           ],
+          "description": "",
+          "description_when": [],
           "alignment": null,
           "aware": true,
           "stance": null,
@@ -3174,6 +3214,8 @@
            "description_when": [],
            "description_emptied": "",
            "use": null,
+           "uses": [],
+           "shown_when": [],
            "referee_notes": "",
            "cell": null,
            "item_ids": [
@@ -3494,7 +3536,8 @@
      "id": "deposit",
      "name": "The living heartwood",
      "when": {
-      "pattern_type": "town_entered"
+      "pattern_type": "town_entered",
+      "town_id": null
      },
      "conditions": [
       {
@@ -3575,6 +3618,7 @@
      ],
      "completion": "all",
      "concludes_adventure": true,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -3627,6 +3671,7 @@
      ],
      "completion": "all",
      "concludes_adventure": false,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -3679,6 +3724,7 @@
      ],
      "completion": "all",
      "concludes_adventure": false,
+     "wins_on": "completion",
      "rewards": [
       {
        "command_type": "award_xp",
@@ -3703,7 +3749,9 @@
    ],
    "start_hour": 8,
    "dawn_hour": 6,
-   "dusk_hour": 18
+   "dusk_hour": 18,
+   "setting": null,
+   "placement": null
   }
  },
  "bx": {

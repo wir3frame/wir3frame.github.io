@@ -46,7 +46,11 @@ function blankPattern(ctx: Ctx, type: Pattern["pattern_type"]): Pattern {
     case "dungeon_entered":
       return { pattern_type: type, dungeon_id: d.id };
     case "town_entered":
-      return { pattern_type: type };
+      return { pattern_type: type, town_id: null };
+    case "hex_entered":
+      return { pattern_type: type, at: "0101" };
+    case "treasure_sold":
+      return { pattern_type: type, item_id: "" };
     case "item_acquired":
       return { pattern_type: type, item_id: p.items[0]?.id ?? ctx.equipment[0]?.id ?? "" };
     case "monster_defeated":
@@ -56,8 +60,8 @@ function blankPattern(ctx: Ctx, type: Pattern["pattern_type"]): Pattern {
     case "dawn_dusk":
       return { pattern_type: type, moment: "dawn" };
     case "feature_used":
-      for (const dd of p.dungeons) for (const ll of dd.levels) for (const f of usable(ll)) return { pattern_type: type, dungeon_id: dd.id, level_number: ll.number, feature_id: f.id };
-      return { pattern_type: type, dungeon_id: d.id, level_number: l.number, feature_id: "" };
+      for (const dd of p.dungeons) for (const ll of dd.levels) for (const f of usable(ll)) return { pattern_type: type, dungeon_id: dd.id, level_number: ll.number, feature_id: f.id, use_id: null, town_id: null };
+      return { pattern_type: type, dungeon_id: d.id, level_number: l.number, feature_id: "", use_id: null, town_id: null };
     case "encounter_started":
       return { pattern_type: type, template_id: null };
     case "parley_answered":
@@ -87,7 +91,7 @@ export function patternForm(ctx: Ctx, pat: Pattern, set: (p: Pattern) => void): 
     const d = p.dungeons.find((z) => z.id === pat.dungeon_id);
     out.push(
       row(
-        field("Dungeon", select<string>(dungeons, pat.dungeon_id, (x) => put({ dungeon_id: x }))),
+        field("Dungeon", select<string>(dungeons, pat.dungeon_id ?? "", (x) => put({ dungeon_id: x }))),
         "level_number" in pat ? field("Level", select<string>((d?.levels ?? []).map((l) => [String(l.number), `${l.number}. ${l.name}`] as [string, string]), String(pat.level_number), (x) => put({ level_number: Number(x) }))) : null,
         "area_id" in pat
           ? field("Area", select<string>((d?.levels.find((l) => l.number === pat.level_number)?.areas ?? []).map((a) => [a.id, a.name || a.id] as [string, string]), pat.area_id, (x) => put({ area_id: x })))
@@ -338,7 +342,7 @@ export function questsPage(ctx: Ctx): HTMLElement[] {
         button("+ Quest", () =>
           ctx.change(() => {
             const id = freshId("quest", p.quests.map((x) => x.id));
-            p.quests.push({ id, name: "A new quest", activation: null, failure: null, objectives: [{ id: "objective", name: "The first objective", when: { pattern: blankPattern(ctx, "flag_set"), conditions: [] }, hidden: false, reveal_when: null, narrative: null }], rewards: [], completion: "all", concludes_adventure: false, narrative: null });
+            p.quests.push({ id, name: "A new quest", activation: null, failure: null, objectives: [{ id: "objective", name: "The first objective", when: { pattern: blankPattern(ctx, "flag_set"), conditions: [] }, hidden: false, reveal_when: null, narrative: null }], rewards: [], completion: "all", concludes_adventure: false, wins_on: "completion", narrative: null });
             picked = { kind: "quest", id };
           }),
         ),
