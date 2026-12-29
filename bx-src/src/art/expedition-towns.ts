@@ -36,7 +36,11 @@ export const cottage = (x: number, y: number, s: number, roof: string, face = cr
       r(22, -38, 9, 13, gold, ink) +
       r(-21, -39, 7, 11, ink) +
       r(3, -39, 7, 11, ink) +
-      r(30, -16, 5, 9, ink),
+      r(30, -16, 5, 9, ink) +
+      line("M-6 -83H27M-32 -45L-7 -81L17 -46M-25 -22H14", "#f3c583", 1.2) +
+      line("M23 -31H30M26 -38V-25M-7 -15V-1", wood, 1.4) +
+      path("M-19 -37H-16V-31H-19ZM5 -37H8V-31H5Z", gold) +
+      r(17,-93,11,4,wood,ink) + oval(-4,-8,1,1,gold),
   );
 const rope = (x: number, y: number, n: number, w: number, cols: string[]) =>
   g(

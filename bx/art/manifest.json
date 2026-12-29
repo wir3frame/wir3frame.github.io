@@ -310,6 +310,50 @@
       "source": "Character builder (src/art/pcs.ts)"
     },
     {
+      "id": "npc.post_nell",
+      "category": "npc portraits",
+      "name": "Nell Two-Pence (Rushwick post)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)"
+    },
+    {
+      "id": "npc.post_ivo",
+      "category": "npc portraits",
+      "name": "Ivo the Inkman (Sedge ink works)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)"
+    },
+    {
+      "id": "npc.post_linn",
+      "category": "npc portraits",
+      "name": "Sister Linn (Cairnwatch archive)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)"
+    },
+    {
+      "id": "npc.post_orra",
+      "category": "npc portraits",
+      "name": "Marshal Orra (Highwax guard)",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "NPC portraits (src/art/npcs.ts, src/art/pcs.ts)"
+    },
+    {
       "id": "npc.innkeeper",
       "category": "npc portraits",
       "name": "Innkeeper (town: tavern)",
@@ -14522,6 +14566,50 @@
       "source": "Event scenes (src/art/scenes.ts)"
     },
     {
+      "id": "scene.post_rook",
+      "category": "scenes",
+      "name": "The blue mailbag",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.post_vat",
+      "category": "scenes",
+      "name": "The printer’s proof",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.post_writ",
+      "category": "scenes",
+      "name": "The judge’s dispatch box",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
+      "id": "scene.post_wax",
+      "category": "scenes",
+      "name": "The great seal",
+      "size": [
+        160,
+        120
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Event scenes (src/art/scenes.ts)"
+    },
+    {
       "id": "scene.tavern",
       "category": "scenes",
       "name": "Tavern",
@@ -16131,6 +16219,17 @@
       "id": "adventure.door",
       "category": "adventure icons",
       "name": "Dungeon door",
+      "size": [
+        96,
+        96
+      ],
+      "author": "BX (procedural SVG)",
+      "source": "Adventure icons (src/art/adventure-icons.ts)"
+    },
+    {
+      "id": "adventure.winter-post",
+      "category": "adventure icons",
+      "name": "The winter post",
       "size": [
         96,
         96

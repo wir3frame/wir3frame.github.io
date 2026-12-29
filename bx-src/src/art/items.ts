@@ -11,7 +11,9 @@ import { itemRef, sizedSvg } from "./registry";
 function tile(id: string): { defs: string; back: string; front: string; lift: string } {
   return {
     defs: `<linearGradient id="${id}-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#314454"/><stop offset="1" stop-color="#0e1921"/></linearGradient><filter id="${id}-lift" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="0.7" dy="1.3" stdDeviation="0.8" flood-color="#06050c" flood-opacity="0.6"/></filter>`,
-    back: `<rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-tile)" stroke="#987547" stroke-width="1"/>`,
+    back: `<rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-tile)" stroke="#987547" stroke-width="1"/>
+      <path d="M4 16L16 4H32L44 16V32L32 44H16L4 32Z" stroke="#8096a1" fill="#101f29" opacity=".38" stroke-width=".65"/>
+      <path d="M4 11V4H11M37 4H44V11M44 37V44H37M11 44H4V37" fill="none" stroke="#c7a56b" stroke-width="1.15"/>`,
     front: `<path d="M10 2 H38" stroke="#fff" stroke-opacity="0.16" stroke-width="1" stroke-linecap="round"/>`,
     lift: `url(#${id}-lift)`,
   };

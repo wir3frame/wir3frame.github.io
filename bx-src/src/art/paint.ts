@@ -54,7 +54,7 @@ const SHADOW = "#162635";
  * cools as well as darkens, so forms read as round without going muddy.
  */
 export function bodyGrad(id: string, c: Hex): string {
-  return `<linearGradient id="${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${mix(c, KEY_LIGHT, 0.36)}"/><stop offset="0.26" stop-color="${mix(c, KEY_LIGHT, 0.18)}"/><stop offset="0.27" stop-color="${c}"/><stop offset="0.63" stop-color="${c}"/><stop offset="0.64" stop-color="${mix(c, SHADOW, .26)}"/><stop offset="1" stop-color="${mix(c, SHADOW, 0.48)}"/></linearGradient>`;
+  return `<linearGradient id="${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${mix(c, KEY_LIGHT, 0.36)}"/><stop offset=".24" stop-color="${mix(c, KEY_LIGHT, .13)}"/><stop offset=".32" stop-color="${c}"/><stop offset=".6" stop-color="${mix(c, SHADOW, .06)}"/><stop offset=".64" stop-color="${mix(c, SHADOW, .24)}"/><stop offset=".91" stop-color="${mix(c, SHADOW, .49)}"/><stop offset="1" stop-color="${mix(c, "#89b3bd", .24)}"/></linearGradient>`;
 }
 
 /**
@@ -70,7 +70,10 @@ export function frameFinish(id: string, w: number, h: number, rx: number, inset 
   const corners = [0, w]
     .flatMap((x) =>
       [0, h].map(
-        (y) => `<path transform="translate(${x} ${y}) scale(${x ? -1 : 1} ${y ? -1 : 1})" d="M4 15V4H15M4 11L11 4" stroke="#c59e60" stroke-width=".9" fill="none"/>`,
+        (y) => `<g transform="translate(${x} ${y}) scale(${x ? -1 : 1} ${y ? -1 : 1}) scale(${Math.min(1, w/80, h/80)})">
+          <path d="M4 19V4H19L14 6H10L6 10V14Z" fill="#b78a4f" stroke="#33242a" stroke-width=".85"/>
+          <path d="M5 13V5H14M7 13L13 7" fill="none" stroke="#f9d999" stroke-width=".85"/>
+          <path d="M10 8L12 10L10 12L8 10Z" fill="#ebbd6e" stroke="#593529" stroke-width=".55"/></g>`,
       ),
     )
     .join("");

@@ -1,5 +1,6 @@
 // Adventure icons: a small picture for each adventure on the title screen, chosen by name in the
 // module's sidecar (`title.icon`). Each is a little scene in a 96 × 96 tile with its own sky.
+import { postSeal } from "./post-scenes";
 import { frameFinish, shadeFills } from "./paint";
 
 export interface AdventureIcon {
@@ -24,6 +25,15 @@ export const ADVENTURE_ICONS: AdventureIcon[] = [
     sky: ["#3a3048", "#1c1726"],
     draw: (u) =>
       `${glow(u, "#ffb35c", 22, 40, 16)}${glow(`${u}b`, "#ffb35c", 74, 40, 16)}<path d="M0 0 H96 V96 H0 Z" fill="#4a4258" opacity=".35"/><g stroke="#2a2434" stroke-width="1.4" opacity=".6"><path d="M0 24 H96 M0 48 H96 M0 72 H96 M20 0 V24 M60 0 V24 M40 24 V48 M80 24 V48 M20 48 V72 M60 48 V72 M40 72 V96 M80 72 V96"/></g><path d="M30 92 V48 Q48 26 66 48 V92 Z" fill="#6b4426" stroke="#2a1a10" stroke-width="2.5"/><path d="M39 92 V40 M48 92 V34 M57 92 V40" stroke="#4a2e18" stroke-width="2"/><path d="M30 60 H66 M30 78 H66" stroke="#3a3a44" stroke-width="3.5"/><g fill="#c9c2b0"><circle cx="34" cy="60" r="1.6"/><circle cx="62" cy="60" r="1.6"/><circle cx="34" cy="78" r="1.6"/><circle cx="62" cy="78" r="1.6"/></g><circle cx="59" cy="69" r="3" fill="none" stroke="#c9a24a" stroke-width="1.8"/><path d="M20 44 L24 44 L23 54 L21 54 Z M72 44 L76 44 L75 54 L73 54 Z" fill="#3a3a44"/><path d="M22 44 Q18 38 22 32 Q26 38 22 44 Z M74 44 Q70 38 74 32 Q78 38 74 44 Z" fill="#ffd27a"/>`,
+  },
+  {
+    id: "winter-post",
+    name: "The winter post",
+    sky: ["#132639","#629592"],
+    draw: (u) => STARS + glow(u,"#f3cb86",30,32) +
+      '<path d="M0 72L16 28L33 49L60 9L96 58V96H0Z" fill="#294352"/><path d="M43 34L60 9L77 32L62 24L58 29L55 24Z" fill="#d2dfdb"/>' +
+      '<g transform="rotate(-13 48 57)"><path d="M14 34H82V81H14Z" fill="#f4d498" stroke="#3d2830" stroke-width="3"/><path d="M15 80L48 49L81 80M14 35L48 63L82 35" fill="#ffe9bd" stroke="#986742" stroke-width="2"/>' +
+      `<g transform="translate(48 60)">${postSeal}</g></g>`,
   },
   {
     id: "keep",

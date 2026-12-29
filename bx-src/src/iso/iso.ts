@@ -10,7 +10,7 @@ import { coursesFor } from "../art/furnishings";
 // - Cutaway: a wall between a room and the viewer is drawn low, so nothing hides behind it.
 // - Camera: pan, zoom, and a quarter turn at a time. Only what's near the view is in the DOM: panning
 //   inside a margin changes nothing but the viewBox.
-import { type Block, type RGB, type Wallset, floorLayout, hash, lit, matColour, slabLayout, tone, wallLayout } from "../view3d/wallset";
+import { type Block, type RGB, type Wallset, floorLayout, toolMark, hash, lit, matColour, slabLayout, tone, wallLayout } from "../view3d/wallset";
 import { FLAT_BLOCKED, OUTDOOR_FLOOR, OUTDOOR_STANDING, outdoorFloor, outdoorStanding } from "./outdoors";
 import { doorLookOf, fixtureOf, wallLookOf } from "../view3d/wall-looks";
 
@@ -361,6 +361,8 @@ function blockPainter(ws: Wallset) {
             `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${rw.toFixed(3)}" height="${rh.toFixed(3)}" fill="${fill}" fill-opacity="${o}"/>`;
           m += r(b.u0, y0, w, ev, "#fff", 0.16) + r(b.u0, y0, eu, h, "#fff", 0.1) + r(b.u0, y0 + h - ev, w, ev, "#000", 0.28) + r(b.u1 - eu, y0, eu, h, "#000", 0.2);
         }
+        const cut=toolMark(b,ws.style);
+        if(cut)m+=`<polygon points="${cut.map(([u,v])=>u.toFixed(3)+","+fv(v).toFixed(3)).join(" ")}" fill="#16121c" fill-opacity=".26"/>`;
         return m;
       })
       .join("");

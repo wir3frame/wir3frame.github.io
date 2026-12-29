@@ -311,7 +311,7 @@ export function spellIcon(spellId: string, size = 40): string {
   const fin = frameFinish(id, 48, 48, 3, 1);
   return svg(
     "0 0 48 48",
-    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="${mix(fx.colour, "#142832", 0.78)}"/><stop offset="1" stop-color="#0d1923"/></radialGradient></defs><rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-bg)" stroke="#94734d"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})">${impact(fx)}</g>${fin.over}${badge}`,
+    `<defs>${fin.defs}<radialGradient id="${id}-bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="${mix(fx.colour, "#142832", 0.78)}"/><stop offset="1" stop-color="#0d1923"/></radialGradient></defs><rect x="1" y="1" width="46" height="46" rx="3" fill="url(#${id}-bg)" stroke="#94734d"/><g transform="translate(${mark ? 21 : 24} ${mark ? 21 : 24}) scale(${mark ? 0.56 : 0.62})"><g fill="none" stroke="${fx.colour}" opacity=".54"><circle r="29" stroke-dasharray="13 2"/><circle r="26" stroke-dasharray="1 4"/><path d="M0 -32L3 -28L0 -24L-3 -28ZM-32 0L-28 -3L-24 0L-28 3Z"/></g>${impact(fx)}</g>${fin.over}${badge}`,
     size,
     ' class="spell-icon" aria-hidden="true"',
   );

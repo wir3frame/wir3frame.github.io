@@ -18,11 +18,11 @@ const l = (d: string, c: string, w = 1.4) => `<path d="${d}" fill="none" stroke=
 const box = (x: number, y: number, w: number, h: number, fill: string) => p(`M${x} ${y}h${w}v${h}h${-w}Z`, fill);
 /** A gabled house whose ground line is at y. */
 const house = (x: number, y: number, w: number, h: number, roof = ROOF) =>
-  `${box(x, y - h, w, h, PLASTER)}${p(`M${x - 2} ${y - h}L${x + w / 2} ${y - h - w * 0.62}L${x + w + 2} ${y - h}Z`, roof)}${p(`M${x + w / 2 - 1.6} ${y}v-4.6h3.2v4.6Z`, DARK, 0.8)}`;
+  `${box(x, y - h, w, h, PLASTER)}${p(`M${x - 2} ${y - h}L${x + w / 2} ${y - h - w * 0.62}L${x + w + 2} ${y - h}Z`, roof)}${l(`M${x} ${y-h-1}l${w/2} ${-w*.58}`,"#ecbd79",.85)}${l(`M${x+1} ${y-h+1}h${w-2}`,"#815034",1)}${p(`M${x + w / 2 - 1.6} ${y}v-4.6h3.2v4.6Z`, DARK, 0.8)}`;
 /** A battlemented tower whose ground line is at y. */
 const tower = (x: number, y: number, w: number, h: number, fill = STONE) => {
   const m = w / 5;
-  return `${p(`M${x} ${y}v${-h}h${m}v${m}h${m}v${-m}h${m}v${m}h${m}v${-m}h${m}v${h}Z`, fill)}${p(`M${x + w / 2} ${y - h * 0.62}v4`, "none", 1.8)}`;
+  return `${p(`M${x} ${y}v${-h}h${m}v${m}h${m}v${-m}h${m}v${m}h${m}v${-m}h${m}v${h}Z`, fill)}${l(`M${x+1} ${y-h+m+1}h${w-2}M${x+w-2} ${y-h+m+2}V${y-1}`,"#645957",1.25)}${p(`M${x + w / 2} ${y - h * 0.62}v4`, "none", 1.8)}`;
 };
 const flag = (x: number, y: number, c = ROOF) => `${p(`M${x} ${y}v-11`)}${p(`M${x} ${y - 11}l9 2.6l-9 3Z`, c, 1)}`;
 const arch = (x: number, y: number, w: number, h: number, fill = DARK) => p(`M${x - w / 2} ${y}v${-(h - w / 2)}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y}Z`, fill);

@@ -37,7 +37,10 @@ export function setting(subject: string, identity = subject, width = 96, height 
       (i) =>
         `<g transform="translate(${i * 21 - 4} ${pick(8)})">${shape("M0 78V24Q0 13 9 6Q18 13 18 24V78Z", pick(2) ? "#a7513d" : "#426271")}${stroke("M1 65V24Q1 14 9 7Q17 14 17 24V65M9 7V76M0 27H18M0 41H18M0 55H18")}${disc(9, 19, 3)}</g>`,
     );
-  const sun = disc(x, y, 8 + pick(11));
+  const sunRadius = 8 + pick(11);
+  const sun = `<circle cx="${x}" cy="${y}" r="${sunRadius+3}" stroke="#f6cc80" stroke-width=".55" opacity=".66" fill="none"/>` + disc(x, y, sunRadius);
+  const flight = () => repeat(4, (i) => shape(`M${6+pick(78)} ${10+pick(21)}q3 -2 5 1q2 -3 5 -2q-4 2 -5 ${3+i%2}q-2 -3 -5 -2Z`));
+  const leaves = () => repeat(16, () => shape(`M${pick(2)?pick(17):79+pick(17)} ${pick(60)}q2 -5 7 -4q-3 6 -7 4`,pick(2)?"#90a05c":"#527356"));
   let art: string;
   if (subject === "abbey") {
     art =
@@ -61,6 +64,14 @@ export function setting(subject: string, identity = subject, width = 96, height 
       disc(48, 32, 35, "#acac7d") +
       repeat(22, () => shape(`M${pick(96)} 0l-7 ${pick(37)} 16 -28Z`, "#2d5146")) +
       shape("M0 96V0H8L12 33L29 18L15 42L24 96ZM96 96V0H90L84 18L57 3L81 27L74 96Z");
+  } else if (/gnoll|hyena|jackal/.test(subject)) {
+    art = shape("M0 0H96V96H0Z","#ad6041") + sun + hills(26,"#73423b") +
+      repeat(5,i=>shape(`M${3+i*22} 90V${15+pick(27)}l4 -9 3 11 -2 3v54Z`)) +
+      stroke("M0 18Q26 37 49 22T96 14") + hills(60,ink);
+  } else if (/golem|living_statue|gargoyle/.test(subject)) {
+    art = repeat(5,i=>`<g transform="translate(${i*22-1} 0)">${shape("M1 0H20V10H17V77H4V10H1Z","#52636b")}${stroke("M1 8H20M6 12V64M9 12V62M2 66H20")}</g>`) + hills(59,ink);
+  } else if (/spider|insect|beetle|ant_|scorpion/.test(subject)) {
+    art = hills(30,"#384d48") + repeat(7,i=>stroke(`M0 0L${i*18} 89M0 ${i*12}Q${i*10} ${i*9} ${i*16} 0`,"#85a7a2")) + hills(71,ink);
   } else if (/fish|shark|eel|water|sea|whale|squid|octopus|crab|merman|crocodile/.test(subject)) {
     art = shape("M0 0H96L30 77L56 0L4 67Z", "#44717a") + water() + repeat(16, () => stroke(`M${pick(96)} 96q-8 -16 0 -22t1 -${pick(32)}`, "#699381"));
   } else if (/cleric|priest|noble|paladin|bishop|acolyte/.test(subject)) {
@@ -100,5 +111,13 @@ export function setting(subject: string, identity = subject, width = 96, height 
   } else {
     art = (pick(2) ? sun : stars()) + hills(21, "#78524b") + hills(41, "#485263") + (pick(2) ? pines() : skyline());
   }
+  if (/fish|shark|eel|squid|whale|octopus|merman/.test(subject))
+    art += repeat(15,()=>`<circle cx="${pick(96)}" cy="${pick(78)}" r="${.5+pick(19)/10}" fill="none" stroke="#9bdad2" opacity=".55" stroke-width=".6"/>`);
+  else if (/grove|elf|dryad|treant|wolf|bear|stag|boar|pixie/.test(subject)) art += leaves();
+  else if (/dragon|wyvern|roc|abbey|march|giant|eagle/.test(subject)) art += flight();
+  else if (/wight|ghost|ghoul|mummy|skeleton|vampire|spectre|zombie/.test(subject))
+    art += repeat(3,i=>shape(`M0 ${51+i*9}q28 -7 96 -2q-31 -1 -96 5Z`,"#63757e"));
+  else if (/forge|dwarf|orc|kobold|slime|ooze|goblin/.test(subject))
+    art += repeat(14,()=>stroke(`M${pick(96)} ${20+pick(54)}l1 -${1+pick(4)}`,"#ffbf75"));
   return `<svg width="${width}" height="${height}" viewBox="0 0 96 96" preserveAspectRatio="none" overflow="hidden">${art}<path d="M0 0H96V96H0Z" fill="#101923" opacity=".22"/></svg>`;
 }

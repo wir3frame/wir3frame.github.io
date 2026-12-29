@@ -180,10 +180,12 @@ function bust(l: PcLook, id: string): { defs: string; art: string } {
     ${masked ? `<path d="M-16 -1Q-14 -5 0 -2Q14 -5 16 -1L15 4Q9 7 0 3Q-9 7 -15 4Z" fill="${shade(garb,-.61)}"/>` : ""}
     ${[-1,1].map(d=>`<g transform="translate(${d*6.65} 1) scale(${d} 1)">
       <ellipse cx="3" cy="4.8" rx="5.9" ry="3.8" fill="url(#${id}-blush)"/>
+      ${masked ? "" : `<path d="M1 4.8Q4 3.3 7 4.1L3 5.6Z" fill="#ffdcad" opacity=".27"/>
+      ${shape%4===1?'<path d="M1 5.6h.2M3 6.4h.2M5 5.2h.2M-1 5h.2" stroke="#7a3c27" stroke-width=".72" opacity=".56"/>':""}`}
       <path d="M-4.35 -4.3C-4.75 -5.75 1 -5.9 3 -5Q4.6 -4.4 5.4 -3.25Q2.8 -4.55 -.9 -4.1Q-4.15 -3.45 -4.35 -4.3" fill="${brow}"/>
       <g transform="scale(${eyeWidth} ${eyeHeight})">
       <path d="M-4.15 .55Q-.6 -3.6 4.4 -.3Q.5 3.4 -4.15 .55Z" fill="#fff1d9" stroke="#4a2927" stroke-width=".48"/>
-      <circle r="1.83" fill="${iris}" stroke="#30222a" stroke-width=".38"/><circle r="1.04" fill="#161923"/>
+      <circle r="1.83" fill="${iris}" stroke="#30222a" stroke-width=".38"/><path d="M-1.26 .5Q0 2.1 1.26 .5" stroke="#ffd989" opacity=".57" stroke-width=".39" fill="none"/><circle r="1.04" fill="#161923"/>
       <path d="M-4.15 .55Q-.6 -3.6 4.4 -.3L${l.female?5.35:4.6} -.8" stroke="#2d1b22" stroke-width="${l.female?1.05:.83}" fill="none"/>
       <circle cx="${-.59*d}" cy="-.67" r=".51" fill="#fffefa"/>
       <path d="M-2.2 2.5Q.4 3.2 2.7 2.1" fill="none" stroke="${ol}" stroke-width=".48" opacity=".4"/>

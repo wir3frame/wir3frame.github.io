@@ -8,7 +8,7 @@ import { type Pick, pickAt } from "./pick";
 import { type DoorLook, type Face, type Level, levelFaces } from "./map";
 import { type P3, type Viewport, clipNear, projectPath, toCamera, viewport } from "./project";
 import { type Fixture, type FixturePoint, type Side, doorLookOf, fixtureOf, parseSide, sideEdge, wallLookOf } from "./wall-looks";
-import { type Block, DOOR, type RGB, type Wallset, floorLayout, hash, lit, matColour, tone, torchLight, wallLayout } from "./wallset";
+import { type Block, DOOR, type RGB, type Wallset, floorLayout, toolMark, hash, lit, matColour, tone, torchLight, wallLayout } from "./wallset";
 
 const RADIUS = 7.5;
 const BRASS: RGB = [196, 156, 70];
@@ -402,6 +402,11 @@ export class SvgView {
         }
         const r = (0.009 * this.vp.f) / Math.max(q.depth, 0.3);
         prims.push(`<path d="${q.d}" fill="${c}" stroke="${c}" stroke-width="${r.toFixed(1)}" stroke-linejoin="round"/>`);
+        const cut=q.depth<3 && toolMark(b,ws.style);
+        if(cut){
+          const mark=this.quadPts(cam,cut.map(([u,v])=>P(u,v)));
+          if(mark)prims.push(`<path d="${mark.d}" fill="#16121c" fill-opacity=".26"/>`);
+        }
       }
       if (f.kind === "door") {
         const shape = (pts: [number, number][]) => this.quadPts(cam, pts.map(([u, v]) => P(u, v)));

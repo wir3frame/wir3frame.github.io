@@ -55,5 +55,10 @@ export function locks(style: HairStyle, hair: Hex, fill: string, curls: boolean,
         ).join("");
     }
   }
+  // Split highlights on the outer locks leave the hairline clear.
+  if (style === "long") front += pair(strand("M17 -3Q21 4 17 13M17 15Q17 18 19 21") +
+    strand("M20 4Q20 8 18 11M19 19L21 22",true));
+  if (style === "braids") front += pair('<path d="M17 27H22L20 30Z" fill="#a14832" stroke="#ffe096" stroke-width=".65"/>');
+  if (style === "cropped" && !curls) front += strand("M-11 -15Q-7 -19 -1 -19M4 -18Q10 -17 13 -13",true);
   return { back: frame(back), front: frame(front) };
 }

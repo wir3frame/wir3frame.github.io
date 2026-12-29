@@ -762,6 +762,27 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
     if (s.pattern && s.head === "hyena") out += `<circle cx="${f1(cx - 5)}" cy="${f1(shoulderY + 10)}" r="1.6" fill="${s.pattern}"/><circle cx="${f1(cx + 6)}" cy="${f1(shoulderY + 14)}" r="1.4" fill="${s.pattern}"/>`;
   }
 
+  // Clothing follows the torso, so a hunched or broad figure keeps its kit.
+  const chest = (art: string) => `<g transform="translate(${cx} ${shoulderY}) scale(${bulk} ${(hipY-shoulderY)/31})">${art}</g>`;
+  if (garb === "leather" || garb === "mail") {
+    out += chest(`<path d="M-13 2L-9 1L11 25L9 30Z" fill="#694533" stroke="#302027" stroke-width="1.1"/>
+      <path d="M-10 3L9 26" stroke="#dca567" stroke-width=".8" stroke-dasharray="2 2"/>
+      <path d="M-5 10L-1 7L3 12L-1 15Z" fill="none" stroke="#e4bb6c" stroke-width="1.3"/>`);
+  }
+  if (s.head === "hyena") {
+    out += chest(`<path d="M-13 0L-5 5L6 4L13 0L15 11L10 9L7 15L4 11L0 16L-4 11L-9 14L-11 9L-15 11Z" fill="#392833" stroke="#1e1a22"/>
+      <path d="M-11 4L-7 9L-7 5L-1 10L4 6L6 9L11 3" fill="none" stroke="#ba7753" stroke-width="1.6"/>
+      <path d="M-3 12L-1 20L1 12L5 10L4 16L8 9Z" fill="#eed6a6"/>`);
+  } else if (s.head === "lizard") {
+    out += chest(`<path d="M-8 0Q0 6 8 0L5 27H-5Z" fill="#b4b568" opacity=".83"/>
+      ${[5,10,15,20].map(y => `<path d="M-6 ${y}q6 5 12 0" stroke="#527047" fill="none"/>`).join("")}
+      <path d="M-12 1L-8 6L-5 4L0 8L5 4L8 6L12 1" stroke="#deab55" stroke-width="2" fill="none"/>`);
+  } else if (garb === "wraps" && !c.back) {
+    out += chest(`<path d="M-12 1Q0 10 12 1L9 10L0 15L-9 10Z" fill="#264958" stroke="#edba57" stroke-width="1.3"/>
+      <path d="M-8 6L0 10L8 6" fill="none" stroke="#6ac3ab" stroke-width="2"/>
+      <path d="M0 8L4 12L0 18L-4 12Z" fill="#bd492e" stroke="#f8c568"/>`);
+  }
+
   // Arms and hands.
   const armW = 6.2 * bulk;
   const armC = garb === "fishtail" || garb === "whirl" ? skin : garb === "mail" || garb === "plate" ? metal : gown || garb === "tunic" ? cloth : garb === "leather" || garb === "cloak" ? cloth : skin;
@@ -794,7 +815,9 @@ function humanoid(s: MonsterSpec, c: Ctx): string {
 
 /** A round shield's finish: rivets round the rim, a glint along its lit edge, a shine on the boss. */
 function shieldDetail(x: number, y: number, r: number): string {
-  let out = "";
+  let out = `<g transform="translate(${x} ${y}) scale(${r/10})" stroke="#33212b" stroke-width=".4">
+    <path d="M0 -6L1 -2L6 0L1 1L0 6L-1 1L-6 0L-1 -2Z" fill="#ecc579"/>
+    <circle r="2.4" fill="#a76b42"/><circle cx="-.35" cy="-.4" r="1.9" fill="#e8bc67"/></g>`;
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.3;
     out += `<circle cx="${f1(x + Math.cos(a) * r * 0.84)}" cy="${f1(y + Math.sin(a) * r * 0.84)}" r="0.7" fill="#e8e2d0" stroke="#5a5040" stroke-width="0.3"/>`;
@@ -1948,7 +1971,7 @@ export function specFigure(spec: MonsterSpec, key: string, opts: { fleeing?: boo
   const wide = spec.body === "quadruped" || spec.body === "lizard" || spec.body === "dragon" || spec.body === "hydra" || spec.body === "biped" || spec.body === "cephalopod";
   // A soft contact shadow, darkest under the feet.
   if (!floating) c.defs.push(radial(`${c.id}-shadow`, "#000000", "#000000", 0.5, 0));
-  const shadow = floating ? "" : `<ellipse cx="50" cy="95" rx="${wide ? 42 : spec.body === "blob" || spec.body === "cube" ? 34 : 27}" ry="4.6" fill="url(#${c.id}-shadow)"/>`;
+  const shadow = floating ? "" : `<ellipse cx="50" cy="95" rx="${wide ? 27 : 15}" ry="1.7" fill="#101321" opacity=".32"/><ellipse cx="50" cy="95" rx="${wide ? 42 : spec.body === "blob" || spec.body === "cube" ? 34 : 27}" ry="4.6" fill="url(#${c.id}-shadow)"/>`;
   let wrap = body;
   // A blink dog or warp beast: a faint double where it seems to be, or was a moment ago.
   if (spec.afterimage) wrap = `<g opacity="0.26" transform="translate(-12 -3)">${body}</g>${body}`;

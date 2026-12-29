@@ -184,16 +184,17 @@ export function settlementScene(look: { ground: Ground; features: Look[]; seed?:
     Array.from({ length: n }, (_, i) => {
       const x = ((i + 0.5) * 640) / n + (roll() - 0.5) * (300 / n);
       const scale = s * (0.88 + roll() * 0.28);
-      const down = y + roll() * 8 * s;
+      const wall0 = size === "city" ? 284 : 290;
+      // Rooflines may rise above a curtain wall. House foundations stay behind it.
+      const down = Math.min(y + roll() * 8 * s, has("walls") ? wall0 - 6 : Infinity);
       const [roof, wall] = [of(c.roofs), of(c.walls)];
       if (x > clear[0] && x < clear[1]) return "";
       if (has("river") && y > 240 && x > 440 && x < 625) return "";
-      const wall0 = size === "city" ? 284 : 290;
-      if (!has("walls") || down - 31 * scale < wall0 - 58 || down > wall0) windows.push([x + 26 * scale, down - 31 * scale, 20 * scale]);
-      return cottage(x, down, scale, roof, wall);
+      if (!has("walls") || down - 31 * scale < wall0 - 58) windows.push([x + 26 * scale, down - 31 * scale, 20 * scale]);
+      return oval(x + 8 * scale, down, 42 * scale, 5 * scale, "#15201d48") + cottage(x, down, scale, roof, wall);
     }).join("");
   const rows = {
-    village: () => row(5, 246, 0.72, [270, 380]) + (has("harbour") ? "" : row(4, 298, 1.12, [240, 400])),
+    village: () => row(8, 235, 0.62, [285, 356]) + row(5, 259, 0.83, [275, 370]) + (has("harbour") ? "" : row(4, 298, 1.12, [240, 400])),
     town: () => row(13, 224, 0.5, [-1, -1]) + row(8, 256, 0.82, [290, 350]) + row(5, 304, 1.12, [230, 410]),
     city: () => row(22, 208, 0.42, [-1, -1]) + row(17, 228, 0.56, [-1, -1]) + row(11, 252, 0.8, [295, 345]) + (has("walls") ? "" : row(6, 304, 1.1, [230, 410])),
   };
@@ -253,10 +254,13 @@ export function settlementScene(look: { ground: Ground; features: Look[]; seed?:
     (has("harbour") ? birds(420, 92) : birds(230, 84)) +
     path("M0 206Q330 190 640 204V400H0Z", url("ground")) +
     back +
+    path("M309 218H329L336 262Q352 318 452 400H196Q300 318 306 262Z", c.road) +
+    many(26, (i) => r(262 + ((i * 53) % 112), 316 + ((i * 31) % 80), 7 + (i % 5), 1.5, "#ffffff44")) +
+    // Wagon tracks follow the road's perspective beneath bridges and market stalls.
+    line("M316 269Q307 325 248 400M328 269Q338 328 402 400","#36211c45",3) +
+    line("M319 269Q310 325 253 400M331 269Q341 328 407 400","#ffeac532",1.8) +
     rows[size]() +
     midst +
-    path("M306 262H336Q352 318 452 400H196Q300 318 306 262Z", c.road) +
-    many(26, (i) => r(262 + ((i * 53) % 112), 316 + ((i * 31) % 80), 7 + (i % 5), 1.5, "#ffffff44")) +
     stream +
     sea +
     front +

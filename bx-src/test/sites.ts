@@ -15,7 +15,7 @@ import { SITE_KINDS, SITE_SIZES } from "../src/module/site";
 import { buildHexvale } from "../src/game/adventures/hexvale-source";
 import { bootNodeEngine } from "./node-engine";
 import { sendAsReferee } from "../src/module/runtime";
-import { setPieceFromCells } from "../src/module/setpiece";
+import { type SetPiece, setPieceFromCells } from "../src/module/setpiece";
 import { closeSetPieceCells } from "../src/module/setpiece-place";
 import { fightRoom } from "./expedition-battle";
 import { SIX } from "./premade-party";
@@ -43,9 +43,10 @@ export function oneSite(plan: SitePlan, foes: ReadonlyMap<string, Foe>, terrain:
  * Fight every guarded room of a site on Quick, each from a fresh start, with six premades of its lowest level.
  * A room is fought once, and on up to six seeds after a loss. Gives each room's wins, fights and last result.
  */
-export async function fightSite(api: BxApi, foes: ReadonlyMap<string, Foe>, plan: SitePlan, terrain?: Terrain) {
+export async function fightSite(api: BxApi, foes: ReadonlyMap<string, Foe>, plan: SitePlan, terrain?: Terrain, bossField?: SetPiece) {
   const { doc, bx, d } = oneSite(plan, foes, terrain);
   const [boss] = Object.keys(bx.set_pieces!);
+  if (boss && bossField) bx.set_pieces![boss] = bossField;
   // Every fight needs a field: the ordinary rooms are fought on their own bare floors.
   for (const l of d.levels) for (const a of l.areas) if (a.encounter) bx.set_pieces![`dungeon:${l.number}:${a.id}`] ??= setPieceFromCells(a.cells as [number, number][]);
   const up = await api.call("upload_adventure", { body: closeSetPieceCells(doc, bx) as never, role: "referee" });

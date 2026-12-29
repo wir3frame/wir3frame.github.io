@@ -71,6 +71,13 @@ export function dungeonBanner(id: string): string {
     <path d="M-38 35V72M38 35V72" stroke="#34434d" stroke-width="5"/>
     ${repeat(6, (i) => `<rect x="${-35 - 9 * i}" y="${71 + i * 7}" width="${70 + 18 * i}" height="7" fill="#172531"/><path d="M${-35 - 9 * i} ${71 + i * 7}h${70 + 18 * i}" stroke="#86bbb6" stroke-width="2.4"/>`)}
     ${arch(83, 35, 17)}${pier(1)}${pier(-1)}
+    ${[-1,1].map(side=>`<g transform="scale(${side} 1)">
+      <path d="M83 90L45 132H86L110 96ZM117 97L103 137H143L149 100Z" fill="#12202b"/>
+      <path d="M57 126L82 97M106 132L118 101M87 138H40" fill="none" stroke="#657175" opacity=".52" stroke-width="1.6"/>
+      <path d="M163 -89V-33L178 -16L192 -33V-89Z" fill="#602f30" stroke="#1a1720" stroke-width="2"/>
+      <path d="M167 -86V-36L178 -24L188 -36V-86M178 -74L172 -57L178 -41L184 -57Z" stroke="#be8042" fill="none" stroke-width="2"/>
+      <path d="M159 -88H196" stroke="#a16e45" stroke-width="4"/>
+      </g>`).join("")}
     ${torch(-146)}${torch(146)}
     <g fill="none" stroke="#10141c" stroke-width="5" stroke-dasharray="7 2"><path d="M-225 -86Q-168 12 -106 -76M102 -91Q160 -10 218 -103M185 -108V-15"/></g>
     <g fill="#252d36" stroke="#0b131e" stroke-width="2"><path d="M-222 146L-198 93L-177 90L-154 123L-136 114L-98 152ZM120 152L141 118L163 116L181 98L216 105V152Z"/></g>

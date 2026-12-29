@@ -284,6 +284,16 @@ export function hash(text: string): number {
 
 export type Mat = "stone" | "wood" | "dark" | "leaf" | "iron" | "accent" | "liquid" | "stain" | "crack" | "moss" | "hole" | "brass" | "soot";
 
+/** A short chisel cut on occasional broad, solid blocks. Both projections
+ * use the same local coordinates. Keep the cut clear of mortar and trim. */
+export function toolMark(b:Block,style:WallStyle): [number,number][] | null {
+  const w=b.u1-b.u0,h=b.v1-b.v0;
+  if(b.poly || b.alpha!==undefined || (b.mat && b.mat!=="stone") || w<.13 || h<.09 ||
+      Math.abs(b.tone)<.34 || !["castle","crypt","stone","brick","sewer","temple"].includes(style))return null;
+  const u=b.u0+w*(b.tone>0?.23:.65),v=b.v0+.64*h;
+  return [[u,v],[u+.18*w,v+.06*h],[u+.12*w,v-.04*h],[u+.25*w,v-.14*h],[u+.08*w,v-.09*h]];
+}
+
 export interface Block {
   /** Plain wall courses, replaceable independently of larger architectural details. */
   masonry?: boolean;

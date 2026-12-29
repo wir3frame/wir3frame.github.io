@@ -50,6 +50,10 @@ export function blocks(x0: number, y0: number, x1: number, y1: number, c: Hex, r
       const h = Math.min(rowH, y1 - y) - 1.6;
       if (b - a > 3 && h > 1) {
         const [l, t, w2] = [(a + 0.8).toFixed(1), (y + 0.8).toFixed(1), (b - a - 1.6).toFixed(1)];
+        if (h>6 && b-a>13 && (row+Math.floor(a))%3===0) {
+          // A chip at the bed joint, always within this stone.
+          out += `<path d="M${l} ${t}h6l-3 3Z" fill="#181922" opacity=".56"/>`;
+        }
         out += `<rect x="${l}" y="${t}" width="${w2}" height="${h.toFixed(1)}" rx="1.4" fill="${c}" opacity="${(0.75 + r() * 0.25).toFixed(2)}"/>`;
         out += `<path d="M${(a + 2).toFixed(1)} ${(y + 1.4).toFixed(1)} L${(b - 2).toFixed(1)} ${(y + 1.4).toFixed(1)}" stroke="#fff" stroke-width="0.6" opacity="0.13"/><path d="M${(a + 1.6).toFixed(1)} ${(y + h + 0.3).toFixed(1)} L${(b - 1.6).toFixed(1)} ${(y + h + 0.3).toFixed(1)}" stroke="#000" stroke-width="0.8" opacity="0.28"/>`;
       }

@@ -94,9 +94,10 @@ const stroke = (d: string, c: string, w: number) => `<path d="${d}" fill="none" 
 const inked = (d: string, fill: string, w = 0.9) => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
 
 function tree(kind: number, c: string): string {
-  return kind < 0.55
-    ? `${stroke("M0 0v-4", "#4a3524", 2)}${inked("M0 -19L6 -9H3.6L8 -2.500H-8L-3.6 -9H-6Z", c)}${stroke("M-1 -15l-3 5M-2 -8l-3 4", shade(c, 0.28), 1)}`
-    : `${stroke("M0 0v-5", "#4a3524", 2)}${inked("M-7 -7a5 5 0 0 1 2 -8a6 6 0 0 1 11 1a4.5 4.5 0 0 1 1 8Q0 -3 -7 -7Z", c)}${stroke("M-4 -11q1 -3 4 -3", shade(c, 0.3), 1.2)}`;
+  const shadow = '<ellipse cx="2" cy="0" rx="7" ry="1.7" fill="#172f2c" opacity=".34"/>';
+  return shadow + (kind < 0.55
+    ? `${stroke("M0 0v-4", "#4a3524", 2)}${inked("M0 -19L6 -9H3.6L8 -2.500H-8L-3.6 -9H-6Z", c)}${stroke("M-1 -15l-3 5M-2 -8l-3 4M0 -8l-1 2", shade(c, 0.28), 1)}`
+    : `${stroke("M0 0v-5", "#4a3524", 2)}${inked("M-7 -7a5 5 0 0 1 2 -8a6 6 0 0 1 11 1a4.5 4.5 0 0 1 1 8Q0 -3 -7 -7Z", c)}${stroke("M-4 -11q1 -3 4 -3", shade(c, 0.3), 1.2)}`);
 }
 
 type Bit = { x: number; y: number; art: string };
@@ -157,7 +158,7 @@ export function growth(h: HexView, clear: number): Bit[] {
         clear,
         () => {
           const w = 11 + roll() * 6;
-          return `${inked(`M${f1(-w)} 2Q${f1(-w * 0.45)} ${f1(-w)} 0 ${f1(-w)}Q${f1(w * 0.5)} ${f1(-w)} ${f1(w)} 2Z`, mix("#97935a", "#b0a468", roll()))}${stroke(`M${f1(w * 0.3)} ${f1(-w * 0.7)}q3 3 4 7`, "#6f6a41", 1.1)}`;
+          return `${inked(`M${f1(-w)} 2Q${f1(-w * 0.45)} ${f1(-w)} 0 ${f1(-w)}Q${f1(w * 0.5)} ${f1(-w)} ${f1(w)} 2Z`, mix("#97935a", "#b0a468", roll()))}${stroke(`M${f1(w * 0.3)} ${f1(-w * 0.7)}q3 3 4 7m-3 -3l2 4m-4 -2l1 2`, "#6f6a41", 1.1)}`;
         },
         0.7,
       );
@@ -180,18 +181,18 @@ export function growth(h: HexView, clear: number): Bit[] {
     case "swamp":
       return scatter(roll, 11, clear, () =>
         roll() < 0.4
-          ? `<ellipse rx="9" ry="3.6" fill="#58767a" stroke="#475d58" stroke-width=".8"/>`
+          ? `<ellipse rx="9" ry="3.6" fill="#58767a" stroke="#475d58" stroke-width=".8"/><path d="M-6 -1h5M0 1h5" stroke="#aac7b0"/><path d="M-6 3a3 2 0 1 1 3 -1l-2 -1Z" fill="#92a853"/>`
           : roll() < 0.25
             ? stroke("M0 1v-13M0 -7l-5 -4M0 -9l4 -4", "#4d4334", 1.8)
             : `${stroke("M-3 0v-8M0 0v-11M3 0v-7", "#4f5f35", 1.2)}${stroke("M0 -11v-3", "#7a4f2c", 2.4)}`,
       );
     case "water":
-      return scatter(roll, 4, 0, () => stroke("M-8 0q4 -4 8 0t8 0", "#8fbdd2", 1.3), 0.7);
+      return scatter(roll, 4, 0, () => stroke("M-8 0q4 -4 8 0t8 0M-4 3h6", "#aed7dd", 1.15), 0.7);
   }
 }
 
 const WAY = {
-  river: (d: string) => `${stroke(d, "#2f5f7d", 7)}${stroke(d, "#6aa6c6", 4.6)}`,
+  river: (d: string) => `${stroke(d, "#2f5f7d", 7)}${stroke(d, "#6aa6c6", 4.6)}<path d="${d}" fill="none" stroke="#aedada" stroke-width=".85" stroke-dasharray="7 10"/>`,
   trail: (d: string) => `<path d="${d}" fill="none" stroke="#5c4327" stroke-width="2.2" stroke-dasharray="5 4.5" stroke-linecap="round"/>`,
   road: (d: string) => `${stroke(d, "#5c4327", 5.6)}${stroke(d, "#e0c68d", 3.4)}`,
 };

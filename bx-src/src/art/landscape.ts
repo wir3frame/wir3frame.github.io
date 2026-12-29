@@ -26,7 +26,10 @@ export function landscape(name: string, sky: SkyLook, stones: readonly boolean[]
         path(tower ? "M-25 2L-12 -20L0 -72L-7 -20L-11 2Z" : "M-34 0L-11 -34L-5 0Z", "#cc7442") +
         line("M-18 4H21M-18 21H20M-2 1V50M-17 23L-2 39M20 23L0 39", "#362f32", 2) +
         many(3, (i) => r(i * 13 - 15, 8, 5, 9, i === 1 ? "#ffc675" : ink, ink)) +
-        r(-9, 29, 9, 21, ink),
+        r(-9, 29, 9, 21, ink) +
+        line("M-19 2H20M-17 20H18", "#eaa964", 1) +
+        line("M-13 10V15M13 10V15", gold, 1.6) +
+        (tower ? line("M0 -65V-8",gold,1) : line("M-11 -33H26L40 -3", "#c3855a",1.7)),
     );
   }
 

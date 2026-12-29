@@ -52,7 +52,8 @@ const oak = "#603923",
 const turn = (a: number, body: string) => `<g transform="rotate(${a})">${body}</g>`;
 const rays = (n: number, body: string) => many(n, (i) => turn((i * 360) / n, body));
 const ring = (radius: number, c: string, w: number) => `<circle r="${radius}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-const shelf = (y: number) => r(0, y, 640, 16, "#271b19") + r(0, y, 640, 4, brass) + line(`M0 ${y + 7}h640`, oak, 3);
+const shelf = (y: number) => r(0, y, 640, 16, "#271b19") +
+  many(5,i=>g(32+136*i,y+9,1,path("M-6 0H6L4 17L0 22L-4 17Z",brass,ink)+oval(0,9,2,2,paper))) + r(0, y, 640, 4, brass) + line(`M0 ${y + 7}h640`, oak, 3);
 const books = () =>
   many(14, (i) => {
     const h = 45 + ((i * 13) % 32);
@@ -101,7 +102,9 @@ const book = () =>
   path("M-125 0L-97 -56H100L125 0L0 12Z", rust, ink, 5) +
   path("M0 4Q-36 -14 -118 -5L-94 -60Q-27 -71 0 -52Q30 -71 94 -60L118 -5Q36 -14 0 4", paper, brass, 3) +
   many(6, (i) => line(`M${-85 - i * 3} ${i * 7 - 53}q42 -4 73 6M12 ${i * 7 - 47}q30 -10 ${72 + i * 3} -6`, "#956946", 2)) +
-  path("M-2 -50L-9 23L0 18L8 23Z", rust);
+  path("M-2 -50L-9 23L0 18L8 23Z", rust) +
+  path("M-7 13H5M-6 9H5", "none",gold,2) +
+  g(-78,-47,1,oval(0,0,12,12,rust,brass)+diamond(0,0,7,gold));
 const mug = () =>
   line("M20 -60Q66 -66 51 -32Q45 -17 22 -18", gold, 10) +
   path("M-28 -65H28V-4Q0 4 -28 -4Z", oak, ink, 3) +
@@ -113,7 +116,8 @@ const bottle = (c: string) =>
   path("M-9 -78H9V-54C10 -43 27 -41 24 -18Q23 0 15 0H-15Q-31 -22 -21 -37L-9 -54Z", c, ink, 3) +
   r(-11, -80, 22, 10, brass, ink) +
   line("M-5 -65V-52L-16 -36V-26", paper, 3) +
-  diamond(5, -21, 10, paper);
+  diamond(5, -21, 10, paper) + diamond(5,-21,5,brass) +
+  line("M-9 -59H8M-16 -12Q0 -6 16 -12", gold,1.5);
 const scroll = () =>
   r(-74, -22, 148, 23, paper, brass) +
   oval(-74, -11, 7, 12, gold, brass) +

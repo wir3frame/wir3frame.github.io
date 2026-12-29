@@ -17,6 +17,10 @@ const HAIR = { black: "#2a2220", brown: "#5a3b22", auburn: "#8a3e1e", blond: "#d
 const P = (name: string, role: string, look: NpcPreset["look"]): NpcPreset => ({ name, role, look });
 
 export const NPC_PRESETS: Record<string, NpcPreset> = {
+  post_nell: P("Nell Two-Pence", "Rushwick post", { classId: "commoner", female: true, skin: SKIN.tan, hair: HAIR.grey, garb: "#216057", style: "braids", extras: ["earrings", "spectacles"] }),
+  post_ivo: P("Ivo the Inkman", "Sedge ink works", { classId: "commoner", female: false, skin: SKIN.brown, hair: HAIR.black, garb: "#48507a", style: "cropped", extras: ["moustache", "apron"] }),
+  post_linn: P("Sister Linn", "Cairnwatch archive", { classId: "priest", female: true, skin: SKIN.dark, hair: HAIR.black, garb: "#8b4430", style: "long", extras: ["circlet"] }),
+  post_orra: P("Marshal Orra", "Highwax guard", { classId: "fighter", female: true, skin: SKIN.fair, hair: HAIR.auburn, garb: "#384862", style: "cropped", extras: ["cap", "earrings"] }),
   innkeeper: P("Innkeeper", "town: tavern", { classId: "commoner", female: false, skin: SKIN.fair, hair: HAIR.brown, garb: "#7a5a3a", style: "bald", extras: ["apron", "moustache"] }),
   barmaid: P("Barmaid", "town: tavern", { classId: "commoner", female: true, skin: SKIN.fair, hair: HAIR.auburn, garb: "#3a6a5a", style: "braids", extras: ["apron"] }),
   priest: P("Priest", "town: temple", { classId: "priest", female: false, skin: SKIN.tan, hair: HAIR.grey, garb: "#d8d0bc", style: "cropped", extras: ["mitre", "wrinkles"] }),

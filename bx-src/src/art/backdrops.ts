@@ -110,7 +110,10 @@ export function skyRect(id: string, sky: SkyLook, w: number, h: number): string 
     n = (n * 16807) % 2147483647;
     const cy = h * (0.12 + ((n % 1000) / 1000) * 0.3);
     const s = (w / 640) * (0.7 + (i % 3) * 0.25);
-    out += `<g opacity="${sky.stars ? 0.35 : 0.7}"><ellipse cx="${cx}" cy="${cy}" rx="${46 * s}" ry="${9 * s}" fill="${cloud}"/><ellipse cx="${cx - 14 * s}" cy="${cy - 6 * s}" rx="${20 * s}" ry="${10 * s}" fill="${cloud}"/><ellipse cx="${cx + 12 * s}" cy="${cy - 8 * s}" rx="${16 * s}" ry="${9 * s}" fill="${cloud}"/><ellipse cx="${cx}" cy="${cy + 4 * s}" rx="${44 * s}" ry="${4 * s}" fill="#000" opacity="0.08"/></g>`;
+    out += `<g transform="translate(${cx} ${cy}) scale(${s})" opacity="${sky.stars ? .28 : .74}">
+      <path d="M-82 6L-39 1Q-38 -6 -26 -6Q-17 -21 -3 -11Q15 -28 29 -7Q42 -9 48 1L77 5Z" fill="${cloud}"/>
+      <path d="M-56 5L-20 1Q-16 -7 -3 -4Q7 -12 25 -3L60 5Z" fill="${sky.top}" opacity=".24"/>
+      <path d="M-62 10H17M32 8H73M-11 13H39" stroke="${cloud}" opacity=".58" stroke-width="1.5"/></g>`;
   }
   out += `<rect y="${h * 0.35}" width="${w}" height="${h * 0.65}" fill="url(#${id}-haze)"/>`;
   return out;
